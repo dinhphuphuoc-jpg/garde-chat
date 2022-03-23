@@ -1,0 +1,178 @@
+import { Injectable } from '@angular/core';
+import {ChatNode} from "../models/chat-node.model";
+import {NodeTransition} from "../models/node-transition.model";
+import {Domain} from "../rasamodels/domain.model";
+import {Response} from "../rasamodels/response.model";
+import {ResponseButton} from "../rasamodels/response-button.model";
+import {Nlu} from "../rasamodels/nlu.model";
+import {Intent} from "../rasamodels/intent.model";
+import {Stories} from "../rasamodels/stories.model";
+import {Story} from "../rasamodels/story.model";
+import {Step} from "../rasamodels/step.model";
+import {Rules} from "../rasamodels/rules.model";
+import {Rule} from "../rasamodels/rule.model";
+import {Chatbot} from "../models/chatbot.model";
+
+@Injectable({
+  providedIn: 'root'
+})
+export class RasaModelBuilderService {
+
+  constructor() { }
+
+  buildRasaModel(chatBot: Chatbot) {
+    let chatNodeMap: Map<string, ChatNode> = new Map<string, ChatNode>();
+    let nodeTransitionMap: Map<string, NodeTransition> = new Map<string, NodeTransition>();
+
+    chatBot.chatNodes.forEach(chatNode => chatNodeMap.set( chatNode.id, chatNode ));
+    chatBot.nodeTransitions.forEach(nodeTransition => nodeTransitionMap.set( nodeTransition.id, nodeTransition ));
+
+    let domain: Domain = this.generateDomain(chatNodeMap, nodeTransitionMap);
+    let nlu: Nlu = this.generateNlu(chatNodeMap);
+    let stories: Stories = this.generateStories(chatNodeMap, nodeTransitionMap);
+    let rules: Rules = this.generateRules(chatNodeMap, nodeTransitionMap);
+
+    console.log("domain.toYaml()");
+    console.log(domain.toYaml());
+    console.log("nlu.toYaml()");
+    console.log(nlu.toYaml());
+    console.log("stories.toYaml()");
+    console.log(stories.toYaml());
+    console.log("rules.toYaml()");
+    console.log(rules.toYaml());
+
+  }
+
+  private generateDomain(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>): Domain {
+    let domain: Domain = new Domain();
+    domain.intents.push("bot_challenge");
+    domain.intents.push("goodbye");
+    chatNodeMap.forEach((chatNode, chatNodeId) => {
+      domain.intents.push(chatNode.id);
+    });
+
+    chatNodeMap.forEach((chatNode, chatNodeId) => {
+      chatNode.utterances.forEach(utterance => {
+        let utterId: string | undefined = utterance.id;
+        let utterText: string | undefined = utterance.utteranceText;
+        let response: Response = new Response();
+        response.utter = utterId;
+        response.text = utterText;
+        domain.responses.push(response);
+      });
+
+      //check if the node has a transition to another node, if so we create the button options.
+      let outboundTransitions: NodeTransition[] = this.getTransitions(chatNode.id, nodeTransitionMap);
+      outboundTransitions.forEach(nodeTransition => {
+        let numberOfResponses: number = domain.responses.length;
+        if (numberOfResponses > 0) {
+          let lastResponse:Response = domain.responses[numberOfResponses-1];
+          let responseButton: ResponseButton = new ResponseButton();
+          responseButton.title = nodeTransition.text;
+          let targetNode: ChatNode | undefined = chatNodeMap.get(nodeTransition.targetId);
+          responseButton.payload = "/" + targetNode?.id;
+          lastResponse.buttons.push(responseButton);
+        }
+      });
+    });
+
+
+    /*ADD THE DEFAULT RESPONSES AS IT SEEMS RASA NEEDS THEM*/
+    let goodbyeResponse: Response = new Response();
+    goodbyeResponse.text = "Bye";
+    goodbyeResponse.utter = "utter_goodbye";
+
+    let iamabotResponse: Response = new Response();
+    iamabotResponse.text = "I am a bot, powered by UofU";
+    iamabotResponse.utter = "utter_iamabot";
+
+    domain.responses.push(goodbyeResponse);
+    domain.responses.push(iamabotResponse);
+    return domain;
+  }
+
+  private generateNlu(chatNodeMap: Map<string, ChatNode>): Nlu {
+    let nlu: Nlu = new Nlu();
+
+    chatNodeMap.forEach(chatNode => {
+      if (chatNode.matchingExamples.length === 0 )
+        return;
+      let intent: Intent = new Intent();
+      intent.intent = chatNode.id;
+      chatNode.matchingExamples.forEach( example => intent.examples.push(example) );
+      nlu.intents.push(intent);
+    });
+    
+    let goodbye: Intent = new Intent();
+    goodbye.intent = "goodbye";
+    goodbye.examples.push("good bye");
+    goodbye.examples.push("see you later");
+    goodbye.examples.push("good night");
+    goodbye.examples.push("goodbye");
+    goodbye.examples.push("have a nice day");
+    goodbye.examples.push("see you around");
+    goodbye.examples.push("bye bye");
+    goodbye.examples.push("see you later");
+    
+    let botChallenge: Intent = new Intent();
+    botChallenge.intent = "bot_challenge";
+    botChallenge.examples.push("are you a bot?");
+    botChallenge.examples.push("are you a human?");
+    botChallenge.examples.push("am I talking to a bot?");
+    botChallenge.examples.push("am I talking to a human?");
+
+    nlu.intents.push(goodbye);
+    nlu.intents.push(botChallenge);
+
+    return nlu;
+  }
+
+  private generateStories(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>): Stories {
+    let stories: Stories = new Stories();
+    chatNodeMap.forEach(chatNode => {
+      let story: Story = new Story();
+      story.story = chatNode.id;
+
+      story.steps.push(Step.buildIntent(chatNode.id));
+
+      chatNode.utterances.forEach(utterance => {
+        if (utterance.id)
+          story.steps.push(Step.buildAction(utterance.id));
+      });
+
+      stories.stories.push(story);
+    });
+    return stories;
+  }
+
+  private generateRules(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>): Rules {
+    let rules: Rules = new Rules();
+
+    let ruleChallenge: Rule = new Rule();
+    ruleChallenge.rule = "Say 'I am a bot' any time user challenges";
+    ruleChallenge.steps.push(Step.buildIntent("bot_challenge"));
+    ruleChallenge.steps.push(Step.buildAction("utter_iamabot"));
+
+    let ruleGoodbye: Rule = new Rule();
+    ruleGoodbye.rule = "Say 'I am a bot' any time user challenges";
+    ruleGoodbye.steps.push(Step.buildIntent("goodbye"));
+    ruleGoodbye.steps.push(Step.buildAction("utter_goodbye"));
+
+    rules.rules.push(ruleChallenge);
+    rules.rules.push(ruleGoodbye);
+
+    return rules;
+  }
+
+  private getTransitions(sourceNodeId: string, nodeTransitionMap:Map<String, NodeTransition>): NodeTransition[] {
+    let transitions: NodeTransition[] = [];
+    nodeTransitionMap.forEach( nodeTransition => {
+      if (nodeTransition.sourceId === sourceNodeId) {
+        transitions.push(nodeTransition);
+      }
+    });
+    return transitions;
+  }
+
+
+}

@@ -1,0 +1,136 @@
+version: "3.0"
+
+recipe: default.v1
+
+
+responses:
+  utter_86821aa7-bf89-f9d1-ca5b-9deaa734a036:
+  - text: >
+      Hello friend, how are you doing today?
+    buttons:
+    - title: I am happy
+      payload: /3a47cd7f-7a2a-a3cd-15c2-9f789bd12dab
+    - title: I am sad
+      payload: /8bb98223-879d-0dcc-fea6-fd67e04a6f3f
+  utter_1f9cbb91-2bec-92de-ac50-e6d1fbb7c400:
+  - text: >
+      I will tell you a joke. How robots eat guacamole? With computer chips. Are you happy now?
+    buttons:
+    - title: Yes
+      payload: /3a47cd7f-7a2a-a3cd-15c2-9f789bd12dab
+    - title: No
+      payload: /8bb98223-879d-0dcc-fea6-fd67e04a6f3f
+  utter_34cefeba-7a9c-80d5-477c-8fe1b94b25b3:
+  - text: >
+      Great. Carry on!!!!
+  utter_goodbye:
+  - text: >
+      Bye
+  utter_iamabot:
+  - text: >
+      I am a bot, powered by UofU
+
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true
+
+
+nlu:
+- intent: 09a266f2-3483-ab2b-46b7-54dc851b4a52
+  examples: |
+    - Hi, how are you doing today?
+    - hello, how hav you been
+- intent: 8bb98223-879d-0dcc-fea6-fd67e04a6f3f
+  examples: |
+    - Tell me a joke
+    - make me laugh
+- intent: 3a47cd7f-7a2a-a3cd-15c2-9f789bd12dab
+  examples: |
+    - Great. Carry on!!!!
+    - Very nice. keep that way!
+- intent: goodbye
+  examples: |
+    - good bye
+    - see you later
+    - good night
+    - goodbye
+    - have a nice day
+    - see you around
+    - bye bye
+    - see you later
+- intent: bot_challenge
+  examples: |
+    - are you a bot?
+    - are you a human?
+    - am I talking to a bot?
+    - am I talking to a human?
+
+rules:
+- rule: Say 'I am a bot' any time user challenges
+  steps:
+  - intent: bot_challenge
+  - action: utter_iamabot
+- rule: Say 'I am a bot' any time user challenges
+  steps:
+  - intent: goodbye
+  - action: utter_goodbye
+
+
+stories:
+- story: 09a266f2-3483-ab2b-46b7-54dc851b4a52
+  steps:
+  - intent: 09a266f2-3483-ab2b-46b7-54dc851b4a52
+  - action: utter_86821aa7-bf89-f9d1-ca5b-9deaa734a036
+- story: 8bb98223-879d-0dcc-fea6-fd67e04a6f3f
+  steps:
+  - intent: 8bb98223-879d-0dcc-fea6-fd67e04a6f3f
+  - action: utter_1f9cbb91-2bec-92de-ac50-e6d1fbb7c400
+- story: 3a47cd7f-7a2a-a3cd-15c2-9f789bd12dab
+  steps:
+  - intent: 3a47cd7f-7a2a-a3cd-15c2-9f789bd12dab
+  - action: utter_34cefeba-7a9c-80d5-477c-8fe1b94b25b3
+
+
+intents:
+  - bot_challenge
+  - goodbye
+  - 09a266f2-3483-ab2b-46b7-54dc851b4a52
+  - 8bb98223-879d-0dcc-fea6-fd67e04a6f3f
+  - 3a47cd7f-7a2a-a3cd-15c2-9f789bd12dab
+
+
+language: en
+
+polices:
+  - name: MemoizationPolicy
+  - name: RulePolicy
+  - name: UnexpecTEDIntentPolicy
+    max_history: 5
+    epochs: 100
+  - name: TEDPolicy
+    max_history: 5
+    epochs: 100
+    constrain_similarities: true
+
+
+pipeline:
+  - name: WhitespaceTokenizer
+  - name: RegexFeaturizer
+  - name: LexicalSyntacticFeaturizer
+  - name: CountVectorsFeaturizer
+  - name: CountVectorsFeaturizer
+    analyzer: char_wb
+    min_ngram: 1
+    max_ngram: 4
+  - name: DIETClassifier
+    epochs: 100
+    constrain_similarities: true
+  - name: EntitySynonymMapper
+  - name: ResponseSelector
+    epochs: 100
+    constrain_similarities: true
+  - name: FallbackClassifier
+    threshold: 0.3
+    ambiguity_threshold: 0.1
+

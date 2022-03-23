@@ -1,0 +1,60 @@
+<button mat-button [matMenuTriggerFor]="aboveMenu">File</button>
+<mat-menu #aboveMenu="matMenu" yPosition="below">
+  <button mat-menu-item (click)="drawer.toggle()">Toggle toolbar</button>
+  <button mat-menu-item>Save</button>
+  <button mat-menu-item>Item 2</button>
+</mat-menu>
+
+<button mat-button [matMenuTriggerFor]="belowMenu">Rasa</button>
+<mat-menu #belowMenu="matMenu" yPosition="below">
+  <button mat-menu-item>Generate Rasa files and Train bot</button>
+</mat-menu>
+
+
+<mat-drawer-container class="example-container" autosize>
+    <mat-drawer [opened]="drawerOpened" #drawer class="example-sidenav" mode="side">
+      <!-- <p>Auto-resizing sidenav</p>
+      <p *ngIf="showFiller">Lorem, ipsum dolor sit amet consectetur.</p>
+      <button (click)="showFiller = !showFiller" mat-raised-button>
+        Toggle extra text
+      </button> -->
+      <p></p>
+      <button mat-raised-button (click)="addNode()">
+        Create Node
+      </button>
+      <p></p>
+      <button mat-raised-button (click)="addTransition()">
+        User transition
+      </button>
+
+      <p></p>
+      <button mat-raised-button (click)="selfEdge()">
+        Self relationship
+      </button>
+
+      <p></p>
+      <button mat-raised-button (click)="removeSelected()">
+        Remove Selected
+      </button>
+      <p></p>
+      <button mat-raised-button (click)="viewGraphXml()">
+        View Graph XML
+      </button>
+      <p></p>
+      <button mat-raised-button (click)="saveGraphXml()">
+        Save XML
+      </button>
+
+      <!-- <button type="button" mat-button (click)="drawer.toggle()">
+        Toggle sidenav
+      </button> -->
+
+
+    </mat-drawer>
+  
+    <div class="example-sidenav-content">
+      <div class="graph-toolbar-div" #toolbarContainer></div>  
+      <div class="graph-div" #graphContainer></div>
+    </div>
+  
+  </mat-drawer-container>

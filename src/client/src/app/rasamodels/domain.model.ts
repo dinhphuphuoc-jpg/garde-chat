@@ -1,0 +1,56 @@
+import {Response} from "./response.model";
+
+export class Domain {
+    private _version: string = "version: '3.0'";
+    private _intents: string[] | undefined;
+    private _responses: Response[] | undefined;
+
+    constructor() {
+    }
+
+    get version(): string {
+        return this._version;
+    }
+
+    get intents(): string[] {
+        if (!this._intents)
+            this._intents = [];
+        return this._intents;
+    }
+
+    get responses(): Response[]  {
+        if (!this._responses)
+            this._responses = [];
+        return this._responses;
+    }
+    
+    toYaml() : string {
+        let sb: string[] = [];
+        sb.push(this.version);
+        sb.push("\n");
+        sb.push("session_config:");
+        sb.push("\n");
+        sb.push("  session_expiration_time: 60");
+        sb.push("\n");
+        sb.push("  carry_over_slots_to_new_session: true");
+
+        if (this.intents.length > 0) {
+            sb.push("\n");
+            sb.push("intents:");
+            this.intents.forEach( intent => {
+                sb.push("\n");
+                sb.push("- " + intent);
+            });
+        }
+
+        if (this.responses.length > 0) {
+            sb.push("\n");
+            sb.push("responses:");
+            this.responses.forEach(response => {
+                sb.push(response.toYaml());
+            });
+        }
+        return sb.join("");
+
+    }
+}
