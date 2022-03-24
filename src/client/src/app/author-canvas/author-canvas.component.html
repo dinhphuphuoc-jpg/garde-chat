@@ -41,8 +41,11 @@
         View Graph XML
       </button>
       <p></p>
-      <button mat-raised-button (click)="saveGraphXml()">
-        Save XML
+      <div *ngIf="isTraining"><mat-spinner></mat-spinner> training in progress</div>
+
+
+      <button *ngIf="!isTraining" mat-raised-button (click)="saveGraphXml()">
+        Save Train and load
       </button>
 
       <!-- <button type="button" mat-button (click)="drawer.toggle()">

@@ -33,6 +33,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   graph: any;
   tempUUID: string | any;
   selectedNode: any;
+  isTraining: boolean = false
 
   showFiller: boolean = false;
   drawerOpened: boolean = true;
@@ -256,7 +257,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     let encoder = new mxCodec();
     let node = encoder.encode(this.graph.getModel());
     let xmlContent = mxUtils.getPrettyXml(node);
-		mxUtils.popup(xmlContent, true);
+	//mxUtils.popup(xmlContent, true);
 //    this.localStorageService.setItem("graphbot", xmlContent);
 
     let listOfChatNodes: ChatNode[] = [];
@@ -292,11 +293,21 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       nodeTransitions: listOfNodeTransitions
     }
 
-
-    this.rasaModelBuilder.buildRasaModel(chatbot);
+    let rasaModelString: string = this.rasaModelBuilder.buildRasaModel(chatbot);
+    this.isTraining = true;
 
     this.chatbotService.addBot(chatbot).subscribe( data => {
-      alert('Saved');
+      this.chatbotService.trainbot(rasaModelString).subscribe(traindata => {
+        console.log(data);
+        console.log(traindata);
+        let modelFileName: string = traindata.headers.get('filename');
+        this.chatbotService.loadbotmodel(modelFileName).subscribe(loaddata => {
+          this.isTraining = false;
+          alert('Saved & Trained & model loaded.');
+        });
+
+      });
+
     });
 
   }

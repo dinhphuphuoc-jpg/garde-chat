@@ -19,7 +19,7 @@ export class Stories {
 
     toYaml() : string {
         let sb: string[] = [];
-        sb.push(this.version);
+        // sb.push(this.version);
         if (this.stories.length > 0) {
             sb.push("\n");
             sb.push("stories:");

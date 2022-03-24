@@ -20,7 +20,7 @@ export class RasaModelBuilderService {
 
   constructor() { }
 
-  buildRasaModel(chatBot: Chatbot) {
+  buildRasaModel(chatBot: Chatbot): string {
     let chatNodeMap: Map<string, ChatNode> = new Map<string, ChatNode>();
     let nodeTransitionMap: Map<string, NodeTransition> = new Map<string, NodeTransition>();
 
@@ -31,16 +31,12 @@ export class RasaModelBuilderService {
     let nlu: Nlu = this.generateNlu(chatNodeMap);
     let stories: Stories = this.generateStories(chatNodeMap, nodeTransitionMap);
     let rules: Rules = this.generateRules(chatNodeMap, nodeTransitionMap);
+    let config: string = this.generateConfig();
 
-    console.log("domain.toYaml()");
-    console.log(domain.toYaml());
-    console.log("nlu.toYaml()");
-    console.log(nlu.toYaml());
-    console.log("stories.toYaml()");
-    console.log(stories.toYaml());
-    console.log("rules.toYaml()");
-    console.log(rules.toYaml());
+    let consolidatedString: string;
+    consolidatedString = domain.toYaml() + "\n\n" + nlu.toYaml() + "\n\n"+ rules.toYaml() + "\n\n" + stories.toYaml() + "\n\n" + config;
 
+    return consolidatedString;
   }
 
   private generateDomain(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>): Domain {
@@ -162,6 +158,46 @@ export class RasaModelBuilderService {
     rules.rules.push(ruleGoodbye);
 
     return rules;
+  }
+
+  private generateConfig(): string {
+    let config: string = "";
+
+    config = "language: en\n" +
+        "\n" +
+        "polices:\n" +
+        "  - name: MemoizationPolicy\n" +
+        "  - name: RulePolicy\n" +
+        "  - name: UnexpecTEDIntentPolicy\n" +
+        "    max_history: 5\n" +
+        "    epochs: 100\n" +
+        "  - name: TEDPolicy\n" +
+        "    max_history: 5\n" +
+        "    epochs: 100\n" +
+        "    constrain_similarities: true\n" +
+        "\n" +
+        "\n" +
+        "pipeline:\n" +
+        "  - name: WhitespaceTokenizer\n" +
+        "  - name: RegexFeaturizer\n" +
+        "  - name: LexicalSyntacticFeaturizer\n" +
+        "  - name: CountVectorsFeaturizer\n" +
+        "  - name: CountVectorsFeaturizer\n" +
+        "    analyzer: char_wb\n" +
+        "    min_ngram: 1\n" +
+        "    max_ngram: 4\n" +
+        "  - name: DIETClassifier\n" +
+        "    epochs: 100\n" +
+        "    constrain_similarities: true\n" +
+        "  - name: EntitySynonymMapper\n" +
+        "  - name: ResponseSelector\n" +
+        "    epochs: 100\n" +
+        "    constrain_similarities: true\n" +
+        "  - name: FallbackClassifier\n" +
+        "    threshold: 0.3\n" +
+        "    ambiguity_threshold: 0.1\n\n";
+    return config;
+
   }
 
   private getTransitions(sourceNodeId: string, nodeTransitionMap:Map<String, NodeTransition>): NodeTransition[] {

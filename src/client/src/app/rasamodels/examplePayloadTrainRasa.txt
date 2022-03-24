@@ -2,7 +2,6 @@ version: "3.0"
 
 recipe: default.v1
 
-
 responses:
   utter_86821aa7-bf89-f9d1-ca5b-9deaa734a036:
   - text: >
@@ -14,7 +13,7 @@ responses:
       payload: /8bb98223-879d-0dcc-fea6-fd67e04a6f3f
   utter_1f9cbb91-2bec-92de-ac50-e6d1fbb7c400:
   - text: >
-      I will tell you a joke. How robots eat guacamole? With computer chips. Are you happy now?
+      I will tell you a joke. How robots eat guacamole? With computer chips. Are you happy now?
     buttons:
     - title: Yes
       payload: /3a47cd7f-7a2a-a3cd-15c2-9f789bd12dab

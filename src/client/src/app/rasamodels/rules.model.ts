@@ -18,7 +18,7 @@ export class Rules {
 
     toYaml() : string {
         let sb: string[] = [];
-        sb.push(this.version);
+        // sb.push(this.version);
 
         if (this.rules.length > 0) {
             sb.push("\n");

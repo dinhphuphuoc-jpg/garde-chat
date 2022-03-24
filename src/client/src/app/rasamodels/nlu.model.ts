@@ -20,7 +20,7 @@ export class Nlu {
     
     toYaml() : string {
         let sb: string[] = [];
-        sb.push(this.version);
+        // sb.push(this.version);
         sb.push("\nnlu:");
         this.intents.forEach(intent => {
             sb.push(intent.toYaml());

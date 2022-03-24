@@ -28,6 +28,8 @@ export class Domain {
         let sb: string[] = [];
         sb.push(this.version);
         sb.push("\n");
+        sb.push("recipe: default.v1");
+        sb.push("\n");
         sb.push("session_config:");
         sb.push("\n");
         sb.push("  session_expiration_time: 60");
