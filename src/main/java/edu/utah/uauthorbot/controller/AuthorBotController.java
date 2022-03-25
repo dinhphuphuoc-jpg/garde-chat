@@ -5,7 +5,9 @@ import edu.utah.uauthorbot.model.Chatbot;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.services.RasaBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -21,7 +23,7 @@ public class AuthorBotController {
 
 
     @GetMapping("/bots/")
-    public Iterable<Chatbot> getBooks() {
+    public Iterable<Chatbot> getBots() {
         return chatbotRepository.findAll();
     }
 
@@ -37,7 +39,7 @@ public class AuthorBotController {
 //    }
 
     @PostMapping("/bots/")
-    public HttpStatus addBot(@RequestBody Chatbot bot) {
+    public ResponseEntity<Long> addBot(@RequestBody Chatbot bot) {
 
         if (bot.getId() != null) {
             Optional<Chatbot> optionalChatbot = chatbotRepository.findById(bot.getId());
@@ -46,13 +48,12 @@ public class AuthorBotController {
                 existingBot.setTitle(bot.getTitle());
                 existingBot.setContent(bot.getContent());
                 chatbotRepository.save(bot);
-                rasaBuilder.buildRasaFiles(bot.getChatNodes(), bot.getNodeTransitions());
-                return HttpStatus.CREATED;
+//                rasaBuilder.buildRasaFiles(bot.getChatNodes(), bot.getNodeTransitions());
+                return new ResponseEntity<>(bot.getId(), HttpStatus.CREATED);
             }
         }
         chatbotRepository.save(bot);
-
-        return HttpStatus.CREATED;
+        return new ResponseEntity<>(bot.getId(), HttpStatus.CREATED);
     }
 
 }

@@ -9,19 +9,25 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AngularMaterialModule } from './angular-material/angular-material.module';
 import {ChatbotService} from "./service/chatbot.service";
 import {HttpClientModule} from "@angular/common/http";
+import { DialogChatbotNameComponent } from './dialog-chatbot-name/dialog-chatbot-name.component';
+import {FormsModule} from "@angular/forms";
+import {MatDialogModule} from "@angular/material/dialog";
 
 @NgModule({
   declarations: [
     AppComponent,
     DemoComponent,
-    AuthorCanvasComponent
+    AuthorCanvasComponent,
+    DialogChatbotNameComponent
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     AngularMaterialModule,
     BrowserAnimationsModule,
-    HttpClientModule
+    FormsModule,
+    HttpClientModule,
+    MatDialogModule
   ],
   providers: [
       // ChatbotService

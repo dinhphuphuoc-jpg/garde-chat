@@ -7,6 +7,8 @@ import {Chatbot} from "../models/chatbot.model";
 import {ChatNode} from "../models/chat-node.model";
 import {NodeTransition} from "../models/node-transition.model";
 import {RasaModelBuilderService} from "../service/rasa-model-builder.service";
+import {DialogChatbotNameComponent} from "../dialog-chatbot-name/dialog-chatbot-name.component";
+import {MatDialog} from "@angular/material/dialog";
 
 declare var mxEvent: any;
 declare var mxGraph: any;
@@ -34,14 +36,17 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   tempUUID: string | any;
   selectedNode: any;
   isTraining: boolean = false
-
+  chatbot: Chatbot | any;
   showFiller: boolean = false;
   drawerOpened: boolean = true;
   graphContent: string | undefined;
-  chatbotId: number|undefined;
 
 
-  constructor(private localStorageService: LocalStorageService, private chatbotService: ChatbotService, private rasaModelBuilder: RasaModelBuilderService) { }
+
+  constructor(private localStorageService: LocalStorageService,
+              private chatbotService: ChatbotService,
+              private rasaModelBuilder: RasaModelBuilderService,
+              private dialog: MatDialog) { }
 
   ngOnInit(): void {
   }
@@ -59,26 +64,49 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       let botarray: Chatbot[] = (data as Chatbot[]);
       let highestId = this.getHighestId(botarray);
 
-      let chatbot: Chatbot|undefined = botarray.find( cb => cb.id == highestId )
-      this.chatbotId = chatbot?.id;
+      this.chatbot = botarray.find( cb => cb.id == highestId )
 
-      let chatbotContent: string|undefined = chatbot?.content;
+      let chatbotContent: string|undefined = this.chatbot?.content;
       this.loadGraphEditor();
       if (chatbotContent) {
         this.loadGraphXml(chatbotContent);
       }
     });
+  }
 
+  openDialog(): void {
+    const dialogRef = this.dialog.open(DialogChatbotNameComponent, {
+      width: '250px',
+      data: this.chatbot,
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      console.log('The dialog was closed');
+      this.chatbot.title = result;
+      alert(result);
+    });
+  }
+
+  newBot() {
+    this.clearGraph();
+    this.chatbot = {
+      chatNodes: [],
+      content: '',
+      nodeTransitions: [],
+      title: 'New Bot'
+    }
   }
 
   getHighestId(bots: Chatbot[]): number {
-    let highNumber: number = 0;
-    for (let i = 0; i < bots.length; i++) {
-      if (bots[i].id > highNumber) {
-        highNumber = bots[i].id;
-      }
-    }
-    return highNumber;
+    // let highNumber: number = 0;
+    // for (let i = 0; i < bots.length; i++) {
+    //
+    //   if (bots[i].id  > highNumber) {
+    //     highNumber = bots[i].id;
+    //   }
+    // }
+    // return highNumber;
+    return 16;
   }
 
   loadGraphEditor() {
@@ -235,7 +263,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
     if (!this.selectedNode)
       return;
-    const parent = this.graph.getDefaultParent();
 
     this.graph.getModel().beginUpdate();
     try {
@@ -243,14 +270,25 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       cellsToRemove.push(this.selectedNode);
       this.graph.removeCells(cellsToRemove, true);
       this.selectedNode = null;
-
-
     } finally {
       // Updates the display
       this.graph.getModel().endUpdate();
     }
+  }
 
-
+  clearGraph() {
+    if (!this.graph)
+      return;
+    this.graph.getModel().beginUpdate();
+    try {
+      let cellsToRemove:any[] = this.graph.getChildCells();
+      cellsToRemove.push(this.selectedNode);
+      this.graph.removeCells(cellsToRemove, true);
+      this.selectedNode = null;
+    } finally {
+      // Updates the display
+      this.graph.getModel().endUpdate();
+    }
   }
 
   saveGraphXml() {
@@ -284,29 +322,32 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       listOfNodeTransitions.push(this.buildNodeTransitionFromEdge(e));
     });
 
-
-    let chatbot: Chatbot =  {
-      id: this.chatbotId ? this.chatbotId : 0,
-      title: 'Test',
-      content: btoa(xmlContent),
-      chatNodes: listOfChatNodes,
-      nodeTransitions: listOfNodeTransitions
+    if (!this.chatbot.id) {
+      this.openDialog();
     }
 
-    let rasaModelString: string = this.rasaModelBuilder.buildRasaModel(chatbot);
+
+    this.chatbot.content = btoa(xmlContent);
+    this.chatbot.chatNodes = listOfChatNodes;
+    this.chatbot.nodeTransitions = listOfNodeTransitions;
+
+    let rasaModelString: string = this.rasaModelBuilder.buildRasaModel(this.chatbot);
     this.isTraining = true;
 
-    this.chatbotService.addBot(chatbot).subscribe( data => {
-      this.chatbotService.trainbot(rasaModelString).subscribe(traindata => {
-        console.log(data);
-        console.log(traindata);
-        let modelFileName: string = traindata.headers.get('filename');
-        this.chatbotService.loadbotmodel(modelFileName).subscribe(loaddata => {
+    this.chatbotService.addBot(this.chatbot).subscribe( data => {
+      if (this.chatbot) {
+        this.chatbot.id = data;
+      }
+      // this.chatbotService.trainbot(rasaModelString).subscribe(traindata => {
+      //   console.log(data);
+      //   console.log(traindata);
+      //   let modelFileName: string = traindata.headers.get('filename');
+      //   this.chatbotService.loadbotmodel(modelFileName).subscribe(loaddata => {
           this.isTraining = false;
-          alert('Saved & Trained & model loaded.');
-        });
-
-      });
+      //     alert('Saved & Trained & model loaded.');
+      //   });
+      //
+      // });
 
     });
 

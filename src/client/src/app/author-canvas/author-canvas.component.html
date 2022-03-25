@@ -1,15 +1,20 @@
 <button mat-button [matMenuTriggerFor]="aboveMenu">File</button>
 <mat-menu #aboveMenu="matMenu" yPosition="below">
-  <button mat-menu-item (click)="drawer.toggle()">Toggle toolbar</button>
+  <button mat-menu-item (click)="newBot()">New</button>
   <button mat-menu-item>Save</button>
-  <button mat-menu-item>Item 2</button>
+  <button mat-menu-item>Rename</button>
+  <button mat-menu-item>Delete</button>
+  <button mat-menu-item (click)="drawer.toggle()">Show/hide toolbar</button>
+
 </mat-menu>
 
 <button mat-button [matMenuTriggerFor]="belowMenu">Rasa</button>
 <mat-menu #belowMenu="matMenu" yPosition="below">
   <button mat-menu-item>Generate Rasa files and Train bot</button>
+  <button mat-menu-item>Config</button>
 </mat-menu>
 
+<mat-label style="display: flex; justify-content: center">{{chatbot?.title}}</mat-label>
 
 <mat-drawer-container class="example-container" autosize>
     <mat-drawer [opened]="drawerOpened" #drawer class="example-sidenav" mode="side">
