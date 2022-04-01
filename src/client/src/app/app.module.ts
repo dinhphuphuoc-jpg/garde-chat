@@ -12,13 +12,15 @@ import {HttpClientModule} from "@angular/common/http";
 import { DialogChatbotNameComponent } from './dialog-chatbot-name/dialog-chatbot-name.component';
 import {FormsModule} from "@angular/forms";
 import {MatDialogModule} from "@angular/material/dialog";
+import { DialogEditChatnodeComponent } from './dialog-edit-chatnode/dialog-edit-chatnode.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     DemoComponent,
     AuthorCanvasComponent,
-    DialogChatbotNameComponent
+    DialogChatbotNameComponent,
+    DialogEditChatnodeComponent
   ],
   imports: [
     BrowserModule,

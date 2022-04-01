@@ -9,6 +9,7 @@ import {NodeTransition} from "../models/node-transition.model";
 import {RasaModelBuilderService} from "../service/rasa-model-builder.service";
 import {DialogChatbotNameComponent} from "../dialog-chatbot-name/dialog-chatbot-name.component";
 import {MatDialog} from "@angular/material/dialog";
+import {DialogEditChatnodeComponent} from "../dialog-edit-chatnode/dialog-edit-chatnode.component";
 
 declare var mxEvent: any;
 declare var mxGraph: any;
@@ -20,6 +21,8 @@ declare var mxGeometry: any;
 declare var mxCell: any;
 declare var mxToolbar: any;
 declare var mxConnectionHandler: any;
+declare var mxObjectCodec: any
+declare var mxCodecRegistry: any
 declare var mxImage: any;
 
 
@@ -37,10 +40,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   selectedNode: any;
   isTraining: boolean = false
   chatbot: Chatbot | any;
+  chatbotModified: boolean = false;
   showFiller: boolean = false;
   drawerOpened: boolean = true;
   graphContent: string | undefined;
-
+  chatbotList: Chatbot[] | undefined;
 
 
   constructor(private localStorageService: LocalStorageService,
@@ -49,8 +53,14 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
               private dialog: MatDialog) { }
 
   ngOnInit(): void {
+    this.updateListAvailableBots();
   }
 
+  updateListAvailableBots() {
+    this.chatbotService.getBots().subscribe(chatbots => {
+      this.chatbotList = chatbots;
+    });
+  }
 
   get container() {
     return this.containerElementRef.nativeElement;
@@ -59,33 +69,128 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     return this.toolbarElementRef.nativeElement;
   }
 
-  ngAfterViewInit(): void {
-    this.chatbotService.getBots().subscribe( data => {
-      let botarray: Chatbot[] = (data as Chatbot[]);
-      let highestId = this.getHighestId(botarray);
+  /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
+  saveBot(bShouldTrainBot: boolean) {
+    if (!this.chatbot.id) { //no id yet, we ask for a title.
+      this.openRenameChatbotDialog();
+      //todo: address when users hit cancel
+    }
 
-      this.chatbot = botarray.find( cb => cb.id == highestId )
+    let encoder = new mxCodec();
+    let node = encoder.encode(this.graph.getModel());
+    let xmlContent = mxUtils.getPrettyXml(node);
+    mxUtils.popup(xmlContent, true);
+    //this.localStorageService.setItem("graphbot", xmlContent);
 
-      let chatbotContent: string|undefined = this.chatbot?.content;
-      this.loadGraphEditor();
-      if (chatbotContent) {
-        this.loadGraphXml(chatbotContent);
+    let listOfChatNodes: ChatNode[] = [];
+    let listOfNodeTransitions: NodeTransition[] = [];
+
+    console.log("Vertices");
+    let vertices: any[] = this.graph.getChildVertices()
+    console.log(vertices);
+    // console.log( "Nodes");
+    // console.log( this.graph.getChildNodes());
+    console.log("Edges");
+    let edges: [] = this.graph.getChildEdges();
+    console.log(edges);
+
+    vertices.forEach(v => {
+      if (v.chatnode) {
+        listOfChatNodes.push(this.getChatNodeFromJson(v.chatnode));
+      } else {
+        listOfChatNodes.push(this.buildChatNodeFromVertice(v));
+      }
+    });
+
+    edges.forEach(e => {
+      listOfNodeTransitions.push(this.buildNodeTransitionFromEdge(e));
+    });
+
+    this.chatbot.content = btoa(xmlContent);
+    this.chatbot.chatNodes = listOfChatNodes;
+    this.chatbot.nodeTransitions = listOfNodeTransitions;
+
+    let rasaModelString: string = this.rasaModelBuilder.buildRasaModel(this.chatbot);
+
+    console.log(rasaModelString);
+    if (bShouldTrainBot)
+      this.isTraining = true;
+
+
+
+    this.chatbotService.addBot(this.chatbot).subscribe(data => {
+      if (this.chatbot) {
+        this.chatbot.id = data;
+      }
+
+      if (bShouldTrainBot) {
+        this.chatbotService.trainbot(rasaModelString).subscribe(
+          traindata => {
+            let modelFileName: string = traindata.headers.get('filename');
+            this.chatbotService.loadbotmodel(modelFileName).subscribe(loaddata => {
+              this.isTraining = false;
+              alert('Saved & Trained & model loaded.');
+          });
+
+        },
+        error => {
+          this.isTraining = false;
+          alert('An error occurred when training the bot.');
+        }
+        );
       }
     });
   }
 
-  openDialog(): void {
+  renameBot() {
+    this.openRenameChatbotDialog();
+  }
+
+  openChatbot(cb: Chatbot) {
+    this.chatbot = cb;
+    let chatbotContent: string|undefined = this.chatbot?.content;
+    if (chatbotContent) {
+      this.loadGraphXml(chatbotContent);
+    }
+  }
+
+
+
+  ngAfterViewInit(): void {
+    this.loadGraphEditor();
+    this.clearGraph();
+  }
+
+  openRenameChatbotDialog(): void {
+    let chatbotTitle: string = this.chatbot.title;
     const dialogRef = this.dialog.open(DialogChatbotNameComponent, {
-      width: '250px',
-      data: this.chatbot,
+      data: chatbotTitle,
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      console.log('The dialog was closed');
-      this.chatbot.title = result;
-      alert(result);
+      if (result) {
+        this.chatbot.title = result;
+      }
+
     });
   }
+
+  openEditChatnodeDialog(chatnode: ChatNode): void {
+    const dialogRef = this.dialog.open(DialogEditChatnodeComponent, {
+      width: '80%',
+      data: chatnode,
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        if (this.selectedNode) {
+          this.selectedNode.chatnode = this.getJsonStringFromChatnode(result);
+          this.selectedNode.value = result.label;
+        }
+      }
+    });
+  }
+
 
   newBot() {
     this.clearGraph();
@@ -95,18 +200,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       nodeTransitions: [],
       title: 'New Bot'
     }
-  }
-
-  getHighestId(bots: Chatbot[]): number {
-    // let highNumber: number = 0;
-    // for (let i = 0; i < bots.length; i++) {
-    //
-    //   if (bots[i].id  > highNumber) {
-    //     highNumber = bots[i].id;
-    //   }
-    // }
-    // return highNumber;
-    return 16;
   }
 
   loadGraphEditor() {
@@ -127,12 +220,45 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       const vertexID = evt.getProperty('cell');
       if (vertexID) {
         this.selectedNode = vertexID;
-        console.log('Vertex was clicked');
+        if (this.selectedNode.edge) {
+          console.log('Edge was clicked');
+        }
+        if (this.selectedNode.vertex) {
+          console.log('VERTEX was clicked');
+        }
+
+        console.log(this.selectedNode);
       } else {
         this.selectedNode = null;
         console.log('Graph was clicked.');
       }
     });
+
+    this.graph.addListener(mxEvent.DOUBLE_CLICK, (sender: any, evt: any) => {
+      const vertexID = evt.getProperty('cell');
+      if (vertexID) {
+        this.selectedNode = vertexID;
+        if (this.selectedNode.edge) {
+
+        }
+        if (this.selectedNode.vertex) {
+
+          //open dialog to edit the chatnode
+          if (!(this.selectedNode.chatnode))
+            return;
+          let jsonChatNode: string = this.selectedNode.chatnode;
+          let obj = this.getChatNodeFromJson(jsonChatNode);
+          this.openEditChatnodeDialog(obj);
+        }
+      } else {
+        this.selectedNode = null;
+        console.log('Graph was DBLclicked.');
+      }
+      // this.selectedNode = null;
+    });
+
+
+
 
 
     new mxKeyHandler(graph);
@@ -160,13 +286,28 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     }
   }
 
+  getChatNodeFromJson(jsonString: string): ChatNode {
+    // let decodedString: string = atob(jsonString)
+    // let obj = JSON.parse(decodedString);
+
+    let obj = JSON.parse(jsonString);
+    obj.constructor = ChatNode;
+    obj.addMatchingExample = ChatNode.prototype.addMatchingExample;
+    obj.addText = ChatNode.prototype.addText;
+    return obj;
+  }
+
+  getJsonStringFromChatnode(chatnode: ChatNode) : string {
+    // let encodedString: string = btoa(JSON.stringify(chatnode));
+    // return encodedString;
+    return JSON.stringify(chatnode);
+  }
+
   addVertex(graph: any, toolbar: any, icon: any, w: any, h: any, style: any) {
     const vertex = new mxCell(null, new mxGeometry(0, 0, w, h), style);
     vertex.setVertex(true);
-
     const img = this.addToolbarItem(graph, toolbar, vertex, icon);
     img.enabled = true;
-
     graph.getSelectionModel().addListener(mxEvent.CHANGE, function () {
       const tmp = graph.isSelectionEmpty();
       mxUtils.setOpacity(img, (tmp) ? 100 : 20);
@@ -180,11 +321,9 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     // the mousepointer if there is one.
     const funct = function (graph: any, evt: any, cell: any, x: any, y: any) {
       graph.stopEditing(false);
-
       const vertex = graph.getModel().cloneCell(prototype);
       vertex.geometry.x = x;
       vertex.geometry.y = y;
-
       graph.addCell(vertex);
       graph.setSelectionCell(vertex);
     }
@@ -209,9 +348,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         mxEvent.consume(evt);
       }
     });
-
     mxUtils.makeDraggable(img, graph, funct);
-
     return img;
   }
 
@@ -223,12 +360,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
     this.graph.getModel().beginUpdate();
     try {
-      const nodeId = UUID.UUID();
-      this.tempUUID = nodeId;
-      const helloBlock = this.graph.insertVertex(parent, nodeId, "LOKO,", 20, 10, 80, 30);
-      // const worldBlock = this.graph.insertVertex(parent, '', "PLANETA!", 200, 150, 80, 30);
-      // this.graph.insertEdge(parent, '', "FROIDS", helloBlock, worldBlock);
+      let cn: ChatNode = new ChatNode();
+      cn.label = "New chatnode"
 
+      const newNode = this.graph.insertVertex(parent, cn.id, cn.label, 20, 10, 80, 30);
+      newNode.chatnode = this.getJsonStringFromChatnode(cn);
 
     } finally {
       // Updates the display
@@ -291,69 +427,12 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     }
   }
 
-  saveGraphXml() {
-    let encoder = new mxCodec();
-    let node = encoder.encode(this.graph.getModel());
-    let xmlContent = mxUtils.getPrettyXml(node);
-	//mxUtils.popup(xmlContent, true);
-//    this.localStorageService.setItem("graphbot", xmlContent);
+  buildChatNodeFromVertice(vertice: any) : ChatNode {
+    if (vertice.chatnode) {
 
-    let listOfChatNodes: ChatNode[] = [];
-    let listOfNodeTransitions: NodeTransition[] = [];
-
-
-
-
-    console.log( "Vertices");
-    let vertices: [] = this.graph.getChildVertices()
-    console.log( vertices);
-    // console.log( "Nodes");
-    // console.log( this.graph.getChildNodes());
-    console.log( "Edges");
-    let edges: [] = this.graph.getChildEdges();
-    console.log( edges );
-
-
-    vertices.forEach( v => {
-      listOfChatNodes.push(this.buildChatNodeFromVertice(v));
-    });
-
-    edges.forEach( e => {
-      listOfNodeTransitions.push(this.buildNodeTransitionFromEdge(e));
-    });
-
-    if (!this.chatbot.id) {
-      this.openDialog();
+      return vertice.value;
     }
 
-
-    this.chatbot.content = btoa(xmlContent);
-    this.chatbot.chatNodes = listOfChatNodes;
-    this.chatbot.nodeTransitions = listOfNodeTransitions;
-
-    let rasaModelString: string = this.rasaModelBuilder.buildRasaModel(this.chatbot);
-    this.isTraining = true;
-
-    this.chatbotService.addBot(this.chatbot).subscribe( data => {
-      if (this.chatbot) {
-        this.chatbot.id = data;
-      }
-      // this.chatbotService.trainbot(rasaModelString).subscribe(traindata => {
-      //   console.log(data);
-      //   console.log(traindata);
-      //   let modelFileName: string = traindata.headers.get('filename');
-      //   this.chatbotService.loadbotmodel(modelFileName).subscribe(loaddata => {
-          this.isTraining = false;
-      //     alert('Saved & Trained & model loaded.');
-      //   });
-      //
-      // });
-
-    });
-
-  }
-
-  buildChatNodeFromVertice(vertice: any) : ChatNode {
     let chatNode: ChatNode = new ChatNode();
     chatNode.id = vertice.id;
     chatNode.addMatchingExample(vertice.value);
@@ -373,6 +452,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
     let decoder = new mxCodec(xmlDocument);
     let node = xmlDocument.documentElement;
+    console.log(node);
+
 
     decoder.decode(node, this.graph.getModel());
     // graph.resizeContainer = false;

@@ -1,11 +1,16 @@
 <button mat-button [matMenuTriggerFor]="aboveMenu">File</button>
 <mat-menu #aboveMenu="matMenu" yPosition="below">
   <button mat-menu-item (click)="newBot()">New</button>
-  <button mat-menu-item>Save</button>
-  <button mat-menu-item>Rename</button>
+  <button mat-menu-item (click)="saveBot(false)">Save</button>
+  <button mat-menu-item (click)="saveBot(true)">Save & Train</button>
+  <button mat-menu-item [matMenuTriggerFor]="botList">Open</button>
+  <button *ngIf="chatbot?.id" mat-menu-item (click)="renameBot()">Rename</button>
   <button mat-menu-item>Delete</button>
   <button mat-menu-item (click)="drawer.toggle()">Show/hide toolbar</button>
+</mat-menu>
 
+<mat-menu #botList="matMenu">
+  <button *ngFor="let cb of chatbotList" mat-menu-item (click)="openChatbot(cb)">{{cb.title}}</button>
 </mat-menu>
 
 <button mat-button [matMenuTriggerFor]="belowMenu">Rasa</button>
@@ -29,7 +34,7 @@
       </button>
       <p></p>
       <button mat-raised-button (click)="addTransition()">
-        User transition
+        Create transition
       </button>
 
       <p></p>
@@ -49,9 +54,10 @@
       <div *ngIf="isTraining"><mat-spinner></mat-spinner> training in progress</div>
 
 
-      <button *ngIf="!isTraining" mat-raised-button (click)="saveGraphXml()">
+      <button *ngIf="!isTraining" mat-raised-button (click)="saveBot(true)">
         Save Train and load
       </button>
+
 
       <!-- <button type="button" mat-button (click)="drawer.toggle()">
         Toggle sidenav
@@ -62,7 +68,6 @@
   
     <div class="example-sidenav-content">
       <div class="graph-toolbar-div" #toolbarContainer></div>  
-      <div class="graph-div" #graphContainer></div>
+      <div class="graph-div" style="overflow: auto" #graphContainer></div>
     </div>
-  
-  </mat-drawer-container>
+</mat-drawer-container>

@@ -3,11 +3,13 @@ import {Utterance} from "./utterance.model";
 
 export class ChatNode {
     id: string;
+    label: string;
     utterances: Utterance[] = [];
     matchingExamples: string[] = [];
 
     constructor() {
         this.id = UUID.UUID();
+        this.label = 'New chatnode';
     }
 
     addText(text: string) {
@@ -19,6 +21,10 @@ export class ChatNode {
 
     addMatchingExample(text: string){
         this.matchingExamples.push(text);
+    }
+
+    toString(): string{
+        return this.label;
     }
 
 }

@@ -11,7 +11,7 @@ export class DialogChatbotNameComponent {
 
   constructor(
       public dialogRef: MatDialogRef<DialogChatbotNameComponent>,
-      @Inject(MAT_DIALOG_DATA) public data: Chatbot,
+      @Inject(MAT_DIALOG_DATA) public data: string,
   ) {}
 
   onNoClick(): void {

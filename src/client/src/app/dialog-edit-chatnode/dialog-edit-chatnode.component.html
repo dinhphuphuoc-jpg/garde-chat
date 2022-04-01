@@ -1,0 +1,69 @@
+<h1 mat-dialog-title>Edit chatnode</h1>
+<div mat-dialog-content>
+
+<!--    <mat-form-field class="example-full-width" appearance="fill">-->
+<!--        <mat-label>Id</mat-label>-->
+<!--        <input matInput disabled [(ngModel)]="data.id"]>-->
+<!--    </mat-form-field>-->
+
+
+<!--    <div>{{data.label}}</div>-->
+<!--    <mat-form-field class="example-full-width" appearance="fill">-->
+<!--        <mat-label>Label</mat-label>-->
+<!--        <input matInput [(ngModel)]="data.label"]>-->
+<!--    </mat-form-field>-->
+
+
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Id (auto generated)</mat-label>
+        <input matInput disabled type="text" [(ngModel)]="data.id">
+    </mat-form-field>
+    <p></p>
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Label (for authoring reference)</mat-label>
+        <input matInput type="text" [(ngModel)]="data.label">
+    </mat-form-field>
+
+    <p></p>
+    <mat-form-field class="example-chip-list" appearance="fill">
+        <mat-label>Matching examples</mat-label>
+        <mat-chip-list #chipListMatchingExamples aria-label="Examples selection">
+            <mat-chip *ngFor="let example of data.matchingExamples" (removed)="removeExample(example)">
+                {{example}}
+                <button matChipRemove>
+                    <mat-icon>cancel</mat-icon>
+                </button>
+            </mat-chip>
+            <input placeholder="New example..."
+                   [matChipInputFor]="chipListMatchingExamples"
+                   [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                   [matChipInputAddOnBlur]="addOnBlur"
+                   (matChipInputTokenEnd)="addExample($event)">
+        </mat-chip-list>
+    </mat-form-field>
+
+
+    <p></p>
+    <mat-form-field class="example-chip-list" appearance="fill">
+        <mat-label>Bot responses (Utterances)</mat-label>
+        <mat-chip-list #chipListUtterances aria-label="Bot responses selection">
+            <mat-chip *ngFor="let utterance of data.utterances" (removed)="removeUtterance(utterance)">
+                {{utterance.utteranceText}}
+                <button matChipRemove>
+                    <mat-icon>cancel</mat-icon>
+                </button>
+            </mat-chip>
+            <input placeholder="New response (utterance)..."
+                   [matChipInputFor]="chipListUtterances"
+                   [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                   [matChipInputAddOnBlur]="addOnBlur"
+                   (matChipInputTokenEnd)="addUtterance($event)">
+        </mat-chip-list>
+    </mat-form-field>
+
+</div>
+<div mat-dialog-actions>
+    <button mat-button (click)="onNoClick()">Cancel</button>
+    <button mat-button [mat-dialog-close]="data" cdkFocusInitial>Ok</button>
+</div>
