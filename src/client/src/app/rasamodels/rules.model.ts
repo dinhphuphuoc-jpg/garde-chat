@@ -1,16 +1,11 @@
 import {Rule} from "./rule.model";
 
 export class Rules {
-    private _version: string = 'version: "3.0"';
     private _rules: Rule[] = [];
     
     constructor() {
     }
 
-
-    get version(): string {
-        return this._version;
-    }
 
     get rules(): Rule[] {
         return this._rules;

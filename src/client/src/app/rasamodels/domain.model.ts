@@ -1,7 +1,7 @@
 import {Response} from "./response.model";
 
 export class Domain {
-    private _version: string = "version: '3.0'";
+    private _version: string = "version: '3.1'";
     private _intents: string[] | undefined;
     private _responses: Response[] | undefined;
 
@@ -52,6 +52,14 @@ export class Domain {
                 sb.push(response.toYaml());
             });
         }
+
+        //adding a actions section:
+        sb.push("\n");
+        sb.push("actions:");
+        sb.push("\n");
+        sb.push("- action_custom_fallback");
+
+
         return sb.join("");
 
     }

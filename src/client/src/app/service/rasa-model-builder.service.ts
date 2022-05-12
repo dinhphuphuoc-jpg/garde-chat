@@ -154,8 +154,15 @@ export class RasaModelBuilderService {
     ruleGoodbye.steps.push(Step.buildIntent("goodbye"));
     ruleGoodbye.steps.push(Step.buildAction("utter_goodbye"));
 
+    let ruleDefaultFallback: Rule = new Rule();
+    ruleDefaultFallback.rule = "Ask the user to rephrase whenever they send a message with low NLU confidence";
+    ruleDefaultFallback.steps.push(Step.buildIntent("nlu_fallback"));
+    ruleDefaultFallback.steps.push(Step.buildAction("action_custom_fallback"));
+
+
     rules.rules.push(ruleChallenge);
     rules.rules.push(ruleGoodbye);
+    rules.rules.push(ruleDefaultFallback);
 
     return rules;
   }
@@ -194,7 +201,7 @@ export class RasaModelBuilderService {
         "    epochs: 100\n" +
         "    constrain_similarities: true\n" +
         "  - name: FallbackClassifier\n" +
-        "    threshold: 0.3\n" +
+        "    threshold: 0.7\n" +
         "    ambiguity_threshold: 0.1\n\n";
     return config;
 
