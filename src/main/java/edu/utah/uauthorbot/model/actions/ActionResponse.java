@@ -1,5 +1,9 @@
 package edu.utah.uauthorbot.model.actions;
 
+import edu.utah.uauthorbot.model.events.Event;
+
+import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -11,10 +15,14 @@ public class ActionResponse {
     }
 
     public List<Event> getEvents() {
+        if (this.events == null)
+            this.events = new LinkedList<>();
         return this.events;
     }
 
     public List<Map<String, Object>> getResponses() {
+        if (this.responses == null)
+            this.responses = new ArrayList<>();
         return this.responses;
     }
 

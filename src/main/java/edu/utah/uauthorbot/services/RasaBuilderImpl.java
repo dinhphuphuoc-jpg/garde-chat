@@ -180,15 +180,6 @@ public class RasaBuilderImpl implements RasaBuilder{
         for (ChatNode chatNode : chatNodeMap.values()) {
             Story story = new Story();
             story.setStory(chatNode.getId());
-//			Optional<NodeTransition> transitionToChatNodeOptional = nodeTransitionMap.values().stream().filter(
-//							nodeTransition -> nodeTransition.getTargetId().equals(chatNode.getId()) )
-//					.findAny();
-//
-//			if (transitionToChatNodeOptional.isPresent()) {
-//				//we handle checkpoints here
-//				NodeTransition transitionToChatNode = transitionToChatNodeOptional.get();
-//				story.getSteps().add(Step.buildCheckpoint(transitionToChatNode.getTargetId()));
-//			};
 
             story.getSteps().add(Step.buildIntent(chatNode.getId()));
 
@@ -196,26 +187,8 @@ public class RasaBuilderImpl implements RasaBuilder{
                 story.getSteps().add(Step.buildAction(utterance.getId()));
             }
 
-//			//check if the story goes to another node, if so, we add the checkpoint
-//			Optional<NodeTransition> outboundTransitionOptional = nodeTransitionMap.values().stream().filter(
-//							nodeTransition -> nodeTransition.getSourceId().equals(chatNode.getId()) )
-//					.findAny();
-//			if (outboundTransitionOptional.isPresent()) {
-//				NodeTransition outboundTransition = outboundTransitionOptional.get();
-//				story.getSteps().add(Step.buildCheckpoint(outboundTransition.getTargetId()));
-//			}
             stories.getStories().add(story);
         }
-
-//		//apply node transitions
-//		for (NodeTransition nodeTransition : nodeTransitionMap.values()) {
-//			Story target, source;
-//			target = findStory(stories, nodeTransition.getTargetId());
-//			String checkpoint = target.generateIfNeededAndGetInboundCheckpoint();
-//
-//			source = findStory(stories, nodeTransition.getSourceId());
-//			source.setOutboundCheckpoint(checkpoint);
-//		}
 
         return stories;
     }

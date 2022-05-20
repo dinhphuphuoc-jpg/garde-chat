@@ -1,0 +1,228 @@
+package edu.utah.uauthorbot.services;
+
+import edu.utah.uauthorbot.model.StorySummary;
+import edu.utah.uauthorbot.model.StorySummaryMap;
+import edu.utah.uauthorbot.model.actions.ActionRequest;
+import edu.utah.uauthorbot.model.actions.ActionResponse;
+import edu.utah.uauthorbot.model.events.Event;
+import edu.utah.uauthorbot.model.events.FollowUpEvent;
+import org.apache.commons.beanutils.BeanUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+@Service
+public class ActionServiceImpl implements ActionService {
+    private Logger logger = LoggerFactory.getLogger(ActionServiceImpl.class);
+
+    @Override
+    public ActionResponse runAction(ActionRequest actionRequest) {
+        final StorySummaryMap storySummaryMap = buildStorySummaryMap(actionRequest);
+
+        if (actionRequest.getNextAction().equals("action_custom_flowcheck"))
+            return runActionCustomFlowcheck(actionRequest, storySummaryMap);
+        else if (actionRequest.getNextAction().equals("action_custom_fallback"))
+            return runActionCustomFallback(actionRequest, storySummaryMap);
+        else
+            return buildActionResponse();
+
+    }
+
+    private ActionResponse runActionCustomFlowcheck(ActionRequest actionRequest, final StorySummaryMap storySummaryMap) {
+        ActionResponse actionResponse = buildActionResponse();
+        StorySummary originStory = findOriginStory(actionRequest, storySummaryMap);
+        StorySummary targetStory = findTargetedStory(actionRequest, storySummaryMap);
+
+        boolean isValidTarget = isValidTarget(originStory, targetStory);
+
+        if (!isValidTarget) {
+            Map<String, Object> responseMap = new HashMap<>();
+            Event event = new FollowUpEvent(originStory.getLastAction());
+            actionResponse.getResponses().get(0).put("text", "I'm sorry. That is not what I would expect at this point! I will send you the last message again");
+
+            actionResponse.getEvents().add(event);
+            actionResponse.getResponses().add(responseMap);
+        }
+
+        //now we check if the target is on the list of the previous, if not, we tell the user no-fun
+
+
+////        System.out.println(actionRequest);
+        return actionResponse;
+
+    }
+
+    private boolean isValidTarget (StorySummary originStory, StorySummary targetStory) {
+        return originStory.getStoryTargets().stream().filter( target -> target.equals(targetStory.getIntent()) ).findAny().isPresent();
+    }
+
+
+    /***
+     * This method searches the the previous story on the tracker, the previous story can be found by:
+     * 1. Looking at the last bot event on the tracker, then looking at the metadata of the message where we can find a utter
+     * 2. with the utter, we look at the storySummaryMap and see what Story has that utter
+     * 3. return the story
+     * @param actionRequest
+     * @param storySummaryMap
+     * @return
+     */
+    private StorySummary findOriginStory(ActionRequest actionRequest, StorySummaryMap storySummaryMap) {
+        try {
+            int numberOfEvents = BeanUtils.getArrayProperty(actionRequest, "tracker.events").length;
+            String lastUserAction = null;
+            for (int i=numberOfEvents; i>=0; i--) {
+                int eventIndex = i -1;
+                if (BeanUtils.getNestedProperty(actionRequest, "tracker.events["+eventIndex+"].event").equals("bot") ) {
+                    lastUserAction = BeanUtils.getNestedProperty(actionRequest, "tracker.events["+eventIndex+"].metadata.utter_action");
+                    if (lastUserAction.startsWith("/"))
+                        lastUserAction = lastUserAction.substring(1);
+                    break;
+                }
+            }
+
+            if (lastUserAction == null)
+                return null;
+
+            final String finalLastUserAction = lastUserAction;
+            //now with the last user action, go through the storySummayMap and find what story it belongs
+            StorySummary storySummary = storySummaryMap.entrySet()
+                    .stream()
+                    .filter( storySummaryEntry -> finalLastUserAction.equals( storySummaryEntry.getValue().getLastAction() ))
+                    .findFirst()
+                    .get()
+                    .getValue();
+            return storySummary;
+        } catch (Exception ex) {
+            logger.error("problem reading action request. ", ex.getMessage());
+        }
+        return null;
+    }
+
+    /***
+     * The intended story is found by the last user event on the property parse_data, intent
+     * @param actionRequest
+     * @param storySummaryMap
+     * @return
+     */
+    private StorySummary findTargetedStory(ActionRequest actionRequest, StorySummaryMap storySummaryMap) {
+        try {
+            int numberOfEvents = BeanUtils.getArrayProperty(actionRequest, "tracker.events").length;
+            String targetIntent = null;
+            for (int i=numberOfEvents; i>=0; i--) {
+                int eventIndex = i -1;
+                if (BeanUtils.getNestedProperty(actionRequest, "tracker.events["+eventIndex+"].event").equals("user") ) {
+                    targetIntent = BeanUtils.getNestedProperty(actionRequest, "tracker.events["+eventIndex+"].parse_data.intent.name");
+                    break;
+                }
+            }
+
+            if (targetIntent == null)
+                return null;
+
+            final String finalTargetIntent = targetIntent;
+            //now with the last user action, go through the storySummayMap and find what story it belongs
+            StorySummary storySummary = storySummaryMap.entrySet()
+                    .stream()
+                    .filter( storySummaryEntry -> finalTargetIntent.equals( storySummaryEntry.getValue().getIntent() ))
+                    .findFirst()
+                    .get()
+                    .getValue();
+            return storySummary;
+        } catch (Exception ex) {
+            logger.error("problem reading action request. ", ex.getMessage());
+        }
+        return null;
+
+    }
+
+    private ActionResponse runActionCustomFallback(ActionRequest actionRequest, final StorySummaryMap storySummaryMap) {
+        return buildActionResponse();
+    }
+
+
+    private StorySummaryMap buildStorySummaryMap(ActionRequest actionRequest) {
+        StorySummaryMap storySummaryMap = new StorySummaryMap();
+        Object objStories = ((LinkedHashMap<String, Object>) actionRequest.getDomain()).get("stories");
+        Object objResponses = ((LinkedHashMap<String, Object>) actionRequest.getDomain()).get("responses");
+        ArrayList<LinkedHashMap<String, Object>> storiesList = (ArrayList<LinkedHashMap<String, Object>>) objStories;
+        LinkedHashMap<String, Object> responsesList = (LinkedHashMap<String, Object>) objResponses;
+
+        for (Object objStory : storiesList) {
+            LinkedHashMap<String, Object> storyMap = (LinkedHashMap<String, Object>) objStory;
+
+            String storyName = (String) storyMap.get("story");
+            ArrayList<LinkedHashMap<String, String>> storySteps = (ArrayList<LinkedHashMap<String, String>>) storyMap.get("steps");
+
+            StorySummary storySummary = new StorySummary();
+            storySummary.setIntent(storyName);
+
+            for (int i = 0; i < storySteps.size(); i++) {
+                LinkedHashMap<String, String> stepMap = storySteps.get(i);
+                if (stepMap.containsKey("action")) {
+                    String actionName = stepMap.get("action");
+                    storySummary.getActions().add(actionName);
+                    storySummary.setLastAction(actionName);
+                }
+            }
+
+            /*Now we populate the target based on the buttons of the last action, if any. */
+            if (responsesList.containsKey(storySummary.getLastAction())) {
+                ArrayList<Object> response = (ArrayList<Object>) responsesList.get(storySummary.getLastAction());
+                if (response.size() > 0) {
+                    LinkedHashMap<String, Object> responseMap = (LinkedHashMap<String, Object>) response.get(0);
+                    if (responseMap.containsKey("buttons")) {
+                        ArrayList<LinkedHashMap<String, String>> buttonsArrayList = (ArrayList<LinkedHashMap<String, String>>) responseMap.get("buttons");
+                        for (LinkedHashMap<String, String> buttonMap : buttonsArrayList) {
+                            storySummary.getStoryTargets().add(buttonMap.get("payload").substring(1)); //we do this to preveting getting the slash
+                        }
+                    }
+                }
+            }
+            storySummaryMap.put(storySummary.getIntent(), storySummary);
+        }
+        ;
+
+        return storySummaryMap;
+    }
+
+
+    private ActionResponse buildActionResponse() {
+        ActionResponse actionResponse = new ActionResponse();
+        Map<String, Object> responseMap = new HashMap<>();
+//        Event event = new FollowUpEvent("utter_goodbye");
+        responseMap.put("text", null);
+        responseMap.put("buttons", new ArrayList<>());
+        responseMap.put("elements", new ArrayList<>());
+        responseMap.put("custom", null);
+        responseMap.put("template", null);
+        responseMap.put("response", null);
+        responseMap.put("image", null);
+        responseMap.put("attachment", null);
+
+//        actionResponse.getEvents().add(event);
+        actionResponse.getResponses().add(responseMap);
+        return actionResponse;
+    }
+
+    private String findPreviousIntent(ActionRequest actionRequest) {
+        return "";
+    }
+
+    private String findLastBotUtterance(ActionRequest actionRequest) {
+//        ArrayList<LinkedHashMap<String, Object>> events =  (ArrayList<LinkedHashMap<String, Object>>)actionRequest.getTracker().get("events");
+//
+//        ArrayList<LinkedHashMap<String, Object>> botEvents = events.stream().filter( evt-> evt.get("event").equals("bot")).collect(Collectors.toList());
+        return "";
+
+    }
+
+    private boolean checkIfCurrentIntentIsTargetFromPreviousIntent(String currentIntent, String previousIntent, ActionRequest actionRequest) {
+        return false;
+    }
+
+}

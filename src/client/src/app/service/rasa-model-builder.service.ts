@@ -41,6 +41,7 @@ export class RasaModelBuilderService {
 
   private generateDomain(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>): Domain {
     let domain: Domain = new Domain();
+
     domain.intents.push("bot_challenge");
     domain.intents.push("goodbye");
     chatNodeMap.forEach((chatNode, chatNodeId) => {
@@ -84,6 +85,8 @@ export class RasaModelBuilderService {
 
     domain.responses.push(goodbyeResponse);
     domain.responses.push(iamabotResponse);
+    domain.actions.push("action_custom_flowcheck")
+    domain.actions.push("action_custom_fallback")
     return domain;
   }
 
@@ -130,6 +133,7 @@ export class RasaModelBuilderService {
       story.story = chatNode.id;
 
       story.steps.push(Step.buildIntent(chatNode.id));
+      story.steps.push(Step.buildAction("action_custom_flowcheck"));
 
       chatNode.utterances.forEach(utterance => {
         if (utterance.id)
@@ -201,7 +205,7 @@ export class RasaModelBuilderService {
         "    epochs: 100\n" +
         "    constrain_similarities: true\n" +
         "  - name: FallbackClassifier\n" +
-        "    threshold: 0.7\n" +
+        "    threshold: 0.8\n" +
         "    ambiguity_threshold: 0.1\n\n";
     return config;
 

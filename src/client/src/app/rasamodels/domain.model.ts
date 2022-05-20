@@ -4,6 +4,8 @@ export class Domain {
     private _version: string = "version: '3.1'";
     private _intents: string[] | undefined;
     private _responses: Response[] | undefined;
+    private _actions: string[] | undefined;
+
 
     constructor() {
     }
@@ -22,6 +24,12 @@ export class Domain {
         if (!this._responses)
             this._responses = [];
         return this._responses;
+    }
+
+    get actions(): string[]  {
+        if (!this._actions)
+            this._actions = [];
+        return this._actions;
     }
     
     toYaml() : string {
@@ -54,10 +62,14 @@ export class Domain {
         }
 
         //adding a actions section:
-        sb.push("\n");
-        sb.push("actions:");
-        sb.push("\n");
-        sb.push("- action_custom_fallback");
+        if (this.actions.length > 0) {
+            sb.push("\n");
+            sb.push("actions:");
+            this.actions.forEach( action => {
+                sb.push("\n");
+                sb.push("- " + action);
+            });
+        }
 
 
         return sb.join("");

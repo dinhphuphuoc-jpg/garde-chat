@@ -2,12 +2,14 @@ package edu.utah.uauthorbot.model.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.util.Map;
+
 public class ActionRequest {
     @JsonProperty("next_action")
     private String nextAction;
     @JsonProperty("sender_id")
     private String senderId;
-    private Object tracker;
+    private Tracker tracker;
     private Object domain;
     private String version;
 
@@ -22,7 +24,7 @@ public class ActionRequest {
         return this.senderId;
     }
 
-    public Object getTracker() {
+    public Tracker getTracker() {
         return this.tracker;
     }
 
@@ -42,7 +44,7 @@ public class ActionRequest {
         this.senderId = senderId;
     }
 
-    public void setTracker(Object tracker) {
+    public void setTracker(Tracker tracker) {
         this.tracker = tracker;
     }
 

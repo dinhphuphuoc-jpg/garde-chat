@@ -1,6 +1,7 @@
-package edu.utah.uauthorbot.model.actions;
+package edu.utah.uauthorbot.model.events;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 
 public abstract class Event {
     protected final String event;
@@ -10,6 +11,12 @@ public abstract class Event {
         this.event = event;
         this.timestamp = timestamp != null ? timestamp.getTime() : null;
     }
+
+    public Event(String event) {
+        this.event = event;
+        this.timestamp = Timestamp.from(Instant.now()).getTime();
+    }
+
 
     public String getEvent() {
         return this.event;

@@ -1,19 +1,21 @@
 package edu.utah.uauthorbot.controller;
 
-import edu.utah.uauthorbot.model.actions.ActionRequest;
-import edu.utah.uauthorbot.model.actions.ActionResponse;
-import edu.utah.uauthorbot.model.actions.RegisteredAction;
-import edu.utah.uauthorbot.model.actions.Status;
+import edu.utah.uauthorbot.model.actions.*;
+import edu.utah.uauthorbot.model.events.Event;
+import edu.utah.uauthorbot.model.events.FollowUpEvent;
+import edu.utah.uauthorbot.services.ActionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/action")
 public class ActionController {
+
+    @Autowired
+    private ActionService actionService;
 
     /**
      * The main entry point
@@ -48,7 +50,6 @@ public class ActionController {
 
     @PostMapping("/webhook")
     public ActionResponse webhook(@RequestBody ActionRequest actionRequest) {
-        System.out.println(actionRequest);
-        return null;
+        return actionService.runAction(actionRequest);
     }
 }
