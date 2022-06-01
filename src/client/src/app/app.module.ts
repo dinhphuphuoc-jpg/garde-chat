@@ -13,6 +13,8 @@ import { DialogChatbotNameComponent } from './dialog-chatbot-name/dialog-chatbot
 import {FormsModule} from "@angular/forms";
 import {MatDialogModule} from "@angular/material/dialog";
 import { DialogEditChatnodeComponent } from './dialog-edit-chatnode/dialog-edit-chatnode.component';
+import { DialogCreateDataSlotComponent } from './dialog-create-data-slot/dialog-create-data-slot.component';
+import { DialogEditNodeTransitionComponent } from './dialog-edit-node-transition/dialog-edit-node-transition.component';
 
 @NgModule({
   declarations: [
@@ -20,7 +22,9 @@ import { DialogEditChatnodeComponent } from './dialog-edit-chatnode/dialog-edit-
     DemoComponent,
     AuthorCanvasComponent,
     DialogChatbotNameComponent,
-    DialogEditChatnodeComponent
+    DialogEditChatnodeComponent,
+    DialogCreateDataSlotComponent,
+    DialogEditNodeTransitionComponent
   ],
   imports: [
     BrowserModule,

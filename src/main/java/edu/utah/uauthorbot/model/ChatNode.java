@@ -5,6 +5,7 @@ import java.util.*;
 public class ChatNode {
     private String id;
     private List<Utterance> utterances;
+    private String dataSlotPreCondition;
     private List<String> matchingExamples;
 
     public ChatNode() {
@@ -47,5 +48,13 @@ public class ChatNode {
 
     public void addExample(String text){
         this.getMatchingExamples().add(text);
+    }
+
+    public String getDataSlotPreCondition() {
+        return dataSlotPreCondition;
+    }
+
+    public void setDataSlotPreCondition(String dataSlotPreCondition) {
+        this.dataSlotPreCondition = dataSlotPreCondition;
     }
 }

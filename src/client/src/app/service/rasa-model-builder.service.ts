@@ -176,7 +176,7 @@ export class RasaModelBuilderService {
 
     config = "language: en\n" +
         "\n" +
-        "polices:\n" +
+        "policies:\n" +
         "  - name: MemoizationPolicy\n" +
         "  - name: RulePolicy\n" +
         "  - name: UnexpecTEDIntentPolicy\n" +

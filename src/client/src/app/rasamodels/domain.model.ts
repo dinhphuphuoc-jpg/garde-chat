@@ -49,7 +49,9 @@ export class Domain {
             sb.push("intents:");
             this.intents.forEach( intent => {
                 sb.push("\n");
-                sb.push("- " + intent);
+                sb.push("- " + intent + ":");
+                sb.push("\n");
+                sb.push("    use_entities: []");
             });
         }
 

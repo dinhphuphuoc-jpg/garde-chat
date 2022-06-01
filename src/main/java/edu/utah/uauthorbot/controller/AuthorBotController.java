@@ -4,13 +4,12 @@ package edu.utah.uauthorbot.controller;
 import edu.utah.uauthorbot.model.Chatbot;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.services.RasaBuilder;
+import edu.utah.uauthorbot.services.Serialization;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.Optional;
 
 @RestController
@@ -20,11 +19,20 @@ public class AuthorBotController {
     ChatbotRepository chatbotRepository;
     @Autowired
     RasaBuilder rasaBuilder;
+    @Autowired
+    Serialization serialization;
 
 
     @GetMapping("/bots/")
     public Iterable<Chatbot> getBots() {
-        return chatbotRepository.findAll();
+        Iterable<Chatbot> bots = chatbotRepository.findAll();
+
+        bots.forEach( bot -> {
+            if (bot.getPropertiesJson() != null && bot.getPropertiesJson().length() > 0 ) {
+                bot.setProperties( serialization.deserializeProperties(bot.getPropertiesJson()) );
+            }
+        } );
+        return bots;
     }
 
     @GetMapping("/bots/{id}")
@@ -40,6 +48,7 @@ public class AuthorBotController {
 
     @PostMapping("/bots/")
     public ResponseEntity<Long> addBot(@RequestBody Chatbot bot) {
+        bot.setPropertiesJson(serialization.serializeProperties(bot.getProperties()));
 
         if (bot.getId() != null) {
             Optional<Chatbot> optionalChatbot = chatbotRepository.findById(bot.getId());
@@ -47,6 +56,7 @@ public class AuthorBotController {
                 Chatbot existingBot = optionalChatbot.get();
                 existingBot.setTitle(bot.getTitle());
                 existingBot.setContent(bot.getContent());
+
                 chatbotRepository.save(bot);
 //                rasaBuilder.buildRasaFiles(bot.getChatNodes(), bot.getNodeTransitions());
                 return new ResponseEntity<>(bot.getId(), HttpStatus.CREATED);
@@ -55,5 +65,7 @@ public class AuthorBotController {
         chatbotRepository.save(bot);
         return new ResponseEntity<>(bot.getId(), HttpStatus.CREATED);
     }
+
+
 
 }

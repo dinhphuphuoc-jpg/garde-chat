@@ -1,5 +1,6 @@
 import {ChatNode} from "./chat-node.model";
 import {NodeTransition} from "./node-transition.model";
+import {Properties} from "./properties.model";
 
 export interface Chatbot {
     id?: number;
@@ -7,4 +8,5 @@ export interface Chatbot {
     content: string;
     chatNodes: ChatNode[];
     nodeTransitions: NodeTransition[];
+    properties: Properties;
 }

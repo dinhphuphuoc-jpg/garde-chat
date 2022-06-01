@@ -28,36 +28,61 @@
       <button (click)="showFiller = !showFiller" mat-raised-button>
         Toggle extra text
       </button> -->
-      <p></p>
-      <button mat-raised-button (click)="addNode()">
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="addNode()">
         Create Node
       </button>
-      <p></p>
-      <button mat-raised-button (click)="addTransition()">
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="addTransition()">
         Create transition
       </button>
 
-      <p></p>
-      <button mat-raised-button (click)="selfEdge()">
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="selfEdge()">
         Self relationship
       </button>
 
-      <p></p>
-      <button mat-raised-button (click)="removeSelected()">
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="removeSelected()">
         Remove Selected
       </button>
-      <p></p>
-      <button mat-raised-button (click)="viewGraphXml()">
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="viewGraphXml()">
         View Graph XML
       </button>
-      <p></p>
+
       <div *ngIf="isTraining"><mat-spinner></mat-spinner> training in progress</div>
 
-
-      <button *ngIf="!isTraining" mat-raised-button (click)="saveBot(true)">
+      <button class="side_menu" *ngIf="!isTraining" mat-raised-button (click)="saveBot(true)">
         Save Train and load
       </button>
 
+      <mat-divider></mat-divider>
+
+      <div *ngIf="chatbot" >
+        <mat-list>
+          <mat-list-item>
+            <h3 mat-line>Data Slots</h3>
+            <button mat-icon-button (click)="openCreateDataSlotDialog()">
+              <mat-icon>add</mat-icon>
+            </button>
+            <mat-divider></mat-divider>
+          </mat-list-item>
+        </mat-list>
+
+        <mat-divider></mat-divider>
+
+        <mat-list>
+          <mat-list-item *ngFor="let slot of chatbot.properties.dataSlots">
+            <h3 mat-line>{{slot.name}} ({{slot.dataType}})</h3>
+
+            <button mat-icon-button (click)="removeSlot(slot.name)">
+              <mat-icon>remove</mat-icon>
+            </button>
+          </mat-list-item>
+        </mat-list>
+
+      </div>
 
       <!-- <button type="button" mat-button (click)="drawer.toggle()">
         Toggle sidenav

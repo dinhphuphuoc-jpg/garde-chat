@@ -4,7 +4,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 public class Nlu implements IRasaBaseModel{
-    private static String version = "version: \"3.0\"";
+    private static String version = "version: \"3.1\"";
     private List<Intent> intents;
 
     @Override

@@ -1,5 +1,7 @@
 package edu.utah.uauthorbot.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import javax.persistence.*;
 import java.util.List;
 
@@ -16,6 +18,14 @@ public class Chatbot {
     private List<ChatNode> chatNodes;
     @Transient
     private List<NodeTransition> nodeTransitions;
+
+    @JsonIgnore
+    @Lob
+    private String propertiesJson;
+
+    @Transient
+    private Properties properties;
+
 
     public Chatbot() {
     }
@@ -59,4 +69,24 @@ public class Chatbot {
     public void setNodeTransitions(List<NodeTransition> nodeTransitions) {
         this.nodeTransitions = nodeTransitions;
     }
+
+    public String getPropertiesJson() {
+        return propertiesJson;
+    }
+
+    public void setPropertiesJson(String propertiesJson) {
+        this.propertiesJson = propertiesJson;
+    }
+
+    public Properties getProperties() {
+        return properties;
+    }
+
+    public void setProperties(Properties properties) {
+        this.properties = properties;
+    }
+
+
+
+
 }

@@ -1,7 +1,6 @@
-import { XmlParser } from '@angular/compiler';
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { UUID } from 'angular2-uuid';
-import { LocalStorageService } from '../local-storage.service';
+import {AfterViewInit, Component, ElementRef, OnInit, ViewChild} from '@angular/core';
+import {UUID} from 'angular2-uuid';
+import {LocalStorageService} from '../local-storage.service';
 import {ChatbotService} from "../service/chatbot.service";
 import {Chatbot} from "../models/chatbot.model";
 import {ChatNode} from "../models/chat-node.model";
@@ -10,6 +9,9 @@ import {RasaModelBuilderService} from "../service/rasa-model-builder.service";
 import {DialogChatbotNameComponent} from "../dialog-chatbot-name/dialog-chatbot-name.component";
 import {MatDialog} from "@angular/material/dialog";
 import {DialogEditChatnodeComponent} from "../dialog-edit-chatnode/dialog-edit-chatnode.component";
+import {DataSlot, DataType} from "../models/data-slot.model";
+import {DialogCreateDataSlotComponent} from "../dialog-create-data-slot/dialog-create-data-slot.component";
+import {DialogEditNodeTransitionComponent} from "../dialog-edit-node-transition/dialog-edit-node-transition.component";
 
 declare var mxEvent: any;
 declare var mxGraph: any;
@@ -69,6 +71,27 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     return this.toolbarElementRef.nativeElement;
   }
 
+  removeSlot(slotName: string) {
+    if (!this.chatbot)
+      return;
+
+    let indexToRemove: number = -1;
+    for (let i=0; i< this.chatbot.properties.dataSlots.length; i++) {
+      let slot: DataSlot = this.chatbot.properties.dataSlots[i];
+      if (slot.name === slotName) {
+        indexToRemove = i;
+        break;
+      }
+    }
+
+
+    //TODO:EMERSON before removing, need to check if the slot if being used by any node or transition
+    if (indexToRemove >=0) {
+      this.chatbot.properties.dataSlots.splice(indexToRemove, 1);
+    }
+
+  }
+
   /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
   saveBot(bShouldTrainBot: boolean) {
     if (!this.chatbot.id) { //no id yet, we ask for a title.
@@ -115,8 +138,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     console.log(rasaModelString);
     if (bShouldTrainBot)
       this.isTraining = true;
-
-
 
     this.chatbotService.addBot(this.chatbot).subscribe(data => {
       if (this.chatbot) {
@@ -175,16 +196,72 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     });
   }
 
-  openEditChatnodeDialog(chatnode: ChatNode): void {
+  openCreateDataSlotDialog(): void {
+    let dataSlot: DataSlot = {
+      name: "",
+      dataType: DataType.TEXT
+    };
+
+    if (!this.chatbot.properties) {
+
+      let properties = {
+        dataSlots: []
+      }
+      this.chatbot.properties = properties;
+    }
+
+
+
+    const dialogRef = this.dialog.open(DialogCreateDataSlotComponent, {
+      data: {
+        dataSlot: dataSlot,
+        existingSlots: this.chatbot.properties.dataSlots
+      },
+      width: '60%',
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.chatbot.properties.dataSlots.push(result.dataSlot);
+      }
+
+    });
+  }
+
+
+
+  openEditChatnodeDialog(chatNode: ChatNode): void {
     const dialogRef = this.dialog.open(DialogEditChatnodeComponent, {
       width: '80%',
-      data: chatnode,
+      data: {
+        chatNode: chatNode,
+        dataSlots: this.chatbot.properties.dataSlots
+      },
     });
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         if (this.selectedNode) {
           this.selectedNode.chatnode = this.getJsonStringFromChatnode(result);
+          this.selectedNode.value = result.label;
+        }
+      }
+    });
+  }
+
+  openEditNodeTransitionDialog(nodeTransition: NodeTransition): void {
+    const dialogRef = this.dialog.open(DialogEditNodeTransitionComponent, {
+      width: '80%',
+      data: {
+        nodeTransition: nodeTransition,
+        dataSlots: this.chatbot.properties.dataSlots
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        if (this.selectedNode) {
+          this.selectedNode.nodeTransition = this.getJsonStringFromNodeTransition(result);
           this.selectedNode.value = result.label;
         }
       }
@@ -239,9 +316,18 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       if (vertexID) {
         this.selectedNode = vertexID;
         if (this.selectedNode.edge) {
+          if (!(this.selectedNode.nodeTransition)) {
+            let nodeTransition = new NodeTransition("text", "source", "target");
+            this.selectedNode.nodeTransition = this.getJsonStringFromNodeTransition(nodeTransition);
+          }
 
-        }
-        if (this.selectedNode.vertex) {
+          let jsonNodeTransition: string = this.selectedNode.nodeTransition;
+          let obj = this.getNodeTransitionFromJson(jsonNodeTransition);
+          this.openEditNodeTransitionDialog(obj);
+
+          console.log("I am an edge");
+          this.selectedNode.value = "I have been clicked.";
+        } else if (this.selectedNode.vertex) {
 
           //open dialog to edit the chatnode
           if (!(this.selectedNode.chatnode))
@@ -287,9 +373,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   getChatNodeFromJson(jsonString: string): ChatNode {
-    // let decodedString: string = atob(jsonString)
-    // let obj = JSON.parse(decodedString);
-
     let obj = JSON.parse(jsonString);
     obj.constructor = ChatNode;
     obj.addMatchingExample = ChatNode.prototype.addMatchingExample;
@@ -297,11 +380,21 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     return obj;
   }
 
+  getNodeTransitionFromJson(jsonString: string): NodeTransition {
+    let obj = JSON.parse(jsonString);
+    obj.constructor = NodeTransition;
+    return obj;
+  }
+
+
   getJsonStringFromChatnode(chatnode: ChatNode) : string {
-    // let encodedString: string = btoa(JSON.stringify(chatnode));
-    // return encodedString;
     return JSON.stringify(chatnode);
   }
+
+  getJsonStringFromNodeTransition(nodeTransition: NodeTransition) : string {
+    return JSON.stringify(nodeTransition);
+  }
+
 
   addVertex(graph: any, toolbar: any, icon: any, w: any, h: any, style: any) {
     const vertex = new mxCell(null, new mxGeometry(0, 0, w, h), style);

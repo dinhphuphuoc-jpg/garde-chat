@@ -4,6 +4,7 @@ import {ChatNode} from "../models/chat-node.model";
 import {COMMA, ENTER} from "@angular/cdk/keycodes";
 import {MatChipInputEvent} from "@angular/material/chips";
 import {Utterance} from "../models/utterance.model";
+import {DataSlot} from "../models/data-slot.model";
 
 @Component({
   selector: 'app-dialog-edit-chatnode',
@@ -13,23 +14,39 @@ import {Utterance} from "../models/utterance.model";
 export class DialogEditChatnodeComponent implements OnInit {
   addOnBlur:boolean = true;
   readonly separatorKeysCodes = [ENTER] as const;
+  chatNode: ChatNode;
+  dataSlots: DataSlot[];
+  dataSlotsOptionsArray: string[];
+  // selectedDataSlotPreCondition: string = 'None';
 
   constructor(
       public dialogRef: MatDialogRef<DialogEditChatnodeComponent>,
-      @Inject(MAT_DIALOG_DATA) public data: ChatNode,
+      @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
-    // this.data.addMatchingExample = ChatNode.prototype.addMatchingExample;
-    // this.data.addText = ChatNode.prototype.addText;
+    this.chatNode = data.chatNode;
+    this.dataSlots = data.dataSlots;
+    this.dataSlotsOptionsArray = [];
+    this.dataSlotsOptionsArray.push("None");
+    this.dataSlots.forEach( dataSlot => this.dataSlotsOptionsArray.push(dataSlot.name) );
+    // if (this.chatNode.dataSlotPreCondition)
+      // this.selectedDataSlotPreCondition = this.chatNode.dataSlotPreCondition;
   }
 
   ngOnInit() {
+  }
 
+  updateDataSlot(event: any) {
+    if (event.value === "None") {
+      this.chatNode.dataSlotPreCondition = undefined;
+    } else {
+      this.chatNode.dataSlotPreCondition = event.value;
+    }
   }
 
   addExample(event: MatChipInputEvent): void {
     const value = (event.value || '').trim();
     if (value) {
-      this.data.addMatchingExample(value);
+      this.chatNode.addMatchingExample(value);
     }
     event.chipInput!.clear();
   }
@@ -38,7 +55,7 @@ export class DialogEditChatnodeComponent implements OnInit {
     const value = (event.value || '').trim();
 
     if (value) {
-      this.data.addText(value);
+      this.chatNode.addText(value);
     }
     event.chipInput!.clear();
   }
@@ -46,16 +63,16 @@ export class DialogEditChatnodeComponent implements OnInit {
 
 
   removeExample(example: string): void {
-    const index = this.data.matchingExamples.indexOf(example);
+    const index = this.chatNode.matchingExamples.indexOf(example);
     if (index >= 0) {
-      this.data.matchingExamples.splice(index, 1);
+      this.chatNode.matchingExamples.splice(index, 1);
     }
   }
 
   removeUtterance(utterance: Utterance): void {
-    const index = this.data.utterances.indexOf(utterance);
+    const index = this.chatNode.utterances.indexOf(utterance);
     if (index >= 0) {
-      this.data.utterances.splice(index, 1);
+      this.chatNode.utterances.splice(index, 1);
     }
   }
 

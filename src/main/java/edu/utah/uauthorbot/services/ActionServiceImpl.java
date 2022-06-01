@@ -6,6 +6,7 @@ import edu.utah.uauthorbot.model.actions.ActionRequest;
 import edu.utah.uauthorbot.model.actions.ActionResponse;
 import edu.utah.uauthorbot.model.events.Event;
 import edu.utah.uauthorbot.model.events.FollowUpEvent;
+import edu.utah.uauthorbot.model.events.SlotEvent;
 import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +20,7 @@ import java.util.Map;
 @Service
 public class ActionServiceImpl implements ActionService {
     private Logger logger = LoggerFactory.getLogger(ActionServiceImpl.class);
+    private String testStringSlot= "";
 
     @Override
     public ActionResponse runAction(ActionRequest actionRequest) {
@@ -35,35 +37,73 @@ public class ActionServiceImpl implements ActionService {
 
     private ActionResponse runActionCustomFlowcheck(ActionRequest actionRequest, final StorySummaryMap storySummaryMap) {
         ActionResponse actionResponse = buildActionResponse();
-        StorySummary originStory = findOriginStory(actionRequest, storySummaryMap);
-        StorySummary targetStory = findTargetedStory(actionRequest, storySummaryMap);
+        final StorySummary originStory = findOriginStory(actionRequest, storySummaryMap);
+        final StorySummary targetStory = findTargetedStory(actionRequest, storySummaryMap);
 
-        boolean isValidTarget = isValidTarget(originStory, targetStory);
+//        this.testStringSlot = this.testStringSlot.concat("AB");
+//        Event eventTest = new SlotEvent("session_started_metadata", testStringSlot);
+//        actionResponse.getEvents().add(eventTest);
+
+
+        boolean isValidTarget = isValidTarget(originStory, targetStory, storySummaryMap);
 
         if (!isValidTarget) {
             Map<String, Object> responseMap = new HashMap<>();
             Event event = new FollowUpEvent(originStory.getLastAction());
-            actionResponse.getResponses().get(0).put("text", "I'm sorry. That is not what I would expect at this point! I will send you the last message again");
+            actionResponse.getResponses().get(0).put("text", "I'm sorry. That is not what I would expect at this point! I will send you the last message again.");
 
             actionResponse.getEvents().add(event);
             actionResponse.getResponses().add(responseMap);
         }
-
-        //now we check if the target is on the list of the previous, if not, we tell the user no-fun
-
-
-////        System.out.println(actionRequest);
         return actionResponse;
-
     }
 
-    private boolean isValidTarget (StorySummary originStory, StorySummary targetStory) {
+    private ActionResponse runActionCustomFallback(ActionRequest actionRequest, final StorySummaryMap storySummaryMap) {
+        ActionResponse actionResponse = buildActionResponse();
+        final StorySummary originStory = findOriginStory(actionRequest, storySummaryMap);
+        final StorySummary targetStory = findTargetedStory(actionRequest, storySummaryMap);
+
+        if (originStory == null && actionRequest.getNextAction().equals("action_custom_fallback")) {
+            actionResponse.getResponses().get(0).put("text", "At this point it seems we are the beginning of our conversation, you can start saying 'Hi'.");
+            return actionResponse;
+        }
+
+        boolean isValidTarget = isValidTarget(originStory, targetStory, storySummaryMap);
+
+        if (!isValidTarget) {
+            Map<String, Object> responseMap = new HashMap<>();
+            Event event = new FollowUpEvent(originStory.getLastAction());
+            actionResponse.getResponses().get(0).put("text", "I'm sorry. That is not what I would expect at this point! I will send you the last message again.");
+
+            actionResponse.getEvents().add(event);
+            actionResponse.getResponses().add(responseMap);
+        }
+        return actionResponse;
+    }
+
+    private boolean isValidTarget (final StorySummary originStory, final StorySummary targetStory, final StorySummaryMap storySummaryMap) {
+        //this if statement checks (when orign is false ) - (e.g. the begining of the conversation) if the target story
+        //has a transition node that aims at it and it is not a self transition. If so, it enforces the user to navigate
+        //via de transition nodes.
+        if (originStory == null && !targetStoryHasTransitionToIt(targetStory, storySummaryMap) ) {
+            return true;
+        }
+        if (targetStory == null)
+            return false;
         return originStory.getStoryTargets().stream().filter( target -> target.equals(targetStory.getIntent()) ).findAny().isPresent();
+    }
+
+    private boolean targetStoryHasTransitionToIt(final StorySummary targetStory, final StorySummaryMap storySummaryMap) {
+        return storySummaryMap.entrySet()
+                .stream()
+                .filter( storySummaryEntry ->
+                        storySummaryEntry.getValue().getStoryTargets().contains(targetStory) &&
+                        !storySummaryEntry.getValue().getIntent().equals(targetStory.getIntent()) ).findAny().isPresent();
     }
 
 
     /***
-     * This method searches the the previous story on the tracker, the previous story can be found by:
+     * This method searches the previous story on the tracker, the previous story can be found by:
      * 1. Looking at the last bot event on the tracker, then looking at the metadata of the message where we can find a utter
      * 2. with the utter, we look at the storySummaryMap and see what Story has that utter
      * 3. return the story
@@ -140,9 +180,6 @@ public class ActionServiceImpl implements ActionService {
 
     }
 
-    private ActionResponse runActionCustomFallback(ActionRequest actionRequest, final StorySummaryMap storySummaryMap) {
-        return buildActionResponse();
-    }
 
 
     private StorySummaryMap buildStorySummaryMap(ActionRequest actionRequest) {
