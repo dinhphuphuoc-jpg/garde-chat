@@ -102,7 +102,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     let encoder = new mxCodec();
     let node = encoder.encode(this.graph.getModel());
     let xmlContent = mxUtils.getPrettyXml(node);
-    mxUtils.popup(xmlContent, true);
+    // mxUtils.popup(xmlContent, true);
     //this.localStorageService.setItem("graphbot", xmlContent);
 
     let listOfChatNodes: ChatNode[] = [];
@@ -114,7 +114,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     // console.log( "Nodes");
     // console.log( this.graph.getChildNodes());
     console.log("Edges");
-    let edges: [] = this.graph.getChildEdges();
+    let edges: any[] = this.graph.getChildEdges();
     console.log(edges);
 
     vertices.forEach(v => {
@@ -126,7 +126,15 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     });
 
     edges.forEach(e => {
-      listOfNodeTransitions.push(this.buildNodeTransitionFromEdge(e));
+      let nodeTransition: NodeTransition = this.buildNodeTransitionFromEdge(e)
+      if (e.nodeTransition) {
+        let edgeEmbededData: NodeTransition = this.getNodeTransitionFromJson(e.nodeTransition);
+        nodeTransition.dataSlotOptions = edgeEmbededData.dataSlotOptions;
+        nodeTransition.dataSlot = edgeEmbededData.dataSlot;
+        nodeTransition.text = edgeEmbededData.text;
+      }
+
+      listOfNodeTransitions.push(nodeTransition);
     });
 
     this.chatbot.content = btoa(xmlContent);
@@ -150,7 +158,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
             let modelFileName: string = traindata.headers.get('filename');
             this.chatbotService.loadbotmodel(modelFileName).subscribe(loaddata => {
               this.isTraining = false;
-              alert('Saved & Trained & model loaded.');
+              // alert('Saved & Trained & model loaded.');
           });
 
         },
@@ -169,6 +177,12 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   openChatbot(cb: Chatbot) {
     this.chatbot = cb;
+    if (!this.chatbot.properties) {
+      let properties = {
+        dataSlots: []
+      }
+      this.chatbot.properties = properties;
+    }
     let chatbotContent: string|undefined = this.chatbot?.content;
     if (chatbotContent) {
       this.loadGraphXml(chatbotContent);
@@ -199,7 +213,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   openCreateDataSlotDialog(): void {
     let dataSlot: DataSlot = {
       name: "",
-      dataType: DataType.TEXT
+      dataType: 'TEXT'
     };
 
     if (!this.chatbot.properties) {
@@ -244,6 +258,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         if (this.selectedNode) {
           this.selectedNode.chatnode = this.getJsonStringFromChatnode(result);
           this.selectedNode.value = result.label;
+          this.selectedNode.id = result.id;
         }
       }
     });
@@ -262,7 +277,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       if (result) {
         if (this.selectedNode) {
           this.selectedNode.nodeTransition = this.getJsonStringFromNodeTransition(result);
-          this.selectedNode.value = result.label;
+          this.selectedNode.value = result.text;
         }
       }
     });
@@ -317,16 +332,13 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         this.selectedNode = vertexID;
         if (this.selectedNode.edge) {
           if (!(this.selectedNode.nodeTransition)) {
-            let nodeTransition = new NodeTransition("text", "source", "target");
+            let nodeTransition = new NodeTransition(this.selectedNode.value, "source", "target");
             this.selectedNode.nodeTransition = this.getJsonStringFromNodeTransition(nodeTransition);
           }
 
           let jsonNodeTransition: string = this.selectedNode.nodeTransition;
           let obj = this.getNodeTransitionFromJson(jsonNodeTransition);
           this.openEditNodeTransitionDialog(obj);
-
-          console.log("I am an edge");
-          this.selectedNode.value = "I have been clicked.";
         } else if (this.selectedNode.vertex) {
 
           //open dialog to edit the chatnode
@@ -546,11 +558,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     let decoder = new mxCodec(xmlDocument);
     let node = xmlDocument.documentElement;
     console.log(node);
-
-
     decoder.decode(node, this.graph.getModel());
-    // graph.resizeContainer = false;
-
   }
 
   viewGraphXml() {
@@ -577,9 +585,5 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       // Updates the display
       this.graph.getModel().endUpdate();
     }
-
-
   }  
-
-
 }

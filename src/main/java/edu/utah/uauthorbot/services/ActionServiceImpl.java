@@ -1,12 +1,11 @@
 package edu.utah.uauthorbot.services;
 
-import edu.utah.uauthorbot.model.StorySummary;
-import edu.utah.uauthorbot.model.StorySummaryMap;
+import edu.utah.uauthorbot.model.RuleSummary;
+import edu.utah.uauthorbot.model.RuleSummaryMap;
 import edu.utah.uauthorbot.model.actions.ActionRequest;
 import edu.utah.uauthorbot.model.actions.ActionResponse;
 import edu.utah.uauthorbot.model.events.Event;
 import edu.utah.uauthorbot.model.events.FollowUpEvent;
-import edu.utah.uauthorbot.model.events.SlotEvent;
 import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,9 +23,9 @@ public class ActionServiceImpl implements ActionService {
 
     @Override
     public ActionResponse runAction(ActionRequest actionRequest) {
-        final StorySummaryMap storySummaryMap = buildStorySummaryMap(actionRequest);
+        final RuleSummaryMap storySummaryMap = buildRulesSummaryMap(actionRequest);
 
-        if (actionRequest.getNextAction().equals("action_custom_flowcheck"))
+        if (actionRequest.getNextAction().startsWith("action_custom_flowcheck"))
             return runActionCustomFlowcheck(actionRequest, storySummaryMap);
         else if (actionRequest.getNextAction().equals("action_custom_fallback"))
             return runActionCustomFallback(actionRequest, storySummaryMap);
@@ -35,10 +34,16 @@ public class ActionServiceImpl implements ActionService {
 
     }
 
-    private ActionResponse runActionCustomFlowcheck(ActionRequest actionRequest, final StorySummaryMap storySummaryMap) {
+    private ActionResponse runActionCustomFlowcheck(ActionRequest actionRequest, final RuleSummaryMap storySummaryMap) {
         ActionResponse actionResponse = buildActionResponse();
-        final StorySummary originStory = findOriginStory(actionRequest, storySummaryMap);
-        final StorySummary targetStory = findTargetedStory(actionRequest, storySummaryMap);
+
+//        if (true) {
+//            actionResponse.getResponses().get(0).put("text", "Debug message: Running checkflow action.");
+//            return actionResponse;
+//        }
+
+        final RuleSummary originStory = findOriginStory(actionRequest, storySummaryMap);
+        final RuleSummary targetStory = findTargetedStory(actionRequest, storySummaryMap);
 
 //        this.testStringSlot = this.testStringSlot.concat("AB");
 //        Event eventTest = new SlotEvent("session_started_metadata", testStringSlot);
@@ -58,10 +63,10 @@ public class ActionServiceImpl implements ActionService {
         return actionResponse;
     }
 
-    private ActionResponse runActionCustomFallback(ActionRequest actionRequest, final StorySummaryMap storySummaryMap) {
+    private ActionResponse runActionCustomFallback(ActionRequest actionRequest, final RuleSummaryMap storySummaryMap) {
         ActionResponse actionResponse = buildActionResponse();
-        final StorySummary originStory = findOriginStory(actionRequest, storySummaryMap);
-        final StorySummary targetStory = findTargetedStory(actionRequest, storySummaryMap);
+        final RuleSummary originStory = findOriginStory(actionRequest, storySummaryMap);
+        final RuleSummary targetStory = findTargetedStory(actionRequest, storySummaryMap);
 
         if (originStory == null && actionRequest.getNextAction().equals("action_custom_fallback")) {
             actionResponse.getResponses().get(0).put("text", "At this point it seems we are the beginning of our conversation, you can start saying 'Hi'.");
@@ -81,7 +86,7 @@ public class ActionServiceImpl implements ActionService {
         return actionResponse;
     }
 
-    private boolean isValidTarget (final StorySummary originStory, final StorySummary targetStory, final StorySummaryMap storySummaryMap) {
+    private boolean isValidTarget (final RuleSummary originStory, final RuleSummary targetStory, final RuleSummaryMap storySummaryMap) {
         //this if statement checks (when orign is false ) - (e.g. the begining of the conversation) if the target story
         //has a transition node that aims at it and it is not a self transition. If so, it enforces the user to navigate
         //via de transition nodes.
@@ -90,14 +95,14 @@ public class ActionServiceImpl implements ActionService {
         }
         if (targetStory == null)
             return false;
-        return originStory.getStoryTargets().stream().filter( target -> target.equals(targetStory.getIntent()) ).findAny().isPresent();
+        return originStory.getRuleTargets().stream().filter(target -> target.equals(targetStory.getIntent()) ).findAny().isPresent();
     }
 
-    private boolean targetStoryHasTransitionToIt(final StorySummary targetStory, final StorySummaryMap storySummaryMap) {
+    private boolean targetStoryHasTransitionToIt(final RuleSummary targetStory, final RuleSummaryMap storySummaryMap) {
         return storySummaryMap.entrySet()
                 .stream()
                 .filter( storySummaryEntry ->
-                        storySummaryEntry.getValue().getStoryTargets().contains(targetStory) &&
+                        storySummaryEntry.getValue().getRuleTargets().contains(targetStory) &&
                         !storySummaryEntry.getValue().getIntent().equals(targetStory.getIntent()) ).findAny().isPresent();
     }
 
@@ -111,7 +116,7 @@ public class ActionServiceImpl implements ActionService {
      * @param storySummaryMap
      * @return
      */
-    private StorySummary findOriginStory(ActionRequest actionRequest, StorySummaryMap storySummaryMap) {
+    private RuleSummary findOriginStory(ActionRequest actionRequest, RuleSummaryMap storySummaryMap) {
         try {
             int numberOfEvents = BeanUtils.getArrayProperty(actionRequest, "tracker.events").length;
             String lastUserAction = null;
@@ -119,6 +124,8 @@ public class ActionServiceImpl implements ActionService {
                 int eventIndex = i -1;
                 if (BeanUtils.getNestedProperty(actionRequest, "tracker.events["+eventIndex+"].event").equals("bot") ) {
                     lastUserAction = BeanUtils.getNestedProperty(actionRequest, "tracker.events["+eventIndex+"].metadata.utter_action");
+                    if (lastUserAction == null)
+                        break;
                     if (lastUserAction.startsWith("/"))
                         lastUserAction = lastUserAction.substring(1);
                     break;
@@ -130,15 +137,16 @@ public class ActionServiceImpl implements ActionService {
 
             final String finalLastUserAction = lastUserAction;
             //now with the last user action, go through the storySummayMap and find what story it belongs
-            StorySummary storySummary = storySummaryMap.entrySet()
+            RuleSummary ruleSummary = storySummaryMap.entrySet()
                     .stream()
                     .filter( storySummaryEntry -> finalLastUserAction.equals( storySummaryEntry.getValue().getLastAction() ))
                     .findFirst()
                     .get()
                     .getValue();
-            return storySummary;
+            return ruleSummary;
         } catch (Exception ex) {
             logger.error("problem reading action request. ", ex.getMessage());
+            ex.printStackTrace();
         }
         return null;
     }
@@ -149,7 +157,7 @@ public class ActionServiceImpl implements ActionService {
      * @param storySummaryMap
      * @return
      */
-    private StorySummary findTargetedStory(ActionRequest actionRequest, StorySummaryMap storySummaryMap) {
+    private RuleSummary findTargetedStory(ActionRequest actionRequest, RuleSummaryMap storySummaryMap) {
         try {
             int numberOfEvents = BeanUtils.getArrayProperty(actionRequest, "tracker.events").length;
             String targetIntent = null;
@@ -166,15 +174,16 @@ public class ActionServiceImpl implements ActionService {
 
             final String finalTargetIntent = targetIntent;
             //now with the last user action, go through the storySummayMap and find what story it belongs
-            StorySummary storySummary = storySummaryMap.entrySet()
+            RuleSummary ruleSummary = storySummaryMap.entrySet()
                     .stream()
                     .filter( storySummaryEntry -> finalTargetIntent.equals( storySummaryEntry.getValue().getIntent() ))
                     .findFirst()
                     .get()
                     .getValue();
-            return storySummary;
+            return ruleSummary;
         } catch (Exception ex) {
             logger.error("problem reading action request. ", ex.getMessage());
+            ex.printStackTrace();
         }
         return null;
 
@@ -182,45 +191,50 @@ public class ActionServiceImpl implements ActionService {
 
 
 
-    private StorySummaryMap buildStorySummaryMap(ActionRequest actionRequest) {
-        StorySummaryMap storySummaryMap = new StorySummaryMap();
-        Object objStories = ((LinkedHashMap<String, Object>) actionRequest.getDomain()).get("stories");
+    private RuleSummaryMap buildRulesSummaryMap(ActionRequest actionRequest) {
+        RuleSummaryMap storySummaryMap = new RuleSummaryMap();
+        Object objRules = ((LinkedHashMap<String, Object>) actionRequest.getDomain()).get("rules");
         Object objResponses = ((LinkedHashMap<String, Object>) actionRequest.getDomain()).get("responses");
-        ArrayList<LinkedHashMap<String, Object>> storiesList = (ArrayList<LinkedHashMap<String, Object>>) objStories;
+        ArrayList<LinkedHashMap<String, Object>> rulesList = (ArrayList<LinkedHashMap<String, Object>>) objRules;
         LinkedHashMap<String, Object> responsesList = (LinkedHashMap<String, Object>) objResponses;
 
-        for (Object objStory : storiesList) {
-            LinkedHashMap<String, Object> storyMap = (LinkedHashMap<String, Object>) objStory;
+        for (Object objRule : rulesList) {
+            LinkedHashMap<String, Object> ruleMap = (LinkedHashMap<String, Object>) objRule;
 
-            String storyName = (String) storyMap.get("story");
-            ArrayList<LinkedHashMap<String, String>> storySteps = (ArrayList<LinkedHashMap<String, String>>) storyMap.get("steps");
+            String ruleName = (String) ruleMap.get("rule");
+            ArrayList<LinkedHashMap<String, String>> ruleSteps = (ArrayList<LinkedHashMap<String, String>>) ruleMap.get("steps");
 
-            StorySummary storySummary = new StorySummary();
-            storySummary.setIntent(storyName);
+            RuleSummary ruleSummary = new RuleSummary();
+            ruleSummary.setIntent(ruleName);
 
-            for (int i = 0; i < storySteps.size(); i++) {
-                LinkedHashMap<String, String> stepMap = storySteps.get(i);
+            for (int i = 0; i < ruleSteps.size(); i++) {
+                LinkedHashMap<String, String> stepMap = ruleSteps.get(i);
                 if (stepMap.containsKey("action")) {
                     String actionName = stepMap.get("action");
-                    storySummary.getActions().add(actionName);
-                    storySummary.setLastAction(actionName);
+                    ruleSummary.getActions().add(actionName);
+                    ruleSummary.setLastAction(actionName);
                 }
             }
 
             /*Now we populate the target based on the buttons of the last action, if any. */
-            if (responsesList.containsKey(storySummary.getLastAction())) {
-                ArrayList<Object> response = (ArrayList<Object>) responsesList.get(storySummary.getLastAction());
+            if (responsesList.containsKey(ruleSummary.getLastAction())) {
+                ArrayList<Object> response = (ArrayList<Object>) responsesList.get(ruleSummary.getLastAction());
                 if (response.size() > 0) {
                     LinkedHashMap<String, Object> responseMap = (LinkedHashMap<String, Object>) response.get(0);
                     if (responseMap.containsKey("buttons")) {
                         ArrayList<LinkedHashMap<String, String>> buttonsArrayList = (ArrayList<LinkedHashMap<String, String>>) responseMap.get("buttons");
                         for (LinkedHashMap<String, String> buttonMap : buttonsArrayList) {
-                            storySummary.getStoryTargets().add(buttonMap.get("payload").substring(1)); //we do this to preveting getting the slash
+                            int indexFirstCurlyBracket = buttonMap.get("payload").indexOf("{");
+                            if (indexFirstCurlyBracket != -1 )
+                                ruleSummary.getRuleTargets().add(buttonMap.get("payload").substring(1, indexFirstCurlyBracket)); //we do this to preveting getting the slash
+                            else
+                                ruleSummary.getRuleTargets().add(buttonMap.get("payload").substring(1)); //we do this to preveting getting the slash
+
                         }
                     }
                 }
             }
-            storySummaryMap.put(storySummary.getIntent(), storySummary);
+            storySummaryMap.put(ruleSummary.getIntent(), ruleSummary);
         }
         ;
 

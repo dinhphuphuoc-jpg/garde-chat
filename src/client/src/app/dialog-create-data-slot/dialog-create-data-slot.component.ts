@@ -11,9 +11,9 @@ export class DialogCreateDataSlotComponent implements OnInit {
   dataSlot: DataSlot;
   existingSlots: DataSlot[];
   dataTypesMap: Map<String, DataType> = new Map<String, DataType>([
-    ["Text", DataType.TEXT],
-    ["Numeric", DataType.NUMERIC],
-    ["Boolean", DataType.BOOLEAN],
+    ["Text", 'TEXT'],
+    ["Numeric", 'NUMERIC'],
+    ["Boolean", 'BOOLEAN'],
   ]);
 
 

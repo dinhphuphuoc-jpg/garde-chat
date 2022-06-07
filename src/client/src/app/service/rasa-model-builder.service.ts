@@ -12,6 +12,9 @@ import {Step} from "../rasamodels/step.model";
 import {Rules} from "../rasamodels/rules.model";
 import {Rule} from "../rasamodels/rule.model";
 import {Chatbot} from "../models/chatbot.model";
+import {DomainIntent} from "../rasamodels/domainIntent.model";
+import {DataSlot} from "../models/data-slot.model";
+import {DomainSlot} from "../rasamodels/domainSlot.model";
 
 @Injectable({
   providedIn: 'root'
@@ -27,7 +30,7 @@ export class RasaModelBuilderService {
     chatBot.chatNodes.forEach(chatNode => chatNodeMap.set( chatNode.id, chatNode ));
     chatBot.nodeTransitions.forEach(nodeTransition => nodeTransitionMap.set( nodeTransition.id, nodeTransition ));
 
-    let domain: Domain = this.generateDomain(chatNodeMap, nodeTransitionMap);
+    let domain: Domain = this.generateDomain(chatNodeMap, nodeTransitionMap, chatBot.properties.dataSlots);
     let nlu: Nlu = this.generateNlu(chatNodeMap);
     let stories: Stories = this.generateStories(chatNodeMap, nodeTransitionMap);
     let rules: Rules = this.generateRules(chatNodeMap, nodeTransitionMap);
@@ -39,14 +42,61 @@ export class RasaModelBuilderService {
     return consolidatedString;
   }
 
-  private generateDomain(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>): Domain {
+  private generateDomain(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>, dataSlots: DataSlot[]): Domain {
     let domain: Domain = new Domain();
 
-    domain.intents.push("bot_challenge");
-    domain.intents.push("goodbye");
+    let botChallengeIntent: DomainIntent = new DomainIntent();
+    botChallengeIntent.intent = "bot_challenge";
+    let goodbyeIntent: DomainIntent = new DomainIntent();
+    goodbyeIntent.intent = "goodbye";
+    domain.intents.push(botChallengeIntent);
+    domain.intents.push(goodbyeIntent);
     chatNodeMap.forEach((chatNode, chatNodeId) => {
-      domain.intents.push(chatNode.id);
+
+      let intent: DomainIntent = new DomainIntent();
+      intent.intent = chatNode.id;
+      if (chatNode.dataSlotPreCondition) {
+        intent.entities.push(chatNode.dataSlotPreCondition);
+      }
+      domain.intents.push(intent);
     });
+
+    //populate entities from slots
+    if (dataSlots && dataSlots.length > 0) {
+      dataSlots.forEach( dataSlot => {
+        domain.entities.push(dataSlot.name);
+      });
+
+    }
+
+
+    //populate slots in the domain from slots array
+    if (dataSlots && dataSlots.length > 0) {
+      dataSlots.forEach( dataSlot => {
+        let domainSlot: DomainSlot = new DomainSlot();
+        domainSlot.name  = dataSlot.name;
+        let slotType: string;
+        switch (dataSlot.dataType) {
+          case "BOOLEAN":
+            slotType = 'bool';
+            break;
+          case "NUMERIC":
+            slotType = 'float';
+            break;
+          case "TEXT":
+            slotType = 'text';
+            break;
+          default:
+            slotType = 'text';
+            break;
+        }
+        domainSlot.type = slotType;
+
+        domain.slots.push(domainSlot);
+      });
+    }
+
+
 
     chatNodeMap.forEach((chatNode, chatNodeId) => {
       chatNode.utterances.forEach(utterance => {
@@ -64,11 +114,26 @@ export class RasaModelBuilderService {
         let numberOfResponses: number = domain.responses.length;
         if (numberOfResponses > 0) {
           let lastResponse:Response = domain.responses[numberOfResponses-1];
-          let responseButton: ResponseButton = new ResponseButton();
-          responseButton.title = nodeTransition.text;
-          let targetNode: ChatNode | undefined = chatNodeMap.get(nodeTransition.targetId);
-          responseButton.payload = "/" + targetNode?.id;
-          lastResponse.buttons.push(responseButton);
+
+          //check if the node transition contains options
+          if (nodeTransition.dataSlot) {
+            nodeTransition.dataSlotOptions.forEach( dataSlotOption => {
+              let responseButton: ResponseButton = new ResponseButton();
+              responseButton.title = '"' + dataSlotOption + '"';
+              let targetNode: ChatNode | undefined = chatNodeMap.get(nodeTransition.targetId);
+              responseButton.payload = "/" + targetNode?.id + '{{"' + nodeTransition.dataSlot + '":"' + dataSlotOption + '"}}';
+              lastResponse.buttons.push(responseButton);
+            });
+
+          } else {
+            let responseButton: ResponseButton = new ResponseButton();
+            responseButton.title = nodeTransition.text;
+            let targetNode: ChatNode | undefined = chatNodeMap.get(nodeTransition.targetId);
+            responseButton.payload = "/" + targetNode?.id;
+            lastResponse.buttons.push(responseButton);
+          }
+
+
         }
       });
     });
@@ -85,8 +150,16 @@ export class RasaModelBuilderService {
 
     domain.responses.push(goodbyeResponse);
     domain.responses.push(iamabotResponse);
-    domain.actions.push("action_custom_flowcheck")
-    domain.actions.push("action_custom_fallback")
+    for (let i=0; i< domain.intents.length; i++) {
+      domain.actions.push("action_custom_flowcheck_"+i);
+    }
+    domain.actions.push("action_custom_fallback");
+
+    domain.responses.forEach( response => {
+      if (response.utter)
+        domain.actions.push(response.utter);
+    });
+
     return domain;
   }
 
@@ -128,20 +201,22 @@ export class RasaModelBuilderService {
 
   private generateStories(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>): Stories {
     let stories: Stories = new Stories();
-    chatNodeMap.forEach(chatNode => {
-      let story: Story = new Story();
-      story.story = chatNode.id;
-
-      story.steps.push(Step.buildIntent(chatNode.id));
-      story.steps.push(Step.buildAction("action_custom_flowcheck"));
-
-      chatNode.utterances.forEach(utterance => {
-        if (utterance.id)
-          story.steps.push(Step.buildAction(utterance.id));
-      });
-
-      stories.stories.push(story);
-    });
+    // let i: number = 0;
+    // chatNodeMap.forEach(chatNode => {
+    //   let story: Story = new Story();
+    //   story.story = chatNode.id;
+    //
+    //   story.steps.push(Step.buildIntent(chatNode.id));
+    //   story.steps.push(Step.buildAction("action_custom_flowcheck_"+ i++));
+    //
+    //
+    //   chatNode.utterances.forEach(utterance => {
+    //     if (utterance.id)
+    //       story.steps.push(Step.buildAction(utterance.id));
+    //   });
+    //
+    //   stories.stories.push(story);
+    // });
     return stories;
   }
 
@@ -168,6 +243,29 @@ export class RasaModelBuilderService {
     rules.rules.push(ruleGoodbye);
     rules.rules.push(ruleDefaultFallback);
 
+
+
+    /**/
+    let i: number = 0;
+    chatNodeMap.forEach(chatNode => {
+      let rule: Rule = new Rule();
+      rule.rule = chatNode.id;
+
+      rule.steps.push(Step.buildIntent(chatNode.id));
+      rule.steps.push(Step.buildAction("action_custom_flowcheck_"+ i++));
+
+
+      chatNode.utterances.forEach(utterance => {
+        if (utterance.id)
+          rule.steps.push(Step.buildAction(utterance.id));
+      });
+
+      rules.rules.push(rule);
+    });
+
+
+
+
     return rules;
   }
 
@@ -176,6 +274,27 @@ export class RasaModelBuilderService {
 
     config = "language: en\n" +
         "\n" +
+        "\n" +
+        // "pipeline:\n" +
+        // "  - name: WhitespaceTokenizer\n" +
+        // "  - name: RegexFeaturizer\n" +
+        // "  - name: LexicalSyntacticFeaturizer\n" +
+        // "  - name: CountVectorsFeaturizer\n" +
+        // "  - name: CountVectorsFeaturizer\n" +
+        // "    analyzer: char_wb\n" +
+        // "    min_ngram: 1\n" +
+        // "    max_ngram: 4\n" +
+        // "  - name: DIETClassifier\n" +
+        // "    epochs: 100\n" +
+        // "    constrain_similarities: true\n" +
+        // "\n" +
+        // "policies:\n" +
+        // "  - name: MemoizationPolicy\n" +
+        // "  - name: RulePolicy\n" +
+        // "  - name: TEDPolicy\n" +
+        // "    max_history: 5\n" +
+        // "    epochs: 100\n" +
+        // "    constrain_similarities: true \n\n"
         "policies:\n" +
         "  - name: MemoizationPolicy\n" +
         "  - name: RulePolicy\n" +
@@ -205,7 +324,7 @@ export class RasaModelBuilderService {
         "    epochs: 100\n" +
         "    constrain_similarities: true\n" +
         "  - name: FallbackClassifier\n" +
-        "    threshold: 0.8\n" +
+        "    threshold: 0.5\n" +
         "    ambiguity_threshold: 0.1\n\n";
     return config;
 

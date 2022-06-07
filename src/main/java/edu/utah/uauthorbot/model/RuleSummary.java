@@ -3,14 +3,14 @@ package edu.utah.uauthorbot.model;
 import java.util.LinkedList;
 import java.util.List;
 
-public class StorySummary {
+public class RuleSummary {
     private String intent;
     private List<String> actions;
     private String lastAction;
-    private List<String> storyTargets;
+    private List<String> ruleTargets;
 
 
-    public StorySummary() {
+    public RuleSummary() {
     }
 
     public String getIntent() {
@@ -39,13 +39,13 @@ public class StorySummary {
         this.lastAction = lastAction;
     }
 
-    public List<String> getStoryTargets() {
-        if (storyTargets == null)
-            storyTargets = new LinkedList<>();
-        return storyTargets;
+    public List<String> getRuleTargets() {
+        if (ruleTargets == null)
+            ruleTargets = new LinkedList<>();
+        return ruleTargets;
     }
 
-    public void setStoryTargets(List<String> storyTargets) {
-        this.storyTargets = storyTargets;
+    public void setRuleTargets(List<String> ruleTargets) {
+        this.ruleTargets = ruleTargets;
     }
 }

@@ -1,1 +1,72 @@
-<p>dialog-edit-node-transition works!</p>
+<h1 mat-dialog-title>Edit Node Transition</h1>
+<div mat-dialog-content>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Id (auto-generated)</mat-label>
+        <input matInput type="text" [(ngModel)]="nodeTransition.id">
+    </mat-form-field>
+    <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Label</mat-label>
+        <input matInput type="text" [(ngModel)]="nodeTransition.text">
+    </mat-form-field>
+    <p></p>
+
+
+
+    <mat-checkbox class="example-margin" [(ngModel)]="useDataSlots" (change)="changeUseDataSlotButton($event)">Use Data Slot</mat-checkbox>
+    <p></p>
+<!--    </mat-form-field>-->
+
+
+    <mat-form-field *ngIf="useDataSlots" class="example-form-field" appearance="fill">
+        <mat-select [(ngModel)]="this.nodeTransition.dataSlot" (selectionChange)="updateDataSlot($event)">
+            <mat-option *ngFor="let dataSlot of dataSlots" value="{{dataSlot.name}}">{{dataSlot.name}} ({{dataSlot.dataType}})</mat-option>
+        </mat-select>
+        <mat-label>Select Data Slot</mat-label>
+    </mat-form-field>
+    <p *ngIf="useDataSlots"></p>
+
+
+
+    <mat-form-field *ngIf="shouldShowOptions" class="example-chip-list" appearance="fill">
+        <mat-label>Data entry options</mat-label>
+        <mat-chip-list #chipListDataEntryOptions aria-label="Data entry options selection">
+            <mat-chip *ngFor="let dataOption of nodeTransition.dataSlotOptions" (removed)="removeOption(dataOption)">
+                {{dataOption}}
+                <button matChipRemove>
+                    <mat-icon>cancel</mat-icon>
+                </button>
+            </mat-chip>
+            <input placeholder="New example..."
+                   [matChipInputFor]="chipListDataEntryOptions"
+                   [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                   [matChipInputAddOnBlur]="addOnBlur"
+                   (matChipInputTokenEnd)="addOption($event)">
+        </mat-chip-list>
+    </mat-form-field>
+
+
+<!--    <p></p>-->
+<!--    <mat-form-field class="example-chip-list" appearance="fill">-->
+<!--        <mat-label>Bot responses (Utterances)</mat-label>-->
+<!--        <mat-chip-list #chipListUtterances aria-label="Bot responses selection">-->
+<!--            <mat-chip *ngFor="let utterance of chatNode.utterances" (removed)="removeUtterance(utterance)">-->
+<!--                {{utterance.utteranceText}}-->
+<!--                <button matChipRemove>-->
+<!--                    <mat-icon>cancel</mat-icon>-->
+<!--                </button>-->
+<!--            </mat-chip>-->
+<!--            <input placeholder="New response (utterance)..."-->
+<!--                   [matChipInputFor]="chipListUtterances"-->
+<!--                   [matChipInputSeparatorKeyCodes]="separatorKeysCodes"-->
+<!--                   [matChipInputAddOnBlur]="addOnBlur"-->
+<!--                   (matChipInputTokenEnd)="addUtterance($event)">-->
+<!--        </mat-chip-list>-->
+<!--    </mat-form-field>-->
+</div>
+<div mat-dialog-actions>
+    <button mat-button (click)="onNoClick()">Cancel</button>
+    <button mat-button [mat-dialog-close]="nodeTransition" cdkFocusInitial>Ok</button>
+</div>

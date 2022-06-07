@@ -28,8 +28,6 @@ export class DialogEditChatnodeComponent implements OnInit {
     this.dataSlotsOptionsArray = [];
     this.dataSlotsOptionsArray.push("None");
     this.dataSlots.forEach( dataSlot => this.dataSlotsOptionsArray.push(dataSlot.name) );
-    // if (this.chatNode.dataSlotPreCondition)
-      // this.selectedDataSlotPreCondition = this.chatNode.dataSlotPreCondition;
   }
 
   ngOnInit() {

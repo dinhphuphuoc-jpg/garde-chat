@@ -1,8 +1,12 @@
 import {Response} from "./response.model";
+import {DomainIntent} from "./domainIntent.model";
+import {DomainSlot} from "./domainSlot.model";
 
 export class Domain {
     private _version: string = "version: '3.1'";
-    private _intents: string[] | undefined;
+    private _intents: DomainIntent[] | undefined;
+    private _entities: string [] | undefined;
+    private _slots: DomainSlot[] | undefined
     private _responses: Response[] | undefined;
     private _actions: string[] | undefined;
 
@@ -14,10 +18,22 @@ export class Domain {
         return this._version;
     }
 
-    get intents(): string[] {
+    get intents(): DomainIntent[] {
         if (!this._intents)
             this._intents = [];
         return this._intents;
+    }
+
+    get entities(): string[] {
+        if (!this._entities)
+            this._entities = [];
+        return this._entities;
+    }
+
+    get slots(): DomainSlot[] {
+        if (!this._slots)
+            this._slots = [];
+        return this._slots;
     }
 
     get responses(): Response[]  {
@@ -48,10 +64,24 @@ export class Domain {
             sb.push("\n");
             sb.push("intents:");
             this.intents.forEach( intent => {
+                sb.push(intent.toYaml())
+            });
+        }
+
+        if (this.entities.length > 0) {
+            sb.push("\n");
+            sb.push("entities:");
+            this.entities.forEach( entity => {
                 sb.push("\n");
-                sb.push("- " + intent + ":");
-                sb.push("\n");
-                sb.push("    use_entities: []");
+                sb.push("- " + entity);
+            });
+        }
+
+        if (this.slots.length > 0) {
+            sb.push("\n");
+            sb.push("slots:");
+            this.slots.forEach( slot => {
+               sb.push(slot.toYaml());
             });
         }
 
