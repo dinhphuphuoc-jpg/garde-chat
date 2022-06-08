@@ -18,7 +18,7 @@ import java.util.Map;
 
 @Service
 public class ActionServiceImpl implements ActionService {
-    private Logger logger = LoggerFactory.getLogger(ActionServiceImpl.class);
+    private Logger logger = LoggerFactory.getLogger(this.getClass());
     private String testStringSlot= "";
 
     @Override
