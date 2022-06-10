@@ -1,8 +1,11 @@
 package edu.utah.uauthorbot.controller;
 
 
+import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.Chatbot;
+import edu.utah.uauthorbot.model.ChatbotSession;
 import edu.utah.uauthorbot.services.ChatbotService;
+import edu.utah.uauthorbot.services.ChatbotSessionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 public class AuthorBotController {
     @Autowired
     ChatbotService chatbotService;
+    @Autowired
+    ChatbotSessionService chatbotSessionService;
 
 
     @GetMapping("/bots/")
@@ -33,6 +38,8 @@ public class AuthorBotController {
         } else {
             this.chatbotService.updateChatbot(bot);
         }
+
         return new ResponseEntity<>(bot.getId(), HttpStatus.CREATED);
     }
+
 }

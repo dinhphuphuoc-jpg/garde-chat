@@ -1,10 +1,11 @@
 import {UUID} from "angular2-uuid";
 import {Utterance} from "./utterance.model";
-import {DataSlot} from "./data-slot.model";
 
 export class ChatNode {
     id: string;
     label: string;
+    startNode: boolean = false;
+    finishNode: boolean = false;
     dataSlotPreCondition: string | undefined;
     utterances: Utterance[] = [];
     matchingExamples: string[] = [];

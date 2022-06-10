@@ -7,6 +7,7 @@ import javax.persistence.*;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 @Entity
 @Table(name = "chatbot_session")
@@ -38,6 +39,9 @@ public class ChatbotSession {
     @Lob
     @Column(name = "transcript_json", nullable = true)
     private String transcriptJson;
+
+    @Transient
+    private Map<String, Object> dataSlots;
 
 
 
@@ -114,5 +118,13 @@ public class ChatbotSession {
 
     public void setTranscriptJson(String transcriptJson) {
         this.transcriptJson = transcriptJson;
+    }
+
+    public Map<String, Object> getDataSlots() {
+        return dataSlots;
+    }
+
+    public void setDataSlots(Map<String, Object> dataSlots) {
+        this.dataSlots = dataSlots;
     }
 }

@@ -6,9 +6,10 @@ import edu.utah.uauthorbot.model.ChatbotSession;
 
 public interface ChatbotSessionService {
     void createSession(ChatbotSession chatbotSession) throws ChatbotException;
+    void deleteSession(String sessionId);
     void startSession(String sessionId) throws ChatbotException;
-    void updateSession(String sessionId, String transcriptJson, String dataSlostJson) throws ChatbotException;
+    void updateSession(String sessionId, String transcriptJson, String dataSlotsJson) throws ChatbotException;
     void finishSession(String sessionId) throws ChatbotException;
-    public ChatbotSession getById(String sessionId) throws ChatbotException;
+    public ChatbotSession getById(String sessionId);
 }
 

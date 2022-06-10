@@ -7,6 +7,9 @@ public class ChatNode {
     private List<Utterance> utterances;
     private String dataSlotPreCondition;
     private List<String> matchingExamples;
+    private boolean startNode;
+    private boolean finishNode;
+
 
     public ChatNode() {
         this.id = UUID.randomUUID().toString();
@@ -56,5 +59,21 @@ public class ChatNode {
 
     public void setDataSlotPreCondition(String dataSlotPreCondition) {
         this.dataSlotPreCondition = dataSlotPreCondition;
+    }
+
+    public boolean isStartNode() {
+        return startNode;
+    }
+
+    public void setStartNode(boolean startNode) {
+        this.startNode = startNode;
+    }
+
+    public boolean isFinishNode() {
+        return finishNode;
+    }
+
+    public void setFinishNode(boolean finishNode) {
+        this.finishNode = finishNode;
     }
 }

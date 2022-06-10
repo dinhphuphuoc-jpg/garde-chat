@@ -7,7 +7,6 @@ import {ResponseButton} from "../rasamodels/response-button.model";
 import {Nlu} from "../rasamodels/nlu.model";
 import {Intent} from "../rasamodels/intent.model";
 import {Stories} from "../rasamodels/stories.model";
-import {Story} from "../rasamodels/story.model";
 import {Step} from "../rasamodels/step.model";
 import {Rules} from "../rasamodels/rules.model";
 import {Rule} from "../rasamodels/rule.model";
@@ -141,7 +140,7 @@ export class RasaModelBuilderService {
 
     /*ADD THE DEFAULT RESPONSES AS IT SEEMS RASA NEEDS THEM*/
     let goodbyeResponse: Response = new Response();
-    goodbyeResponse.text = "Bye";
+    goodbyeResponse.text = "Goodbye!";
     goodbyeResponse.utter = "utter_goodbye";
 
     let iamabotResponse: Response = new Response();
@@ -154,6 +153,8 @@ export class RasaModelBuilderService {
       domain.actions.push("action_custom_flowcheck_"+i);
     }
     domain.actions.push("action_custom_fallback");
+    domain.actions.push("action_start");
+    domain.actions.push("action_finish");
 
     domain.responses.forEach( response => {
       if (response.utter)
@@ -252,6 +253,9 @@ export class RasaModelBuilderService {
       rule.rule = chatNode.id;
 
       rule.steps.push(Step.buildIntent(chatNode.id));
+      if (chatNode.startNode) {
+        rule.steps.push(Step.buildAction("action_start"));
+      }
       rule.steps.push(Step.buildAction("action_custom_flowcheck_"+ i++));
 
 
@@ -259,8 +263,13 @@ export class RasaModelBuilderService {
         if (utterance.id)
           rule.steps.push(Step.buildAction(utterance.id));
       });
-
       rules.rules.push(rule);
+
+
+      if (chatNode.finishNode) {
+        rule.steps.push(Step.buildAction("action_finish"));
+      }
+
     });
 
 

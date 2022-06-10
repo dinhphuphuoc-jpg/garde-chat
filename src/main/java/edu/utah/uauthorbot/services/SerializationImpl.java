@@ -2,11 +2,14 @@ package edu.utah.uauthorbot.services;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 import edu.utah.uauthorbot.adapters.LocalDateAdapter;
 import edu.utah.uauthorbot.model.Properties;
 import org.springframework.stereotype.Service;
 
+import java.lang.reflect.Type;
 import java.time.LocalDate;
+import java.util.Map;
 
 @Service
 public class SerializationImpl implements Serialization {
@@ -36,4 +39,16 @@ public class SerializationImpl implements Serialization {
         return properties;
     }
 
+    @Override
+    public String serializeDataSlots(Map<String, Object> dataSlotsMap) {
+        String jsonString = getGson().toJson(dataSlotsMap);
+        return jsonString;
+    }
+
+    @Override
+    public Map<String, Object> deserializeDataSlots(String json) {
+        Type slotMapType = new TypeToken<Map<String, Object>>() {}.getType();
+        Map<String, Object> dataSlotsValueMap = getGson().fromJson(json, slotMapType);
+        return dataSlotsValueMap;
+    }
 }

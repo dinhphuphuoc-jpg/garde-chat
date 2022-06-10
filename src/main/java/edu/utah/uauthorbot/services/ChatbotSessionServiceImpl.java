@@ -50,11 +50,19 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     }
 
     @Override
+    public void deleteSession(String sessionId) {
+        this.chatbotSessionRepository.deleteById(sessionId);
+    }
+
+
+    @Override
     public void startSession(String sessionId) throws ChatbotException {
         ChatbotSession chatbotSession = this.getById(sessionId);
+        if (chatbotSession == null)
+            throw new ChatbotException("Chatbot session not existent");
 
         if (chatbotSession.getStatus() != ChatbotSessionStatus.NOT_STARTED) {
-            throw new ChatbotException("Unable to start chatbot session. It has already started or it is finihsed");
+            throw new ChatbotException("Unable to start chatbot session. It has already started or it is finished");
         }
 
         chatbotSession.setStatus(ChatbotSessionStatus.STARTED);
@@ -63,25 +71,27 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     }
 
     @Override
-    public ChatbotSession getById(String sessionId) throws ChatbotException{
+    public ChatbotSession getById(String sessionId) {
         Optional<ChatbotSession> sessionOptional = chatbotSessionRepository.findById(sessionId);
         if (!sessionOptional.isPresent()) {
-            throw new ChatbotException("Chatbot session not existent");
+            return null;
         }
         return sessionOptional.get();
     }
 
     @Override
-    public void updateSession(String sessionId, String transcriptJson, String dataSlostJson) throws ChatbotException {
+    public void updateSession(String sessionId, String transcriptJson, String dataSlotsJson) throws ChatbotException {
         ChatbotSession chatbotSession = this.getById(sessionId);
+        if (chatbotSession == null)
+            throw new ChatbotException("Chatbot session not existent");
 
         if (chatbotSession.getStatus() != ChatbotSessionStatus.STARTED) {
-            throw new ChatbotException("Unable to update chatbot session. It has already not yet started or already finihsed");
+            throw new ChatbotException("Unable to update chatbot session. It has already not yet started or already finished");
         }
 
         chatbotSession.setLastInteractionTs( now() );
         chatbotSession.setTranscriptJson(transcriptJson);
-        chatbotSession.setDataSlotsJson(dataSlostJson);
+        chatbotSession.setDataSlotsJson(dataSlotsJson);
 
         chatbotSessionRepository.save(chatbotSession);
 
@@ -90,9 +100,11 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     @Override
     public void finishSession(String sessionId) throws ChatbotException {
         ChatbotSession chatbotSession = this.getById(sessionId);
+        if (chatbotSession == null)
+            throw new ChatbotException("Chatbot session not existent");
 
         if (chatbotSession.getStatus() != ChatbotSessionStatus.STARTED) {
-            throw new ChatbotException("Unable to update chatbot session. It has already not yet started or already finihsed");
+            throw new ChatbotException("Unable to update chatbot session. It has already not yet started or already finished");
         }
 
         chatbotSession.setLastInteractionTs( now() );

@@ -124,7 +124,7 @@ public class RasaBuilderImpl implements RasaBuilder{
 
         /*ADD THE DEFAULT RESPONSES AS IT SEEMS RASA NEEDS THEM*/
         Response goodbyeResponse = new Response();
-        goodbyeResponse.setText("Bye");
+        goodbyeResponse.setText("This chatbot session is over. Goodbye");
         goodbyeResponse.setUtter("utter_goodbye");
 
         Response iamabotResponse = new Response();

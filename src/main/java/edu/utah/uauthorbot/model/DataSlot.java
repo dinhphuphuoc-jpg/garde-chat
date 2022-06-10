@@ -1,6 +1,5 @@
 package edu.utah.uauthorbot.model;
 
-import javax.persistence.*;
 
 public class DataSlot {
     private String name;
