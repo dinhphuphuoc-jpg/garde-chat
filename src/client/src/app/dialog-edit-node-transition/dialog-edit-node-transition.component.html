@@ -28,7 +28,9 @@
     </mat-form-field>
     <p *ngIf="useDataSlots"></p>
 
-
+    <mat-checkbox *ngIf="useDataSlots"
+                  class="example-margin" [(ngModel)]="allowFreeTextEntry">Allow free text entry</mat-checkbox>
+    <p></p>
 
     <mat-form-field *ngIf="shouldShowOptions" class="example-chip-list" appearance="fill">
         <mat-label>Data entry options</mat-label>
@@ -47,26 +49,8 @@
         </mat-chip-list>
     </mat-form-field>
 
-
-<!--    <p></p>-->
-<!--    <mat-form-field class="example-chip-list" appearance="fill">-->
-<!--        <mat-label>Bot responses (Utterances)</mat-label>-->
-<!--        <mat-chip-list #chipListUtterances aria-label="Bot responses selection">-->
-<!--            <mat-chip *ngFor="let utterance of chatNode.utterances" (removed)="removeUtterance(utterance)">-->
-<!--                {{utterance.utteranceText}}-->
-<!--                <button matChipRemove>-->
-<!--                    <mat-icon>cancel</mat-icon>-->
-<!--                </button>-->
-<!--            </mat-chip>-->
-<!--            <input placeholder="New response (utterance)..."-->
-<!--                   [matChipInputFor]="chipListUtterances"-->
-<!--                   [matChipInputSeparatorKeyCodes]="separatorKeysCodes"-->
-<!--                   [matChipInputAddOnBlur]="addOnBlur"-->
-<!--                   (matChipInputTokenEnd)="addUtterance($event)">-->
-<!--        </mat-chip-list>-->
-<!--    </mat-form-field>-->
 </div>
 <div mat-dialog-actions>
     <button mat-button (click)="onNoClick()">Cancel</button>
-    <button mat-button [mat-dialog-close]="nodeTransition" cdkFocusInitial>Ok</button>
+    <button mat-button [mat-dialog-close]="nodeTransition" (click)="onOkClick()" cdkFocusInitial>Ok</button>
 </div>

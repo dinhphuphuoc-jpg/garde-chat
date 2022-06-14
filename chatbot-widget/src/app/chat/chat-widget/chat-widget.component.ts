@@ -1,0 +1,208 @@
+import { Component, ElementRef, HostListener, Input, OnInit, ViewChild } from '@angular/core'
+import { Subject } from 'rxjs'
+import { fadeIn, fadeInOut } from '../animations'
+import {ChatbotHttpApiService} from "../../services/chatbot-http-api.service";
+import {first} from "rxjs/operators";
+
+export interface MessageButton {
+  title: string;
+  payload: string;
+}
+
+export interface MessageContent {
+  text: string;
+  buttons?: MessageButton[];
+}
+
+const randomMessages = [
+  'Nice to meet you',
+  'We now support Angular 10!',
+  'How are you?',
+  'Not too bad, thanks',
+  'What do you do?',
+  'Is there anything else I can help you with?',
+  'That\'s awesome',
+  'Angular 10 Elements is the bomb 💣 ',
+  'Can you explain in more detail?',
+  'Anyway I\'ve gotta go now',
+  'It was a pleasure to chat with you',
+  'We are happy to make you a custom offer!',
+  'Bye',
+  ':)',
+]
+
+const rand = max => Math.floor(Math.random() * max)
+const freeTextEntry = 'FREE_TEXT_ENTRY';
+
+const getRandomMessage = () => randomMessages[rand(randomMessages.length)]
+
+@Component({
+  selector: 'chat-widget',
+  templateUrl: './chat-widget.component.html',
+  styleUrls: ['./chat-widget.component.css'],
+  animations: [fadeInOut, fadeIn],
+})
+export class ChatWidgetComponent implements OnInit {
+  @ViewChild('bottom') bottom: ElementRef
+  @Input() public theme: 'blue' | 'grey' | 'red' = 'blue'
+  @Input() public senderId: string;
+  @Input() public serverUrl: string;
+
+  public _visible = false
+
+  public get visible() {
+    return this._visible
+  }
+
+  constructor(private chatbotApiService: ChatbotHttpApiService) {
+  }
+
+  @Input() public set visible(visible) {
+    this._visible = visible
+    if (this._visible) {
+      setTimeout(() => {
+        this.scrollToBottom()
+        this.focusMessage()
+      }, 0)
+    }
+  }
+
+  public focus = new Subject()
+
+  public operator = {
+    name: 'Operator',
+    status: 'online',
+    avatar: `https://randomuser.me/api/portraits/women/${rand(100)}.jpg`,
+  }
+
+  public client = {
+    name: 'Guest User',
+    status: 'online',
+    avatar: `https://randomuser.me/api/portraits/men/${rand(100)}.jpg`,
+  }
+
+  public messages = []
+
+  public addMessage(from, messageContent: MessageContent, type: 'received' | 'sent') {
+    this.messages.unshift({
+      from,
+      messageContent,
+      type,
+      date: new Date().getTime(),
+    })
+    this.scrollToBottom()
+  }
+
+  public isFreeTextEntry(msgButton): boolean {
+    return msgButton.title === freeTextEntry;
+  }
+
+  public scrollToBottom() {
+    if (this.bottom !== undefined) {
+      this.bottom.nativeElement.scrollIntoView()
+    }
+  }
+
+  public focusMessage() {
+    this.focus.next(true)
+  }
+
+  public randomMessage() {
+    let messageContent: MessageContent = {
+      text: getRandomMessage()
+    }
+    this.addMessage(this.operator, messageContent, 'received')
+  }
+
+  ngOnInit() {
+    setTimeout(() => this.visible = true, 1000)
+    setTimeout(() => {
+      let messageContent: MessageContent = {
+        text: 'Hi, how can we help you?'
+      }
+      this.addMessage(this.operator, messageContent, 'received')
+    }, 1500)
+  }
+
+  public toggleChat() {
+    this.visible = !this.visible
+  }
+
+  public sendTypedMessage({message}) {
+    if (message.trim() === '') {
+      return;
+    }
+
+    let originalMessage: string = message.trim();
+
+    //check if there's a free text option, then we wrap it with a intent/payload
+    let wrappedMessage: string = this.wrapMessageWithIntentIfNeeded(message);
+    if (originalMessage !== wrappedMessage)
+      this.sendMessage(wrappedMessage, originalMessage)
+    else
+      this.sendMessage(originalMessage);
+  }
+
+  private wrapMessageWithIntentIfNeeded(message: string): string {
+    let firstMessage = this.messages[0];
+    if (firstMessage?.messageContent?.buttons && firstMessage?.messageContent?.buttons.length > 0) {
+      let freeTextEntryButton = firstMessage.messageContent.buttons.find(button => button.title === freeTextEntry);
+      if (freeTextEntryButton)
+        return freeTextEntryButton.payload.replace(freeTextEntry, message);
+    }
+    return message;
+  }
+
+  private sendMessage( message, label? ) {
+    let chatBotData = {
+      sender: this.senderId,
+      message: message
+    }
+
+    let messageContent: MessageContent = {
+      text: label ? label : message
+    }
+    this.addMessage(this.client, messageContent, 'sent');
+
+    this.chatbotApiService.post(this.serverUrl, chatBotData).subscribe( results => {
+      results.forEach(result => {
+        let receivedMessage: MessageContent = {
+          text: result.text,
+          buttons: result.buttons
+        }
+        this.addMessage(this.operator, receivedMessage, 'received');
+      });
+    });
+
+  }
+
+  inputDisabled(): boolean {
+    let firstMessage = this.messages[0];
+    if (firstMessage?.messageContent?.buttons && firstMessage?.messageContent?.buttons.length > 0) {
+
+      let freeTextEntryButton = firstMessage.messageContent.buttons.find (button => button.title === freeTextEntry);
+      if (freeTextEntryButton)
+        return false;
+
+      return true;
+    }
+    return false;
+  }
+
+  messageButtonClick(messageButton: MessageButton) {
+    this.sendMessage(messageButton.payload, messageButton.title);
+  }
+
+
+
+  @HostListener('document:keypress', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent) {
+    if (event.key === '/') {
+      this.focusMessage()
+    }
+    if (event.key === '?' && !this._visible) {
+      this.toggleChat()
+    }
+  }
+
+}

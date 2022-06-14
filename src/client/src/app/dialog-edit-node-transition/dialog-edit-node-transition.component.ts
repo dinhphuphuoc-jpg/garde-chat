@@ -18,6 +18,7 @@ export class DialogEditNodeTransitionComponent implements OnInit {
   readonly separatorKeysCodes = [ENTER] as const;
   selectedDataSlot: DataSlot | undefined;
   shouldShowOptions: boolean = false;
+  allowFreeTextEntry: boolean = false;
 
 
   constructor(
@@ -87,8 +88,6 @@ export class DialogEditNodeTransitionComponent implements OnInit {
     return !isNaN(parseFloat(n)) && !isNaN(n - 0);
   }
 
-
-
   removeOption(example: string): void {
       let index = this.nodeTransition.dataSlotOptions.indexOf(example);
       if (index !== undefined && index >= 0) {
@@ -101,5 +100,14 @@ export class DialogEditNodeTransitionComponent implements OnInit {
 
   onNoClick(): void {
     this.dialogRef.close();
+  }
+
+  onOkClick(): void {
+    const freeTextEntryKey: string = "FREE_TEXT_ENTRY"
+    if(this.allowFreeTextEntry)
+      this.nodeTransition.dataSlotOptions.push(freeTextEntryKey);
+    else {
+      this.removeOption(freeTextEntryKey);
+    }
   }
 }
