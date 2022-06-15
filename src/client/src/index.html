@@ -12,7 +12,20 @@
 </head>
 <body>
   <app-root></app-root>
-  <div id="rasa-chat-widget" data-websocket-url="http://localhost:5005"></div>
-  <script src="https://unpkg.com/@rasahq/rasa-chat" type="application/javascript"></script>
+
+
+<!--  <div id="rasa-chat-widget" data-websocket-url="http://localhost:5005"></div>-->
+<!--  <script src="https://unpkg.com/@rasahq/rasa-chat" type="application/javascript"></script>-->
+
+
+
+  <chat-widget id="widget" sender-id="demo" theme="blue" server-url="http://localhost:5005/webhooks/rest/webhook"></chat-widget>
+  <script src="/assets/chat-widget.js"></script>
+
+  <script>
+  </script>
+
+
+
 </body>
 </html>

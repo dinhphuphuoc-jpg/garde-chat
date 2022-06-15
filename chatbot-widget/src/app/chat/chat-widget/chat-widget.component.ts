@@ -176,15 +176,12 @@ export class ChatWidgetComponent implements OnInit {
         };
 
         previousWaitTimeMs = previousWaitTimeMs + ((receivedMessage.text.length / charactersPerSecond) * 1000);
-        console.log("waitign", previousWaitTimeMs);
-
         this.botTyping = true;
         setTimeout(() => {
           this.addMessage(this.operator, receivedMessage, 'received');
           if (i === results.length - 1)
             this.botTyping = false;
         }, previousWaitTimeMs);
-
       }
     });
   }

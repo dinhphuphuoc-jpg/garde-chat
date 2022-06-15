@@ -5,10 +5,11 @@ import { ChatWidgetComponent } from './chat-widget/chat-widget.component'
 import { ChatInputComponent } from './chat-input/chat-input.component'
 import { ChatConfigComponent } from './chat-config/chat-config.component';
 import { BotTypingComponent } from './bot-typing/bot-typing.component'
+import {HttpClientModule} from "@angular/common/http";
 
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [CommonModule, HttpClientModule],
   declarations: [ChatAvatarComponent, ChatWidgetComponent, ChatInputComponent, ChatConfigComponent, BotTypingComponent],
   exports: [ChatWidgetComponent, ChatConfigComponent],
   entryComponents: [ChatWidgetComponent, ChatConfigComponent],
