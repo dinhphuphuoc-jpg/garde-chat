@@ -14,6 +14,20 @@
       </div>
     </div>
     <div class="chat-box-main">
+
+      <div *ngIf="botTyping" class="chat-message">
+        <div class="chat-message" [class.chat-message-received]="true"
+             [@fadeIn]
+             [class.chat-message-sent]="false">
+          <div>
+          <chat-avatar [image]="operator.avatar" class="chat-message-from-avatar"></chat-avatar>
+          <div class="chat-message-text" style="width: 60px; height: 30px">
+            <bot-typing></bot-typing>
+          </div>
+          </div>
+        </div>
+      </div>
+
       <div class="chat-message-bottom" #bottom></div>
       <ng-container *ngFor="let message of messages; first as isFirst" >
         <div class="chat-message" [class.chat-message-received]="message.type === 'received'"
@@ -29,7 +43,6 @@
                 </div>
               </div>
             </div>
-
           </div>
           <div class="chat-message-date">
             {{message.date | date: 'short'}}
@@ -38,7 +51,7 @@
       </ng-container>
     </div>
     <div class="chat-box-footer">
-      <chat-input [disabled]="inputDisabled()" (send)="sendTypedMessage($event)" (dismiss)="toggleChat()" [focus]="focus"></chat-input>
+      <chat-input [botTyping]="botTyping" [disabled]="inputDisabled()" (send)="sendTypedMessage($event)" (dismiss)="toggleChat()" [focus]="focus"></chat-input>
     </div>
   </div>
   <button class="chat-button" (click)="toggleChat()">

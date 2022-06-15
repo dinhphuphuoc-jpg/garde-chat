@@ -47,6 +47,7 @@ export class ChatWidgetComponent implements OnInit {
   @Input() public theme: 'blue' | 'grey' | 'red' = 'blue'
   @Input() public senderId: string;
   @Input() public serverUrl: string;
+  public botTyping: boolean = false;
 
   public _visible = false
 
@@ -165,25 +166,37 @@ export class ChatWidgetComponent implements OnInit {
     this.addMessage(this.client, messageContent, 'sent');
 
     this.chatbotApiService.post(this.serverUrl, chatBotData).subscribe( results => {
-      results.forEach(result => {
+      let previousWaitTimeMs: number = 0;
+      let charactersPerSecond: number = 20;
+      for (let i: number = 0; i < results.length; i++) {
+        let result = results[i];
         let receivedMessage: MessageContent = {
           text: result.text,
           buttons: result.buttons
-        }
-        this.addMessage(this.operator, receivedMessage, 'received');
-      });
-    });
+        };
 
+        previousWaitTimeMs = previousWaitTimeMs + ((receivedMessage.text.length / charactersPerSecond) * 1000);
+        console.log("waitign", previousWaitTimeMs);
+
+        this.botTyping = true;
+        setTimeout(() => {
+          this.addMessage(this.operator, receivedMessage, 'received');
+          if (i === results.length - 1)
+            this.botTyping = false;
+        }, previousWaitTimeMs);
+
+      }
+    });
   }
 
   inputDisabled(): boolean {
     let firstMessage = this.messages[0];
+    if (this.botTyping)
+      return true;
     if (firstMessage?.messageContent?.buttons && firstMessage?.messageContent?.buttons.length > 0) {
-
       let freeTextEntryButton = firstMessage.messageContent.buttons.find (button => button.title === freeTextEntry);
       if (freeTextEntryButton)
         return false;
-
       return true;
     }
     return false;

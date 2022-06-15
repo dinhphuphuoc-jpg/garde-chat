@@ -59,7 +59,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   updateListAvailableBots() {
-    this.chatbotService.getBots().subscribe(chatbots => {
+    this.chatbotService.getBots().subscribe((chatbots: Chatbot[]) => {
       this.chatbotList = chatbots;
     });
   }
@@ -147,22 +147,22 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     if (bShouldTrainBot)
       this.isTraining = true;
 
-    this.chatbotService.addBot(this.chatbot).subscribe(data => {
+    this.chatbotService.addBot(this.chatbot).subscribe((data: any) => {
       if (this.chatbot) {
         this.chatbot.id = data;
       }
 
       if (bShouldTrainBot) {
         this.chatbotService.trainbot(rasaModelString).subscribe(
-          traindata => {
+          (traindata: any) => {
             let modelFileName: string = traindata.headers.get('filename');
-            this.chatbotService.loadbotmodel(modelFileName).subscribe(loaddata => {
+            this.chatbotService.loadbotmodel(modelFileName).subscribe((loaddata: any) => {
               this.isTraining = false;
               // alert('Saved & Trained & model loaded.');
           });
 
         },
-        error => {
+        (error: any) => {
           this.isTraining = false;
           alert('An error occurred when training the bot.');
         }
@@ -202,7 +202,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       data: chatbotTitle,
     });
 
-    dialogRef.afterClosed().subscribe(result => {
+    dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
         this.chatbot.title = result;
       }
@@ -234,7 +234,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       width: '60%',
     });
 
-    dialogRef.afterClosed().subscribe(result => {
+    dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
         this.chatbot.properties.dataSlots.push(result.dataSlot);
       }
@@ -253,7 +253,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       },
     });
 
-    dialogRef.afterClosed().subscribe(result => {
+    dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
         if (this.selectedNode) {
           this.selectedNode.chatnode = this.getJsonStringFromChatnode(result);
@@ -273,7 +273,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       },
     });
 
-    dialogRef.afterClosed().subscribe(result => {
+    dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
         if (this.selectedNode) {
           this.selectedNode.nodeTransition = this.getJsonStringFromNodeTransition(result);

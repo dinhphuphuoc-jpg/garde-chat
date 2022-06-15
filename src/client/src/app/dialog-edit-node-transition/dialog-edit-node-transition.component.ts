@@ -5,6 +5,8 @@ import {DataSlot, DataType} from "../models/data-slot.model";
 import {ENTER} from "@angular/cdk/keycodes";
 import {MatChipInputEvent} from "@angular/material/chips";
 
+const freeTextEntryKey: string = "FREE_TEXT_ENTRY";
+
 @Component({
   selector: 'app-dialog-edit-node-transition',
   templateUrl: './dialog-edit-node-transition.component.html',
@@ -20,11 +22,16 @@ export class DialogEditNodeTransitionComponent implements OnInit {
   shouldShowOptions: boolean = false;
   allowFreeTextEntry: boolean = false;
 
-
   constructor(
       public dialogRef: MatDialogRef<DialogEditNodeTransitionComponent>,
       @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
+    let freeTextDataSlotEntryIndex: number = data.nodeTransition.dataSlotOptions.indexOf(freeTextEntryKey)
+    if (freeTextDataSlotEntryIndex >= 0) {
+      this.allowFreeTextEntry = true;
+      data.nodeTransition.dataSlotOptions.splice(freeTextDataSlotEntryIndex, 1);
+    }
+
     this.nodeTransition = data.nodeTransition;
     this.dataSlots = data.dataSlots;
     if (this.nodeTransition.dataSlot) {
@@ -103,7 +110,6 @@ export class DialogEditNodeTransitionComponent implements OnInit {
   }
 
   onOkClick(): void {
-    const freeTextEntryKey: string = "FREE_TEXT_ENTRY"
     if(this.allowFreeTextEntry)
       this.nodeTransition.dataSlotOptions.push(freeTextEntryKey);
     else {
