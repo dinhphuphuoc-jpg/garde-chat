@@ -1,0 +1,37 @@
+package edu.utah.uauthorbot.exceptions.enums;
+
+public enum ChatbotExceptionErrorMessagesEnum {
+    CHATBOT_DOES_NOT_EXIST("Chatbot does not exist."),
+
+
+    CHATBOT_SESSION_ID_ALREADY_EXIST("Chatbot session id already exists."),
+    CHATBOT_SESSION_DOES_NOT_EXIST("Chatbot session does not exist."),
+    CHATBOT_SESSION_HAS_ALREADY_STARTED_OR_ALREADY_FINISHED("Chatbot session has already started or already finished."),
+    CHATBOT_SESSION_CLOSED("Chatbot session has already finished."),
+    CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED("Chatbot session has not started or already finished."),
+
+
+
+    CHATBOT_REGISTRATION_INVALID_START_BY_DATE("Registration start date is invalid. Possibly is in the past."),
+    CHATBOT_REGISTRATION_INVALID_FINISH_BY_DATE("Registration finisht date is invalid. Possibly is in the past."),
+    CHATBOT_REGISTRATION_INVALID_FINISH_BY_BEFORE_START_BY_DATE("Registration start date is after the finish date."),
+
+
+
+
+
+    ;
+
+
+
+
+    private String errorMessage;
+
+    ChatbotExceptionErrorMessagesEnum(String errorMessage) {
+        this.errorMessage = errorMessage;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
+}

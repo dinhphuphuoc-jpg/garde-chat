@@ -34,3 +34,4 @@ build/
 /src/client/node_modules/
 /.mvn/
 /src/client/.angular/
+/chatbot-widget/node_modules/

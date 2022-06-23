@@ -1,11 +1,13 @@
 package edu.utah.uauthorbot.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 
 import javax.persistence.*;
 import java.time.Instant;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -30,6 +32,17 @@ public class ChatbotSession {
     private Date lastInteractionTs;
     @Column(name = "finish_ts", nullable = true)
     private Date finishTs;
+
+    @Column(name = "start_by", nullable = true)
+    private Date startBy;
+    @Column(name = "finish_by", nullable = true)
+    private Date finishBy;
+
+    @Column(name = "initial_intent", nullable = true)
+    private String initialIntent;
+    @Column(name = "callback", nullable = true)
+    private String callback;
+
 
     @JsonIgnore
     @Lob
@@ -104,6 +117,38 @@ public class ChatbotSession {
         this.finishTs = finishTs;
     }
 
+    public Date getStartBy() {
+        return startBy;
+    }
+
+    public void setStartBy(Date startBy) {
+        this.startBy = startBy;
+    }
+
+    public Date getFinishBy() {
+        return finishBy;
+    }
+
+    public void setFinishBy(Date finishBy) {
+        this.finishBy = finishBy;
+    }
+
+    public String getInitialIntent() {
+        return initialIntent;
+    }
+
+    public void setInitialIntent(String initialIntent) {
+        this.initialIntent = initialIntent;
+    }
+
+    public String getCallback() {
+        return callback;
+    }
+
+    public void setCallback(String callback) {
+        this.callback = callback;
+    }
+
     public String getDataSlotsJson() {
         return dataSlotsJson;
     }
@@ -120,7 +165,11 @@ public class ChatbotSession {
         this.transcriptJson = transcriptJson;
     }
 
+
     public Map<String, Object> getDataSlots() {
+        if (this.dataSlots == null) {
+            this.dataSlots = new HashMap<>();
+        }
         return dataSlots;
     }
 

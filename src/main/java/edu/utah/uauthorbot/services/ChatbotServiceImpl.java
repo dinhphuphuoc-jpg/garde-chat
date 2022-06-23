@@ -33,7 +33,10 @@ public class ChatbotServiceImpl implements ChatbotService{
 
     @Override
     public Chatbot getChatbotById(Long id) {
-        return chatbotRepository.findById(id).get();
+        Optional<Chatbot> chatbotOptional = chatbotRepository.findById(id);
+        if (chatbotOptional.isPresent())
+            return chatbotOptional.get();
+        return null;
     }
 
     @Override

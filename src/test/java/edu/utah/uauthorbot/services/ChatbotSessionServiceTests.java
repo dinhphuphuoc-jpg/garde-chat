@@ -42,7 +42,7 @@ public class ChatbotSessionServiceTests {
     @Test
     public void createChatbotTest()
     {
-        assertEquals(ChatbotSessionStatus.NOT_STARTED , this.chatbotSession.getStatus());
+        assertEquals(ChatbotSessionStatus.CREATED, this.chatbotSession.getStatus());
         assertNull(this.chatbotSession.getStartTs());
         assertNull(this.chatbotSession.getLastInteractionTs());
         assertNull(this.chatbotSession.getFinishTs());
@@ -79,10 +79,10 @@ public class ChatbotSessionServiceTests {
     @Test
     public void startSession() throws Exception
     {
-        assertEquals(ChatbotSessionStatus.NOT_STARTED,  this.chatbotSession.getStatus());
+        assertEquals(ChatbotSessionStatus.CREATED,  this.chatbotSession.getStatus());
         this.chatbotSessionService.startSession(this.chatbotSession.getId());
         this.chatbotSession = this.chatbotSessionService.getById(this.chatbotSession.getId());
-        assertEquals(ChatbotSessionStatus.STARTED,  this.chatbotSession.getStatus());
+        assertEquals(ChatbotSessionStatus.IN_PROGRESS,  this.chatbotSession.getStatus());
         assertNotNull(this.chatbotSession.getStartTs());
         assertNull(this.chatbotSession.getFinishTs());
     }
@@ -92,11 +92,11 @@ public class ChatbotSessionServiceTests {
     @Test
     public void finishSession() throws Exception
     {
-        assertEquals(ChatbotSessionStatus.NOT_STARTED,  this.chatbotSession.getStatus());
+        assertEquals(ChatbotSessionStatus.CREATED,  this.chatbotSession.getStatus());
         this.chatbotSessionService.startSession(this.chatbotSession.getId());
         this.chatbotSessionService.finishSession(this.chatbotSession.getId());
         this.chatbotSession = this.chatbotSessionService.getById(this.chatbotSession.getId());
-        assertEquals(ChatbotSessionStatus.FINISHED,  this.chatbotSession.getStatus());
+        assertEquals(ChatbotSessionStatus.CLOSED,  this.chatbotSession.getStatus());
         assertNotNull(this.chatbotSession.getStartTs());
         assertNotNull(this.chatbotSession.getFinishTs());
     }
@@ -105,7 +105,7 @@ public class ChatbotSessionServiceTests {
     public void errorWhenFinishingSessionThatHasntStarted() throws Exception {
         ChatbotException chatbotException = null;
         try {
-            assertEquals(ChatbotSessionStatus.NOT_STARTED, this.chatbotSession.getStatus());
+            assertEquals(ChatbotSessionStatus.CREATED, this.chatbotSession.getStatus());
             this.chatbotSessionService.finishSession(this.chatbotSession.getId());
         } catch (ChatbotException ex) {
             chatbotException = ex;
@@ -116,12 +116,12 @@ public class ChatbotSessionServiceTests {
     @Test
     public void updateSession() throws Exception
     {
-        assertEquals(ChatbotSessionStatus.NOT_STARTED,  this.chatbotSession.getStatus());
+        assertEquals(ChatbotSessionStatus.CREATED,  this.chatbotSession.getStatus());
         this.chatbotSessionService.startSession(this.chatbotSession.getId());
         this.chatbotSessionService.updateSession(this.chatbotSession.getId(), "TEST", "TEST");
 
         this.chatbotSession = this.chatbotSessionService.getById(this.chatbotSession.getId());
-        assertEquals(ChatbotSessionStatus.STARTED,  this.chatbotSession.getStatus());
+        assertEquals(ChatbotSessionStatus.IN_PROGRESS,  this.chatbotSession.getStatus());
         assertNotNull(this.chatbotSession.getStartTs());
         assertNotNull(this.chatbotSession.getLastInteractionTs());
         assertNull(this.chatbotSession.getFinishTs());
@@ -132,7 +132,7 @@ public class ChatbotSessionServiceTests {
     {
         ChatbotException chatbotException = null;
         try {
-            assertEquals(ChatbotSessionStatus.NOT_STARTED, this.chatbotSession.getStatus());
+            assertEquals(ChatbotSessionStatus.CREATED, this.chatbotSession.getStatus());
             this.chatbotSessionService.updateSession(this.chatbotSession.getId(), "TEST", "TEST");
         } catch (ChatbotException ex) {
             chatbotException = ex;

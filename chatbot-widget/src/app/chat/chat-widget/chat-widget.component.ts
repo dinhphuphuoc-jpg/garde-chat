@@ -45,8 +45,10 @@ const getRandomMessage = () => randomMessages[rand(randomMessages.length)]
 export class ChatWidgetComponent implements OnInit {
   @ViewChild('bottom') bottom: ElementRef
   @Input() public theme: 'blue' | 'grey' | 'red' = 'blue'
-  @Input() public senderId: string;
-  @Input() public serverUrl: string;
+  @Input() public sessionId: string;
+  @Input() public initialIntent: string;
+  @Input() public chatServerUrl: string;
+
   public botTyping: boolean = false;
 
   public _visible = false
@@ -116,13 +118,14 @@ export class ChatWidgetComponent implements OnInit {
   }
 
   ngOnInit() {
-    setTimeout(() => this.visible = true, 1000)
-    setTimeout(() => {
-      let messageContent: MessageContent = {
-        text: 'Hi, how can we help you?'
-      }
-      this.addMessage(this.operator, messageContent, 'received')
-    }, 1500)
+      setTimeout(() => this.visible = true, 1000)
+      setTimeout(() => {
+        let messageContent: MessageContent = {
+          text: 'Hi, how can we help you?'
+        }
+        this.addMessage(this.operator, messageContent, 'received')
+      }, 1500);
+
   }
 
   public toggleChat() {
@@ -156,7 +159,7 @@ export class ChatWidgetComponent implements OnInit {
 
   private sendMessage( message, label? ) {
     let chatBotData = {
-      sender: this.senderId,
+      sender: this.sessionId,
       message: message
     }
 
@@ -165,7 +168,7 @@ export class ChatWidgetComponent implements OnInit {
     }
     this.addMessage(this.client, messageContent, 'sent');
 
-    this.chatbotApiService.post(this.serverUrl, chatBotData).subscribe( results => {
+    this.chatbotApiService.post(this.chatServerUrl, chatBotData).subscribe( results => {
       let previousWaitTimeMs: number = 0;
       let charactersPerSecond: number = 20;
       for (let i: number = 0; i < results.length; i++) {

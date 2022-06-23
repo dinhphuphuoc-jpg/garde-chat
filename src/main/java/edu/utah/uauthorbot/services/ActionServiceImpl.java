@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.enums.ActionsEnum;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.Chatbot;
 import edu.utah.uauthorbot.model.ChatbotSession;
 import edu.utah.uauthorbot.model.RuleSummary;
@@ -34,12 +35,10 @@ public class ActionServiceImpl implements ActionService {
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     /***
-     * A chatbot session with ID demo will always allow the bot to run and execute it, however nothing will be persisted on the database.
      * To run any incoming action we do the following.
      * 1. If action is action_start. A chatbot session is started, granted the session exists
      * 2. If action is action_finish. A chatbot session is finished
      * 3. If the action is anything else, we check is the chatbot session is "started" if so continue, if not a error message is sent back to the user
-     *
      *
      * @param actionRequest
      * @return
@@ -47,19 +46,10 @@ public class ActionServiceImpl implements ActionService {
     @Override
     public ActionResponse runAction(ActionRequest actionRequest) {
         //before running any action. check if the chatsession is valid. , allow to run only if it is a valid chat session, or the chat session id is "demo"
-
-
         ChatbotSession chatbotSession;
 
-        if (actionRequest.getSenderId().equals("demo")) {
-            chatbotSession = chatbotSessionService.getById(actionRequest.getSenderId());
-            if (chatbotSession == null) {
-                chatbotSession = this.createDemoChatbotSession();
-            }
-        } else {
-            chatbotSession = chatbotSessionService.getById(actionRequest.getSenderId());
-        }
-        if (!actionRequest.getSenderId().equalsIgnoreCase("demo") && chatbotSession == null) {
+        chatbotSession = chatbotSessionService.getById(actionRequest.getSenderId());
+        if (chatbotSession == null) {
             return this.followUpAction("This chat session does not exist.", ActionsEnum.GOODBYE);
         }
 
@@ -67,9 +57,6 @@ public class ActionServiceImpl implements ActionService {
         try {
             // Step 1
             if (actionRequest.getNextAction().equals("action_start")) {
-                if (actionRequest.getSenderId().equals("demo")) {
-                    chatbotSession = this.createDemoChatbotSession();
-                }
                 this.chatbotSessionService.startSession(chatbotSession.getId());
                 return this.buildActionResponse(); //return an empty response
             }
@@ -81,14 +68,11 @@ public class ActionServiceImpl implements ActionService {
                 return this.buildActionResponse(); //return an empty response
             }
 
-            //step 3
-            //update data session and slots
+            //step 3 - update data session and slots
             this.updateDataSession(actionRequest, chatbotSession);
         } catch (ChatbotException ex) {
             return this.followUpAction(ex.getMessage(), ActionsEnum.GOODBYE);
         }
-
-
 
         final RuleSummaryMap ruleSummaryMap = buildRulesSummaryMap(actionRequest);
 
@@ -105,29 +89,12 @@ public class ActionServiceImpl implements ActionService {
     }
 
 
-    private ChatbotSession createDemoChatbotSession () {
-
-        //for the demo we don't care about witch one to pick, we just pick one.
-        Chatbot chatbot = this.chatbotService.getChatbots().iterator().next();
-        ChatbotSession chatbotSession = new ChatbotSession();
-        chatbotSession.setId("demo");
-        chatbotSession.setChatbot(chatbot);
-        try {
-            this.chatbotSessionService.deleteSession("demo");
-            this.chatbotSessionService.createSession(chatbotSession);
-        } catch (ChatbotException e) {
-            e.printStackTrace();
-        }
-        return chatbotSession;
-    }
-
-
     private void updateDataSession(ActionRequest actionRequest, ChatbotSession chatbotSession) throws ChatbotException {
         if (chatbotSession == null)
             return;
 
-        if (chatbotSession.getStatus() != ChatbotSessionStatus.STARTED) {
-            throw new ChatbotException("Chatbot session hasn't started or it has already finished");
+        if (chatbotSession.getStatus() != ChatbotSessionStatus.IN_PROGRESS) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED);
         }
 
         String serializedSlots = serialization.serializeDataSlots(actionRequest.getTracker().getSlots());
