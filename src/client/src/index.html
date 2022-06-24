@@ -19,10 +19,18 @@
 
 
 
-  <chat-widget id="widget" sender-id="demo" theme="blue" launch-url="http://localhost:5005/webhooks/rest/webhook"></chat-widget>
+  <chat-widget id="widget" sender-id="demo" theme="blue"></chat-widget>
   <script src="/assets/chat-widget.js"></script>
 
   <script>
+    function initChatBotWidget(eventsData) {
+      let event = new CustomEvent("initChatBotWidget",
+              {
+                detail: {eventsData: eventsData}
+              }
+      );
+      window.dispatchEvent(event);
+    }
   </script>
 
 

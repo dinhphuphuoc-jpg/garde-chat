@@ -15,10 +15,10 @@ export class ChatbotHttpApiService {
 
 
   public register(url: string, data: any): Observable<any> {
-    return this.httpClient.post(url, data, {responseType: 'text'});
+    return this.httpClient.post(url, data);
   }
 
   public launch(url: string): Observable<any> {
-    return this.httpClient.get(url, {responseType: 'text'});
+    return this.httpClient.get(url);
   }
 }

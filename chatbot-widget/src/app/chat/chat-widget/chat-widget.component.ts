@@ -14,27 +14,9 @@ export interface MessageContent {
   buttons?: MessageButton[];
 }
 
-const randomMessages = [
-  'Nice to meet you',
-  'We now support Angular 10!',
-  'How are you?',
-  'Not too bad, thanks',
-  'What do you do?',
-  'Is there anything else I can help you with?',
-  'That\'s awesome',
-  'Angular 10 Elements is the bomb 💣 ',
-  'Can you explain in more detail?',
-  'Anyway I\'ve gotta go now',
-  'It was a pleasure to chat with you',
-  'We are happy to make you a custom offer!',
-  'Bye',
-  ':)',
-]
-
 const rand = max => Math.floor(Math.random() * max)
 const freeTextEntry = 'FREE_TEXT_ENTRY';
 
-const getRandomMessage = () => randomMessages[rand(randomMessages.length)]
 
 @Component({
   selector: 'chat-widget',
@@ -59,6 +41,7 @@ export class ChatWidgetComponent implements OnInit {
 
   constructor(private chatbotApiService: ChatbotHttpApiService) {
   }
+
 
   @Input() public set visible(visible) {
     this._visible = visible
@@ -96,6 +79,18 @@ export class ChatWidgetComponent implements OnInit {
     this.scrollToBottom()
   }
 
+  sessionNotReadyClick(){
+    alert('Chatbot session not ready.');
+  }
+
+  @HostListener('window:initChatBotWidget', ['$event'])
+  initChatBotWidget(eventsData: any) {
+    this.initialIntent = eventsData.detail.eventsData.initialIntent;
+    this.chatServerUrl = eventsData.detail.eventsData.rasaServerUrl;
+    this.sessionId = eventsData.detail.eventsData.sessionId;
+    this.beginConversation();
+  }
+
   public isFreeTextEntry(msgButton): boolean {
     return msgButton.title === freeTextEntry;
   }
@@ -110,22 +105,28 @@ export class ChatWidgetComponent implements OnInit {
     this.focus.next(true)
   }
 
-  public randomMessage() {
-    let messageContent: MessageContent = {
-      text: getRandomMessage()
-    }
-    this.addMessage(this.operator, messageContent, 'received')
+  ngOnInit() {
+    this.beginConversation();
   }
 
-  ngOnInit() {
+  beginConversation() {
+    if (this.chatServerUrl) {
       setTimeout(() => this.visible = true, 1000)
       setTimeout(() => {
-        let messageContent: MessageContent = {
-          text: 'Hi, how can we help you?'
+        if (this.initialIntent) {
+          let chatBotData = {
+            sender: this.sessionId,
+            message: '/' + this.initialIntent
+          }
+          this.postMessageAndPrintBotResponse(chatBotData);
+        } else {
+          let messageContent: MessageContent = {
+            text: 'Hi, how can we help you?'
+          }
+          this.addMessage(this.operator, messageContent, 'received');
         }
-        this.addMessage(this.operator, messageContent, 'received')
       }, 1500);
-
+    }
   }
 
   public toggleChat() {
@@ -168,6 +169,30 @@ export class ChatWidgetComponent implements OnInit {
     }
     this.addMessage(this.client, messageContent, 'sent');
 
+    this.postMessageAndPrintBotResponse(chatBotData);
+    // this.chatbotApiService.post(this.chatServerUrl, chatBotData).subscribe( results => {
+    //   let previousWaitTimeMs: number = 0;
+    //   let charactersPerSecond: number = 20;
+    //   for (let i: number = 0; i < results.length; i++) {
+    //     let result = results[i];
+    //     let receivedMessage: MessageContent = {
+    //       text: result.text,
+    //       buttons: result.buttons
+    //     };
+    //
+    //     previousWaitTimeMs = previousWaitTimeMs + ((receivedMessage.text.length / charactersPerSecond) * 1000);
+    //     this.botTyping = true;
+    //     setTimeout(() => {
+    //       this.addMessage(this.operator, receivedMessage, 'received');
+    //       if (i === results.length - 1)
+    //         this.botTyping = false;
+    //     }, previousWaitTimeMs);
+    //   }
+    // });
+  }
+
+
+  private postMessageAndPrintBotResponse (chatBotData: any) {
     this.chatbotApiService.post(this.chatServerUrl, chatBotData).subscribe( results => {
       let previousWaitTimeMs: number = 0;
       let charactersPerSecond: number = 20;
@@ -188,6 +213,8 @@ export class ChatWidgetComponent implements OnInit {
       }
     });
   }
+
+
 
   inputDisabled(): boolean {
     let firstMessage = this.messages[0];

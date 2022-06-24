@@ -8,6 +8,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @RestController
 @CrossOrigin(origins = {"http://localhost:4200", "http://localhost:4201" })
 @RequestMapping("/coordinator")
@@ -16,24 +19,28 @@ public class BotCoordinatorController {
     private CoordinatorService coordinatorService;
 
     @PostMapping("/registerSession")
-    public ResponseEntity<String> registerChatbotSession(@RequestBody RegistrationDescriptor registrationDescriptor) {
+    public ResponseEntity<Map<String, Object>> registerChatbotSession(@RequestBody RegistrationDescriptor registrationDescriptor) {
         try {
-            String chatbotSessionId = this.coordinatorService.registerChatbotSession(registrationDescriptor);
-            return new ResponseEntity<>(chatbotSessionId, HttpStatus.OK);
+            Map<String, Object> sessionInfoMap = this.coordinatorService.registerChatbotSession(registrationDescriptor);
+            return new ResponseEntity<>(sessionInfoMap, HttpStatus.OK);
         } catch (ChatbotException ex) {
-            return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.BAD_REQUEST);
+            return generateErrorResponse(ex);
         }
     }
 
-
-
     @GetMapping("/launch/{sessionId}")
-    public ResponseEntity<String> launchChatbot(@PathVariable String sessionId) {
+    public ResponseEntity<Map<String, Object>> launchChatbot(@PathVariable String sessionId) {
         try {
             return new ResponseEntity<>(this.coordinatorService.launchChatbotSession(sessionId), HttpStatus.OK);
         } catch (ChatbotException ex) {
-            return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.BAD_REQUEST);
+            return generateErrorResponse(ex);
         }
+    }
+
+    private ResponseEntity<Map<String, Object>> generateErrorResponse (ChatbotException chatbotException) {
+        Map<String, Object> errorMap = new HashMap<>();
+        errorMap.put("errorMessage", chatbotException.getChatbotError().getErrorMessage());
+        return new ResponseEntity<>(errorMap, HttpStatus.BAD_REQUEST);
     }
 
 }

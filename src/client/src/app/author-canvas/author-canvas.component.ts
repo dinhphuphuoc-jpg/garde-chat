@@ -13,6 +13,8 @@ import {DataSlot, DataType} from "../models/data-slot.model";
 import {DialogCreateDataSlotComponent} from "../dialog-create-data-slot/dialog-create-data-slot.component";
 import {DialogEditNodeTransitionComponent} from "../dialog-edit-node-transition/dialog-edit-node-transition.component";
 
+declare var initChatBotWidget: Function;
+
 declare var mxEvent: any;
 declare var mxGraph: any;
 declare var mxRubberband: any;
@@ -186,9 +188,42 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     let chatbotContent: string|undefined = this.chatbot?.content;
     if (chatbotContent) {
       this.loadGraphXml(chatbotContent);
+      //here the rasa server for demo should be initialized, so the author can talk to the bot while testing it.
+      this.initializeRasaDemoChatSession(this.chatbot.id);
     }
   }
 
+  initializeRasaDemoChatSession(chatbotId: number) {
+    let data = {
+      chatbotId: chatbotId,
+      sessionId: 'demo',
+      initialData: {
+        firstName: 'FirstnameOfPatient',
+        lastName: 'LastnameOfPatient',
+      },
+      startBy: null,
+      finishBy: null,
+      initialIntent: 'start',
+      callbackUrl: 'callbackIsHere'
+    }
+
+    try {
+      this.chatbotService.registerSession(data).subscribe((result: any) => {
+            let sessionId: string = result.sessionId;
+            this.chatbotService.launch(sessionId).subscribe((result: any) => {
+              let initData = {
+                initialIntent: result.initialIntent,
+                rasaServerUrl: result.rasaServerUrl,
+                sessionId: sessionId
+              }
+              initChatBotWidget(initData);
+            });
+          }
+      );
+    } catch (err) {
+      alert(err);
+    }
+  }
 
 
   ngAfterViewInit(): void {

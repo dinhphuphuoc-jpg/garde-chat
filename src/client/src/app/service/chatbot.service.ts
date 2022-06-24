@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import {HttpClient, HttpHeaders} from "@angular/common/http";
-import {Observable} from "rxjs";
 import {environment} from "../../environments/environment";
 import {Chatbot} from "../models/chatbot.model";
-import {ChatNode} from "../models/chat-node.model";
+import {Observable} from "rxjs";
 
 @Injectable({
   providedIn: 'root'
@@ -11,9 +10,11 @@ import {ChatNode} from "../models/chat-node.model";
 export class ChatbotService {
   serviceEndPoint: string = '/bots/'
   url: string = ''
+  baseUrl: string = ''
 
   constructor(private http: HttpClient) {
     this.url = `${environment.apiUrl}` + this.serviceEndPoint;
+    this.baseUrl = `${environment.apiUrl}`;
   }
 
   trainbot(rasaTrainingModel: string): Observable<any> {
@@ -50,5 +51,15 @@ export class ChatbotService {
 
   deleteBot(id: number): Observable<any> {
     return this.http.delete(`${this.url}/${id}`, {responseType: 'text'});
+  }
+
+  registerSession(data: any): Observable<any> {
+    let registerUrl = this.baseUrl + '/coordinator/registerSession';
+    return this.http.post(registerUrl, data);
+  }
+
+  launch(chatbotSessionId: string): Observable<any> {
+    let launchUrl: string = this.baseUrl + '/coordinator/launch/' + chatbotSessionId;
+    return this.http.get(launchUrl);
   }
 }

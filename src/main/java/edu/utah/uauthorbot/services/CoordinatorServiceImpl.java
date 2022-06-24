@@ -12,6 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Service
 public class CoordinatorServiceImpl implements CoordinatorService {
     @Autowired
@@ -42,7 +45,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
      *                          or if for any other motive the chatbot can't be initiated (e.g. outside of time window)
      */
     @Override
-    public String launchChatbotSession(String chatbotSessionId) throws ChatbotException {
+    public Map<String, Object> launchChatbotSession(String chatbotSessionId) throws ChatbotException {
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
 
         if (chatbotSession == null)
@@ -55,7 +58,10 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         /*TODO: HERE GOES THE CODE TO FIND WHERE THE CHATBOT RASA SERVER IS AND SPAWN A NEW SERVER IF NEEDED,
         *  FOR NOW, WE JUST RETURN THE LOCAL SERVER */
 
-        return this.rasaServerUrl;
+        Map<String, Object> map = new HashMap<>();
+        map.put("rasaServerUrl", this.rasaServerUrl);
+        map.put("initialIntent", chatbotSession.getInitialIntent());
+        return map;
     }
 
 
@@ -65,7 +71,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
      * @throws ChatbotException if the chatbot id informed does not exist or if the chatbot session id already exists
      */
     @Override
-    public String registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException {
+    public Map<String, Object> registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException {
         Chatbot chatbot = chatbotService.getChatbotById(registrationDescriptor.getChatbotId());
         if (chatbot == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST, "Chatbot id: " + registrationDescriptor.getChatbotId());
@@ -87,7 +93,10 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         chatbotSession.setDataSlots(registrationDescriptor.getInitialData());
 
         this.chatbotSessionService.createSession(chatbotSession);
-        return chatbotSession.getId();
+
+        Map<String, Object> map = new HashMap<>();
+        map.put("sessionId", chatbotSession.getId());
+        return map;
     }
 
 }
