@@ -14,6 +14,7 @@ import {DialogCreateDataSlotComponent} from "../dialog-create-data-slot/dialog-c
 import {DialogEditNodeTransitionComponent} from "../dialog-edit-node-transition/dialog-edit-node-transition.component";
 
 declare var initChatBotWidget: Function;
+declare var stopChatBotWidget: Function;
 
 declare var mxEvent: any;
 declare var mxGraph: any;
@@ -54,7 +55,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   constructor(private localStorageService: LocalStorageService,
               private chatbotService: ChatbotService,
               private rasaModelBuilder: RasaModelBuilderService,
-              private dialog: MatDialog) { }
+              private dialog: MatDialog) {
+  }
 
   ngOnInit(): void {
     this.updateListAvailableBots();
@@ -188,19 +190,20 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     let chatbotContent: string|undefined = this.chatbot?.content;
     if (chatbotContent) {
       this.loadGraphXml(chatbotContent);
-      //here the rasa server for demo should be initialized, so the author can talk to the bot while testing it.
-      this.initializeRasaDemoChatSession(this.chatbot.id);
     }
   }
 
-  initializeRasaDemoChatSession(chatbotId: number) {
+  initializeRasaDemoChatSession() {
+    if (!this.chatbot)
+      return;
+    let initData: any = {};
+    this.chatbot.properties.dataSlots.forEach( (slot: DataSlot) => {
+      initData[slot.name] = slot.initialValue;
+    });
     let data = {
-      chatbotId: chatbotId,
+      chatbotId: this.chatbot.id,
       sessionId: 'demo',
-      initialData: {
-        firstName: 'FirstnameOfPatient',
-        lastName: 'LastnameOfPatient',
-      },
+      initialData: initData,
       startBy: null,
       finishBy: null,
       initialIntent: 'start',
@@ -245,25 +248,29 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     });
   }
 
-  openCreateDataSlotDialog(): void {
-    let dataSlot: DataSlot = {
-      name: "",
-      dataType: 'TEXT'
-    };
+  openCreateDataSlotDialog(slotIndex: number): void {
+    let dataSlot: DataSlot;
+    if (slotIndex === -1) {
+      dataSlot = {
+        name: "",
+        dataType: 'TEXT',
+        initialValue: ''
+      };
+    } else {
+      dataSlot = this.chatbot.properties.dataSlots[slotIndex];
+    }
 
     if (!this.chatbot.properties) {
-
       let properties = {
         dataSlots: []
       }
       this.chatbot.properties = properties;
     }
 
-
-
     const dialogRef = this.dialog.open(DialogCreateDataSlotComponent, {
       data: {
         dataSlot: dataSlot,
+        slotIndex: slotIndex,
         existingSlots: this.chatbot.properties.dataSlots
       },
       width: '60%',
@@ -271,7 +278,10 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
     dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
-        this.chatbot.properties.dataSlots.push(result.dataSlot);
+        if (slotIndex === -1)
+          this.chatbot.properties.dataSlots.push(result.dataSlot);
+        else
+          this.chatbot.properties.dataSlots[slotIndex] = result.dataSlot;
       }
 
     });
@@ -620,5 +630,10 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       // Updates the display
       this.graph.getModel().endUpdate();
     }
-  }  
+  }
+
+  endChatWithBotClick() {
+    stopChatBotWidget();
+  }
+
 }

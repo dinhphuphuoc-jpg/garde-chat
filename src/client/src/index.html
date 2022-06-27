@@ -26,9 +26,14 @@
     function initChatBotWidget(eventsData) {
       let event = new CustomEvent("initChatBotWidget",
               {
-                detail: {eventsData: eventsData}
+                detail: eventsData
               }
       );
+      window.dispatchEvent(event);
+    }
+
+    function stopChatBotWidget() {
+      let event = new CustomEvent("stopChatBotWidget");
       window.dispatchEvent(event);
     }
   </script>

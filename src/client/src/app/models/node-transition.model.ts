@@ -5,7 +5,7 @@ export class NodeTransition {
     text: string;
     sourceId: string;
     targetId: string;
-    dataSlot: string | undefined;
+    dataSlot?: string;
     dataSlotOptions: string[] = [];
     allowFreeTextEntry: boolean;
 

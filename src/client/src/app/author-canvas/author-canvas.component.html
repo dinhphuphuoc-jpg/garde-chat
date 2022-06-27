@@ -29,32 +29,43 @@
         Toggle extra text
       </button> -->
       <mat-divider aria-orientation="horizontal"></mat-divider>
-      <button class="side_menu" mat-raised-button (click)="addNode()">
+      <button class="side_menu" mat-raised-button (click)="addNode()" [disabled]="!chatbot">
         Create Node
       </button>
       <mat-divider aria-orientation="horizontal"></mat-divider>
-      <button class="side_menu" mat-raised-button (click)="addTransition()">
+      <button class="side_menu" mat-raised-button (click)="addTransition()" [disabled]="!chatbot">
         Create transition
       </button>
 
       <mat-divider aria-orientation="horizontal"></mat-divider>
-      <button class="side_menu" mat-raised-button (click)="selfEdge()">
+      <button class="side_menu" mat-raised-button (click)="selfEdge()" [disabled]="!chatbot">
         Self relationship
       </button>
 
       <mat-divider aria-orientation="horizontal"></mat-divider>
-      <button class="side_menu" mat-raised-button (click)="removeSelected()">
+      <button class="side_menu" mat-raised-button (click)="removeSelected()"  [disabled]="!chatbot">
         Remove Selected
       </button>
       <mat-divider aria-orientation="horizontal"></mat-divider>
-      <button class="side_menu" mat-raised-button (click)="viewGraphXml()">
+      <button class="side_menu" mat-raised-button (click)="viewGraphXml()"  [disabled]="!chatbot">
         View Graph XML
       </button>
 
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="initializeRasaDemoChatSession()" [disabled]="!chatbot">
+        Start chat with bot
+      </button>
+
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="endChatWithBotClick()" [disabled]="!chatbot">
+        End chat with bot
+      </button>
+
+
       <div *ngIf="isTraining"><mat-spinner></mat-spinner> training in progress</div>
 
-      <button class="side_menu" *ngIf="!isTraining" mat-raised-button (click)="saveBot(true)">
-        Save Train and load
+      <button class="side_menu" *ngIf="!isTraining" mat-raised-button (click)="saveBot(true)"  [disabled]="!chatbot">
+        Save, Train and load
       </button>
 
       <mat-divider></mat-divider>
@@ -63,7 +74,7 @@
         <mat-list>
           <mat-list-item>
             <h3 mat-line>Data Slots</h3>
-            <button mat-icon-button (click)="openCreateDataSlotDialog()">
+            <button mat-icon-button (click)="openCreateDataSlotDialog(-1)">
               <mat-icon>add</mat-icon>
             </button>
             <mat-divider></mat-divider>
@@ -73,8 +84,8 @@
         <mat-divider></mat-divider>
 
         <mat-list>
-          <mat-list-item *ngFor="let slot of chatbot.properties.dataSlots">
-            <h3 mat-line>{{slot.name}} ({{slot.dataType}})</h3>
+          <mat-list-item *ngFor="let slot of chatbot.properties.dataSlots; let slotIndex = index">
+            <h3 mat-line (dblclick)="openCreateDataSlotDialog(slotIndex)">{{slot.name}} ({{slot.dataType}})</h3>
 
             <button mat-icon-button (click)="removeSlot(slot.name)">
               <mat-icon>remove</mat-icon>

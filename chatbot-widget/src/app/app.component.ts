@@ -1,7 +1,8 @@
 import { Component } from '@angular/core'
 import {ChatbotHttpApiService} from "./services/chatbot-http-api.service";
 
- declare var initChatBotWidget: Function;
+declare var initChatBotWidget: Function;
+declare var stopChatBotWidget: Function;
 
 @Component({
   selector: 'app-root',
@@ -14,6 +15,7 @@ import {ChatbotHttpApiService} from "./services/chatbot-http-api.service";
       <button *ngIf="rasaServerUrl" (click)="restartButtonClick()">Restart</button>
       
       <button (click)="initShortcutClick()"> INIT Shortcut </button>
+      <button (click)="stopChatShortcutClick()"> STOP Shortcut </button>
       
     </div>
   `,
@@ -59,6 +61,10 @@ export class AppComponent {
           });
         },
         error => {alert(error)});
+  }
+
+  stopChatShortcutClick() {
+    stopChatBotWidget();
   }
 
   registerButtonClick() {

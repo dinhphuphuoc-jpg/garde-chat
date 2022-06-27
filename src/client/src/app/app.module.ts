@@ -24,7 +24,7 @@ import { DialogEditNodeTransitionComponent } from './dialog-edit-node-transition
     DialogChatbotNameComponent,
     DialogEditChatnodeComponent,
     DialogCreateDataSlotComponent,
-    DialogEditNodeTransitionComponent
+    DialogEditNodeTransitionComponent,
   ],
   imports: [
     BrowserModule,

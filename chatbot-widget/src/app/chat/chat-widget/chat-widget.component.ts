@@ -85,11 +85,21 @@ export class ChatWidgetComponent implements OnInit {
 
   @HostListener('window:initChatBotWidget', ['$event'])
   initChatBotWidget(eventsData: any) {
-    this.initialIntent = eventsData.detail.eventsData.initialIntent;
-    this.chatServerUrl = eventsData.detail.eventsData.rasaServerUrl;
-    this.sessionId = eventsData.detail.eventsData.sessionId;
+    this.initialIntent = eventsData.detail.initialIntent;
+    this.chatServerUrl = eventsData.detail.rasaServerUrl;
+    this.sessionId = eventsData.detail.sessionId;
     this.beginConversation();
   }
+
+
+  @HostListener('window:stopChatBotWidget', ['$event'])
+  cleanAndStopChatBotWidget(eventsData: any) {
+    this.initialIntent = null;
+    this.chatServerUrl = null;
+    this.sessionId = null;
+    this.clearConversation();
+  }
+
 
   public isFreeTextEntry(msgButton): boolean {
     return msgButton.title === freeTextEntry;
@@ -127,6 +137,10 @@ export class ChatWidgetComponent implements OnInit {
         }
       }, 1500);
     }
+  }
+
+  clearConversation() {
+    this.messages.splice(0, this.messages.length);
   }
 
   public toggleChat() {

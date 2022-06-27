@@ -1,9 +1,9 @@
-<h1 mat-dialog-title>New Data Slot</h1>
+<h1 mat-dialog-title>Data Slot</h1>
 <div mat-dialog-content>
 
     <mat-form-field class="example-form-field" appearance="fill">
         <mat-label>Id</mat-label>
-        <input matInput type="text" [(ngModel)]="dataSlot.name">
+        <input matInput type="text" [(ngModel)]="dataSlot.name" [disabled]="slotIndex!==-1">
 
         <div style="color: red" *ngIf="!isDataSlotNameValid()">
             Slot name is invalid. <strong>Must be a variable name.</strong>
@@ -17,48 +17,19 @@
     <mat-radio-group
             aria-labelledby="example-radio-group-label"
             class="example-radio-group"
-            [(ngModel)]="dataSlot.dataType">
+            [(ngModel)]="dataSlot.dataType"
+            [disabled]="slotIndex!==-1">
         <mat-radio-button class="example-radio-button" *ngFor="let dataType of dataTypesMap | keyvalue" [value]="dataType.value">
             {{dataType.key}}
         </mat-radio-button>
     </mat-radio-group>
 
-<!--    <p></p>-->
-<!--    <mat-form-field class="example-chip-list" appearance="fill">-->
-<!--        <mat-label>Matching examples</mat-label>-->
-<!--        <mat-chip-list #chipListMatchingExamples aria-label="Examples selection">-->
-<!--            <mat-chip *ngFor="let example of data.matchingExamples" (removed)="removeExample(example)">-->
-<!--                {{example}}-->
-<!--                <button matChipRemove>-->
-<!--                    <mat-icon>cancel</mat-icon>-->
-<!--                </button>-->
-<!--            </mat-chip>-->
-<!--            <input placeholder="New example..."-->
-<!--                   [matChipInputFor]="chipListMatchingExamples"-->
-<!--                   [matChipInputSeparatorKeyCodes]="separatorKeysCodes"-->
-<!--                   [matChipInputAddOnBlur]="addOnBlur"-->
-<!--                   (matChipInputTokenEnd)="addExample($event)">-->
-<!--        </mat-chip-list>-->
-<!--    </mat-form-field>-->
+    <p></p>
+    <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Inital value</mat-label>
+        <input matInput type="text" [(ngModel)]="dataSlot.initialValue">
+    </mat-form-field>
 
-
-<!--    <p></p>-->
-<!--    <mat-form-field class="example-chip-list" appearance="fill">-->
-<!--        <mat-label>Bot responses (Utterances)</mat-label>-->
-<!--        <mat-chip-list #chipListUtterances aria-label="Bot responses selection">-->
-<!--            <mat-chip *ngFor="let utterance of data.utterances" (removed)="removeUtterance(utterance)">-->
-<!--                {{utterance.utteranceText}}-->
-<!--                <button matChipRemove>-->
-<!--                    <mat-icon>cancel</mat-icon>-->
-<!--                </button>-->
-<!--            </mat-chip>-->
-<!--            <input placeholder="New response (utterance)..."-->
-<!--                   [matChipInputFor]="chipListUtterances"-->
-<!--                   [matChipInputSeparatorKeyCodes]="separatorKeysCodes"-->
-<!--                   [matChipInputAddOnBlur]="addOnBlur"-->
-<!--                   (matChipInputTokenEnd)="addUtterance($event)">-->
-<!--        </mat-chip-list>-->
-<!--    </mat-form-field>-->
 
 </div>
 <div mat-dialog-actions>

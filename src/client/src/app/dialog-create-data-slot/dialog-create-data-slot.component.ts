@@ -10,6 +10,7 @@ import {DataSlot, DataType} from "../models/data-slot.model";
 export class DialogCreateDataSlotComponent implements OnInit {
   dataSlot: DataSlot;
   existingSlots: DataSlot[];
+  slotIndex: number;
   dataTypesMap: Map<String, DataType> = new Map<String, DataType>([
     ["Text", 'TEXT'],
     ["Numeric", 'NUMERIC'],
@@ -22,6 +23,7 @@ export class DialogCreateDataSlotComponent implements OnInit {
       @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.dataSlot = data.dataSlot;
+    this.slotIndex = data.slotIndex;
     this.existingSlots = data.existingSlots;
   }
 
@@ -52,6 +54,8 @@ export class DialogCreateDataSlotComponent implements OnInit {
 
   isDataSlotNameUnique(): boolean {
     let isSlotPresent: boolean = false;
+    if (this.slotIndex !== -1)
+      return true;
 
     this.existingSlots.forEach( slot => {
       if (slot.name === this.dataSlot.name) {

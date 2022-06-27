@@ -12,6 +12,7 @@ import edu.utah.uauthorbot.model.actions.ActionResponse;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.events.Event;
 import edu.utah.uauthorbot.model.events.FollowUpEvent;
+import edu.utah.uauthorbot.model.events.SlotEvent;
 import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,6 +50,7 @@ public class ActionServiceImpl implements ActionService {
         ChatbotSession chatbotSession;
 
         chatbotSession = chatbotSessionService.getById(actionRequest.getSenderId());
+        chatbotSession.setDataSlots(serialization.deserializeDataSlots(chatbotSession.getDataSlotsJson()));
         if (chatbotSession == null) {
             return this.followUpAction("This chat session does not exist.", ActionsEnum.GOODBYE);
         }
@@ -57,8 +59,13 @@ public class ActionServiceImpl implements ActionService {
         try {
             // Step 1
             if (actionRequest.getNextAction().equals("action_start")) {
+                ActionResponse actionResponse = this.buildActionResponse();
                 this.chatbotSessionService.startSession(chatbotSession.getId());
-                return this.buildActionResponse(); //return an empty response
+                //set the slots with initial data on the response
+                chatbotSession.getDataSlots().entrySet().forEach( dataSlotEntry -> {
+                    actionResponse.getEvents().add(new SlotEvent(dataSlotEntry.getKey(), (String) dataSlotEntry.getValue()));
+                });
+                return actionResponse;
             }
 
             //Step 2
