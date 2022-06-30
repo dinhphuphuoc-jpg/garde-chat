@@ -89,7 +89,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         chatbotSession.setStartBy(registrationDescriptor.getStartBy());
         chatbotSession.setFinishBy(registrationDescriptor.getFinishBy());
         chatbotSession.setInitialIntent(registrationDescriptor.getInitialIntent());
-        chatbotSession.setCallback(registrationDescriptor.getCallbackUrl());
+        chatbotSession.setCallbackUrl(registrationDescriptor.getCallbackUrl());
         chatbotSession.setDataSlots(registrationDescriptor.getInitialData());
 
         this.chatbotSessionService.createSession(chatbotSession);

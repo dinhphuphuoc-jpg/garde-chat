@@ -1,14 +1,12 @@
 package edu.utah.uauthorbot.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
+import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 
 import javax.persistence.*;
-import java.time.Instant;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @Entity
@@ -23,7 +21,11 @@ public class ChatbotSession {
     Chatbot chatbot;
 
     @Column(name = "status", nullable = false)
+    @Enumerated(EnumType.STRING)
     private ChatbotSessionStatus status;
+    @Column(name = "status_reason", nullable = true)
+    @Enumerated(EnumType.STRING)
+    private ChatbotSessionStatusReason statusReason;
     @Column(name = "create_ts", nullable = false)
     private Date createTs;
     @Column(name = "start_ts", nullable = true)
@@ -41,7 +43,7 @@ public class ChatbotSession {
     @Column(name = "initial_intent", nullable = true)
     private String initialIntent;
     @Column(name = "callback", nullable = true)
-    private String callback;
+    private String callbackUrl;
 
 
     @JsonIgnore
@@ -56,6 +58,8 @@ public class ChatbotSession {
     @Transient
     private Map<String, Object> dataSlots;
 
+    @Transient
+    private Transcript transcript;
 
 
     public ChatbotSession() {
@@ -83,6 +87,14 @@ public class ChatbotSession {
 
     public void setStatus(ChatbotSessionStatus status) {
         this.status = status;
+    }
+
+    public ChatbotSessionStatusReason getStatusReason() {
+        return statusReason;
+    }
+
+    public void setStatusReason(ChatbotSessionStatusReason statusReason) {
+        this.statusReason = statusReason;
     }
 
     public Date getCreateTs() {
@@ -141,12 +153,12 @@ public class ChatbotSession {
         this.initialIntent = initialIntent;
     }
 
-    public String getCallback() {
-        return callback;
+    public String getCallbackUrl() {
+        return callbackUrl;
     }
 
-    public void setCallback(String callback) {
-        this.callback = callback;
+    public void setCallbackUrl(String callback) {
+        this.callbackUrl = callback;
     }
 
     public String getDataSlotsJson() {
@@ -175,5 +187,13 @@ public class ChatbotSession {
 
     public void setDataSlots(Map<String, Object> dataSlots) {
         this.dataSlots = dataSlots;
+    }
+
+    public Transcript getTranscript() {
+        return transcript;
+    }
+
+    public void setTranscript(Transcript transcript) {
+        this.transcript = transcript;
     }
 }

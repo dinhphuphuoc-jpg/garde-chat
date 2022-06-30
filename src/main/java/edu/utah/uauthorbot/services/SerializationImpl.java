@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import edu.utah.uauthorbot.adapters.LocalDateAdapter;
+import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.Properties;
 import org.springframework.stereotype.Service;
 
@@ -51,4 +52,17 @@ public class SerializationImpl implements Serialization {
         Map<String, Object> dataSlotsValueMap = getGson().fromJson(json, slotMapType);
         return dataSlotsValueMap;
     }
+
+    @Override
+    public String serializeTranscript(Transcript transcript) {
+        String jsonString = getGson().toJson(transcript);
+        return jsonString;
+    }
+
+    @Override
+    public Transcript deserializeTranscript(String json) {
+        Transcript transcript = getGson().fromJson(json, Transcript.class);
+        return transcript;
+    }
+
 }

@@ -3,13 +3,11 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.enums.ActionsEnum;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
-import edu.utah.uauthorbot.model.Chatbot;
-import edu.utah.uauthorbot.model.ChatbotSession;
-import edu.utah.uauthorbot.model.RuleSummary;
-import edu.utah.uauthorbot.model.RuleSummaryMap;
+import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.model.actions.ActionRequest;
 import edu.utah.uauthorbot.model.actions.ActionResponse;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
+import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.events.Event;
 import edu.utah.uauthorbot.model.events.FollowUpEvent;
 import edu.utah.uauthorbot.model.events.SlotEvent;
@@ -27,7 +25,10 @@ public class ActionServiceImpl implements ActionService {
     private ChatbotSessionService chatbotSessionService;
 
     @Autowired
-    private ChatbotService chatbotService;
+    private TranscriptService conversationTranscriptService;
+
+    @Autowired
+    private CallbackService callbackService;
 
     @Autowired
     private Serialization serialization;
@@ -70,8 +71,9 @@ public class ActionServiceImpl implements ActionService {
 
             //Step 2
             if (actionRequest.getNextAction().equals("action_finish")) {
-                this.chatbotSessionService.finishSession(chatbotSession.getId());
-                //TODO: MAKE A CALL TO FLOWABLE SERVICE ABOUT THE FINISHING OF THE CHATBOT SESSION HERE
+                this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
+                //TODO: Execute a call back function
+                callbackService.execute(chatbotSession.getId());
                 return this.buildActionResponse(); //return an empty response
             }
 
@@ -82,15 +84,11 @@ public class ActionServiceImpl implements ActionService {
         }
 
         final RuleSummaryMap ruleSummaryMap = buildRulesSummaryMap(actionRequest);
-
-
         //here we decide which action to run
-
         if (actionRequest.getNextAction().startsWith("action_custom_flowcheck"))
             return runActionCustomFlowcheck(actionRequest, ruleSummaryMap);
         else if (actionRequest.getNextAction().equals("action_custom_fallback"))
             return runActionCustomFallback(actionRequest, ruleSummaryMap);
-
 
         return buildActionResponse();
     }
@@ -104,9 +102,12 @@ public class ActionServiceImpl implements ActionService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED);
         }
 
+        Transcript transcript = conversationTranscriptService.generateTranscript(actionRequest);
+
         String serializedSlots = serialization.serializeDataSlots(actionRequest.getTracker().getSlots());
+        String serializedTranscript = serialization.serializeTranscript(transcript);
         try {
-            this.chatbotSessionService.updateSession(actionRequest.getSenderId(), "", serializedSlots);
+            this.chatbotSessionService.updateSession(actionRequest.getSenderId(), serializedTranscript, serializedSlots);
         } catch (ChatbotException ex) {
             logger.error("Unable to persist slots on the database. Error message: " + ex.getMessage());
             throw ex;

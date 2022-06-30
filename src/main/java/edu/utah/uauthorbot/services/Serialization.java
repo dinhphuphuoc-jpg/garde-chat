@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.services;
 
+import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.Properties;
 
 import java.util.Map;
@@ -10,4 +11,6 @@ public interface Serialization {
     Properties deserializeProperties(String json);
     String serializeDataSlots(Map<String, Object> dataSlotsMap);
     Map<String, Object> deserializeDataSlots(String json);
+    String serializeTranscript(Transcript transcript);
+    Transcript deserializeTranscript(String json);
 }

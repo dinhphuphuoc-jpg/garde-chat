@@ -28,8 +28,9 @@ export class ChatWidgetComponent implements OnInit {
   @ViewChild('bottom') bottom: ElementRef
   @Input() public theme: 'blue' | 'grey' | 'red' = 'blue'
   @Input() public sessionId: string;
-  @Input() public initialIntent: string;
-  @Input() public chatServerUrl: string;
+  @Input() public chatbotCoordinatorUrl: string;
+  public chatServerUrl: string;
+  public initialIntent: string;
 
   public botTyping: boolean = false;
 
@@ -41,7 +42,6 @@ export class ChatWidgetComponent implements OnInit {
 
   constructor(private chatbotApiService: ChatbotHttpApiService) {
   }
-
 
   @Input() public set visible(visible) {
     this._visible = visible
@@ -84,13 +84,30 @@ export class ChatWidgetComponent implements OnInit {
   }
 
   @HostListener('window:initChatBotWidget', ['$event'])
-  initChatBotWidget(eventsData: any) {
-    this.initialIntent = eventsData.detail.initialIntent;
-    this.chatServerUrl = eventsData.detail.rasaServerUrl;
-    this.sessionId = eventsData.detail.sessionId;
-    this.beginConversation();
+  launchChatbotSession(eventsData: any) {
+    const sessionId: string = eventsData.detail.sessionId;
+    this.launchChatbotFromSessionId(sessionId);
+
   }
 
+  launchChatbotFromSessionId(sessionId: string) {
+    const launchUrl: string = this.chatbotCoordinatorUrl + "/launch/" + sessionId;
+    this.clearConversation();
+    this.chatbotApiService.launch(launchUrl).subscribe( (result) => {
+      this.initialIntent = result.initialIntent;
+      this.chatServerUrl = result.rasaServerUrl;
+      this.sessionId = sessionId;
+      this.beginConversation();
+    });
+  }
+
+  // @HostListener('window:initChatBotWidget', ['$event'])
+  // initChatBotWidget(eventsData: any) {
+  //   this.initialIntent = eventsData.detail.initialIntent;
+  //   this.chatServerUrl = eventsData.detail.rasaServerUrl;
+  //   this.sessionId = eventsData.detail.sessionId;
+  //   this.beginConversation();
+  // }
 
   @HostListener('window:stopChatBotWidget', ['$event'])
   cleanAndStopChatBotWidget(eventsData: any) {
@@ -116,7 +133,9 @@ export class ChatWidgetComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.beginConversation();
+    if (this.sessionId) {
+      this.launchChatbotFromSessionId(this.sessionId);
+    }
   }
 
   beginConversation() {
@@ -184,25 +203,7 @@ export class ChatWidgetComponent implements OnInit {
     this.addMessage(this.client, messageContent, 'sent');
 
     this.postMessageAndPrintBotResponse(chatBotData);
-    // this.chatbotApiService.post(this.chatServerUrl, chatBotData).subscribe( results => {
-    //   let previousWaitTimeMs: number = 0;
-    //   let charactersPerSecond: number = 20;
-    //   for (let i: number = 0; i < results.length; i++) {
-    //     let result = results[i];
-    //     let receivedMessage: MessageContent = {
-    //       text: result.text,
-    //       buttons: result.buttons
-    //     };
-    //
-    //     previousWaitTimeMs = previousWaitTimeMs + ((receivedMessage.text.length / charactersPerSecond) * 1000);
-    //     this.botTyping = true;
-    //     setTimeout(() => {
-    //       this.addMessage(this.operator, receivedMessage, 'received');
-    //       if (i === results.length - 1)
-    //         this.botTyping = false;
-    //     }, previousWaitTimeMs);
-    //   }
-    // });
+
   }
 
 

@@ -14,6 +14,27 @@
   <app-root></app-root>
 
   <script>
+    const queryString = window.location.search;
+    const urlParams = new URLSearchParams(queryString);
+    const sessionId = urlParams.get('sessionId')
+
+    if (sessionId) {
+      launchChatBotWidget(sessionId);
+    }
+
+    function launchChatBotWidget(eventsData) {
+      setTimeout(function() {
+        let event = new CustomEvent("launchChatbotSession",
+                {
+                  detail: {
+                    sessionId: eventsData
+                  }
+                }
+        );
+        window.dispatchEvent(event);
+      }, 1000);
+    }
+
     function initChatBotWidget(eventsData) {
       let event = new CustomEvent("initChatBotWidget",
               {

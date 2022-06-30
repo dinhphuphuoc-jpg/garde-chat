@@ -4,6 +4,7 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
+import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import org.slf4j.Logger;
@@ -11,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Date;
@@ -97,7 +97,12 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         if (!sessionOptional.isPresent()) {
             return null;
         }
-        return sessionOptional.get();
+
+        ChatbotSession chatbotSession = sessionOptional.get();
+
+        chatbotSession.setTranscript( serialization.deserializeTranscript(chatbotSession.getTranscriptJson()) );
+
+        return chatbotSession;
     }
 
     @Override
@@ -119,7 +124,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     }
 
     @Override
-    public void finishSession(String sessionId) throws ChatbotException {
+    public void finishSession(String sessionId, ChatbotSessionStatusReason statusReason) throws ChatbotException {
         ChatbotSession chatbotSession = this.getById(sessionId);
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
@@ -127,6 +132,8 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         if (chatbotSession.getStatus() != ChatbotSessionStatus.IN_PROGRESS) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED);
         }
+
+        chatbotSession.setStatusReason(statusReason);
 
         chatbotSession.setLastInteractionTs( now() );
         chatbotSession.setFinishTs( now() );

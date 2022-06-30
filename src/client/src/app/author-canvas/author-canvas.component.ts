@@ -44,7 +44,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   tempUUID: string | any;
   selectedNode: any;
   isTraining: boolean = false
-  chatbot: Chatbot | any;
+  chatbot?: Chatbot;
   chatbotModified: boolean = false;
   showFiller: boolean = false;
   drawerOpened: boolean = true;
@@ -98,6 +98,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
   saveBot(bShouldTrainBot: boolean) {
+    if (!this.chatbot)
+      return;
     if (!this.chatbot.id) { //no id yet, we ask for a title.
       this.openRenameChatbotDialog();
       //todo: address when users hit cancel
@@ -207,19 +209,14 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       startBy: null,
       finishBy: null,
       initialIntent: 'start',
-      callbackUrl: 'callbackIsHere'
+      callbackUrl: 'http://emersonu.xgubo.com:8080/callback/test'
     }
 
     try {
       this.chatbotService.registerSession(data).subscribe((result: any) => {
             let sessionId: string = result.sessionId;
-            this.chatbotService.launch(sessionId).subscribe((result: any) => {
-              let initData = {
-                initialIntent: result.initialIntent,
-                rasaServerUrl: result.rasaServerUrl,
-                sessionId: sessionId
-              }
-              initChatBotWidget(initData);
+            initChatBotWidget({
+              sessionId: sessionId
             });
           }
       );
@@ -235,6 +232,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   openRenameChatbotDialog(): void {
+    if (!this.chatbot)
+      return;
     let chatbotTitle: string = this.chatbot.title;
     const dialogRef = this.dialog.open(DialogChatbotNameComponent, {
       data: chatbotTitle,
@@ -242,6 +241,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
     dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
+        if (!this.chatbot)
+          return;
         this.chatbot.title = result;
       }
 
@@ -249,6 +250,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   openCreateDataSlotDialog(slotIndex: number): void {
+    if (!this.chatbot)
+      return;
     let dataSlot: DataSlot;
     if (slotIndex === -1) {
       dataSlot = {
@@ -277,6 +280,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     });
 
     dialogRef.afterClosed().subscribe((result: any) => {
+      if (!this.chatbot)
+        return;
       if (result) {
         if (slotIndex === -1)
           this.chatbot.properties.dataSlots.push(result.dataSlot);
@@ -294,7 +299,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       width: '80%',
       data: {
         chatNode: chatNode,
-        dataSlots: this.chatbot.properties.dataSlots
+        dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
       },
     });
 
@@ -314,7 +319,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       width: '80%',
       data: {
         nodeTransition: nodeTransition,
-        dataSlots: this.chatbot.properties.dataSlots
+        dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
       },
     });
 
@@ -335,6 +340,9 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       chatNodes: [],
       content: '',
       nodeTransitions: [],
+      properties: {
+        dataSlots: [],
+      },
       title: 'New Bot'
     }
   }
