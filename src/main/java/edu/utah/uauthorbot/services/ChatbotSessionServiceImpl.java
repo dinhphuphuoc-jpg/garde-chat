@@ -40,7 +40,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         }
 
 
-        Date nowDate = this.now();
+        Date nowDate = Utils.now();
 
         if (chatbotSession.getStartBy() != null && chatbotSession.getStartBy().before(nowDate))
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_REGISTRATION_INVALID_START_BY_DATE);
@@ -87,7 +87,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         }
 
         chatbotSession.setStatus(ChatbotSessionStatus.IN_PROGRESS);
-        chatbotSession.setStartTs( now() );
+        chatbotSession.setStartTs( Utils.now() );
         chatbotSessionRepository.save(chatbotSession);
     }
 
@@ -115,7 +115,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED);
         }
 
-        chatbotSession.setLastInteractionTs( now() );
+        chatbotSession.setLastInteractionTs( Utils.now() );
         chatbotSession.setTranscriptJson(transcriptJson);
         chatbotSession.setDataSlotsJson(dataSlotsJson);
 
@@ -135,8 +135,8 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
         chatbotSession.setStatusReason(statusReason);
 
-        chatbotSession.setLastInteractionTs( now() );
-        chatbotSession.setFinishTs( now() );
+        chatbotSession.setLastInteractionTs( Utils.now() );
+        chatbotSession.setFinishTs( Utils.now() );
         chatbotSession.setStatus(ChatbotSessionStatus.CLOSED);
 
         chatbotSessionRepository.save(chatbotSession);
@@ -144,9 +144,5 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
     }
 
-
-    private Date now() {
-        return Date.from( Instant.now() );
-    }
 }
 

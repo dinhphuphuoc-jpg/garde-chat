@@ -6,6 +6,7 @@ import edu.utah.uauthorbot.model.ChatbotSession;
 import static org.junit.Assert.*;
 
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
+import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -68,7 +69,7 @@ public class ChatbotSessionServiceTests {
     {
         ChatbotException chatbotException = null;
         try {
-            this.chatbotSessionService.finishSession(this.chatbotSession.getId());
+            this.chatbotSessionService.finishSession(this.chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
         } catch (ChatbotException ex) {
             chatbotException = ex;
         }
@@ -94,7 +95,7 @@ public class ChatbotSessionServiceTests {
     {
         assertEquals(ChatbotSessionStatus.CREATED,  this.chatbotSession.getStatus());
         this.chatbotSessionService.startSession(this.chatbotSession.getId());
-        this.chatbotSessionService.finishSession(this.chatbotSession.getId());
+        this.chatbotSessionService.finishSession(this.chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
         this.chatbotSession = this.chatbotSessionService.getById(this.chatbotSession.getId());
         assertEquals(ChatbotSessionStatus.CLOSED,  this.chatbotSession.getStatus());
         assertNotNull(this.chatbotSession.getStartTs());
@@ -106,7 +107,7 @@ public class ChatbotSessionServiceTests {
         ChatbotException chatbotException = null;
         try {
             assertEquals(ChatbotSessionStatus.CREATED, this.chatbotSession.getStatus());
-            this.chatbotSessionService.finishSession(this.chatbotSession.getId());
+            this.chatbotSessionService.finishSession(this.chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
         } catch (ChatbotException ex) {
             chatbotException = ex;
         }

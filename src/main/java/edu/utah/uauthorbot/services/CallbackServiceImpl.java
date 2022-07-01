@@ -1,14 +1,26 @@
 package edu.utah.uauthorbot.services;
 
+import edu.utah.uauthorbot.model.Callback;
 import edu.utah.uauthorbot.model.ChatbotSession;
 import edu.utah.uauthorbot.model.descriptors.CallbackPayload;
+import edu.utah.uauthorbot.model.enums.CallbackStatus;
+import edu.utah.uauthorbot.repository.CallbackRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 @Service
@@ -17,15 +29,86 @@ public class CallbackServiceImpl implements CallbackService {
     @Autowired
     private ChatbotSessionService chatbotSessionService;
 
+    @Autowired
+    private CallbackRepository callbackRepository;
+
+
     private Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    @Value("${callbackMaxAttempts}")
+    private int callbackMaxAttempts;
+
+
+    @Override
+    public void deleteCallback(String chatbotSessionId) {
+        Callback callback = callbackRepository.findCallbackByChatbotSessionId(chatbotSessionId);
+        callbackRepository.deleteById(callback.getId());
+    }
+
+    @Override
+    public void addToCallbackQueue(String chatbotSessionId, boolean executeImmediately) {
+        ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
+        Callback callback = new Callback();
+        callback.setId( UUID.randomUUID().toString() );
+        callback.setChatbotSession(chatbotSession);
+        callback.setAttempts( 0 );
+        callback.setCreateTs( Utils.now() );
+        callback.setStatus( CallbackStatus.NEW );
+        callbackRepository.save(callback);
+    }
+
+
+    @Scheduled(cron = "${callbackExecutionScheduleCron}")
+    private void scheduleRunCallbacks() {
+        List<Callback> newCallbacks =  callbackRepository.findAllByStatus(CallbackStatus.NEW);
+        List<Callback> failedCallbacks =  callbackRepository.findAllByStatusAndAttemptsIsLessThanEqual(CallbackStatus.ERROR, callbackMaxAttempts);
+
+        List<Callback> allCallbacks = new ArrayList<>();
+        allCallbacks.addAll(newCallbacks);
+        allCallbacks.addAll(failedCallbacks);
+
+        CompletableFuture<?>[] completableFuturesArray = new CompletableFuture<?>[allCallbacks.size()];
+        for (int i = 0; i< allCallbacks.size(); i++) {
+            Callback callback = allCallbacks.get(i);
+            CompletableFuture<Object> completableFuture = execute(callback.getChatbotSession().getId());
+            completableFuturesArray[i] = completableFuture;
+        };
+        CompletableFuture.allOf(completableFuturesArray).join();
+
+        logger.info("Private method Callback Executed");
+    }
+
+
 
     @Async
     @Override
-    public CompletableFuture<Void> execute(String chatbotSessionId) {
+    public CompletableFuture<Object> execute(String chatbotSessionId) {
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
+        HttpEntity<CallbackPayload> httpEntity = new HttpEntity<>(buildCallbackPayload(chatbotSession));
         RestTemplate restTemplate = new RestTemplate();
-        Void voidContent = restTemplate.postForObject(chatbotSession.getCallbackUrl(), buildCallbackPayload(chatbotSession), Void.class );
-        return CompletableFuture.completedFuture(voidContent);
+        ResponseEntity<Object> voidResponseEntity = null;
+        RestClientException restClientException = null;
+        try {
+            voidResponseEntity = restTemplate.exchange(chatbotSession.getCallbackUrl(), HttpMethod.POST, httpEntity, Object.class);
+        } catch (RestClientException ex) {
+            restClientException = ex;
+            logger.error("Error at executing callback. "+ ex.getMessage() );
+        }
+        Callback callback = callbackRepository.findCallbackByChatbotSessionId(chatbotSessionId);
+        callback.setAttempts( callback.getAttempts() + 1 );
+        callback.setLastAttemptTs( Utils.now() );
+
+        if (restClientException != null) {
+            callback.setStatus(CallbackStatus.ERROR);
+            callback.setLastAttemptErrorMsg(restClientException.getMessage());
+        } else if (voidResponseEntity != null && voidResponseEntity.getStatusCodeValue() == 200) {
+            callback.setStatus(CallbackStatus.SUCCESS);
+        } else {
+            callback.setStatus(CallbackStatus.ERROR);
+            callback.setLastAttemptErrorMsg("ERROR");
+        }
+        callbackRepository.save(callback);
+        return CompletableFuture.completedFuture(new Object());
     }
 
     private CallbackPayload buildCallbackPayload(ChatbotSession chatbotSession) {

@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -73,7 +74,8 @@ public class ActionServiceImpl implements ActionService {
             if (actionRequest.getNextAction().equals("action_finish")) {
                 this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
                 //TODO: Execute a call back function
-                callbackService.execute(chatbotSession.getId());
+                callbackService.addToCallbackQueue(chatbotSession.getId(), true);
+//                callbackService.execute(chatbotSession.getId());
                 return this.buildActionResponse(); //return an empty response
             }
 

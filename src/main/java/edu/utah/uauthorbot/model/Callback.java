@@ -1,0 +1,94 @@
+package edu.utah.uauthorbot.model;
+
+import edu.utah.uauthorbot.model.enums.CallbackStatus;
+
+import javax.persistence.*;
+import java.util.Date;
+
+//@Audited
+@Entity
+@Table(name = "callback_queue")
+public class Callback {
+    @Id
+    private String id; //UUID that identifies the callback attempt session id
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name="chatbot_session_id", unique = true,
+            foreignKey = @ForeignKey(name = "FK_cb_session", foreignKeyDefinition=""))
+    ChatbotSession chatbotSession;
+
+    @Column(name = "status", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private CallbackStatus status;
+
+    @Column(name = "create_ts", nullable = false)
+    private Date createTs;
+
+    @Column(name = "attempts", nullable = false, columnDefinition = "integer default 0")
+    private int attempts;
+
+    @Column(name = "last_attempt_ts", nullable = true)
+    private Date lastAttemptTs;
+
+    @Column(name = "last_attempt_error_msg", nullable = true)
+    private String lastAttemptErrorMsg;
+
+    public Callback() {
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public ChatbotSession getChatbotSession() {
+        return chatbotSession;
+    }
+
+    public void setChatbotSession(ChatbotSession chatbotSession) {
+        this.chatbotSession = chatbotSession;
+    }
+
+    public CallbackStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(CallbackStatus status) {
+        this.status = status;
+    }
+
+    public Date getCreateTs() {
+        return createTs;
+    }
+
+    public void setCreateTs(Date createTs) {
+        this.createTs = createTs;
+    }
+
+    public int getAttempts() {
+        return attempts;
+    }
+
+    public void setAttempts(int attempts) {
+        this.attempts = attempts;
+    }
+
+    public Date getLastAttemptTs() {
+        return lastAttemptTs;
+    }
+
+    public void setLastAttemptTs(Date lastAttemptTs) {
+        this.lastAttemptTs = lastAttemptTs;
+    }
+
+    public String getLastAttemptErrorMsg() {
+        return lastAttemptErrorMsg;
+    }
+
+    public void setLastAttemptErrorMsg(String lastAttemptErrorMsg) {
+        this.lastAttemptErrorMsg = lastAttemptErrorMsg;
+    }
+}

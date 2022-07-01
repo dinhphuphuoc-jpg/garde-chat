@@ -21,6 +21,9 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     private ChatbotSessionService chatbotSessionService;
 
     @Autowired
+    private CallbackService callbackService;
+
+    @Autowired
     private ChatbotService chatbotService;
 
     @Value("${rasa.serverurl}")
@@ -78,8 +81,10 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
         //check if this is a demo chatbot session, so we create only one in the server
         if (registrationDescriptor.getSessionId().startsWith("demo")) {
-            this.chatbotSessionService.deleteSession("demo-"+chatbot.getId());
-            registrationDescriptor.setSessionId("demo-"+chatbot.getId());
+            String chatbotSessionId = "demo-"+chatbot.getId();
+            this.callbackService.deleteCallback(chatbotSessionId);
+            this.chatbotSessionService.deleteSession(chatbotSessionId);
+            registrationDescriptor.setSessionId(chatbotSessionId);
         }
 
 
