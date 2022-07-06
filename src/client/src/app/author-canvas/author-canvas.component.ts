@@ -209,7 +209,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       startBy: null,
       finishBy: null,
       initialIntent: 'start',
-      callbackUrl: 'http://emersonu.xgubo.com:8080/callback/testzz'
+      callbackUrl: 'http://emersonu.xgubo.com:8080/callback/test'
     }
 
     try {

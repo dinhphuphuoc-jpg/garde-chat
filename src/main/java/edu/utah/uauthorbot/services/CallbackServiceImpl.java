@@ -15,7 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
@@ -32,6 +32,9 @@ public class CallbackServiceImpl implements CallbackService {
     @Autowired
     private CallbackRepository callbackRepository;
 
+    @Autowired
+    private Serialization serialization;
+
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -42,12 +45,16 @@ public class CallbackServiceImpl implements CallbackService {
     @Override
     public void deleteCallback(String chatbotSessionId) {
         Callback callback = callbackRepository.findCallbackByChatbotSessionId(chatbotSessionId);
+        if (callback == null)
+            return;
         callbackRepository.deleteById(callback.getId());
     }
 
     @Override
     public void addToCallbackQueue(String chatbotSessionId, boolean executeImmediately) {
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
+        if (chatbotSession.getCallbackUrl() == null || chatbotSession.getCallbackUrl().trim().isEmpty() || chatbotSession.getCallbackUrl().trim().isBlank())
+            return;
         Callback callback = new Callback();
         callback.setId( UUID.randomUUID().toString() );
         callback.setChatbotSession(chatbotSession);
@@ -75,10 +82,8 @@ public class CallbackServiceImpl implements CallbackService {
         };
         CompletableFuture.allOf(completableFuturesArray).join();
 
-        logger.info("Private method Callback Executed");
+        logger.info("Callback Scheduled method Executed");
     }
-
-
 
     @Async
     @Override
@@ -87,25 +92,26 @@ public class CallbackServiceImpl implements CallbackService {
         HttpEntity<CallbackPayload> httpEntity = new HttpEntity<>(buildCallbackPayload(chatbotSession));
         RestTemplate restTemplate = new RestTemplate();
         ResponseEntity<Object> voidResponseEntity = null;
-        RestClientException restClientException = null;
+        Exception responseException = null;
+
         try {
             voidResponseEntity = restTemplate.exchange(chatbotSession.getCallbackUrl(), HttpMethod.POST, httpEntity, Object.class);
-        } catch (RestClientException ex) {
-            restClientException = ex;
+        } catch (Exception ex) {
+            responseException = ex;
             logger.error("Error at executing callback. "+ ex.getMessage() );
         }
         Callback callback = callbackRepository.findCallbackByChatbotSessionId(chatbotSessionId);
         callback.setAttempts( callback.getAttempts() + 1 );
         callback.setLastAttemptTs( Utils.now() );
 
-        if (restClientException != null) {
+        if (responseException != null) {
             callback.setStatus(CallbackStatus.ERROR);
-            callback.setLastAttemptErrorMsg(restClientException.getMessage());
+            callback.setLastAttemptErrorMsg(responseException.getMessage());
         } else if (voidResponseEntity != null && voidResponseEntity.getStatusCodeValue() == 200) {
             callback.setStatus(CallbackStatus.SUCCESS);
         } else {
             callback.setStatus(CallbackStatus.ERROR);
-            callback.setLastAttemptErrorMsg("ERROR");
+            callback.setLastAttemptErrorMsg("Error at executing callback");
         }
         callbackRepository.save(callback);
         return CompletableFuture.completedFuture(new Object());
@@ -134,7 +140,7 @@ public class CallbackServiceImpl implements CallbackService {
         callbackPayload.setStatus( status );
         callbackPayload.setCreateTsMillis( chatbotSession.getCreateTs().toInstant().toEpochMilli() );
         callbackPayload.setFinishTsMillis( chatbotSession.getFinishTs().toInstant().toEpochMilli() );
-        callbackPayload.setData( chatbotSession.getDataSlots() );
+        callbackPayload.setData( serialization.deserializeDataSlots( chatbotSession.getDataSlotsJson()) );
 
         String statusReason;
         switch (chatbotSession.getStatusReason()) {

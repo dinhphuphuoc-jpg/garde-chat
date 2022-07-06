@@ -2,7 +2,6 @@ import { Component, ElementRef, HostListener, Input, OnInit, ViewChild } from '@
 import { Subject } from 'rxjs'
 import { fadeIn, fadeInOut } from '../animations'
 import {ChatbotHttpApiService} from "../../services/chatbot-http-api.service";
-import {first} from "rxjs/operators";
 
 export interface MessageButton {
   title: string;
@@ -100,14 +99,6 @@ export class ChatWidgetComponent implements OnInit {
       this.beginConversation();
     });
   }
-
-  // @HostListener('window:initChatBotWidget', ['$event'])
-  // initChatBotWidget(eventsData: any) {
-  //   this.initialIntent = eventsData.detail.initialIntent;
-  //   this.chatServerUrl = eventsData.detail.rasaServerUrl;
-  //   this.sessionId = eventsData.detail.sessionId;
-  //   this.beginConversation();
-  // }
 
   @HostListener('window:stopChatBotWidget', ['$event'])
   cleanAndStopChatBotWidget(eventsData: any) {

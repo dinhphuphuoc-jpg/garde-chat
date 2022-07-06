@@ -18,21 +18,17 @@
     const urlParams = new URLSearchParams(queryString);
     const sessionId = urlParams.get('sessionId')
 
-    if (sessionId) {
-      launchChatBotWidget(sessionId);
-    }
-
-    function launchChatBotWidget(eventsData) {
-      setTimeout(function() {
+    function launchChatbotWidget() {
+        console.log("The session ID is: " + sessionId);
         let event = new CustomEvent("launchChatbotSession",
                 {
                   detail: {
-                    sessionId: eventsData
+                    sessionId: sessionId
                   }
                 }
         );
         window.dispatchEvent(event);
-      }, 1000);
+
     }
 
     function initChatBotWidget(eventsData) {

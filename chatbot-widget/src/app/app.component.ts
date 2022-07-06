@@ -3,7 +3,7 @@ import {ChatbotHttpApiService} from "./services/chatbot-http-api.service";
 
 declare var initChatBotWidget: Function;
 // declare var stopChatBotWidget: Function;
-// declare var launchChatbotSession: Function;
+declare var launchChatbotWidget: Function;
 
 @Component({
   selector: 'app-root',
@@ -34,6 +34,9 @@ export class AppComponent implements OnInit{
   }
 
   ngOnInit() {
+    if (!this.sessionId) {
+      launchChatbotWidget();
+    }
   }
 
   @HostListener('window:launchChatbotSession', ['$event'])

@@ -1,11 +1,13 @@
 package edu.utah.uauthorbot.model;
 
 import edu.utah.uauthorbot.model.enums.CallbackStatus;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.*;
 import java.util.Date;
 
-//@Audited
+@Audited(targetAuditMode = RelationTargetAuditMode.AUDITED)
 @Entity
 @Table(name = "callback_queue")
 public class Callback {
