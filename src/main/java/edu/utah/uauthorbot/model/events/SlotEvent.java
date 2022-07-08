@@ -2,9 +2,9 @@ package edu.utah.uauthorbot.model.events;
 
 public class SlotEvent extends Event {
     private String name;
-    private String value;
+    private Object value;
 
-    public SlotEvent(String name, String value) {
+    public SlotEvent(String name, Object value) {
         super("slot");
         this.name = name;
         this.value = value;
@@ -14,7 +14,7 @@ public class SlotEvent extends Event {
         return name;
     }
 
-    public String getValue() {
+    public Object getValue() {
         return value;
     }
 }

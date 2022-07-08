@@ -200,7 +200,18 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       return;
     let initData: any = {};
     this.chatbot.properties.dataSlots.forEach( (slot: DataSlot) => {
-      initData[slot.name] = slot.initialValue;
+      switch (slot.dataType) {
+        case "BOOLEAN":
+          initData[slot.name] = this.convertToBoolean(slot.initialValue);
+          break;
+        case "NUMERIC":
+          initData[slot.name] = Number(slot.initialValue);
+          break;
+        default:
+          initData[slot.name] = slot.initialValue;
+          break;
+      }
+      // initData[slot.name] = slot.initialValue;
     });
     let data = {
       chatbotId: this.chatbot.id,
@@ -225,6 +236,19 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     }
   }
 
+  convertToBoolean(value: any): boolean{
+    switch(value) {
+      case true:
+      case "true":
+      case 1:
+      case "1":
+      case "on":
+      case "yes":
+        return true;
+      default:
+        return false;
+    }
+  }
 
   ngAfterViewInit(): void {
     this.loadGraphEditor();

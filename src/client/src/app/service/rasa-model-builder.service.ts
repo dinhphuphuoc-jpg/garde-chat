@@ -65,9 +65,7 @@ export class RasaModelBuilderService {
       dataSlots.forEach( dataSlot => {
         domain.entities.push(dataSlot.name);
       });
-
     }
-
 
     //populate slots in the domain from slots array
     if (dataSlots && dataSlots.length > 0) {
@@ -155,6 +153,7 @@ export class RasaModelBuilderService {
     domain.actions.push("action_custom_fallback");
     domain.actions.push("action_start");
     domain.actions.push("action_finish");
+    domain.actions.push("action_validate_slot_mappings")
 
     domain.responses.forEach( response => {
       if (response.utter)

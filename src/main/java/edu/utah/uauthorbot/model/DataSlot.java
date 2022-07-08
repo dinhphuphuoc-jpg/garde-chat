@@ -1,6 +1,8 @@
 package edu.utah.uauthorbot.model;
 
 
+import edu.utah.uauthorbot.model.enums.DataType;
+
 public class DataSlot {
     private String name;
     private DataType dataType;
@@ -32,13 +34,6 @@ public class DataSlot {
     public void setInitialValue(String initialValue) {
         this.initialValue = initialValue;
     }
-}
-
-
-enum DataType {
-    BOOLEAN,
-    TEXT,
-    NUMERIC,
 }
 
 

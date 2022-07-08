@@ -8,6 +8,7 @@ import edu.utah.uauthorbot.model.actions.ActionRequest;
 import edu.utah.uauthorbot.model.actions.ActionResponse;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
+import edu.utah.uauthorbot.model.enums.DataType;
 import edu.utah.uauthorbot.model.events.Event;
 import edu.utah.uauthorbot.model.events.FollowUpEvent;
 import edu.utah.uauthorbot.model.events.SlotEvent;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 
 @Service
@@ -52,10 +54,12 @@ public class ActionServiceImpl implements ActionService {
         ChatbotSession chatbotSession;
 
         chatbotSession = chatbotSessionService.getById(actionRequest.getSenderId());
-        chatbotSession.setDataSlots(serialization.deserializeDataSlots(chatbotSession.getDataSlotsJson()));
         if (chatbotSession == null) {
             return this.followUpAction("This chat session does not exist.", ActionsEnum.GOODBYE);
         }
+        chatbotSession.setDataSlots(serialization.deserializeDataSlots(chatbotSession.getDataSlotsJson()));
+        if (actionRequest.getNextAction().equals("action_validate_slot_mappings"))
+            return runActionValidateSlotMappings(actionRequest, null); //this is where we convert the slots from string to boolean and numeric if necessary.
 
 
         try {
@@ -65,7 +69,7 @@ public class ActionServiceImpl implements ActionService {
                 this.chatbotSessionService.startSession(chatbotSession.getId());
                 //set the slots with initial data on the response
                 chatbotSession.getDataSlots().entrySet().forEach( dataSlotEntry -> {
-                    actionResponse.getEvents().add(new SlotEvent(dataSlotEntry.getKey(), (String) dataSlotEntry.getValue()));
+                    actionResponse.getEvents().add(new SlotEvent(dataSlotEntry.getKey(), dataSlotEntry.getValue()));
                 });
                 return actionResponse;
             }
@@ -73,9 +77,8 @@ public class ActionServiceImpl implements ActionService {
             //Step 2
             if (actionRequest.getNextAction().equals("action_finish")) {
                 this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
-                //TODO: Execute a call back function
+                //Add to  callback queue
                 callbackService.addToCallbackQueue(chatbotSession.getId(), true);
-//                callbackService.execute(chatbotSession.getId());
                 return this.buildActionResponse(); //return an empty response
             }
 
@@ -178,6 +181,57 @@ public class ActionServiceImpl implements ActionService {
         return actionResponse;
     }
 
+    private ActionResponse runActionValidateSlotMappings(ActionRequest actionRequest, final RuleSummaryMap ruleSummaryMap) {
+        ActionResponse actionResponse = buildActionResponse();
+        actionRequest.getTracker().getSlots().forEach( (slotName, slotValue) -> {
+            DataType dataType = this.getSlotDataType(actionRequest, slotName);
+            switch (dataType) {
+                case BOOLEAN:
+                    if (slotValue instanceof String) {
+                        SlotEvent slotEvent = new SlotEvent(slotName, Boolean.valueOf((String) slotValue));
+                        actionResponse.getEvents().add(slotEvent);
+                    }
+                    break;
+                case NUMERIC:
+                    if (slotValue instanceof String) {
+                        SlotEvent slotEvent = new SlotEvent(slotName, Double.valueOf((String) slotValue));
+                        actionResponse.getEvents().add(slotEvent);
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }) ;
+
+        return actionResponse;
+    }
+
+
+    private DataType getSlotDataType(ActionRequest actionRequest, String slotName) {
+        DataType dataType = null;
+        try {
+            String dataTypeString = BeanUtils.getNestedProperty(actionRequest.getDomain(), "slots.number_of_tests.type");
+            if (dataTypeString.equals("bool"))
+                dataType = DataType.BOOLEAN;
+            else if (dataTypeString.equals("float"))
+                dataType = DataType.NUMERIC;
+            else
+                dataType = DataType.TEXT;
+
+        } catch (IllegalAccessException e) {
+            logger.error("Error finding slot data type for slot name '" + slotName +"'.", e.getMessage());
+            return null;
+        } catch (InvocationTargetException e) {
+            logger.error("Error finding slot data type for slot name '" + slotName +"'.", e.getMessage());
+            return null;
+        } catch (NoSuchMethodException e) {
+            logger.error("Error finding slot data type for slot name '" + slotName +"'.", e.getMessage());
+            return null;
+        }
+        return dataType;
+    }
+
+
     private boolean isValidTarget (final RuleSummary originRule, final RuleSummary targetRule, final RuleSummaryMap ruleSummaryMap) {
         //this if statement checks (when orign is false ) - (e.g. the beginning of the conversation) if the target rule
         //has a transition node that aims at it and it is not a self transition. If so, it enforces the user to navigate
@@ -220,34 +274,6 @@ public class ActionServiceImpl implements ActionService {
             //we need the utterance to identify the intent where it came from
             String lastUtterance = BeanUtils.getNestedProperty(actionRequest, "tracker.events["+lastIndexBotEvent+"].metadata.utter_action");
             return findRuleSummaryByUtterance(lastUtterance, ruleSummaryMap);
-
-
-//            int numberOfEvents = BeanUtils.getArrayProperty(actionRequest, "tracker.events").length;
-//            String lastUserAction = null;
-//            for (int i=numberOfEvents; i>=0; i--) {
-//                int eventIndex = i -1;
-//                if (BeanUtils.getNestedProperty(actionRequest, "tracker.events["+eventIndex+"].event").equals("bot") ) {
-//                    lastUserAction = BeanUtils.getNestedProperty(actionRequest, "tracker.events["+eventIndex+"].metadata.utter_action");
-//                    if (lastUserAction == null)
-//                        break;
-//                    if (lastUserAction.startsWith("/"))
-//                        lastUserAction = lastUserAction.substring(1);
-//                    break;
-//                }
-//            }
-//
-//            if (lastUserAction == null)
-//                return null;
-//
-//            final String finalLastUserAction = lastUserAction;
-//            //now with the last user action, go through the ruleSummayMap and find what rule it belongs
-//            RuleSummary ruleSummary = ruleSummaryMap.entrySet()
-//                    .stream()
-//                    .filter( ruleSummaryEntry -> finalLastUserAction.equals( ruleSummaryEntry.getValue().getLastAction() ))
-//                    .findFirst()
-//                    .get()
-//                    .getValue();
-//            return ruleSummary;
         } catch (Exception ex) {
             logger.error("problem reading action request. ", ex.getMessage());
             ex.printStackTrace();
@@ -336,6 +362,8 @@ public class ActionServiceImpl implements ActionService {
         ArrayList<LinkedHashMap<String, Object>> rulesList = (ArrayList<LinkedHashMap<String, Object>>) objRules;
         LinkedHashMap<String, Object> responsesList = (LinkedHashMap<String, Object>) objResponses;
 
+        if (rulesList == null)
+            return ruleSummaryMap;
         for (Object objRule : rulesList) {
             LinkedHashMap<String, Object> ruleMap = (LinkedHashMap<String, Object>) objRule;
 

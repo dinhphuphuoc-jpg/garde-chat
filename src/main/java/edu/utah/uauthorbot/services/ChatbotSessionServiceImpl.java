@@ -82,9 +82,9 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
 
-        if (chatbotSession.getStatus() != ChatbotSessionStatus.CREATED) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_ALREADY_STARTED_OR_ALREADY_FINISHED);
-        }
+//        if (chatbotSession.getStatus() != ChatbotSessionStatus.CREATED) {
+//            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_ALREADY_STARTED_OR_ALREADY_FINISHED);
+//        }
 
         chatbotSession.setStatus(ChatbotSessionStatus.IN_PROGRESS);
         chatbotSession.setStartTs( Utils.now() );
