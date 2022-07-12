@@ -8,5 +8,5 @@ import java.util.concurrent.CompletableFuture;
 public interface CallbackService {
     void addToCallbackQueue(String chatbotSessionId);
     void deleteCallback(String chatbotSessionId);
-    CompletableFuture<Object> execute(String chatbotSessionId);
+    void executeCallback(String chatbotSessionId);
 }

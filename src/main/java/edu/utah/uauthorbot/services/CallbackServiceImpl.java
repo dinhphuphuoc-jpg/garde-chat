@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +36,9 @@ public class CallbackServiceImpl implements CallbackService {
     @Autowired
     private Serialization serialization;
 
+    @Autowired
+    private TaskExecutor taskExecutor;
+
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -53,8 +57,11 @@ public class CallbackServiceImpl implements CallbackService {
     @Override
     public void addToCallbackQueue(String chatbotSessionId) {
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
+
+        //only add to the queue sessions that have a callback URL.
         if (chatbotSession.getCallbackUrl() == null || chatbotSession.getCallbackUrl().trim().isEmpty() || chatbotSession.getCallbackUrl().trim().isBlank())
             return;
+
         Callback callback = new Callback();
         callback.setId( UUID.randomUUID().toString() );
         callback.setChatbotSession(chatbotSession);
@@ -74,21 +81,28 @@ public class CallbackServiceImpl implements CallbackService {
         allCallbacks.addAll(newCallbacks);
         allCallbacks.addAll(failedCallbacks);
 
-        CompletableFuture<?>[] completableFuturesArray = new CompletableFuture<?>[allCallbacks.size()];
         for (int i = 0; i< allCallbacks.size(); i++) {
             Callback callback = allCallbacks.get(i);
-            CompletableFuture<Object> completableFuture = execute(callback.getChatbotSession().getId());
-            completableFuturesArray[i] = completableFuture;
+            taskExecutor.execute(taskCallback(callback.getChatbotSession().getId()));
         };
-        CompletableFuture.allOf(completableFuturesArray).join();
-
         logger.info("Callback Scheduled method Executed");
     }
 
-    @Async
+    private Runnable taskCallback(String chatbotSessionId) {
+        return () -> {
+            this.executeCallback(chatbotSessionId);
+        };
+    }
+
     @Override
-    public CompletableFuture<Object> execute(String chatbotSessionId) {
+    public void executeCallback(String chatbotSessionId) {
+        logger.info("Executing callback id: " + chatbotSessionId);
+
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
+        if (chatbotSession == null) {
+            logger.error("Chatbot sessionId ("+chatbotSessionId+") not found for callback execution");
+            return;
+        }
         HttpEntity<CallbackPayload> httpEntity = new HttpEntity<>(buildCallbackPayload(chatbotSession));
         RestTemplate restTemplate = new RestTemplate();
         ResponseEntity<Object> voidResponseEntity = null;
@@ -114,7 +128,6 @@ public class CallbackServiceImpl implements CallbackService {
             callback.setLastAttemptErrorMsg("Error at executing callback");
         }
         callbackRepository.save(callback);
-        return CompletableFuture.completedFuture(new Object());
     }
 
     private CallbackPayload buildCallbackPayload(ChatbotSession chatbotSession) {
