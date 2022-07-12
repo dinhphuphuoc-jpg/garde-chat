@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,7 +28,6 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     @Autowired
     Serialization serialization;
     private Logger logger = LoggerFactory.getLogger(this.getClass());
-
 
     @Override
     public void createSession(ChatbotSession chatbotSession) throws ChatbotException {
@@ -106,6 +106,12 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     }
 
     @Override
+    public List<ChatbotSession> getNotFinishedExpiredSessions() {
+        List<ChatbotSession> chatbotSessions = chatbotSessionRepository.findAllByFinishByBeforeAndStatusNot(Utils.now(), ChatbotSessionStatus.CLOSED);
+        return chatbotSessions;
+    }
+
+    @Override
     public void updateSession(String sessionId, String transcriptJson, String dataSlotsJson) throws ChatbotException {
         ChatbotSession chatbotSession = this.getById(sessionId);
         if (chatbotSession == null)
@@ -118,9 +124,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSession.setLastInteractionTs( Utils.now() );
         chatbotSession.setTranscriptJson(transcriptJson);
         chatbotSession.setDataSlotsJson(dataSlotsJson);
-
         chatbotSessionRepository.save(chatbotSession);
-
     }
 
     @Override
@@ -129,8 +133,8 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
 
-        if (chatbotSession.getStatus() != ChatbotSessionStatus.IN_PROGRESS) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED);
+        if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_ALREADY_FINISHED);
         }
 
         chatbotSession.setStatusReason(statusReason);
@@ -140,8 +144,6 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSession.setStatus(ChatbotSessionStatus.CLOSED);
 
         chatbotSessionRepository.save(chatbotSession);
-
-
     }
 
 }

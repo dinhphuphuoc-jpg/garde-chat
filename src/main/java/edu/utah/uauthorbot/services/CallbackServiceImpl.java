@@ -51,7 +51,7 @@ public class CallbackServiceImpl implements CallbackService {
     }
 
     @Override
-    public void addToCallbackQueue(String chatbotSessionId, boolean executeImmediately) {
+    public void addToCallbackQueue(String chatbotSessionId) {
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
         if (chatbotSession.getCallbackUrl() == null || chatbotSession.getCallbackUrl().trim().isEmpty() || chatbotSession.getCallbackUrl().trim().isBlank())
             return;

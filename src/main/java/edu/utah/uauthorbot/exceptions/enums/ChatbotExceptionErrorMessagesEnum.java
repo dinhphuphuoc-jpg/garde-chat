@@ -7,6 +7,7 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_SESSION_ID_ALREADY_EXIST("Chatbot session id already exists."),
     CHATBOT_SESSION_DOES_NOT_EXIST("Chatbot session does not exist."),
     CHATBOT_SESSION_HAS_ALREADY_STARTED_OR_ALREADY_FINISHED("Chatbot session has already started or already finished."),
+    CHATBOT_SESSION_HAS_ALREADY_FINISHED("Chatbot session has already finished."),
     CHATBOT_SESSION_CLOSED("Chatbot session has already finished."),
     CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED("Chatbot session has not started or already finished."),
 

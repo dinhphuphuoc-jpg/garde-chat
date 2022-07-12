@@ -1,9 +1,11 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.model.Chatbot;
 import edu.utah.uauthorbot.model.ChatbotSession;
+import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
+
+import java.util.List;
 
 public interface ChatbotSessionService {
     void createSession(ChatbotSession chatbotSession) throws ChatbotException;
@@ -11,6 +13,7 @@ public interface ChatbotSessionService {
     void startSession(String sessionId) throws ChatbotException;
     void updateSession(String sessionId, String transcriptJson, String dataSlotsJson) throws ChatbotException;
     void finishSession(String sessionId, ChatbotSessionStatusReason statusReason) throws ChatbotException;
-    public ChatbotSession getById(String sessionId);
+    ChatbotSession getById(String sessionId);
+    List<ChatbotSession> getNotFinishedExpiredSessions();
 }
 

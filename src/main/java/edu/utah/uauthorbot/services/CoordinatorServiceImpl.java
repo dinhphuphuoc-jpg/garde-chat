@@ -6,13 +6,16 @@ import edu.utah.uauthorbot.model.Chatbot;
 import edu.utah.uauthorbot.model.ChatbotSession;
 import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
+import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -65,6 +68,22 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         map.put("rasaServerUrl", this.rasaServerUrl);
         map.put("initialIntent", chatbotSession.getInitialIntent());
         return map;
+    }
+
+
+    @Scheduled(cron = "${closeInactiveChatbotSessionsCron}")
+    private void scheduledCloseInactiveChatbotSessions() {
+        List<ChatbotSession> sessionsToClose = chatbotSessionService.getNotFinishedExpiredSessions();
+        for (ChatbotSession chatbotSession : sessionsToClose) {
+            try {
+                this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.EXPIRED);
+                this.callbackService.addToCallbackQueue(chatbotSession.getId());
+                logger.info("Closed inactive chatbot session due to expired date. Session Id: " + chatbotSession.getId() );
+            } catch (ChatbotException e) {
+                logger.error("Error when closing inactive chatbot session. Session Id: " + chatbotSession.getId() + ". Error: " + e.getChatbotError().getErrorMessage());
+            }
+        }
+        logger.info("Executed scheduled method to close inactive chatbot sessions");
     }
 
 

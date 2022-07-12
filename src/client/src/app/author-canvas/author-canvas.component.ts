@@ -213,7 +213,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       }
       // initData[slot.name] = slot.initialValue;
     });
-    let data = {
+    let data =
+    {
       chatbotId: this.chatbot.id,
       sessionId: 'demo',
       initialData: initData,

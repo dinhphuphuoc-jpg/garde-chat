@@ -78,7 +78,7 @@ public class ActionServiceImpl implements ActionService {
             if (actionRequest.getNextAction().equals("action_finish")) {
                 this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
                 //Add to  callback queue
-                callbackService.addToCallbackQueue(chatbotSession.getId(), true);
+                callbackService.addToCallbackQueue(chatbotSession.getId());
                 return this.buildActionResponse(); //return an empty response
             }
 
