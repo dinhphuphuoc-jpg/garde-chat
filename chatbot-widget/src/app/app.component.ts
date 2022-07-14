@@ -26,7 +26,7 @@ declare var launchChatbotWidget: Function;
 })
 export class AppComponent implements OnInit{
   public theme: 'blue' | 'grey' | 'red' = 'blue';
-  public chatbotCoordinatorUrl: string = 'http://emersonu.xgubo.com:8080/coordinator';
+  public chatbotCoordinatorUrl: string = 'http://emersonu.xgubo.com:8080';
   public sessionId: string;
 
   constructor(private apiService: ChatbotHttpApiService,
@@ -34,6 +34,7 @@ export class AppComponent implements OnInit{
   }
 
   ngOnInit() {
+    console.log("Session Id in the ngInit: " + this.sessionId);
     if (!this.sessionId) {
       launchChatbotWidget();
     }

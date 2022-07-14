@@ -28,7 +28,7 @@ export class ChatWidgetComponent implements OnInit {
   @Input() public theme: 'blue' | 'grey' | 'red' = 'blue'
   @Input() public sessionId: string;
   @Input() public chatbotCoordinatorUrl: string;
-  public chatServerUrl: string;
+  public isLaunched: boolean;
   public initialIntent: string;
 
   public botTyping: boolean = false;
@@ -90,11 +90,12 @@ export class ChatWidgetComponent implements OnInit {
   }
 
   launchChatbotFromSessionId(sessionId: string) {
-    const launchUrl: string = this.chatbotCoordinatorUrl + "/launch/" + sessionId;
+    const launchUrl: string = this.chatbotCoordinatorUrl + "/coordinator/launch/" + sessionId;
+    console.log('this is the launch URL: ' + launchUrl);
     this.clearConversation();
     this.chatbotApiService.launch(launchUrl).subscribe( (result) => {
       this.initialIntent = result.initialIntent;
-      this.chatServerUrl = result.rasaServerUrl;
+      this.isLaunched = true;
       this.sessionId = sessionId;
       this.beginConversation();
     });
@@ -103,7 +104,7 @@ export class ChatWidgetComponent implements OnInit {
   @HostListener('window:stopChatBotWidget', ['$event'])
   cleanAndStopChatBotWidget(eventsData: any) {
     this.initialIntent = null;
-    this.chatServerUrl = null;
+    this.isLaunched = false;
     this.sessionId = null;
     this.clearConversation();
   }
@@ -130,7 +131,7 @@ export class ChatWidgetComponent implements OnInit {
   }
 
   beginConversation() {
-    if (this.chatServerUrl) {
+    if (this.isLaunched) {
       setTimeout(() => this.visible = true, 1000)
       setTimeout(() => {
         if (this.initialIntent) {
@@ -199,7 +200,7 @@ export class ChatWidgetComponent implements OnInit {
 
 
   private postMessageAndPrintBotResponse (chatBotData: any) {
-    this.chatbotApiService.post(this.chatServerUrl, chatBotData).subscribe( results => {
+    this.chatbotApiService.post(this.chatbotCoordinatorUrl  + '/proxy/webhooks/rest/webhook',  chatBotData).subscribe( results => {
       let previousWaitTimeMs: number = 0;
       let charactersPerSecond: number = 20;
       for (let i: number = 0; i < results.length; i++) {

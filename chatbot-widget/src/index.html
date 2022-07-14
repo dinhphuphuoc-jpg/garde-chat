@@ -32,6 +32,7 @@
     }
 
     function initChatBotWidget(eventsData) {
+      console.log("The session ID is: " + sessionId);
       let event = new CustomEvent("initChatBotWidget",
               {
                 detail: eventsData

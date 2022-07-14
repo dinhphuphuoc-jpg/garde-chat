@@ -29,11 +29,6 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     @Autowired
     private ChatbotService chatbotService;
 
-    @Value("${rasa.serverurl}")
-    private String rasaServerUrl;
-
-
-
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     /***
@@ -60,12 +55,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_CLOSED);
 
-
-        /*TODO: HERE GOES THE CODE TO FIND WHERE THE CHATBOT RASA SERVER IS AND SPAWN A NEW SERVER IF NEEDED,
-        *  FOR NOW, WE JUST RETURN THE LOCAL SERVER */
-
         Map<String, Object> map = new HashMap<>();
-        map.put("rasaServerUrl", this.rasaServerUrl);
         map.put("initialIntent", chatbotSession.getInitialIntent());
         return map;
     }

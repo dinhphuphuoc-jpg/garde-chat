@@ -39,6 +39,9 @@ public class CallbackServiceImpl implements CallbackService {
     @Autowired
     private TaskExecutor taskExecutor;
 
+    @Autowired
+    private RestTemplate restTemplate;
+
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -104,7 +107,7 @@ public class CallbackServiceImpl implements CallbackService {
             return;
         }
         HttpEntity<CallbackPayload> httpEntity = new HttpEntity<>(buildCallbackPayload(chatbotSession));
-        RestTemplate restTemplate = new RestTemplate();
+
         ResponseEntity<Object> voidResponseEntity = null;
         Exception responseException = null;
 
