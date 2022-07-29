@@ -19,7 +19,7 @@
     const sessionId = urlParams.get('sessionId')
 
     function launchChatbotWidget() {
-        console.log("The session ID is: " + sessionId);
+        console.log("Launch. The session ID is: " + sessionId);
         let event = new CustomEvent("launchChatbotSession",
                 {
                   detail: {
@@ -32,7 +32,7 @@
     }
 
     function initChatBotWidget(eventsData) {
-      console.log("The session ID is: " + sessionId);
+      console.log("Init. The session ID is: " + sessionId);
       let event = new CustomEvent("initChatBotWidget",
               {
                 detail: eventsData

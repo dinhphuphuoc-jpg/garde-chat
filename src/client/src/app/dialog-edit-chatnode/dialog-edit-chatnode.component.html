@@ -12,14 +12,44 @@
 
 
 
-    <mat-form-field  class="example-form-field" appearance="fill">
-        <mat-select [(ngModel)]="this.chatNode.dataSlotPreCondition" (selectionChange)="updateDataSlot($event)">
-            <mat-option *ngFor="let dataSlot of dataSlotsOptionsArray" value="{{dataSlot}}">{{dataSlot}}</mat-option>
-        </mat-select>
-        <mat-label>Data pre-condition</mat-label>
-    </mat-form-field>
-    <p></p>
+<!--    <mat-form-field  class="example-form-field" appearance="fill">-->
+<!--        <mat-select [(ngModel)]="this.chatNode.dataSlotPreCondition" (selectionChange)="updateDataSlot($event)">-->
+<!--            <mat-option *ngFor="let dataSlot of dataSlotsOptionsArray" value="{{dataSlot}}">{{dataSlot}}</mat-option>-->
+<!--        </mat-select>-->
+<!--        <mat-label>Data pre-condition</mat-label>-->
+<!--    </mat-form-field>-->
 
+    <fieldset>
+        <legend>Set data slots</legend>
+        <button mat-mini-fab color="primary" [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu">
+<!--            <span>Data slot</span>-->
+            <mat-icon>add</mat-icon>
+        </button>
+
+        <mat-menu #menu="matMenu">
+            <button *ngFor="let dataSlot of dataSlotsOptionsArray" (click)="addSlotDataEntry(dataSlot)" mat-menu-item>
+                <span>{{dataSlot}}</span>
+            </button>
+        </mat-menu>
+
+
+        <table *ngIf="chatNode.slotDataEntries.length > 0">
+            <tr>
+                <th>DataSlot</th>
+                <th>Value</th>
+                <th></th>
+            </tr>
+            <tr *ngFor="let dataEntry of chatNode.slotDataEntries">
+                <td>{{dataEntry.name}}</td>
+                <td><input type="text" [(ngModel)]="dataEntry.value"></td>
+                <td>
+                    <button mat-mini-fab color="primary" (click)="removeSlotDataEntry(dataEntry.name)"><mat-icon>remove</mat-icon></button>
+                </td>
+            </tr>
+        </table>
+
+    </fieldset>
+    <p></p>
 
 
 

@@ -54,6 +54,13 @@ public class SerializationImpl implements Serialization {
     }
 
     @Override
+    public Object[] deserializeArray(String json) {
+        Type type = new TypeToken<Object[]>() {}.getType();
+        Object[] objects = getGson().fromJson(json, type);
+        return objects;
+    }
+
+    @Override
     public String serializeTranscript(Transcript transcript) {
         String jsonString = getGson().toJson(transcript);
         return jsonString;

@@ -94,6 +94,7 @@ export class RasaModelBuilderService {
     }
 
 
+    let slotDataEntryActions: string[] = [];
 
     chatNodeMap.forEach((chatNode, chatNodeId) => {
       chatNode.utterances.forEach(utterance => {
@@ -104,6 +105,7 @@ export class RasaModelBuilderService {
         response.text = utterText;
         domain.responses.push(response);
       });
+
 
       //check if the node has a transition to another node, if so we create the button options.
       let outboundTransitions: NodeTransition[] = this.getTransitions(chatNode.id, nodeTransitionMap);
@@ -130,9 +132,16 @@ export class RasaModelBuilderService {
             lastResponse.buttons.push(responseButton);
           }
 
-
         }
       });
+
+      //fill slotDataEntryActions - add along utterances
+      if (chatNode.slotDataEntries && chatNode.slotDataEntries.length > 0) {
+        let slotDataEntries: string = JSON.stringify(chatNode.slotDataEntries);
+        slotDataEntries = btoa(slotDataEntries);
+        slotDataEntryActions.push("action_setslot_" + slotDataEntries);
+      }
+
     });
 
 
@@ -140,7 +149,6 @@ export class RasaModelBuilderService {
     let goodbyeResponse: Response = new Response();
     goodbyeResponse.text = "Goodbye!";
     goodbyeResponse.utter = "utter_goodbye";
-
     let iamabotResponse: Response = new Response();
     iamabotResponse.text = "I am a bot, powered by UofU";
     iamabotResponse.utter = "utter_iamabot";
@@ -153,12 +161,18 @@ export class RasaModelBuilderService {
     domain.actions.push("action_custom_fallback");
     domain.actions.push("action_start");
     domain.actions.push("action_finish");
-    domain.actions.push("action_validate_slot_mappings")
+    domain.actions.push("action_validate_slot_mappings");
+
+    //add the actions for the slot settings
+    slotDataEntryActions.forEach( slotDataEntryAction => domain.actions.push(slotDataEntryAction));
+
 
     domain.responses.forEach( response => {
       if (response.utter)
         domain.actions.push(response.utter);
     });
+
+
 
     return domain;
   }
@@ -257,6 +271,12 @@ export class RasaModelBuilderService {
       }
       rule.steps.push(Step.buildAction("action_custom_flowcheck_"+ i++));
 
+      //fill slotDataEntryActions - add along utterances
+      if (chatNode.slotDataEntries && chatNode.slotDataEntries.length > 0) {
+        let slotDataEntries: string = JSON.stringify(chatNode.slotDataEntries);
+        slotDataEntries = btoa(slotDataEntries);
+        rule.steps.push(Step.buildAction("action_setslot_" + slotDataEntries));
+      }
 
       chatNode.utterances.forEach(utterance => {
         if (utterance.id)

@@ -90,6 +90,10 @@ export class ChatWidgetComponent implements OnInit {
   }
 
   launchChatbotFromSessionId(sessionId: string) {
+    if (!this.chatbotCoordinatorUrl) {
+      console.log('No coordinator URL ');
+      return;
+    }
     const launchUrl: string = this.chatbotCoordinatorUrl + "/coordinator/launch/" + sessionId;
     console.log('this is the launch URL: ' + launchUrl);
     this.clearConversation();

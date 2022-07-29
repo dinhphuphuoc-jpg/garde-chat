@@ -13,4 +13,5 @@ public interface Serialization {
     Map<String, Object> deserializeDataSlots(String json);
     String serializeTranscript(Transcript transcript);
     Transcript deserializeTranscript(String json);
+    Object[] deserializeArray(String json);
 }

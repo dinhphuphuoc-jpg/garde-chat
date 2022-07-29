@@ -467,6 +467,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     obj.constructor = ChatNode;
     obj.addMatchingExample = ChatNode.prototype.addMatchingExample;
     obj.addText = ChatNode.prototype.addText;
+    obj.addSlotDataEntry = ChatNode.prototype.addSlotDataEntry;
     return obj;
   }
 
@@ -478,7 +479,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
 
   getJsonStringFromChatnode(chatnode: ChatNode) : string {
-    return JSON.stringify(chatnode);
+    let stringfyed = JSON.stringify(chatnode);
+    return stringfyed;
   }
 
   getJsonStringFromNodeTransition(nodeTransition: NodeTransition) : string {

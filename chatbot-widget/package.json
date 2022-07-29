@@ -4,7 +4,7 @@
   "license": "MIT",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve --port 4202",
+    "start": "ng serve --host 0.0.0.0 --port 4201 --disable-host-check",
     "build": "ng build --prod",
     "build:elements": "ng build elements --prod",
     "postbuild:elements": "node ./build-elements.js es2015",

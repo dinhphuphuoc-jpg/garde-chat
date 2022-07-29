@@ -12,6 +12,7 @@ public interface ChatbotSessionService {
     void deleteSession(String sessionId);
     void startSession(String sessionId) throws ChatbotException;
     void updateSession(String sessionId, String transcriptJson, String dataSlotsJson) throws ChatbotException;
+    void updateDataSlotsOnly(String sessionId, String dataSlotsJson) throws ChatbotException;
     void finishSession(String sessionId, ChatbotSessionStatusReason statusReason) throws ChatbotException;
     ChatbotSession getById(String sessionId);
     List<ChatbotSession> getNotFinishedExpiredSessions();

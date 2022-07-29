@@ -92,6 +92,10 @@ public class ActionServiceImpl implements ActionService {
         //here we decide which action to run
         if (actionRequest.getNextAction().startsWith("action_custom_flowcheck"))
             return runActionCustomFlowcheck(actionRequest, ruleSummaryMap);
+        else if (actionRequest.getNextAction().startsWith("action_setslot_")) {
+            ActionResponse actionResponse = runActionSetSlot(actionRequest, chatbotSession);
+            return actionResponse;
+        }
         else if (actionRequest.getNextAction().equals("action_custom_fallback"))
             return runActionCustomFallback(actionRequest, ruleSummaryMap);
 
@@ -158,6 +162,74 @@ public class ActionServiceImpl implements ActionService {
         return  buildActionResponse();
     }
 
+    private ActionResponse runActionSetSlot(final ActionRequest actionRequest, ChatbotSession chatbotSession) {
+        ActionResponse actionResponse = buildActionResponse();
+        String codedSlots = actionRequest.getNextAction().substring(15);
+        String decodedSlots = new String(Base64.getDecoder().decode( codedSlots ));
+
+        Object[] objects = serialization.deserializeArray(decodedSlots);
+        try {
+            for (Object o : objects) {
+                Map<String, String> oMap = (Map<String, String>) o;
+                String slotName = BeanUtils.getProperty(o, "name");
+                String slotValue = BeanUtils.getProperty(o, "value");
+
+                DataType dataType = this.getSlotDataType(actionRequest, slotName);
+                SlotEvent slotEvent;
+                switch (dataType) {
+                    case BOOLEAN:
+                        slotEvent = new SlotEvent(slotName, Boolean.valueOf(slotValue));
+                        break;
+                    case NUMERIC:
+                        slotEvent = new SlotEvent(slotName, Double.valueOf(slotValue));
+                        break;
+                    default:
+                        slotEvent = new SlotEvent(slotName, slotValue);
+                        break;
+                }
+                actionResponse.getEvents().add(slotEvent);
+            }
+            this.updateDataSlotsOnSession(chatbotSession, actionRequest, objects);
+        } catch (IllegalAccessException e) {
+            logger.error("Error finding slot data.", e.getMessage());
+            return null;
+        } catch (InvocationTargetException e) {
+            logger.error("Error finding slot data.", e.getMessage());
+            return null;
+        } catch (NoSuchMethodException e) {
+            logger.error("Error finding slot data.", e.getMessage());
+            return null;
+        } catch (ChatbotException e) {
+            logger.error("Error updateing data slots on database.", e.getMessage());
+        }
+        return actionResponse;
+    }
+
+    private void updateDataSlotsOnSession(ChatbotSession chatbotSession, ActionRequest actionRequest, Object[] dataSlots) throws InvocationTargetException, IllegalAccessException, NoSuchMethodException, ChatbotException {
+
+        for (Object o : dataSlots) {
+            String slotName = BeanUtils.getProperty(o, "name");
+            String slotValue = BeanUtils.getProperty(o, "value");
+
+            DataType dataType = this.getSlotDataType(actionRequest, slotName);
+            switch (dataType) {
+                case BOOLEAN:
+                    chatbotSession.getDataSlots().put(slotName, Boolean.valueOf(slotValue));
+                    break;
+                case NUMERIC:
+                    chatbotSession.getDataSlots().put(slotName, Double.valueOf(slotValue));
+                    break;
+                default:
+                    chatbotSession.getDataSlots().put(slotName, slotValue);
+                    break;
+            }
+
+        }
+        this.chatbotSessionService.updateDataSlotsOnly(chatbotSession.getId(), this.serialization.serializeDataSlots(chatbotSession.getDataSlots()));
+
+    }
+
+
     private ActionResponse runActionCustomFallback(ActionRequest actionRequest, final RuleSummaryMap ruleSummaryMap) {
         ActionResponse actionResponse = buildActionResponse();
         final RuleSummary originRule = findOriginRule(actionRequest, ruleSummaryMap);
@@ -180,6 +252,7 @@ public class ActionServiceImpl implements ActionService {
         }
         return actionResponse;
     }
+
 
     private ActionResponse runActionValidateSlotMappings(ActionRequest actionRequest, final RuleSummaryMap ruleSummaryMap) {
         ActionResponse actionResponse = buildActionResponse();
@@ -209,8 +282,11 @@ public class ActionServiceImpl implements ActionService {
 
     private DataType getSlotDataType(ActionRequest actionRequest, String slotName) {
         DataType dataType = null;
+        if (slotName.equals("session_started_metadata")) {
+            return DataType.TEXT;
+        }
         try {
-            String dataTypeString = BeanUtils.getNestedProperty(actionRequest.getDomain(), "slots.number_of_tests.type");
+            String dataTypeString = BeanUtils.getNestedProperty(actionRequest.getDomain(), "slots."+slotName+".type");
             if (dataTypeString.equals("bool"))
                 dataType = DataType.BOOLEAN;
             else if (dataTypeString.equals("float"))

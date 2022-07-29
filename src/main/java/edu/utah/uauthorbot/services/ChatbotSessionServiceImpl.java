@@ -127,6 +127,21 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSessionRepository.save(chatbotSession);
     }
 
+
+    @Override
+    public void updateDataSlotsOnly(String sessionId, String dataSlotsJson) throws ChatbotException {
+        ChatbotSession chatbotSession = this.getById(sessionId);
+        if (chatbotSession == null)
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
+
+        if (chatbotSession.getStatus() != ChatbotSessionStatus.IN_PROGRESS) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED);
+        }
+        chatbotSession.setDataSlotsJson(dataSlotsJson);
+        chatbotSessionRepository.save(chatbotSession);
+    }
+
+
     @Override
     public void finishSession(String sessionId, ChatbotSessionStatusReason statusReason) throws ChatbotException {
         ChatbotSession chatbotSession = this.getById(sessionId);

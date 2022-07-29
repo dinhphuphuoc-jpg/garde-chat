@@ -5,6 +5,7 @@ import {COMMA, ENTER} from "@angular/cdk/keycodes";
 import {MatChipInputEvent} from "@angular/material/chips";
 import {Utterance} from "../models/utterance.model";
 import {DataSlot} from "../models/data-slot.model";
+import {SlotDataEntry} from "../models/slotDataEntry.model";
 
 @Component({
   selector: 'app-dialog-edit-chatnode',
@@ -17,7 +18,6 @@ export class DialogEditChatnodeComponent implements OnInit {
   chatNode: ChatNode;
   dataSlots: DataSlot[];
   dataSlotsOptionsArray: string[];
-  // selectedDataSlotPreCondition: string = 'None';
 
   constructor(
       public dialogRef: MatDialogRef<DialogEditChatnodeComponent>,
@@ -26,7 +26,6 @@ export class DialogEditChatnodeComponent implements OnInit {
     this.chatNode = data.chatNode;
     this.dataSlots = data.dataSlots;
     this.dataSlotsOptionsArray = [];
-    this.dataSlotsOptionsArray.push("None");
     this.dataSlots.forEach( dataSlot => this.dataSlotsOptionsArray.push(dataSlot.name) );
   }
 
@@ -40,6 +39,26 @@ export class DialogEditChatnodeComponent implements OnInit {
       this.chatNode.dataSlotPreCondition = event.value;
     }
   }
+
+  addSlotDataEntry(dataSlotName: string){
+    this.chatNode.addSlotDataEntry(dataSlotName, "");
+  }
+
+  removeSlotDataEntry(slotName: string | undefined) {
+    let slotDataEntry: SlotDataEntry | undefined = this.chatNode.slotDataEntries.find( e => e.name === slotName );
+    if (!slotDataEntry)
+      return;
+    let index: number = this.chatNode.slotDataEntries.indexOf(slotDataEntry);
+    this.chatNode.slotDataEntries.splice(index, 1);
+  }
+
+  setSlotDataEntryValue(slotName: string, slotValue: string) {
+    let slotDataEntry: SlotDataEntry | undefined = this.chatNode.slotDataEntries.find( e => e.name === slotName );
+    if (slotDataEntry) {
+      slotDataEntry.value = slotValue;
+    }
+  }
+
 
   addExample(event: MatChipInputEvent): void {
     const value = (event.value || '').trim();
