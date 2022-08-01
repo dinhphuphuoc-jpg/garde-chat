@@ -52,13 +52,9 @@ export class DialogEditChatnodeComponent implements OnInit {
     this.chatNode.slotDataEntries.splice(index, 1);
   }
 
-  setSlotDataEntryValue(slotName: string, slotValue: string) {
-    let slotDataEntry: SlotDataEntry | undefined = this.chatNode.slotDataEntries.find( e => e.name === slotName );
-    if (slotDataEntry) {
-      slotDataEntry.value = slotValue;
-    }
+  setIdFromLabel() {
+    this.chatNode.id = this.chatNode.label.toLowerCase().replace(' ', '-');
   }
-
 
   addExample(event: MatChipInputEvent): void {
     const value = (event.value || '').trim();

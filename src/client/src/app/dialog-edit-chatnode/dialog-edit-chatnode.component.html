@@ -6,6 +6,11 @@
         <input matInput type="text" [(ngModel)]="chatNode.id">
     </mat-form-field>
     <p></p>
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Label (for authoring reference)</mat-label>
+        <input matInput type="text" [(ngModel)]="chatNode.label" (keyup)="setIdFromLabel()">
+    </mat-form-field>
+    <p></p>
     <mat-checkbox class="example-margin" [(ngModel)]="chatNode.startNode">Start node</mat-checkbox>
     <p></p>
     <mat-checkbox class="example-margin" [(ngModel)]="chatNode.finishNode">Finish node</mat-checkbox>
@@ -51,12 +56,6 @@
     </fieldset>
     <p></p>
 
-
-
-    <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>Label (for authoring reference)</mat-label>
-        <input matInput type="text" [(ngModel)]="chatNode.label">
-    </mat-form-field>
 
     <p></p>
     <mat-form-field class="example-chip-list" appearance="fill">
