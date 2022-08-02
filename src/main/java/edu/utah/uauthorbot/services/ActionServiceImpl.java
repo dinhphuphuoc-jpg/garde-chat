@@ -6,6 +6,7 @@ import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.model.actions.ActionRequest;
 import edu.utah.uauthorbot.model.actions.ActionResponse;
+import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.enums.DataType;
@@ -17,7 +18,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;

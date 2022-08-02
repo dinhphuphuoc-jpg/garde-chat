@@ -1,7 +1,7 @@
 package edu.utah.uauthorbot.services;
 
-import edu.utah.uauthorbot.model.Callback;
-import edu.utah.uauthorbot.model.ChatbotSession;
+import edu.utah.uauthorbot.model.entities.Callback;
+import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.descriptors.CallbackPayload;
 import edu.utah.uauthorbot.model.enums.CallbackStatus;
 import edu.utah.uauthorbot.repository.CallbackRepository;
@@ -13,16 +13,13 @@ import org.springframework.core.task.TaskExecutor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 @Service
 public class CallbackServiceImpl implements CallbackService {

@@ -1,8 +1,8 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.model.Chatbot;
-import edu.utah.uauthorbot.model.ChatbotSession;
+import edu.utah.uauthorbot.model.entities.Chatbot;
+import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import static org.junit.Assert.*;
 
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;

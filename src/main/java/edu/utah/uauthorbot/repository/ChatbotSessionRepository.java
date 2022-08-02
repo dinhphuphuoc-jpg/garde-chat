@@ -1,6 +1,6 @@
 package edu.utah.uauthorbot.repository;
 
-import edu.utah.uauthorbot.model.ChatbotSession;
+import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import org.springframework.data.repository.CrudRepository;
 

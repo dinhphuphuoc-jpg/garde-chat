@@ -1,10 +1,8 @@
 package edu.utah.uauthorbot.services;
 
-import edu.utah.uauthorbot.model.Chatbot;
+import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;

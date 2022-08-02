@@ -1,6 +1,6 @@
 package edu.utah.uauthorbot.services;
 
-import edu.utah.uauthorbot.model.Chatbot;
+import edu.utah.uauthorbot.model.entities.Chatbot;
 
 public interface ChatbotService {
     Iterable<Chatbot> getChatbots();

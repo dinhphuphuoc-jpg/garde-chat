@@ -1,6 +1,9 @@
-package edu.utah.uauthorbot.model;
+package edu.utah.uauthorbot.model.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import edu.utah.uauthorbot.model.ChatNode;
+import edu.utah.uauthorbot.model.NodeTransition;
+import edu.utah.uauthorbot.model.Properties;
 
 import javax.persistence.*;
 import java.util.List;
@@ -14,6 +17,8 @@ public class Chatbot {
     private String title;
     @Lob
     private String content;
+    @Column(name = "rasa_server_url", nullable = true)
+    private String rasaServerUrl;
     @Transient
     private List<ChatNode> chatNodes;
     @Transient
@@ -54,6 +59,14 @@ public class Chatbot {
         this.content = content;
     }
 
+    public String getRasaServerUrl() {
+        return rasaServerUrl;
+    }
+
+    public void setRasaServerUrl(String rasaServerUrl) {
+        this.rasaServerUrl = rasaServerUrl;
+    }
+
     public List<ChatNode> getChatNodes() {
         return chatNodes;
     }
@@ -85,8 +98,4 @@ public class Chatbot {
     public void setProperties(Properties properties) {
         this.properties = properties;
     }
-
-
-
-
 }

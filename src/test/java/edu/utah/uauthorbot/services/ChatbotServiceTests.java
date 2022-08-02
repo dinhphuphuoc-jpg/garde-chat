@@ -1,6 +1,6 @@
 package edu.utah.uauthorbot.services;
 
-import edu.utah.uauthorbot.model.Chatbot;
+import edu.utah.uauthorbot.model.entities.Chatbot;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;

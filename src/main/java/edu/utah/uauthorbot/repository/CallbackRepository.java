@@ -1,6 +1,6 @@
 package edu.utah.uauthorbot.repository;
 
-import edu.utah.uauthorbot.model.Callback;
+import edu.utah.uauthorbot.model.entities.Callback;
 import edu.utah.uauthorbot.model.enums.CallbackStatus;
 import org.springframework.data.repository.CrudRepository;
 

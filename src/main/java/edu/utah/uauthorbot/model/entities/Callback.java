@@ -1,4 +1,4 @@
-package edu.utah.uauthorbot.model;
+package edu.utah.uauthorbot.model.entities;
 
 import edu.utah.uauthorbot.model.enums.CallbackStatus;
 import org.hibernate.envers.Audited;

@@ -1,9 +1,7 @@
 package edu.utah.uauthorbot.controller;
 
 
-import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.model.Chatbot;
-import edu.utah.uauthorbot.model.ChatbotSession;
+import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.ChatbotSessionService;
 import org.springframework.beans.factory.annotation.Autowired;

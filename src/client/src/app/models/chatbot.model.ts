@@ -6,6 +6,7 @@ export interface Chatbot {
     id?: number;
     title: string;
     content: string;
+    rasaServerUrl: string;
     chatNodes: ChatNode[];
     nodeTransitions: NodeTransition[];
     properties: Properties;

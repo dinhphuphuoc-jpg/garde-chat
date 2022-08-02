@@ -154,15 +154,19 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       this.isTraining = true;
 
     this.chatbotService.addBot(this.chatbot).subscribe((data: any) => {
+      let rasaServerUrl:any = null;
       if (this.chatbot) {
         this.chatbot.id = data;
+        rasaServerUrl = this.chatbot.rasaServerUrl;
       }
 
+      if (!rasaServerUrl)
+        return;
       if (bShouldTrainBot) {
-        this.chatbotService.trainbot(rasaModelString).subscribe(
+        this.chatbotService.trainbot(rasaServerUrl, rasaModelString).subscribe(
           (traindata: any) => {
             let modelFileName: string = traindata.headers.get('filename');
-            this.chatbotService.loadbotmodel(modelFileName).subscribe((loaddata: any) => {
+            this.chatbotService.loadbotmodel(rasaServerUrl, modelFileName).subscribe((loaddata: any) => {
               this.isTraining = false;
               // alert('Saved & Trained & model loaded.');
           });
@@ -364,6 +368,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     this.chatbot = {
       chatNodes: [],
       content: '',
+      rasaServerUrl: 'http://localhost:5005',
       nodeTransitions: [],
       properties: {
         dataSlots: [],

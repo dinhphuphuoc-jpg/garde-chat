@@ -17,25 +17,25 @@ export class ChatbotService {
     this.baseUrl = `${environment.apiUrl}`;
   }
 
-  trainbot(rasaTrainingModel: string): Observable<any> {
+  trainbot(rasaServerUrl: string, rasaTrainingModel: string): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type':'application/x-yml; charset=utf-8',
       'Accept':'application/octet-stream'
 
     });
     return (this.http.post(
-            'http://localhost:5005/model/train?save_to_default_model_directory=true&force_training=false&augmentation=50&num_threads=1',
+            rasaServerUrl + '/model/train?save_to_default_model_directory=true&force_training=false&augmentation=50&num_threads=1',
             rasaTrainingModel,
             {observe: 'response', responseType: 'blob','headers': headers},
          ));
   }
 
-  loadbotmodel(filename: string): Observable<any> {
+  loadbotmodel(rasaServerUrl: string, filename: string): Observable<any> {
     let body = {
       "model_file": "/Users/emersonborsato/rasa-bot/geninfa/models/"+filename
     }
     return (this.http.put(
-        'http://localhost:5005/model',
+        rasaServerUrl + '/model',
         body
     ));
   }

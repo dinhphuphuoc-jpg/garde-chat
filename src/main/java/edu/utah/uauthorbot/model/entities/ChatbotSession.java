@@ -1,6 +1,8 @@
-package edu.utah.uauthorbot.model;
+package edu.utah.uauthorbot.model.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import edu.utah.uauthorbot.model.Transcript;
+import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import org.hibernate.envers.Audited;
