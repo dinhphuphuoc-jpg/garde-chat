@@ -56,15 +56,17 @@ export class ChatWidgetComponent implements OnInit {
   public focus = new Subject()
 
   public operator = {
-    name: 'Operator',
+    name: 'Bot Operator',
     status: 'online',
-    avatar: `https://randomuser.me/api/portraits/women/${rand(100)}.jpg`,
+    // avatar: `https://randomuser.me/api/portraits/women/${rand(100)}.jpg`,
+    avatar: `/assets/bot-assistant.svg`,
   }
 
   public client = {
     name: 'Guest User',
     status: 'online',
-    avatar: `https://randomuser.me/api/portraits/men/${rand(100)}.jpg`,
+    // avatar: `https://randomuser.me/api/portraits/men/${rand(100)}.jpg`,
+    avatar: `/assets/icon-human-person.svg`,
   }
 
   public messages = []
@@ -98,16 +100,23 @@ export class ChatWidgetComponent implements OnInit {
     const launchUrl: string = this.chatbotCoordinatorUrl + "/coordinator/launch/" + sessionId;
     console.log('this is the launch URL: ' + launchUrl);
     this.clearConversation();
-    this.chatbotApiService.launch(launchUrl).subscribe( (result) => {
-      this.isLaunched = true;
-      this.sessionId = sessionId;
-      if (result.transcript) {
-        this.loadHistoryConversation(result.transcript);
-      } else {
-        this.initialIntent = result.initialIntent;
-      }
-      this.beginConversation();
-    });
+    this.chatbotApiService.launch(launchUrl).subscribe((result) => {
+          this.isLaunched = true;
+          this.sessionId = sessionId;
+          if (result.transcript) {
+            this.loadHistoryConversation(result.transcript);
+          } else {
+            this.initialIntent = result.initialIntent;
+          }
+          this.beginConversation();
+        },
+        error => {
+          if (error.error && error.error.errorMessage) {
+            alert(error.error.errorMessage);
+          } else {
+            alert("Error launching the chatbot.");
+          }
+        });
   }
 
   loadHistoryConversation(transcript: any) {
