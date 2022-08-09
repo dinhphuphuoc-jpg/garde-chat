@@ -36,7 +36,13 @@
         <mat-label>Data entry options</mat-label>
         <mat-chip-list #chipListDataEntryOptions aria-label="Data entry options selection">
             <mat-chip *ngFor="let dataOption of nodeTransition.dataSlotOptions" (removed)="removeOption(dataOption)">
-                {{dataOption}}
+                <span *ngIf="dataOption.value === dataOption.label">
+                    {{dataOption.label}}
+                </span>
+                <span *ngIf="dataOption.value !== dataOption.label">
+                    ({{dataOption.value}}) {{dataOption.label}}
+                </span>
+
                 <button matChipRemove>
                     <mat-icon>cancel</mat-icon>
                 </button>

@@ -52,12 +52,12 @@ public class ChatbotSession {
 
 
     @JsonIgnore
-    @Lob
-    @Column(name = "data_slots_json", nullable = true)
+    //@Lob
+    @Column(name = "data_slots_json", nullable = true, columnDefinition="TEXT")
     private String dataSlotsJson;
     @JsonIgnore
-    @Lob
-    @Column(name = "transcript_json", nullable = true)
+    //@Lob
+    @Column(name = "transcript_json", nullable = true, columnDefinition="TEXT")
     private String transcriptJson;
 
     @Transient

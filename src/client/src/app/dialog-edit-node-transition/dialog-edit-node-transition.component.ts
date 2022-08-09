@@ -4,6 +4,7 @@ import {NodeTransition} from "../models/node-transition.model";
 import {DataSlot, DataType} from "../models/data-slot.model";
 import {ENTER} from "@angular/cdk/keycodes";
 import {MatChipInputEvent} from "@angular/material/chips";
+import {DataSlotOption} from "../models/data-slot-option.model";
 
 const freeTextEntryKey: string = "FREE_TEXT_ENTRY";
 
@@ -57,6 +58,7 @@ export class DialogEditNodeTransitionComponent implements OnInit {
 
   updateDataSlot(event: any) {
     this.setSelectedDataSlot(event.value);
+    this.nodeTransition.dataSlotOptions = [];
   }
 
   setSelectedDataSlot (slotName: string) {
@@ -67,7 +69,7 @@ export class DialogEditNodeTransitionComponent implements OnInit {
     } else {
       this.nodeTransition.dataSlot = slotName;
       this.selectedDataSlot = this.dataSlots.find( ds => ds.name == slotName );
-      if (this.selectedDataSlot && (this.selectedDataSlot.dataType == 'NUMERIC' || this.selectedDataSlot.dataType == 'TEXT') )
+      if (this.selectedDataSlot /*&& (this.selectedDataSlot.dataType == 'NUMERIC' || this.selectedDataSlot.dataType == 'TEXT') || (this.selectedDataSlot && this.selectedDataSlot.dataType == 'BOOLEAN')*/)
         this.shouldShowOptions = true;
     }
   }
@@ -87,7 +89,12 @@ export class DialogEditNodeTransitionComponent implements OnInit {
       }
     }
 
-    this.nodeTransition.dataSlotOptions.push(value);
+    let valueLabelArray: string[] = value.split("|");
+    if (valueLabelArray.length > 1) {
+      this.nodeTransition.dataSlotOptions.push(new DataSlotOption(valueLabelArray[0].trim(), valueLabelArray[1].trim()));
+    } else {
+      this.nodeTransition.dataSlotOptions.push(new DataSlotOption(value, value));
+    }
     event.chipInput!.clear();
   }
 
@@ -95,7 +102,7 @@ export class DialogEditNodeTransitionComponent implements OnInit {
     return !isNaN(parseFloat(n)) && !isNaN(n - 0);
   }
 
-  removeOption(example: string): void {
+  removeOption(example: DataSlotOption): void {
       let index = this.nodeTransition.dataSlotOptions.indexOf(example);
       if (index !== undefined && index >= 0) {
         this.nodeTransition.dataSlotOptions.splice(index, 1);
@@ -110,10 +117,11 @@ export class DialogEditNodeTransitionComponent implements OnInit {
   }
 
   onOkClick(): void {
+    let dataSlotOption: DataSlotOption = new DataSlotOption(freeTextEntryKey, freeTextEntryKey);
     if(this.allowFreeTextEntry)
-      this.nodeTransition.dataSlotOptions.push(freeTextEntryKey);
+      this.nodeTransition.dataSlotOptions.push(dataSlotOption);
     else {
-      this.removeOption(freeTextEntryKey);
+      this.removeOption(dataSlotOption);
     }
   }
 }

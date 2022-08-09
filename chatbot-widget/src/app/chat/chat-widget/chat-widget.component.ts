@@ -2,7 +2,7 @@ import { Component, ElementRef, HostListener, Input, OnInit, ViewChild } from '@
 import { Subject } from 'rxjs'
 import { fadeIn, fadeInOut } from '../animations'
 import {ChatbotHttpApiService} from "../../services/chatbot-http-api.service";
-
+7
 export interface MessageButton {
   title: string;
   payload: string;
@@ -30,6 +30,7 @@ export class ChatWidgetComponent implements OnInit {
   @Input() public chatbotCoordinatorUrl: string;
   public isLaunched: boolean;
   public initialIntent: string;
+  public previousTranscript: any;
 
   public botTyping: boolean = false;
 
@@ -68,12 +69,12 @@ export class ChatWidgetComponent implements OnInit {
 
   public messages = []
 
-  public addMessage(from, messageContent: MessageContent, type: 'received' | 'sent') {
+  public addMessage(from, messageContent: MessageContent, type: 'received' | 'sent', datetime?: Date) {
     this.messages.unshift({
       from,
       messageContent,
       type,
-      date: new Date().getTime(),
+      date: datetime ? datetime : new Date().getTime(),
     })
     this.scrollToBottom()
   }
@@ -98,10 +99,29 @@ export class ChatWidgetComponent implements OnInit {
     console.log('this is the launch URL: ' + launchUrl);
     this.clearConversation();
     this.chatbotApiService.launch(launchUrl).subscribe( (result) => {
-      this.initialIntent = result.initialIntent;
       this.isLaunched = true;
       this.sessionId = sessionId;
+      if (result.transcript) {
+        this.loadHistoryConversation(result.transcript);
+      } else {
+        this.initialIntent = result.initialIntent;
+      }
       this.beginConversation();
+    });
+  }
+
+  loadHistoryConversation(transcript: any) {
+    transcript.entries.forEach((entry) => {
+      let msgContent: MessageContent =  {
+        buttons: entry.content.buttons,
+        text: entry.content.text
+      }
+      //entry.content = entry.content.replace("\n", "");
+      if (entry.source === "USER") {
+        this.addMessage(this.client, msgContent, "sent", new Date(entry.datetimeMillis) );
+      } else {
+        this.addMessage(this.operator, msgContent, "received", new Date(entry.datetimeMillis) );
+      }
     });
   }
 
@@ -145,10 +165,15 @@ export class ChatWidgetComponent implements OnInit {
           }
           this.postMessageAndPrintBotResponse(chatBotData);
         } else {
-          let messageContent: MessageContent = {
-            text: 'Hi, how can we help you?'
+          if (this.messages && this.messages.length > 0) {
+            //send a message to the user (possibily using a snackbar that the session is restored) alert('It seems we are resuming a previous conversation. I will load it so you can see it.');
           }
-          this.addMessage(this.operator, messageContent, 'received');
+          else {
+            let messageContent: MessageContent = {
+              text: 'Hi, how can we help you?'
+            }
+            this.addMessage(this.operator, messageContent, 'received');
+          }
         }
       }, 1500);
     }

@@ -60,8 +60,6 @@ public class ActionServiceImpl implements ActionService {
         chatbotSession.setDataSlots(serialization.deserializeDataSlots(chatbotSession.getDataSlotsJson()));
         if (actionRequest.getNextAction().equals("action_validate_slot_mappings"))
             return runActionValidateSlotMappings(actionRequest, null); //this is where we convert the slots from string to boolean and numeric if necessary.
-
-
         try {
             // Step 1
             if (actionRequest.getNextAction().equals("action_start")) {
@@ -82,8 +80,11 @@ public class ActionServiceImpl implements ActionService {
                 return this.buildActionResponse(); //return an empty response
             }
 
-            //step 3 - update data session and slots
-            this.updateDataSession(actionRequest, chatbotSession);
+            //update data session and slots
+            if (actionRequest.getNextAction().equals("action_story_end")) {
+                this.updateDataSession(actionRequest, chatbotSession);
+                return this.buildActionResponse(); //return an empty response
+            }
         } catch (ChatbotException ex) {
             return this.followUpAction(ex.getMessage(), ActionsEnum.GOODBYE);
         }

@@ -15,7 +15,8 @@ public class Chatbot {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String title;
-    @Lob
+//    @Lob
+    @Column(columnDefinition="TEXT")
     private String content;
     @Column(name = "rasa_server_url", nullable = true)
     private String rasaServerUrl;
@@ -25,7 +26,8 @@ public class Chatbot {
     private List<NodeTransition> nodeTransitions;
 
     @JsonIgnore
-    @Lob
+//    @Lob
+    @Column(columnDefinition="TEXT")
     private String propertiesJson;
 
     @Transient

@@ -10,7 +10,9 @@ import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.batch.BatchProperties;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -26,6 +28,8 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     ChatbotSessionRepository chatbotSessionRepository;
     @Autowired
     Serialization serialization;
+    @Autowired
+    JdbcTemplate jdbcTemplate;
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Override
@@ -62,6 +66,9 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         }
 
         this.chatbotSessionRepository.save(chatbotSession);
+
+        //delete any event (rasa tracker memory) for this session id
+        jdbcTemplate.update("delete from events where sender_id = ?", chatbotSession.getId());
     }
 
     @Override

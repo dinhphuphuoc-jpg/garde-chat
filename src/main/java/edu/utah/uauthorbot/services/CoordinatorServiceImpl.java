@@ -47,6 +47,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     @Override
     public Map<String, Object> launchChatbotSession(String chatbotSessionId) throws ChatbotException {
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
+        Map<String, Object> map = new HashMap<>();
 
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
@@ -54,7 +55,10 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_CLOSED);
 
-        Map<String, Object> map = new HashMap<>();
+        if (chatbotSession.getStatus() == ChatbotSessionStatus.IN_PROGRESS) {//here we will resume the chat
+            map.put("transcript", chatbotSession.getTranscript());
+            return map;
+        }
         map.put("initialIntent", chatbotSession.getInitialIntent());
         return map;
     }

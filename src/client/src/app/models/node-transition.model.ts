@@ -1,4 +1,5 @@
 import {UUID} from "angular2-uuid";
+import {DataSlotOption} from "./data-slot-option.model";
 
 export class NodeTransition {
     id: string;
@@ -6,7 +7,7 @@ export class NodeTransition {
     sourceId: string;
     targetId: string;
     dataSlot?: string;
-    dataSlotOptions: string[] = [];
+    dataSlotOptions: DataSlotOption[] = [];
     allowFreeTextEntry: boolean;
 
     constructor(text: string, sourceId: string, targetId: string) {

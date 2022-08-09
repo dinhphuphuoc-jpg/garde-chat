@@ -118,9 +118,9 @@ export class RasaModelBuilderService {
           if (nodeTransition.dataSlot) {
             nodeTransition.dataSlotOptions.forEach( dataSlotOption => {
               let responseButton: ResponseButton = new ResponseButton();
-              responseButton.title = '"' + dataSlotOption + '"';
+              responseButton.title = '"' + dataSlotOption.label + '"';
               let targetNode: ChatNode | undefined = chatNodeMap.get(nodeTransition.targetId);
-              responseButton.payload = "/" + targetNode?.id + '{{"' + nodeTransition.dataSlot + '":"' + dataSlotOption + '"}}';
+              responseButton.payload = "/" + targetNode?.id + '{{"' + nodeTransition.dataSlot + '":"' + dataSlotOption.value + '"}}';
               lastResponse.buttons.push(responseButton);
             });
 
@@ -159,6 +159,7 @@ export class RasaModelBuilderService {
       domain.actions.push("action_custom_flowcheck_"+i);
     }
     domain.actions.push("action_custom_fallback");
+    domain.actions.push("action_story_end");
     domain.actions.push("action_start");
     domain.actions.push("action_finish");
     domain.actions.push("action_validate_slot_mappings");
@@ -282,8 +283,8 @@ export class RasaModelBuilderService {
         if (utterance.id)
           rule.steps.push(Step.buildAction(utterance.id));
       });
+      rule.steps.push(Step.buildAction("action_story_end"));
       rules.rules.push(rule);
-
 
       if (chatNode.finishNode) {
         rule.steps.push(Step.buildAction("action_finish"));

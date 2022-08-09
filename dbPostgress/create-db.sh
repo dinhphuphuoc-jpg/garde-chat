@@ -1,16 +1,16 @@
 #!/bin/bash
 
 # stop running container
-docker container stop uauthorbotdb
+docker container stop postgres-uauthorbotdb
 
 # remove the container anticpating rebuild
-docker container rm uauthorbotdb
+docker container rm postgres-uauthorbotdb
 
 # Remove image of the container
-docker image rm utahbmi/mysql-uauthorbotdb
+docker image rm utahbmi/postgres-uauthorbotdb
 
 # Rebuild the image of the container using Dockerfile
-docker build -t utahbmi/mysql-uauthorbotdb .
+docker build -t utahbmi/postgres-uauthorbotdb .
 
 # Create a new container from the image
-docker run -p 3306:3306 --name uauthorbotdb -d utahbmi/mysql-uauthorbotdb
+docker run -p 5432:5432 --name postgres-uauthorbotdb -d utahbmi/postgres-uauthorbotdb

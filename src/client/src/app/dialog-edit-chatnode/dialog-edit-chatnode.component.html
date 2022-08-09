@@ -38,7 +38,7 @@
         </mat-menu>
 
 
-        <table *ngIf="chatNode.slotDataEntries.length > 0">
+        <table *ngIf="chatNode.slotDataEntries && chatNode.slotDataEntries.length > 0">
             <tr>
                 <th>DataSlot</th>
                 <th>Value</th>

@@ -1,4 +1,3 @@
-## MySQL Server configuration for the Pubmed Citation Summary Pipeline (CSP)
 FROM mysql/mysql-server:5.7
 # FROM mysql/mysql-server:8.0
 

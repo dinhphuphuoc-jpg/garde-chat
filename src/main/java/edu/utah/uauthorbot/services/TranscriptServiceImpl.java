@@ -5,18 +5,24 @@ import edu.utah.uauthorbot.model.actions.ActionRequest;
 import edu.utah.uauthorbot.model.enums.ConversationSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.regex.Pattern;
 
 @Service
 public class TranscriptServiceImpl implements TranscriptService {
+
+    @Autowired
+    Serialization serialization;
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Override
     public Transcript generateTranscript(ActionRequest actionRequest) {
         Transcript transcript = new Transcript();
+        ConversationEntry lastBotConversationEntry = null;
         for (int i = 0; i <  actionRequest.getTracker().getEvents().size(); i++) {
             HashMap eventMap = (HashMap) actionRequest.getTracker().getEvents().get(i);
             String eventName = (String)eventMap.get("event");
@@ -30,14 +36,57 @@ public class TranscriptServiceImpl implements TranscriptService {
 
             ConversationEntry conversationEntry = new ConversationEntry();
             if (eventName.equals("bot")) {
+                MessageContent messageContent = new MessageContent(eventText);
+                if (eventMap.get("data") != null) {
+                    Map<Object, Object> dataMap = (Map<Object, Object>) eventMap.get("data");
+
+                    if ( dataMap.get("buttons") != null ) {
+                        ArrayList<Map<?,?>> buttons = (ArrayList<Map<?,?>>) dataMap.get("buttons");
+                        buttons.forEach( button -> {
+                            messageContent.getButtons().add(new MessageButton((String)button.get("title"), (String)button.get("payload")));
+                        });
+                    }
+                }
                 conversationEntry.setSource(ConversationSource.CHATBOT);
-                conversationEntry.setContent(eventText);
+                conversationEntry.setContent(messageContent);
+                lastBotConversationEntry = conversationEntry;
             } else {
                 conversationEntry.setSource(ConversationSource.USER);
-                /*TODO: WHEN USERS ENTER AN INTENT VIA A BUTTON, WE NEED TO GET THE LABEL OF THE BUTTON, BUT IN ORDER
-                *  TO DO THAT WE NEED WHAT WAS THE SOURCE OF ORIGIN TO TRANSLATE THE BUTTON LABEL, the method
-                * get userDisplayInput should translate that.*/
-                conversationEntry.setContent(eventText);
+
+                if (eventText.startsWith("/") && lastBotConversationEntry != null) {
+                    MessageContent messageContent = new MessageContent();
+                    Optional<MessageButton> optionalMessageButton = lastBotConversationEntry.getContent().getButtons()
+                            .stream()
+                            .filter(button -> button.getPayload().equals(eventText))
+                            .findAny();
+                    if (optionalMessageButton.isPresent()) {
+                        MessageButton messageButton = optionalMessageButton.get();
+                        messageContent.setPayload(messageButton.getPayload());
+                        messageContent.setText(messageButton.getTitle());
+                        conversationEntry.setContent(messageContent);
+                    } else {
+                        String freeTextEntered = eventText;
+                        //here we try to identify the free text slot set
+                        //find the first curly bracket
+                        if (eventText.startsWith("/") && eventText.indexOf("{") >= 0) {
+                            try {
+                                String slotSetString = eventText.substring(eventText.indexOf("{"));
+                                Map<String, Object> slots = serialization.deserializeDataSlots(slotSetString);
+                                if (!slots.isEmpty()) {
+                                    Map.Entry<String, Object> entry = slots.entrySet().iterator().next();
+                                    freeTextEntered = (String) entry.getValue();
+                                }
+                            } catch (Exception ex) {
+                                logger.error("Unable to retrieve free text data slot", ex);
+                            }
+                        }
+                        conversationEntry.setContent(new MessageContent(freeTextEntered, eventText));
+                    }
+                } else {
+                    conversationEntry.setContent(new MessageContent(eventText, eventText));
+                }
+
+                lastBotConversationEntry = null;
             }
 
 
