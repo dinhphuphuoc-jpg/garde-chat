@@ -12,6 +12,8 @@ declare var launchChatbotWidget: Function;
     <chat-widget [theme]="theme"
                  [sessionId]="sessionId"
                  [chatbotCoordinatorUrl]="chatbotCoordinatorUrl"
+                 [chatbotAvatarImageUrl]="chatbotAvatarImageUrl"
+                 [userAvatarImageUrl]="userAvatarImageUrl"
     ></chat-widget>
     <div>
       <!--      <button *ngIf="!sessionId" (click)="registerButtonClick()">Register Demo session</button>-->
@@ -27,6 +29,8 @@ declare var launchChatbotWidget: Function;
 export class AppComponent implements OnInit{
   public theme: 'blue' | 'grey' | 'red' = 'blue';
   public chatbotCoordinatorUrl: string = 'http://emersonu.xgubo.com:8080';
+  public chatbotAvatarImageUrl: string = '';
+  public userAvatarImageUrl: string = '';
   public sessionId: string;
 
   constructor(private apiService: ChatbotHttpApiService,
@@ -35,6 +39,7 @@ export class AppComponent implements OnInit{
 
   ngOnInit() {
     console.log("Session Id in the ngInit: " + this.sessionId);
+    console.log("Chatbot avatar image URL is: " + this.chatbotAvatarImageUrl);
     if (!this.sessionId) {
       launchChatbotWidget();
     }
