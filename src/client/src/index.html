@@ -12,24 +12,24 @@
 </head>
 <body>
   <app-root></app-root>
-<!--  <div id="rasa-chat-widget" data-websocket-url="http://localhost:5005"></div>-->
-<!--  <script src="https://unpkg.com/@rasahq/rasa-chat" type="application/javascript"></script>-->
-  <chat-widget id="widget" chatbot-coordinator-url="http://emersonu.xgubo.com:8080"  chatbot-avatar-image-url="" user-avatar-image-url="" theme="blue"></chat-widget>
-  <script src="/assets/chat-widget.js"></script>
-  <script>
-    function initChatBotWidget(eventsData) {
-      let event = new CustomEvent("initChatBotWidget",
-              {
-                detail: {sessionId: eventsData.sessionId}
-              }
-      );
-      window.dispatchEvent(event);
-    }
 
-    function stopChatBotWidget() {
-      let event = new CustomEvent("stopChatBotWidget");
-      window.dispatchEvent(event);
-    }
-  </script>
+
+<!--  <chat-widget id="widget" chatbot-coordinator-url="http://emersonu.xgubo.com:8080"  chatbot-avatar-image-url="" user-avatar-image-url="" theme="blue"></chat-widget>-->
+<!--  <script src="/assets/chat-widget.js"></script>-->
+<!--  <script>-->
+<!--    function initChatBotWidget(eventsData) {-->
+<!--      let event = new CustomEvent("initChatBotWidget",-->
+<!--              {-->
+<!--                detail: {sessionId: eventsData.sessionId}-->
+<!--              }-->
+<!--      );-->
+<!--      window.dispatchEvent(event);-->
+<!--    }-->
+
+<!--    function stopChatBotWidget() {-->
+<!--      let event = new CustomEvent("stopChatBotWidget");-->
+<!--      window.dispatchEvent(event);-->
+<!--    }-->
+<!--  </script>-->
 </body>
 </html>

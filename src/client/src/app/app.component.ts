@@ -12,11 +12,6 @@ export class AppComponent {
   constructor(public router: Router,
               public http: HttpClient
   ) {
-    let greeting = {};
-
-    http.get('http://localhost:8080/resource').subscribe( (data: any)=> {
-      greeting = data;
-    } )
   }
 
 }

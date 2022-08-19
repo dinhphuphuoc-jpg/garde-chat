@@ -1,10 +1,23 @@
 package edu.utah.uauthorbot.config;
 
+import edu.utah.uauthorbot.filter.JwtAuthenticationFilter;
+import edu.utah.uauthorbot.services.UserAuthService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.boot.web.servlet.RegistrationBean;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 
 import java.util.Arrays;
@@ -12,16 +25,43 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@EnableGlobalMethodSecurity(prePostEnabled = true)
 public class WebSecurityConfig extends WebSecurityConfigurerAdapter{
     @Value("${settings.cors_origin}")
     String[] corsOriginList;
+
+    @Autowired
+    private UserAuthService userAuthService;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private ApiAuthenticationEntryPoint authenticationEntryPoint;
+
+    @Override
+    public void configure(WebSecurity web) throws Exception {
+        web.ignoring().antMatchers("/signin", "/signup");
+    }
+
+    @Autowired
+    public void configure(AuthenticationManagerBuilder auth) throws Exception {
+        auth.userDetailsService(userAuthService).passwordEncoder(passwordEncoder);
+    }
+
+    @Autowired
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
 
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http
                 .authorizeRequests()
-                    .antMatchers("/coordinator", "/coordinator/**", "/proxy", "/proxy/**").permitAll()
+                    .antMatchers("/*.html", "/*.css", "/*.js", "/*.ico", "/*.txt", "/assets/**", "/coordinator", "/coordinator/**", "/proxy", "/proxy/**", "/login", "/index.html", "/", "/signin", "/signup", "/home").permitAll()
+                    .antMatchers("/greet/user").hasAnyRole("USER")
+                    .antMatchers("/greet/admin").hasAnyRole("ADMIN")
+                    .antMatchers("/greet/userOrAdmin").hasAnyRole("USER", "ADMIN")
+                    .antMatchers("/greet/anonymous").hasAnyRole("ANONYMOUS")
                     .anyRequest().authenticated()
                     .and()
                 .httpBasic().and()
@@ -29,6 +69,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter{
                 .cors().configurationSource(
                         request-> {
                             CorsConfiguration configuration = new CorsConfiguration();
+                            configuration.setAllowCredentials(true);
                             configuration.setAllowedOrigins(Arrays.asList( corsOriginList ));
                             configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT"));
                             configuration.setAllowedHeaders(List.of("*"));
@@ -36,27 +77,25 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter{
                         }
                 ).and()
 
+                .exceptionHandling()
+                .authenticationEntryPoint(authenticationEntryPoint).and().sessionManagement()
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS);
 
-//                .formLogin()
-//                    .loginPage("/login")
-//                    .permitAll()
-//                    .and()
-//                .logout()
-//                    .permitAll()
+        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         ;
     }
 
+    @Bean
+    public RegistrationBean jwtAuthFilterRegister(JwtAuthenticationFilter filter) {
+        FilterRegistrationBean<JwtAuthenticationFilter> registrationBean = new FilterRegistrationBean<>(filter);
+        registrationBean.setEnabled(false);
+        return registrationBean;
+    }
 
-//    @Bean
-//    @Override
-//    public UserDetailsService userDetailsService() {
-//        UserDetails user =
-//                User.withDefaultPasswordEncoder()
-//                        .username("user")
-//                        .password("password")
-//                        .roles("USER")
-//                        .build();
-//
-//        return new InMemoryUserDetailsManager(user);
-//    }
+    @Bean
+    @Override
+    public AuthenticationManager authenticationManagerBean() throws Exception {
+        return super.authenticationManagerBean();
+    }
+
 }

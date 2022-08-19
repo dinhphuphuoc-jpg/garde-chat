@@ -4,7 +4,9 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'http://emersonu.xgubo.com:8080'
+  // apiUrl: 'http://emersonu.xgubo.com:8080'
+  apiUrl: ''
+
 };
 
 /*

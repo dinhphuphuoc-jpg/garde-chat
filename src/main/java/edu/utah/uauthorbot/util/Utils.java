@@ -1,4 +1,4 @@
-package edu.utah.uauthorbot.services;
+package edu.utah.uauthorbot.util;
 
 import java.text.SimpleDateFormat;
 import java.time.Instant;
