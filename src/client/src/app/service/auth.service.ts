@@ -45,7 +45,7 @@ export class AuthService {
     sessionStorage.removeItem('user');
     sessionStorage.removeItem('token');
 
-    this.router.navigateByUrl('signin');
+    this.router.navigateByUrl('clientsignin');
   }
 
   isUserSignedin() {

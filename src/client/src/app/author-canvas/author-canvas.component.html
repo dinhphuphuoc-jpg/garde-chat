@@ -19,6 +19,12 @@
   <button mat-menu-item>Config</button>
 </mat-menu>
 
+<button mat-button [matMenuTriggerFor]="userMenu">UserNamehereSSSS</button>
+<mat-menu #userMenu="matMenu" yPosition="below">
+  <button mat-menu-item>Change password</button>
+  <button mat-menu-item>Sign out</button>
+</mat-menu>
+
 <mat-label style="display: flex; justify-content: center">{{chatbot?.title}}</mat-label>
 
 <mat-drawer-container class="example-container" autosize>

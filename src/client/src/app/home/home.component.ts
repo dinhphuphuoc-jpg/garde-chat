@@ -25,7 +25,7 @@ export class HomeComponent implements OnInit {
     this.signedinUser = this.authService.getSignedinUser();
 
     if (!this.authService.isUserSignedin()) {
-      this.router.navigateByUrl('signin');
+      this.router.navigateByUrl('clientsignin');
     }
 
     if (this.isSignedin) {

@@ -1,8 +1,11 @@
 package edu.utah.uauthorbot.services;
 
+import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.Request;
-import edu.utah.uauthorbot.model.entities.Role;
+import edu.utah.uauthorbot.model.entities.UserRole;
 import edu.utah.uauthorbot.model.entities.User;
+import edu.utah.uauthorbot.model.enums.Role;
 import edu.utah.uauthorbot.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
@@ -31,18 +34,28 @@ public class UserAuthService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepository.findByUserName(username).get();
 
-        List<Role> userRoles = user.getUserRoles().stream().collect(Collectors.toList());
+        List<UserRole> userUserRoles = user.getUserRoles().stream().collect(Collectors.toList());
 
-        List<GrantedAuthority> grantedAuthorities = userRoles.stream().map(r -> {
-            return new SimpleGrantedAuthority(r.getRole());
+        List<GrantedAuthority> grantedAuthorities = userUserRoles.stream().map(r -> {
+            return new SimpleGrantedAuthority(r.getRole().name());
         }).collect(Collectors.toList());
 
         return new org.springframework.security.core.userdetails.User(username, user.getUserPass(), grantedAuthorities);
     }
 
-    public void saveUser(Request request) {
+
+    public void saveFirstUserFromSignUp(Request request) throws ChatbotException{
+        if (userRepository.findAll().stream().findAny().isPresent()) {
+            throw new ChatbotException (ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_SIGNUP_UNAVAILABLE);
+        }
+        request.getRoles().add(Role.ROLE_ADMIN.name());
+        this.saveUser(request);
+    }
+
+
+    public void saveUser(Request request) throws ChatbotException{
         if (userRepository.findByUserName(request.getUserName()).isPresent()) {
-            throw new RuntimeException("User already exists");
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_ALREADY_EXISTS);
         }
 
         User user = new User();
@@ -50,9 +63,9 @@ public class UserAuthService implements UserDetailsService {
         user.setUserPass(passwordEncoder.encode(request.getUserPwd()));
 
         user.setUserRoles(request.getRoles().stream().map(r -> {
-            Role role = new Role();
-            role.setRole(r);
-            return role;
+            UserRole userRole = new UserRole();
+            userRole.setRole(Role.valueOf(r));
+            return userRole;
         }).collect(Collectors.toSet()));
 
         userRepository.save(user);

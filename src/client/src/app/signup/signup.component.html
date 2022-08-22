@@ -6,11 +6,11 @@
         <table>
             <tr>
                 <td>Username:</td>
-                <td><input type='text' name='username' [(ngModel)]="username"></td>
+                <td><input type='text' name='username' [(ngModel)]="username" (keyup)="clearMessages()"></td>
             </tr>
             <tr>
                 <td>Password:</td>
-                <td><input type='password' name='password' [(ngModel)]="password"/></td>
+                <td><input type='password' name='password' [(ngModel)]="password" (keyup)="clearMessages()"/></td>
             </tr>
             <tr>
                 <td>Roles:</td>
@@ -25,7 +25,7 @@
             </tr>
             <tr>
                 <td><input name="submit" type="submit" value="Signup" /></td>
-                <td>Have account? <a href="/signin" routerLink="/signin">Signin</a></td>
+                <td>Have account? <a href="/clientsignin" routerLink="/clientsignin">Signin</a></td>
             </tr>
         </table>
     </form>

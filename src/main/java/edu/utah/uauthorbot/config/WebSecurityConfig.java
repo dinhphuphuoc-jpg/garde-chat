@@ -58,10 +58,12 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter{
         http
                 .authorizeRequests()
                     .antMatchers("/*.html", "/*.css", "/*.js", "/*.ico", "/*.txt", "/assets/**", "/coordinator", "/coordinator/**", "/proxy", "/proxy/**", "/login", "/index.html", "/", "/signin", "/signup", "/home").permitAll()
+                    .antMatchers("/bots", "/bots/**").hasAnyRole("USER", "ADMIN")
+                    .antMatchers("/users", "/users/**").hasAnyRole("ADMIN")
                     .antMatchers("/greet/user").hasAnyRole("USER")
                     .antMatchers("/greet/admin").hasAnyRole("ADMIN")
                     .antMatchers("/greet/userOrAdmin").hasAnyRole("USER", "ADMIN")
-                    .antMatchers("/greet/anonymous").hasAnyRole("ANONYMOUS")
+
                     .anyRequest().authenticated()
                     .and()
                 .httpBasic().and()

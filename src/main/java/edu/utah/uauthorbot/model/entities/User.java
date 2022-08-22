@@ -19,7 +19,7 @@ public class User {
     private String userPass;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
-    private Set<Role> roles = new HashSet<>();
+    private Set<UserRole> userRoles = new HashSet<>();
 
     public int getId() {
         return id;
@@ -45,14 +45,14 @@ public class User {
         this.userPass = userPass;
     }
 
-    public Set<Role> getUserRoles() {
-        return roles;
+    public Set<UserRole> getUserRoles() {
+        return userRoles;
     }
 
-    public void setUserRoles(Set<Role> roles) {
-        this.roles = roles;
+    public void setUserRoles(Set<UserRole> userRoles) {
+        this.userRoles = userRoles;
 
-        for (Role r : roles) {
+        for (UserRole r : userRoles) {
             r.setUser(this);
         }
     }

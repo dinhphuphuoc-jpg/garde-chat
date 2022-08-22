@@ -1,0 +1,27 @@
+package edu.utah.uauthorbot.controller;
+
+import edu.utah.uauthorbot.exceptions.ChatbotException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class ControllerUtils {
+
+    public static ResponseEntity<Map<String, Object>> generateErrorResponse (ChatbotException chatbotException) {
+        Map<String, Object> errorMap = new HashMap<>();
+        errorMap.put("errorMessage", chatbotException.getChatbotError().getErrorMessage());
+        return new ResponseEntity<>(errorMap, HttpStatus.BAD_REQUEST);
+    }
+
+
+    public static ResponseEntity<String> generateErrorStringResponse (ChatbotException chatbotException) {
+        return ResponseEntity.badRequest().body(chatbotException.getChatbotError().getErrorMessage());
+    }
+
+    public static ResponseEntity<String> generateSuccessStringResponse (String message) {
+        return ResponseEntity.ok(message);
+    }
+
+}

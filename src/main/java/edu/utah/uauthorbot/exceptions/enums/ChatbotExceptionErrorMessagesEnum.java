@@ -17,7 +17,8 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_REGISTRATION_INVALID_FINISH_BY_DATE("Registration finisht date is invalid. Possibly is in the past."),
     CHATBOT_REGISTRATION_INVALID_FINISH_BY_BEFORE_START_BY_DATE("Registration start date is after the finish date."),
 
-
+    CHATBOT_SECURITY_USER_ALREADY_EXISTS("User already exists."),
+    CHATBOT_SECURITY_SIGNUP_UNAVAILABLE("Signup unavailable at this time. Contact a system administrator."),
 
 
 

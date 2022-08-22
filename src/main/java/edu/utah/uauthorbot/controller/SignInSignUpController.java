@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.controller;
 
+import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.security.DisabledUserException;
 import edu.utah.uauthorbot.exceptions.security.InvalidUserCredentialsException;
 import edu.utah.uauthorbot.model.Request;
@@ -60,8 +61,12 @@ public class SignInSignUpController {
 
     @PostMapping("/signup")
     public ResponseEntity<String> signup(@RequestBody Request request) {
-        userAuthService.saveUser(request);
-        return new ResponseEntity<String>("User successfully registered", HttpStatus.OK);
+        try {
+            userAuthService.saveFirstUserFromSignUp(request);
+            return ControllerUtils.generateSuccessStringResponse("User successfully registered");
+        } catch (ChatbotException ex) {
+            return ControllerUtils.generateErrorStringResponse(ex);
+        }
     }
 
 }

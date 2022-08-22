@@ -1,17 +1,20 @@
 package edu.utah.uauthorbot.model.entities;
 
+import edu.utah.uauthorbot.model.enums.Role;
+
 import javax.persistence.*;
 
-@Table(name = "chatbot_role")
+@Table(name = "user_role")
 @Entity
-public class Role {
+public class UserRole {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     @Column
-    private String role;
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
     @JoinColumn(name = "user_id")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -25,11 +28,11 @@ public class Role {
         this.id = id;
     }
 
-    public String getRole() {
+    public Role getRole() {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(Role role) {
         this.role = role;
     }
 

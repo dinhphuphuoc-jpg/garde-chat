@@ -20,8 +20,8 @@ const routes: Routes = [
 
   { path: '', redirectTo: '/home', pathMatch: 'full' },
   { path: 'home', component: HomeComponent },
-  { path: 'signin', component: SigninComponent },
-  { path: 'signup', component: SignupComponent },
+  { path: 'clientsignin', component: SigninComponent },
+  { path: 'clientsignup', component: SignupComponent },
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

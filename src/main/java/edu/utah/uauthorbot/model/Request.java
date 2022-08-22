@@ -1,12 +1,12 @@
 package edu.utah.uauthorbot.model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Request {
     private String userName;
     private String userPwd;
-    private List<String> roles;
+    private Set<String> roles;
 
     public Request() {
     }
@@ -27,13 +27,13 @@ public class Request {
         this.userPwd = userPwd;
     }
 
-    public List<String> getRoles() {
+    public Set<String> getRoles() {
         if (roles == null)
-            roles = new ArrayList<>();
+            roles = new HashSet<>();
         return roles;
     }
 
-    public void setRoles(List<String> roles) {
+    public void setRoles(Set<String> roles) {
         this.roles = roles;
     }
 }

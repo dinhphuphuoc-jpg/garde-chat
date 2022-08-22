@@ -14,22 +14,22 @@
   <app-root></app-root>
 
 
-<!--  <chat-widget id="widget" chatbot-coordinator-url="http://emersonu.xgubo.com:8080"  chatbot-avatar-image-url="" user-avatar-image-url="" theme="blue"></chat-widget>-->
-<!--  <script src="/assets/chat-widget.js"></script>-->
-<!--  <script>-->
-<!--    function initChatBotWidget(eventsData) {-->
-<!--      let event = new CustomEvent("initChatBotWidget",-->
-<!--              {-->
-<!--                detail: {sessionId: eventsData.sessionId}-->
-<!--              }-->
-<!--      );-->
-<!--      window.dispatchEvent(event);-->
-<!--    }-->
+  <chat-widget id="widget" chatbot-coordinator-url="http://emersonu.xgubo.com:8080"  chatbot-avatar-image-url="" user-avatar-image-url="" theme="blue"></chat-widget>
+  <script src="/assets/chat-widget.js"></script>
+  <script>
+    function initChatBotWidget(eventsData) {
+      let event = new CustomEvent("initChatBotWidget",
+              {
+                detail: {sessionId: eventsData.sessionId}
+              }
+      );
+      window.dispatchEvent(event);
+    }
 
-<!--    function stopChatBotWidget() {-->
-<!--      let event = new CustomEvent("stopChatBotWidget");-->
-<!--      window.dispatchEvent(event);-->
-<!--    }-->
-<!--  </script>-->
+    function stopChatBotWidget() {
+      let event = new CustomEvent("stopChatBotWidget");
+      window.dispatchEvent(event);
+    }
+  </script>
 </body>
 </html>

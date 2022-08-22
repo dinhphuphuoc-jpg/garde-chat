@@ -23,7 +23,7 @@ public class BotCoordinatorController {
             Map<String, Object> sessionInfoMap = this.coordinatorService.registerChatbotSession(registrationDescriptor);
             return new ResponseEntity<>(sessionInfoMap, HttpStatus.OK);
         } catch (ChatbotException ex) {
-            return generateErrorResponse(ex);
+            return ControllerUtils.generateErrorResponse(ex);
         }
     }
 
@@ -32,14 +32,7 @@ public class BotCoordinatorController {
         try {
             return new ResponseEntity<>(this.coordinatorService.launchChatbotSession(sessionId), HttpStatus.OK);
         } catch (ChatbotException ex) {
-            return generateErrorResponse(ex);
+            return ControllerUtils.generateErrorResponse(ex);
         }
     }
-
-    private ResponseEntity<Map<String, Object>> generateErrorResponse (ChatbotException chatbotException) {
-        Map<String, Object> errorMap = new HashMap<>();
-        errorMap.put("errorMessage", chatbotException.getChatbotError().getErrorMessage());
-        return new ResponseEntity<>(errorMap, HttpStatus.BAD_REQUEST);
-    }
-
 }
