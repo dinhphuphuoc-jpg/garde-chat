@@ -7,9 +7,13 @@ import edu.utah.uauthorbot.model.entities.UserRole;
 import edu.utah.uauthorbot.model.entities.User;
 import edu.utah.uauthorbot.model.enums.Role;
 import edu.utah.uauthorbot.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -28,6 +32,8 @@ public class UserAuthService implements UserDetailsService {
 
     @Autowired
     private UserRepository userRepository;
+
+    private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Override
     @Transactional
@@ -69,6 +75,19 @@ public class UserAuthService implements UserDetailsService {
         }).collect(Collectors.toSet()));
 
         userRepository.save(user);
+    }
+
+    public void changeUserPassword(String newPassword) throws ChatbotException{
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String username = ((org.springframework.security.core.userdetails.User) authentication.getPrincipal()).getUsername();
+            User user = this.userRepository.findByUserName(username).get();
+            user.setUserPass(passwordEncoder.encode(newPassword));
+            userRepository.save(user);
+        } catch (Exception ex) {
+            logger.error("problem changing user password.", ex);
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_ERROR_CHANGE_PASSWORD);
+        }
     }
 
 }

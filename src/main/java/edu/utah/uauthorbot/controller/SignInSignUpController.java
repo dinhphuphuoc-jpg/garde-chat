@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -68,5 +69,16 @@ public class SignInSignUpController {
             return ControllerUtils.generateErrorStringResponse(ex);
         }
     }
+
+    @PostMapping("/changePassword")
+    public ResponseEntity<String> signup(@RequestBody Map<String, String> request) {
+        try {
+            userAuthService.changeUserPassword(request.get("newPassword"));
+            return ControllerUtils.generateSuccessStringResponse("Password changed successfully");
+        } catch (ChatbotException ex) {
+            return ControllerUtils.generateErrorStringResponse(ex);
+        }
+    }
+
 
 }

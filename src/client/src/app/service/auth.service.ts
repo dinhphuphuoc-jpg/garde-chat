@@ -41,6 +41,22 @@ export class AuthService {
     }));
   }
 
+  changePassword(newPassword: string): Observable<any> {
+    let headers = {
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
+      responseType: 'text' as 'json'
+    };
+
+    let changePassword = {
+      newPassword: newPassword
+    }
+
+    return this.http.post<any>(this.baseUrl + '/changePassword', changePassword, headers).pipe(map((resp: any) => {
+      return resp;
+    }));
+  }
+
+
   signout() {
     sessionStorage.removeItem('user');
     sessionStorage.removeItem('token');

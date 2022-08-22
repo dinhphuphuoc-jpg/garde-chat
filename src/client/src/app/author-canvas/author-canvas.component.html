@@ -19,10 +19,10 @@
   <button mat-menu-item>Config</button>
 </mat-menu>
 
-<button mat-button [matMenuTriggerFor]="userMenu">UserNamehereSSSS</button>
+<button mat-button [matMenuTriggerFor]="userMenu">User Profile</button>
 <mat-menu #userMenu="matMenu" yPosition="below">
-  <button mat-menu-item>Change password</button>
-  <button mat-menu-item>Sign out</button>
+  <button mat-menu-item (click)="passwordChangeClick()">Change password</button>
+  <button mat-menu-item (click)="signoutClick()">Sign out</button>
 </mat-menu>
 
 <mat-label style="display: flex; justify-content: center">{{chatbot?.title}}</mat-label>

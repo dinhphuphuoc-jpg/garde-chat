@@ -12,6 +12,8 @@ import {DialogEditChatnodeComponent} from "../dialog-edit-chatnode/dialog-edit-c
 import {DataSlot, DataType} from "../models/data-slot.model";
 import {DialogCreateDataSlotComponent} from "../dialog-create-data-slot/dialog-create-data-slot.component";
 import {DialogEditNodeTransitionComponent} from "../dialog-edit-node-transition/dialog-edit-node-transition.component";
+import {AuthService} from "../service/auth.service";
+import { ActivatedRoute, Router } from '@angular/router';
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;
@@ -51,14 +53,20 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   graphContent: string | undefined;
   chatbotList: Chatbot[] | undefined;
 
+  isSignedin: boolean = false;
+  signedinUser: string = '';
+
 
   constructor(private localStorageService: LocalStorageService,
               private chatbotService: ChatbotService,
               private rasaModelBuilder: RasaModelBuilderService,
-              private dialog: MatDialog) {
+              private dialog: MatDialog,
+              private authService: AuthService,
+              private route: ActivatedRoute, private router: Router) {
   }
 
   ngOnInit(): void {
+    this.signInCheck();
     this.updateListAvailableBots();
   }
 
@@ -67,6 +75,28 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       this.chatbotList = chatbots;
     });
   }
+
+  signoutClick() {
+    this.authService.signout();
+  }
+
+  passwordChangeClick() {
+    this.router.navigateByUrl('clientChangePassword');
+    return;
+  }
+
+  signInCheck() {
+    this.isSignedin = this.authService.isUserSignedin();
+    this.signedinUser = this.authService.getSignedinUser();
+
+    if (!this.isSignedin) {
+      this.router.navigateByUrl('clientsignin');
+      return;
+    }
+
+
+  }
+
 
   get container() {
     return this.containerElementRef.nativeElement;

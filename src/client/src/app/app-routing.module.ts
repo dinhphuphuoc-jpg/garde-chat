@@ -5,6 +5,7 @@ import { DemoComponent } from './demo/demo.component';
 import {HomeComponent} from "./home/home.component";
 import {SigninComponent} from "./signin/signin.component";
 import {SignupComponent} from "./signup/signup.component";
+import {ChangePasswordComponent} from "./change-password/change-password.component";
 
 const routes: Routes = [
   {
@@ -18,9 +19,10 @@ const routes: Routes = [
 
 
 
-  { path: '', redirectTo: '/home', pathMatch: 'full' },
+  { path: '', redirectTo: '/authorcanvas', pathMatch: 'full' },
   { path: 'home', component: HomeComponent },
   { path: 'clientsignin', component: SigninComponent },
+  { path: 'clientChangePassword', component: ChangePasswordComponent },
   { path: 'clientsignup', component: SignupComponent },
 ];
 @NgModule({

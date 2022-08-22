@@ -18,6 +18,8 @@ import {HomeComponent} from './home/home.component';
 import {HttpInterceptorService} from "./service/http-interceptor.service";
 import { SigninComponent } from './signin/signin.component';
 import { SignupComponent } from './signup/signup.component';
+import { ChangePasswordComponent } from './change-password/change-password.component';
+import { ManageUsersComponent } from './manage-users/manage-users.component';
 
 @NgModule({
   declarations: [
@@ -31,6 +33,8 @@ import { SignupComponent } from './signup/signup.component';
     HomeComponent,
     SigninComponent,
     SignupComponent,
+    ChangePasswordComponent,
+    ManageUsersComponent,
   ],
   imports: [
     BrowserModule,
