@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import {AuthService, Request} from "../service/auth.service";
+import {AuthService} from "../service/auth.service";
 
 @Component({
   selector: 'app-change-password',
@@ -7,12 +7,11 @@ import {AuthService, Request} from "../service/auth.service";
   styleUrls: ['./change-password.component.scss']
 })
 export class ChangePasswordComponent implements OnInit {
-
   constructor(private authService: AuthService) { }
 
   password1: string = '';
   password2: string = '';
-  miniumLength: number = 6;
+  minimumLength: number = 6;
 
   error: string = '';
   success: string = '';
@@ -33,7 +32,7 @@ export class ChangePasswordComponent implements OnInit {
     let cleanPassword2: string = this.password2;//.trim();
 
     if (cleanPassword1.length < 6) {
-      this.error = 'Password must have a minimum of ' + this.miniumLength + ' characters';
+      this.error = 'Password must have a minimum of ' + this.minimumLength + ' characters';
       return;
     }
 

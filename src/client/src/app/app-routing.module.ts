@@ -6,6 +6,7 @@ import {HomeComponent} from "./home/home.component";
 import {SigninComponent} from "./signin/signin.component";
 import {SignupComponent} from "./signup/signup.component";
 import {ChangePasswordComponent} from "./change-password/change-password.component";
+import {ManageUsersComponent} from "./manage-users/manage-users.component";
 
 const routes: Routes = [
   {
@@ -24,6 +25,7 @@ const routes: Routes = [
   { path: 'clientsignin', component: SigninComponent },
   { path: 'clientChangePassword', component: ChangePasswordComponent },
   { path: 'clientsignup', component: SignupComponent },
+  { path: 'clientManageUsers', component: ManageUsersComponent },
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

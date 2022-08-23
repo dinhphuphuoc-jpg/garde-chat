@@ -1,11 +1,15 @@
 package edu.utah.uauthorbot.model.entities;
 
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
+
 import javax.persistence.*;
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
 @Table(name = "chatbot_user")
+@Audited(targetAuditMode = RelationTargetAuditMode.AUDITED)
 public class User {
 
     @Id
@@ -17,6 +21,9 @@ public class User {
 
     @Column
     private String userPass;
+
+    @Column
+    private boolean isEnabled;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private Set<UserRole> userRoles = new HashSet<>();
@@ -57,4 +64,11 @@ public class User {
         }
     }
 
+    public boolean isEnabled() {
+        return isEnabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        isEnabled = enabled;
+    }
 }

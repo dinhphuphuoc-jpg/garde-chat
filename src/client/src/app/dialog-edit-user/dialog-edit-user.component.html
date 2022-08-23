@@ -1,0 +1,38 @@
+<h1 mat-dialog-title>
+    <span *ngIf="user.id">Modify</span>
+    <span *ngIf="!user.id">Create</span>
+    <span> User</span>
+</h1>
+
+<div mat-dialog-content>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Username</mat-label>
+        <input matInput type="text" [(ngModel)]="user.userName" [disabled]="isUsernamePwdDisabled()">
+    </mat-form-field>
+    <p></p>
+    <mat-form-field *ngIf="!isUsernamePwdDisabled()" class="example-form-field" appearance="fill">
+        <mat-label>Password</mat-label>
+        <input matInput type="text" [(ngModel)]="user.userPwd">
+    </mat-form-field>
+    <p></p>
+
+    <fieldset>
+        <legend>Roles</legend>
+
+        <div *ngFor="let role of user_roles">
+            <input [(ngModel)]="role.selected" name="{{ role.name }}" type="checkbox" id="{{role.name}}" (change)="onChangeCategory($event, role)">
+            <label class="form-check-label" for="{{role.name}}">
+                {{role.name}}
+            </label>
+        </div>
+
+    </fieldset>
+    <p></p>
+
+</div>
+<div mat-dialog-actions>
+    <button mat-button (click)="onNoClick()">Cancel</button>
+    <button mat-button [mat-dialog-close]="user" cdkFocusInitial>Ok</button>
+</div>
+

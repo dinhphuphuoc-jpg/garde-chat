@@ -1,17 +1,29 @@
-import { Component } from '@angular/core';
-import {Router} from "@angular/router";
-import {HttpClient} from "@angular/common/http";
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import {AuthService} from "./service/auth.service";
+
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent {
-  title = 'authorbot';
-  constructor(public router: Router,
-              public http: HttpClient
-  ) {
+export class AppComponent implements OnInit {
+  constructor(private route: ActivatedRoute, private router: Router, private authService: AuthService) {
   }
+
+  ngOnInit(): void {
+    this.signInCheck();
+  }
+
+  signInCheck() {
+    let isSignedin: boolean = this.authService.isUserSignedin();
+
+    if (!isSignedin) {
+      this.router.navigateByUrl('clientsignin');
+      return;
+    }
+  }
+
 
 }

@@ -1,11 +1,14 @@
 package edu.utah.uauthorbot.model.entities;
 
 import edu.utah.uauthorbot.model.enums.Role;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.*;
 
 @Table(name = "user_role")
 @Entity
+@Audited(targetAuditMode = RelationTargetAuditMode.AUDITED)
 public class UserRole {
 
     @Id

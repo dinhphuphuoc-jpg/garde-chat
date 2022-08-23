@@ -20,6 +20,10 @@ import { SigninComponent } from './signin/signin.component';
 import { SignupComponent } from './signup/signup.component';
 import { ChangePasswordComponent } from './change-password/change-password.component';
 import { ManageUsersComponent } from './manage-users/manage-users.component';
+import {MatButtonModule} from "@angular/material/button";
+import {MatSlideToggleModule} from "@angular/material/slide-toggle";
+import {MatTooltipModule} from "@angular/material/tooltip";
+import {DialogEditUserComponent} from "./dialog-edit-user/dialog-edit-user.component";
 
 @NgModule({
   declarations: [
@@ -35,16 +39,22 @@ import { ManageUsersComponent } from './manage-users/manage-users.component';
     SignupComponent,
     ChangePasswordComponent,
     ManageUsersComponent,
+    DialogEditUserComponent,
   ],
-  imports: [
-    BrowserModule,
-    AppRoutingModule,
-    AngularMaterialModule,
-    BrowserAnimationsModule,
-    FormsModule,
-    HttpClientModule,
-    MatDialogModule,
-  ],
+    imports: [
+        BrowserModule,
+        AppRoutingModule,
+        AngularMaterialModule,
+        BrowserAnimationsModule,
+        FormsModule,
+        HttpClientModule,
+        MatDialogModule,
+        MatButtonModule,
+        MatSlideToggleModule,
+        MatButtonModule,
+        MatButtonModule,
+        MatTooltipModule,
+    ],
   providers: [
       // AuthService,
       {

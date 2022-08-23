@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { catchError } from 'rxjs/operators';
-import {AuthService, Request} from "../service/auth.service";
+import {AuthService} from "../service/auth.service";
+import {Request} from "../models/request.model";
 
 @Component({
   selector: 'app-signup',
@@ -53,6 +53,7 @@ export class SignupComponent implements OnInit {
       } catch (e) {
         this.error = 'Something went wrong during signup';
       }
+
     } else {
       this.error = 'All fields are mandatory';
     }

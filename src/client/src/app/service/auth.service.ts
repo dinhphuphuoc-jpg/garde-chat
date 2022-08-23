@@ -4,12 +4,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 import { map } from 'rxjs/operators';
 import {Observable} from "rxjs";
 import {environment} from "../../environments/environment";
-
-export interface Request {
-  userName: string;
-  userPwd: string;
-  roles?: string[];
-}
+import {Request} from "../models/request.model";
 
 
 @Injectable({

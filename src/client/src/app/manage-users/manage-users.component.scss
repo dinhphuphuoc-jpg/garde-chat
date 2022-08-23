@@ -1,0 +1,15 @@
+table {
+  width: 100%;
+}
+
+.mat-row:hover {
+  background-color: gainsboro;
+}
+
+.mat-row:hover .rowButton {
+  visibility: visible;
+}
+
+.rowButton {
+  visibility: hidden;
+}

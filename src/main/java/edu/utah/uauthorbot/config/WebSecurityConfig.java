@@ -16,6 +16,7 @@ import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -57,10 +58,10 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter{
     protected void configure(HttpSecurity http) throws Exception {
         http
                 .authorizeRequests()
-                    .antMatchers("/*.html", "/*.css", "/*.js", "/*.ico", "/*.txt", "/assets/**", "/coordinator", "/coordinator/**", "/proxy", "/proxy/**", "/login", "/index.html", "/", "/signin", "/signup", "/home").permitAll()
+                    .antMatchers("/*.html", "/*.css", "/*.js", "/*.ico", "/*.txt", "/assets/**", "/coordinator", "/coordinator/**", "/proxy", "/proxy/**", "/login", "/index.html", "/", "/signin", "/signup", "/home", "/action", "/action/**").permitAll()
                     .antMatchers("/bots", "/bots/**").hasAnyRole("USER", "ADMIN")
                     .antMatchers("/changePassword").hasAnyRole("USER", "ADMIN")
-                    .antMatchers("/users", "/users/**").hasAnyRole("ADMIN")
+                    .antMatchers("/user", "/user/**").hasAnyRole("ADMIN")
                     .antMatchers("/greet/user").hasAnyRole("USER")
                     .antMatchers("/greet/admin").hasAnyRole("ADMIN")
                     .antMatchers("/greet/userOrAdmin").hasAnyRole("USER", "ADMIN")

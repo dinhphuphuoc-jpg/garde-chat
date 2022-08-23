@@ -5,7 +5,7 @@ import edu.utah.uauthorbot.exceptions.security.DisabledUserException;
 import edu.utah.uauthorbot.exceptions.security.InvalidUserCredentialsException;
 import edu.utah.uauthorbot.model.Request;
 import edu.utah.uauthorbot.model.Response;
-import edu.utah.uauthorbot.services.UserAuthService;
+import edu.utah.uauthorbot.services.UserService;
 import edu.utah.uauthorbot.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -31,7 +31,7 @@ public class SignInSignUpController {
     private JwtUtil jwtUtil;
 
     @Autowired
-    private UserAuthService userAuthService;
+    private UserService userService;
 
     @Autowired
     private AuthenticationManager authenticationManager;
@@ -63,7 +63,7 @@ public class SignInSignUpController {
     @PostMapping("/signup")
     public ResponseEntity<String> signup(@RequestBody Request request) {
         try {
-            userAuthService.saveFirstUserFromSignUp(request);
+            userService.saveFirstUserFromSignUp(request);
             return ControllerUtils.generateSuccessStringResponse("User successfully registered");
         } catch (ChatbotException ex) {
             return ControllerUtils.generateErrorStringResponse(ex);
@@ -73,7 +73,7 @@ public class SignInSignUpController {
     @PostMapping("/changePassword")
     public ResponseEntity<String> signup(@RequestBody Map<String, String> request) {
         try {
-            userAuthService.changeUserPassword(request.get("newPassword"));
+            userService.changeUserPassword(request.get("newPassword"));
             return ControllerUtils.generateSuccessStringResponse("Password changed successfully");
         } catch (ChatbotException ex) {
             return ControllerUtils.generateErrorStringResponse(ex);

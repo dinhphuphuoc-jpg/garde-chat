@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import {AuthService, Request} from "../service/auth.service";
+import {AuthService} from "../service/auth.service";
+import {Request} from "../models/request.model";
 
 @Component({
   selector: 'app-signin',
@@ -32,7 +33,7 @@ export class SigninComponent implements OnInit {
   doSignin() {
     this.clearMessages();
     if (this.username !== '' && this.username !== null && this.password !== '' && this.password !== null) {
-      const request: Request = {userName: this.username, userPwd: this.password};
+      const request: Request = {userName: this.username, userPwd: this.password, roles: []};
       let errorMessage: string = 'Either invalid credentials or something went wrong';
 
       try {
@@ -40,10 +41,10 @@ export class SigninComponent implements OnInit {
           // this.router.navigateByUrl('home');
           this.router.navigateByUrl('authorcanvas');
         }, (err: any) => {
-          this.error = 'Either invalid credentials or something went wrong';
+          this.error = errorMessage;
         });
       } catch (e) {
-        this.error = 'Either invalid credentials or something went wrong';
+        this.error = errorMessage;
       }
     } else {
       this.error = 'Invalid Credentials';
