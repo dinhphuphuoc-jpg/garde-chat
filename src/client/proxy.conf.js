@@ -16,6 +16,7 @@ const PROXY_CONFIG = [
             "/proxy",
             "/signin",
             "/signup",
+            "/refreshToken",
             "/changePassword",
         ],
         target: "http://emersonu.xgubo.com:8080/",
