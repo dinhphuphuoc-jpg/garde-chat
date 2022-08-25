@@ -39,7 +39,7 @@ export class SigninComponent implements OnInit {
       try {
         this.authService.signin(request).subscribe((result: any) => {
           // this.router.navigateByUrl('home');
-          this.router.navigateByUrl('authorcanvas');
+          this.router.navigateByUrl('home');
         }, (err: any) => {
           this.error = errorMessage;
         });

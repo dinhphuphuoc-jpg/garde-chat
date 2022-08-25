@@ -76,18 +76,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     });
   }
 
-  signoutClick() {
-    this.authService.signout();
-  }
-
   manageUsersClick() {
     this.router.navigateByUrl('clientManageUsers');
-    return;
-  }
-
-
-  passwordChangeClick() {
-    this.router.navigateByUrl('clientChangePassword');
     return;
   }
 
