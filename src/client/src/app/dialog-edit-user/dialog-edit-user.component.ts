@@ -1,5 +1,5 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {Request} from "../models/request.model";
+import {UserDescriptor} from "../models/user-descriptor.model";
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 
 @Component({
@@ -9,7 +9,7 @@ import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 })
 export class DialogEditUserComponent implements OnInit {
 
-  public user: Request;
+  public user: UserDescriptor;
 
 
   user_roles: any = [
@@ -19,7 +19,7 @@ export class DialogEditUserComponent implements OnInit {
 
   constructor(
       public dialogRef: MatDialogRef<DialogEditUserComponent>,
-      @Inject(MAT_DIALOG_DATA) private data: Request,
+      @Inject(MAT_DIALOG_DATA) private data: UserDescriptor,
 
   ) {
     this.user = data;

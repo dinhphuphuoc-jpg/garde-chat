@@ -2,7 +2,7 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
-import edu.utah.uauthorbot.model.Request;
+import edu.utah.uauthorbot.model.UserDescriptor;
 import edu.utah.uauthorbot.model.entities.User;
 import edu.utah.uauthorbot.model.entities.UserRole;
 import edu.utah.uauthorbot.model.enums.Role;
@@ -36,28 +36,28 @@ public class UserServiceImpl implements UserService{
 
 
     @Override
-    public List<Request> getAll() {
+    public List<UserDescriptor> getAll() {
         List<User> users = userRepository.findAll();
-        List<Request> usersReturn = new ArrayList<>();
+        List<UserDescriptor> usersReturn = new ArrayList<>();
 
         users.forEach( user -> {
-            Request request = new Request();
-            request.setId(user.getId());
-            request.setUserName(user.getUserName());
-            request.setEnabled(user.isEnabled());
-            request.setRoles(user.getUserRoles().stream().map(r -> r.getRole().name()).collect(Collectors.toSet()));
-            usersReturn.add(request);
+            UserDescriptor userDescriptor = new UserDescriptor();
+            userDescriptor.setId(user.getId());
+            userDescriptor.setUserName(user.getUserName());
+            userDescriptor.setEnabled(user.isEnabled());
+            userDescriptor.setRoles(user.getUserRoles().stream().map(r -> r.getRole().name()).collect(Collectors.toSet()));
+            usersReturn.add(userDescriptor);
         });
         return usersReturn;
     }
 
     @Override
-    public Request getById(Integer id) {
+    public UserDescriptor getById(Integer id) {
         Optional<User> optionalUser = userRepository.findById(id);
         if (!optionalUser.isPresent())
             return null;
         User user = optionalUser.get();
-        Request returnUser = new Request();
+        UserDescriptor returnUser = new UserDescriptor();
         returnUser.setId(user.getId());
         returnUser.setUserName(user.getUserName());
         returnUser.setEnabled(user.isEnabled());
@@ -67,27 +67,27 @@ public class UserServiceImpl implements UserService{
 
 
     @Override
-    public void saveFirstUserFromSignUp(Request request) throws ChatbotException{
+    public void saveFirstUserFromSignUp(UserDescriptor userDescriptor) throws ChatbotException{
         if (userRepository.findAll().stream().findAny().isPresent()) {
             throw new ChatbotException (ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_SIGNUP_UNAVAILABLE);
         }
-        request.getRoles().add(Role.ROLE_ADMIN.name());
-        this.saveNewUser(request);
+        userDescriptor.getRoles().add(Role.ROLE_ADMIN.name());
+        this.saveNewUser(userDescriptor);
     }
 
 
     @Override
-    public void saveNewUser(Request request) throws ChatbotException{
-        if (userRepository.findByUserName(request.getUserName()).isPresent()) {
+    public void saveNewUser(UserDescriptor userDescriptor) throws ChatbotException{
+        if (userRepository.findByUserName(userDescriptor.getUserName()).isPresent()) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_ALREADY_EXISTS);
         }
 
         User user = new User();
-        user.setUserName(request.getUserName());
-        user.setUserPass(passwordEncoder.encode(request.getUserPwd()));
+        user.setUserName(userDescriptor.getUserName());
+        user.setUserPass(passwordEncoder.encode(userDescriptor.getUserPwd()));
         user.setEnabled(true); //when a new users is created is always active
 
-        user.setUserRoles(request.getRoles().stream().map(r -> {
+        user.setUserRoles(userDescriptor.getRoles().stream().map(r -> {
             UserRole userRole = new UserRole();
             userRole.setRole(Role.valueOf(r));
             return userRole;
@@ -126,11 +126,11 @@ public class UserServiceImpl implements UserService{
     /***
      * Updates a user, but does not touch the password, neither username. to update password use method changeUserPassword
      * @param id
-     * @param request
+     * @param userDescriptor
      * @throws ChatbotException
      */
     @Override
-    public void updateUser(Integer id, Request request) throws ChatbotException{
+    public void updateUser(Integer id, UserDescriptor userDescriptor) throws ChatbotException{
         try {
             User user = this.userRepository.findById(id).get();
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -143,12 +143,12 @@ public class UserServiceImpl implements UserService{
             List<UserRole> userRoles = this.userRoleRepository.findAllByUser(user);
             this.userRoleRepository.deleteAllInBatch(userRoles);
 
-            user.setUserRoles(request.getRoles().stream().map(r -> {
+            user.setUserRoles(userDescriptor.getRoles().stream().map(r -> {
                 UserRole userRole = new UserRole();
                 userRole.setRole(Role.valueOf(r));
                 return userRole;
             }).collect(Collectors.toSet()));
-            user.setEnabled(request.isEnabled());
+            user.setEnabled(userDescriptor.isEnabled());
 
             userRepository.save(user);
         } catch (Exception ex) {

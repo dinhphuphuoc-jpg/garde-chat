@@ -1,17 +1,17 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.model.Request;
+import edu.utah.uauthorbot.model.UserDescriptor;
 
 import java.util.List;
 
 
 public interface UserService {
-    List<Request> getAll();
-    void saveFirstUserFromSignUp(Request request) throws ChatbotException;
-    void saveNewUser(Request request) throws ChatbotException;
+    List<UserDescriptor> getAll();
+    void saveFirstUserFromSignUp(UserDescriptor userDescriptor) throws ChatbotException;
+    void saveNewUser(UserDescriptor userDescriptor) throws ChatbotException;
     void changeUserPassword(String newPassword) throws ChatbotException;
     void changeUserPassword(Integer id, String newPassword) throws ChatbotException;
-    void updateUser(Integer id, Request request) throws ChatbotException;
-    Request getById(Integer id);
+    void updateUser(Integer id, UserDescriptor userDescriptor) throws ChatbotException;
+    UserDescriptor getById(Integer id);
 }

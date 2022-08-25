@@ -3,7 +3,7 @@ package edu.utah.uauthorbot.model;
 import java.util.HashSet;
 import java.util.Set;
 
-public class Request {
+public class UserDescriptor {
     private Integer id;
     private String userName;
     private String userPwd;
@@ -11,7 +11,7 @@ public class Request {
     private boolean isEnabled;
 
 
-    public Request() {
+    public UserDescriptor() {
     }
 
     public String getUserName() {

@@ -1,4 +1,4 @@
-export interface Request {
+export interface UserDescriptor {
     id?: number;
     userName: string;
     userPwd: string;

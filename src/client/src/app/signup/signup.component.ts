@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import {AuthService} from "../service/auth.service";
-import {Request} from "../models/request.model";
+import {UserDescriptor} from "../models/user-descriptor.model";
 
 @Component({
   selector: 'app-signup',
@@ -46,7 +46,7 @@ export class SignupComponent implements OnInit {
   doSignup() {
     this.clearMessages();
     if(this.username !== '' && this.username !== null && this.password !== '' && this.password !== null && this.selectedRoles.length > 0) {
-      const request: Request = { userName: this.username, userPwd: this.password, roles: this.selectedRoles, enabled: true};
+      const request: UserDescriptor = { userName: this.username, userPwd: this.password, roles: this.selectedRoles, enabled: true};
 
       try {
         this.authService.signup(request).subscribe(

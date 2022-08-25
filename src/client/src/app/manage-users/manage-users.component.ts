@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import {UserService} from "../service/user.service";
-import {Request} from "../models/request.model";
+import {UserDescriptor} from "../models/user-descriptor.model";
 import {DialogEditUserComponent} from "../dialog-edit-user/dialog-edit-user.component";
 import {MatDialog} from "@angular/material/dialog";
 
@@ -11,7 +11,7 @@ import {MatDialog} from "@angular/material/dialog";
 })
 export class ManageUsersComponent implements OnInit {
 
-  public users: Request[] = [];
+  public users: UserDescriptor[] = [];
   displayedColumns: string[] = ['id', 'name','status', 'actions'];
   loading: boolean = false;
 
@@ -25,13 +25,13 @@ export class ManageUsersComponent implements OnInit {
   loadUsers() {
     this.loading = true;
 
-    this.userService.getAll().subscribe( (result: Request[]) => {
+    this.userService.getAll().subscribe( (result: UserDescriptor[]) => {
       this.users = result;
       this.loading = false;
     });
   }
 
-  resetPasswordClick(user: Request) {
+  resetPasswordClick(user: UserDescriptor) {
     let newPassword = prompt('Enter the new password for user '+user.userName+':');
     if (newPassword) {
       this.userService.changePassword(user, newPassword).subscribe( () => {
@@ -44,7 +44,7 @@ export class ManageUsersComponent implements OnInit {
   }
 
   newUserClick(){
-    let newUser: Request = {
+    let newUser: UserDescriptor = {
       userName: '',
       userPwd: '',
       roles: [],
@@ -54,13 +54,13 @@ export class ManageUsersComponent implements OnInit {
   }
 
   editUserClick(id: number) {
-    let selectedUser: Request | undefined = this.users.find( u => u.id === id);
+    let selectedUser: UserDescriptor | undefined = this.users.find(u => u.id === id);
     if (selectedUser) {
       this.openEditUserDialog(selectedUser);
     }
   }
 
-  toggleUser(e: any, user: Request) {
+  toggleUser(e: any, user: UserDescriptor) {
     user.enabled = e.checked;
     this.userService.updateUser(user).subscribe( ()=> {
 
@@ -71,12 +71,12 @@ export class ManageUsersComponent implements OnInit {
 
   }
 
-  private openEditUserDialog(user: Request) {
+  private openEditUserDialog(user: UserDescriptor) {
     const dialogRef = this.dialog.open(DialogEditUserComponent, {
       data: user,
     });
 
-    dialogRef.afterClosed().subscribe((result: Request) => {
+    dialogRef.afterClosed().subscribe((result: UserDescriptor) => {
       if (result) {
         if (!result.id) {
           this.userService.createUser(result).subscribe((r:any) => {

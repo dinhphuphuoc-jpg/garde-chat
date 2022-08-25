@@ -3,7 +3,7 @@ package edu.utah.uauthorbot.controller;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.security.DisabledUserException;
 import edu.utah.uauthorbot.exceptions.security.InvalidUserCredentialsException;
-import edu.utah.uauthorbot.model.Request;
+import edu.utah.uauthorbot.model.UserDescriptor;
 import edu.utah.uauthorbot.model.Response;
 import edu.utah.uauthorbot.services.UserService;
 import edu.utah.uauthorbot.util.JwtUtil;
@@ -37,11 +37,11 @@ public class SignInSignUpController {
     private AuthenticationManager authenticationManager;
 
     @PostMapping("/signin")
-    public ResponseEntity<Response> generateJwtToken(@RequestBody Request request) {
+    public ResponseEntity<Response> generateJwtToken(@RequestBody UserDescriptor userDescriptor) {
         Authentication authentication = null;
         try {
             authentication = authenticationManager
-                    .authenticate(new UsernamePasswordAuthenticationToken(request.getUserName(), request.getUserPwd()));
+                    .authenticate(new UsernamePasswordAuthenticationToken(userDescriptor.getUserName(), userDescriptor.getUserPwd()));
         } catch (DisabledException e) {
             throw new DisabledUserException("User Inactive");
         } catch (BadCredentialsException e) {
@@ -61,9 +61,9 @@ public class SignInSignUpController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<Map<String, Object>> signup(@RequestBody Request request) {
+    public ResponseEntity<Map<String, Object>> signup(@RequestBody UserDescriptor userDescriptor) {
         try {
-            userService.saveFirstUserFromSignUp(request);
+            userService.saveFirstUserFromSignUp(userDescriptor);
             return ControllerUtils.generateSuccessResponse("User successfully registered");
         } catch (ChatbotException ex) {
             return ControllerUtils.generateErrorResponse(ex);

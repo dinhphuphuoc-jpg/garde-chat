@@ -3,7 +3,7 @@ import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {ActivatedRoute, Router} from "@angular/router";
 import {Observable} from "rxjs";
 import {environment} from "../../environments/environment";
-import {Request} from "../models/request.model";
+import {UserDescriptor} from "../models/user-descriptor.model";
 
 @Injectable({
   providedIn: 'root'
@@ -15,21 +15,21 @@ export class UserService {
     this.baseUrl = `${environment.apiUrl}`;
   }
 
-  getAll(): Observable<Request[]> {
-    return this.http.get<Request[]>(this.baseUrl + '/user', {headers: new HttpHeaders({ 'Content-Type': 'application/json' })});
+  getAll(): Observable<UserDescriptor[]> {
+    return this.http.get<UserDescriptor[]>(this.baseUrl + '/user', {headers: new HttpHeaders({ 'Content-Type': 'application/json' })});
   }
 
-  createUser(user: Request): Observable<any> {
+  createUser(user: UserDescriptor): Observable<any> {
     let url = this.baseUrl + '/user';
     return this.http.post(url, user);
   }
 
-  updateUser(user: Request): Observable<any> {
+  updateUser(user: UserDescriptor): Observable<any> {
     let url = this.baseUrl + '/user/' + user.id;
     return this.http.put(url, user);
   }
 
-  changePassword(user: Request, newPassword: string): Observable<any> {
+  changePassword(user: UserDescriptor, newPassword: string): Observable<any> {
     let url = this.baseUrl + '/user/' + user.id +'/newPassword';
     let body = {
       newPassword: newPassword

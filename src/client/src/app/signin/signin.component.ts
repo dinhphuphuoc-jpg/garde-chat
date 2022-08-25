@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import {AuthService} from "../service/auth.service";
-import {Request} from "../models/request.model";
+import {UserDescriptor} from "../models/user-descriptor.model";
 
 @Component({
   selector: 'app-signin',
@@ -33,7 +33,7 @@ export class SigninComponent implements OnInit {
   doSignin() {
     this.clearMessages();
     if (this.username !== '' && this.username !== null && this.password !== '' && this.password !== null) {
-      const request: Request = {userName: this.username, userPwd: this.password, roles: [], enabled: true};
+      const request: UserDescriptor = {userName: this.username, userPwd: this.password, roles: [], enabled: true};
       let errorMessage: string = 'Either invalid credentials or something went wrong';
 
       try {
