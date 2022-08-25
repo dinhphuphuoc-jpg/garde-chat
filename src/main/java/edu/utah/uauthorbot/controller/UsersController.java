@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/user")
@@ -29,23 +30,34 @@ public class UsersController {
     }
 
     @PostMapping("")
-    public ResponseEntity<String> add(@RequestBody Request request) {
+    public ResponseEntity<Map<String, Object>> add(@RequestBody Request request) {
         try {
             userService.saveNewUser(request);
-            return ControllerUtils.generateSuccessStringResponse("User successfully registered");
+            return ControllerUtils.generateSuccessResponse("User successfully registered");
         } catch (ChatbotException ex) {
-            return ControllerUtils.generateErrorStringResponse(ex);
+            return ControllerUtils.generateErrorResponse(ex);
         }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<String> update(@PathVariable("id") Integer id, @RequestBody Request request) {
+    public ResponseEntity<Map<String, Object>> update(@PathVariable("id") Integer id, @RequestBody Request request) {
         try {
             userService.updateUser(id, request);
-            return ControllerUtils.generateSuccessStringResponse("User successfully registered");
+            return ControllerUtils.generateSuccessResponse("User successfully updated");
         } catch (ChatbotException ex) {
-            return ControllerUtils.generateErrorStringResponse(ex);
+            return ControllerUtils.generateErrorResponse(ex);
         }
     }
+
+    @PutMapping("/{id}/newPassword")
+    public ResponseEntity<Map<String, Object>> update(@PathVariable("id") Integer id, @RequestBody Map<String, String> request) {
+        try {
+            userService.changeUserPassword(id, request.get("newPassword"));
+            return ControllerUtils.generateSuccessResponse("User password successfully updated");
+        } catch (ChatbotException ex) {
+            return ControllerUtils.generateErrorResponse(ex);
+        }
+    }
+
 
 }

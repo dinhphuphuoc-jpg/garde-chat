@@ -61,22 +61,22 @@ public class SignInSignUpController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<String> signup(@RequestBody Request request) {
+    public ResponseEntity<Map<String, Object>> signup(@RequestBody Request request) {
         try {
             userService.saveFirstUserFromSignUp(request);
-            return ControllerUtils.generateSuccessStringResponse("User successfully registered");
+            return ControllerUtils.generateSuccessResponse("User successfully registered");
         } catch (ChatbotException ex) {
-            return ControllerUtils.generateErrorStringResponse(ex);
+            return ControllerUtils.generateErrorResponse(ex);
         }
     }
 
     @PostMapping("/changePassword")
-    public ResponseEntity<String> signup(@RequestBody Map<String, String> request) {
+    public ResponseEntity<Map<String, Object>> signup(@RequestBody Map<String, String> request) {
         try {
             userService.changeUserPassword(request.get("newPassword"));
-            return ControllerUtils.generateSuccessStringResponse("Password changed successfully");
+            return ControllerUtils.generateSuccessResponse("Password changed successfully");
         } catch (ChatbotException ex) {
-            return ControllerUtils.generateErrorStringResponse(ex);
+            return ControllerUtils.generateErrorResponse(ex);
         }
     }
 

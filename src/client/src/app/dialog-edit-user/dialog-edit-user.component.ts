@@ -11,12 +11,11 @@ export class DialogEditUserComponent implements OnInit {
 
   public user: Request;
 
+
   user_roles: any = [
     {name:'User', value:'ROLE_USER', selected: false},
     {name:'Admin', value:'ROLE_ADMIN', selected: false},
   ];
-
-  selectedRoles: Set<string> = new Set<string>();
 
   constructor(
       public dialogRef: MatDialogRef<DialogEditUserComponent>,
@@ -27,6 +26,15 @@ export class DialogEditUserComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.user_roles[0].selected = false;
+    this.user_roles[1].selected = false;
+
+    if (this.user.roles.find( r => r === "ROLE_USER")) {
+      this.user_roles[0].selected = true;
+    }
+    if (this.user.roles.find( r => r === "ROLE_ADMIN")) {
+      this.user_roles[1].selected = true;
+    }
   }
 
   isUsernamePwdDisabled(): boolean {
@@ -38,13 +46,28 @@ export class DialogEditUserComponent implements OnInit {
 
   }
 
-  onChangeCategory(event: any, role: any) {
-    this.selectedRoles.add(role.value);
+  canClickOk(): boolean {
+    if (!this.user.id) { //if a new user, we need password, username and at least one role
+      if (this.user.userPwd.trim().length === 0)
+        return false
+    }
+
+    if (this.user.userName.trim().length === 0) return false;
+    if (!this.user_roles[0].selected && !this.user_roles[1].selected) return false;
+
+    return true;
+
+  }
+
+  onOkClick(): void {
+    this.user.roles = [];
+    if (this.user_roles[0].selected)
+      this.user.roles.push("ROLE_USER");
+    if (this.user_roles[1].selected)
+      this.user.roles.push("ROLE_ADMIN");
   }
 
   onNoClick(): void {
     this.dialogRef.close();
   }
-
-
 }

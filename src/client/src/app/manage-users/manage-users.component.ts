@@ -13,7 +13,6 @@ export class ManageUsersComponent implements OnInit {
 
   public users: Request[] = [];
   displayedColumns: string[] = ['id', 'name','status', 'actions'];
-  dataSource: any;
   loading: boolean = false;
 
   constructor(private userService: UserService,
@@ -27,22 +26,29 @@ export class ManageUsersComponent implements OnInit {
     this.loading = true;
 
     this.userService.getAll().subscribe( (result: Request[]) => {
-      console.log('users loaded');
       this.users = result;
-      this.dataSource = result;
       this.loading = false;
     });
   }
 
-  resetPasswordClick(id: number) {
-    alert('reset pwd for ' + id);
+  resetPasswordClick(user: Request) {
+    let newPassword = prompt('Enter the new password for user '+user.userName+':');
+    if (newPassword) {
+      this.userService.changePassword(user, newPassword).subscribe( () => {
+        console.log('password changed.');
+      });
+    }
+
+
+    console.log(newPassword);
   }
 
   newUserClick(){
     let newUser: Request = {
       userName: '',
       userPwd: '',
-      roles: []
+      roles: [],
+      enabled: true,
     }
     this.openEditUserDialog(newUser);
   }
@@ -54,6 +60,17 @@ export class ManageUsersComponent implements OnInit {
     }
   }
 
+  toggleUser(e: any, user: Request) {
+    user.enabled = e.checked;
+    this.userService.updateUser(user).subscribe( ()=> {
+
+    }, (errorResponse: any) => {
+      user.enabled = !e.checked;
+      alert(errorResponse.error.errorMessage);
+    } )
+
+  }
+
   private openEditUserDialog(user: Request) {
     const dialogRef = this.dialog.open(DialogEditUserComponent, {
       data: user,
@@ -61,13 +78,18 @@ export class ManageUsersComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe((result: Request) => {
       if (result) {
-        if (result.id) {
-          this.userService.createUser(result).subscribe(() => {
+        if (!result.id) {
+          this.userService.createUser(result).subscribe((r:any) => {
+            // console.log(r);
             this.loadUsers();
+          }, (errorResponse: any) => {
+            alert(errorResponse.error.errorMessage);
           });
         } else {
           this.userService.updateUser(result).subscribe(() => {
             this.loadUsers();
+          }, (errorResponse: any) => {
+            alert(errorResponse.error.errorMessage);
           });
         }
 

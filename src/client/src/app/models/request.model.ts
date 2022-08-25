@@ -3,6 +3,6 @@ export interface Request {
     userName: string;
     userPwd: string;
     roles: string[];
-    isEnabled?: boolean;
+    enabled: boolean;
 }
 

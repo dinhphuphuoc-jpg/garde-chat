@@ -13,3 +13,12 @@ table {
 .rowButton {
   visibility: hidden;
 }
+
+
+.mat-row:hover .rowSlideToggle {
+  visibility: visible;
+}
+
+.rowSlideToggle {
+  visibility: hidden;
+}

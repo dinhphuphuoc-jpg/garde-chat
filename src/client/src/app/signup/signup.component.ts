@@ -20,6 +20,7 @@ export class SignupComponent implements OnInit {
   ]
 
   selectedRoles: string[] = [];
+  rolesMap: Set<string> = new Set<string>();
 
   error: string = '';
   success: string = '';
@@ -28,7 +29,13 @@ export class SignupComponent implements OnInit {
   }
 
   onChangeCategory(event: any, role: any) {
-    this.selectedRoles.push(role.value);
+    if (event.target.checked) {
+      this.rolesMap.add(role.value);
+    } else {
+      this.rolesMap.delete(role.value);
+    }
+    this.selectedRoles = [];
+    this.rolesMap.forEach(s => this.selectedRoles.push(s));
   }
 
   clearMessages() {
@@ -39,7 +46,7 @@ export class SignupComponent implements OnInit {
   doSignup() {
     this.clearMessages();
     if(this.username !== '' && this.username !== null && this.password !== '' && this.password !== null && this.selectedRoles.length > 0) {
-      const request: Request = { userName: this.username, userPwd: this.password, roles: this.selectedRoles};
+      const request: Request = { userName: this.username, userPwd: this.password, roles: this.selectedRoles, enabled: true};
 
       try {
         this.authService.signup(request).subscribe(

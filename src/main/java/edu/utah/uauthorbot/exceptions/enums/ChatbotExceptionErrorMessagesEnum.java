@@ -21,6 +21,7 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_SECURITY_SIGNUP_UNAVAILABLE("Signup unavailable at this time. Contact a system administrator."),
     CHATBOT_SECURITY_ERROR_CHANGE_PASSWORD("An error occurred when changing password. Try again, if the problem persists, contact a system administrator."),
     CHATBOT_SECURITY_ERROR_USER_NOT_FOUND("User not found for this operation."),
+    CHATBOT_SECURITY_YOU_CANT_CHANGE_OWN_USER("User can't change own user configurations"),
 
 
 

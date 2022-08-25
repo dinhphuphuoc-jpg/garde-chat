@@ -7,6 +7,7 @@ import edu.utah.uauthorbot.model.entities.User;
 import edu.utah.uauthorbot.model.entities.UserRole;
 import edu.utah.uauthorbot.model.enums.Role;
 import edu.utah.uauthorbot.repository.UserRepository;
+import edu.utah.uauthorbot.repository.UserRoleRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,8 @@ public class UserServiceImpl implements UserService{
 
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private UserRoleRepository userRoleRepository;
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -107,6 +110,19 @@ public class UserServiceImpl implements UserService{
         }
     }
 
+    @Override
+    public void changeUserPassword(Integer id, String newPassword) throws ChatbotException{
+        try {
+            User user = this.userRepository.findById(id).get();
+            user.setUserPass(passwordEncoder.encode(newPassword));
+            userRepository.save(user);
+        } catch (Exception ex) {
+            logger.error("problem changing user password.", ex);
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_ERROR_CHANGE_PASSWORD);
+        }
+    }
+
+
     /***
      * Updates a user, but does not touch the password, neither username. to update password use method changeUserPassword
      * @param id
@@ -117,6 +133,16 @@ public class UserServiceImpl implements UserService{
     public void updateUser(Integer id, Request request) throws ChatbotException{
         try {
             User user = this.userRepository.findById(id).get();
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String username = ((org.springframework.security.core.userdetails.User) authentication.getPrincipal()).getUsername();
+
+            if (username.equals(user.getUserName())) {
+                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_YOU_CANT_CHANGE_OWN_USER);
+            }
+
+            List<UserRole> userRoles = this.userRoleRepository.findAllByUser(user);
+            this.userRoleRepository.deleteAllInBatch(userRoles);
+
             user.setUserRoles(request.getRoles().stream().map(r -> {
                 UserRole userRole = new UserRole();
                 userRole.setRole(Role.valueOf(r));

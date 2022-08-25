@@ -21,7 +21,7 @@
         <legend>Roles</legend>
 
         <div *ngFor="let role of user_roles">
-            <input [(ngModel)]="role.selected" name="{{ role.name }}" type="checkbox" id="{{role.name}}" (change)="onChangeCategory($event, role)">
+            <input [(ngModel)]="role.selected" name="{{ role.name }}" type="checkbox" id="{{role.name}}">
             <label class="form-check-label" for="{{role.name}}">
                 {{role.name}}
             </label>
@@ -33,6 +33,6 @@
 </div>
 <div mat-dialog-actions>
     <button mat-button (click)="onNoClick()">Cancel</button>
-    <button mat-button [mat-dialog-close]="user" cdkFocusInitial>Ok</button>
+    <button mat-button *ngIf="canClickOk()" [mat-dialog-close]="user" (click)="onOkClick()" cdkFocusInitial>Ok</button>
 </div>
 

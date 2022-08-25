@@ -11,6 +11,7 @@ public interface UserService {
     void saveFirstUserFromSignUp(Request request) throws ChatbotException;
     void saveNewUser(Request request) throws ChatbotException;
     void changeUserPassword(String newPassword) throws ChatbotException;
+    void changeUserPassword(Integer id, String newPassword) throws ChatbotException;
     void updateUser(Integer id, Request request) throws ChatbotException;
     Request getById(Integer id);
 }

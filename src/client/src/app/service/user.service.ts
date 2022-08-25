@@ -29,4 +29,13 @@ export class UserService {
     return this.http.put(url, user);
   }
 
+  changePassword(user: Request, newPassword: string): Observable<any> {
+    let url = this.baseUrl + '/user/' + user.id +'/newPassword';
+    let body = {
+      newPassword: newPassword
+    }
+    return this.http.put(url, body);
+  }
+
+
 }

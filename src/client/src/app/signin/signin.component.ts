@@ -33,7 +33,7 @@ export class SigninComponent implements OnInit {
   doSignin() {
     this.clearMessages();
     if (this.username !== '' && this.username !== null && this.password !== '' && this.password !== null) {
-      const request: Request = {userName: this.username, userPwd: this.password, roles: []};
+      const request: Request = {userName: this.username, userPwd: this.password, roles: [], enabled: true};
       let errorMessage: string = 'Either invalid credentials or something went wrong';
 
       try {
