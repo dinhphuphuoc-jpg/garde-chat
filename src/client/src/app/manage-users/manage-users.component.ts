@@ -14,6 +14,7 @@ export class ManageUsersComponent implements OnInit {
   public users: UserDescriptor[] = [];
   displayedColumns: string[] = ['id', 'name','status', 'actions'];
   loading: boolean = false;
+  userAuthorized = false;
 
   constructor(private userService: UserService,
               private dialog: MatDialog,) { }
@@ -25,10 +26,21 @@ export class ManageUsersComponent implements OnInit {
   loadUsers() {
     this.loading = true;
 
-    this.userService.getAll().subscribe( (result: UserDescriptor[]) => {
-      this.users = result;
-      this.loading = false;
-    });
+    this.userService.getAll().subscribe(
+        {
+          next: (v: any) => {
+            this.users = v;
+            this.loading = false;
+            this.userAuthorized = true;
+          },
+          error: (e: Error) => {
+            console.log('Error happened here. ',e);
+            this.loading = false;
+            this.userAuthorized = false;
+          },
+          complete: () => {/*do nothing*/}
+        }
+    );
   }
 
   resetPasswordClick(user: UserDescriptor) {
@@ -38,9 +50,6 @@ export class ManageUsersComponent implements OnInit {
         console.log('password changed.');
       });
     }
-
-
-    console.log(newPassword);
   }
 
   newUserClick(){
@@ -79,24 +88,31 @@ export class ManageUsersComponent implements OnInit {
     dialogRef.afterClosed().subscribe((result: UserDescriptor) => {
       if (result) {
         if (!result.id) {
-          this.userService.createUser(result).subscribe((r:any) => {
-            // console.log(r);
-            this.loadUsers();
-          }, (errorResponse: any) => {
-            alert(errorResponse.error.errorMessage);
+          this.userService.createUser(result).subscribe({
+            next: (v: any) => {
+              this.loadUsers();
+            },
+            error: (e: any) => {
+              alert(e.error.errorMessage);
+            },
+            complete: () => {/*do nothing*/
+            }
           });
         } else {
-          this.userService.updateUser(result).subscribe(() => {
-            this.loadUsers();
-          }, (errorResponse: any) => {
-            alert(errorResponse.error.errorMessage);
+          this.userService.updateUser(result).subscribe({
+            next: (v: any) => {
+              this.loadUsers();
+            },
+            error: (e: any) => {
+              alert(e.error.errorMessage);
+            },
+            complete: () => {/*do nothing*/
+            }
           });
         }
-
       } else {
-        console.log('Clicked cancel');
+        // console.log('Clicked cancel');
       }
     });
   }
-
 }

@@ -1,12 +1,15 @@
 <h1>User Management</h1>
 
-<button mat-fab color="primary" aria-label="" matTooltip="Create new user" (click)="newUserClick()">
+<button *ngIf="userAuthorized" mat-fab color="primary" aria-label="" matTooltip="Create new user" (click)="newUserClick()">
     <mat-icon>add</mat-icon>
 </button>
 
 <mat-spinner *ngIf="loading">Loading...</mat-spinner>
 
-<table *ngIf="!loading" mat-table [dataSource]="users" class="mat-elevation-z8">
+<h3 style="color: red" *ngIf="!loading && !userAuthorized">Ooops... It seems you're not authorized to manage users.</h3>
+
+
+<table *ngIf="!loading && userAuthorized" mat-table [dataSource]="users" class="mat-elevation-z8">
 
 
     <ng-container matColumnDef="id">

@@ -3,12 +3,10 @@ import {BrowserModule} from '@angular/platform-browser';
 
 import {AppRoutingModule} from './app-routing.module';
 import {AppComponent} from './app.component';
-import {DemoComponent} from './demo/demo.component';
 import {AuthorCanvasComponent} from './author-canvas/author-canvas.component';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {AngularMaterialModule} from './angular-material/angular-material.module';
 import {HTTP_INTERCEPTORS, HttpClientModule} from "@angular/common/http";
-import {DialogChatbotNameComponent} from './dialog-chatbot-name/dialog-chatbot-name.component';
 import {FormsModule} from "@angular/forms";
 import {MatDialogModule} from "@angular/material/dialog";
 import {DialogEditChatnodeComponent} from './dialog-edit-chatnode/dialog-edit-chatnode.component';
@@ -24,13 +22,14 @@ import {MatButtonModule} from "@angular/material/button";
 import {MatSlideToggleModule} from "@angular/material/slide-toggle";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {DialogEditUserComponent} from "./dialog-edit-user/dialog-edit-user.component";
+import { ManageBotsComponent } from './manage-bots/manage-bots.component';
+import { DialogEditBotComponent } from './dialog-edit-bot/dialog-edit-bot.component';
+import { AboutComponent } from './about/about.component';
 
 @NgModule({
   declarations: [
     AppComponent,
-    DemoComponent,
     AuthorCanvasComponent,
-    DialogChatbotNameComponent,
     DialogEditChatnodeComponent,
     DialogCreateDataSlotComponent,
     DialogEditNodeTransitionComponent,
@@ -40,6 +39,9 @@ import {DialogEditUserComponent} from "./dialog-edit-user/dialog-edit-user.compo
     ChangePasswordComponent,
     ManageUsersComponent,
     DialogEditUserComponent,
+    ManageBotsComponent,
+    DialogEditBotComponent,
+    AboutComponent,
   ],
     imports: [
         BrowserModule,

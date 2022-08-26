@@ -1,31 +1,25 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthorCanvasComponent } from './author-canvas/author-canvas.component';
-import { DemoComponent } from './demo/demo.component';
 import {HomeComponent} from "./home/home.component";
 import {SigninComponent} from "./signin/signin.component";
 import {SignupComponent} from "./signup/signup.component";
 import {ChangePasswordComponent} from "./change-password/change-password.component";
 import {ManageUsersComponent} from "./manage-users/manage-users.component";
+import {ManageBotsComponent} from "./manage-bots/manage-bots.component";
+import {AboutComponent} from "./about/about.component";
 
 const routes: Routes = [
-  {
-    path: 'demo',
-    component: DemoComponent
-  },
-  {
-    path: 'authorcanvas',
-    component: AuthorCanvasComponent
-  },
-
-
-
-  { path: '', redirectTo: '/authorcanvas', pathMatch: 'full' },
+  { path: '', redirectTo: '/home', pathMatch: 'full' },
   { path: 'home', component: HomeComponent },
   { path: 'clientsignin', component: SigninComponent },
   { path: 'clientChangePassword', component: ChangePasswordComponent },
   { path: 'clientsignup', component: SignupComponent },
   { path: 'clientManageUsers', component: ManageUsersComponent },
+  { path: 'clientManageBots', component: ManageBotsComponent },
+  { path: 'clientAbout', component: AboutComponent },
+  { path: 'authorcanvas/:chatbotId', component: AuthorCanvasComponent },
+
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

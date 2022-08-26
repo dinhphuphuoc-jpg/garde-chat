@@ -35,7 +35,7 @@ export class AppComponent implements OnInit {
   }
 
   showSideNav(): boolean {
-    if (this.router.url ==='/authorcanvas' ||
+    if (this.router.url.startsWith('/authorcanvas') ||
         this.router.url === '/clientsignin' ||
         this.router.url === '/clientsignup' ||
         this.router.url === '/clientChangePassword'
@@ -49,14 +49,6 @@ export class AppComponent implements OnInit {
   showToolbar(): boolean {
     let hasUser:boolean = this.getUsername() ? true : false;
     return hasUser;
-    // if (
-    //     this.router.url === '/clientsignin' ||
-    //     this.router.url === '/clientsignup' ||
-    //     this.router.url === '/clientChangePassword'
-    // ) {
-    //   return false;
-    // }
-    // return true;
   }
 
 
@@ -73,7 +65,7 @@ export class AppComponent implements OnInit {
     return;
   }
   botsClick() {
-    this.router.navigateByUrl('authorcanvas');
+    this.router.navigateByUrl('clientManageBots');
     return;
   }
 }

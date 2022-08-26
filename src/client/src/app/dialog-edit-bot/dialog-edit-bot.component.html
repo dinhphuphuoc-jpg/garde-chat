@@ -1,0 +1,24 @@
+<h1 mat-dialog-title>
+    <span *ngIf="bot.id">Modify</span>
+    <span *ngIf="!bot.id">Create</span>
+    <span> Chatbot</span>
+</h1>
+
+<div mat-dialog-content>
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Title</mat-label>
+        <input matInput type="text" [(ngModel)]="bot.title">
+    </mat-form-field>
+    <p></p>
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Rasa Server URL</mat-label>
+        <input matInput type="text" [(ngModel)]="bot.rasaServerUrl">
+    </mat-form-field>
+    <p></p>
+
+</div>
+<div mat-dialog-actions>
+    <button mat-button (click)="onNoClick()">Cancel</button>
+    <button mat-button *ngIf="canClickOk()" [mat-dialog-close]="bot" cdkFocusInitial>Ok</button>
+</div>
+

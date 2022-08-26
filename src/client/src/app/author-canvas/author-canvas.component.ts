@@ -6,7 +6,6 @@ import {Chatbot} from "../models/chatbot.model";
 import {ChatNode} from "../models/chat-node.model";
 import {NodeTransition} from "../models/node-transition.model";
 import {RasaModelBuilderService} from "../service/rasa-model-builder.service";
-import {DialogChatbotNameComponent} from "../dialog-chatbot-name/dialog-chatbot-name.component";
 import {MatDialog} from "@angular/material/dialog";
 import {DialogEditChatnodeComponent} from "../dialog-edit-chatnode/dialog-edit-chatnode.component";
 import {DataSlot, DataType} from "../models/data-slot.model";
@@ -51,7 +50,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   showFiller: boolean = false;
   drawerOpened: boolean = true;
   graphContent: string | undefined;
-  chatbotList: Chatbot[] | undefined;
 
   isSignedin: boolean = false;
   signedinUser: string = '';
@@ -67,18 +65,18 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.signInCheck();
-    this.updateListAvailableBots();
-  }
+    this.route.paramMap.subscribe((params:any) => {
+      let id = params.get('chatbotId');
 
-  updateListAvailableBots() {
-    this.chatbotService.getBots().subscribe((chatbots: Chatbot[]) => {
-      this.chatbotList = chatbots;
-    });
-  }
-
-  manageUsersClick() {
-    this.router.navigateByUrl('clientManageUsers');
-    return;
+      this.chatbotService.getBotById(id).subscribe({
+        next: (value: any) => {
+          this.openChatbot(value);
+        },
+        error: (err: any) => {},
+        complete: () => {},
+      })
+      ;
+    })
   }
 
   signInCheck() {
@@ -126,10 +124,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   saveBot(bShouldTrainBot: boolean) {
     if (!this.chatbot)
       return;
-    if (!this.chatbot.id) { //no id yet, we ask for a title.
-      this.openRenameChatbotDialog();
-      //todo: address when users hit cancel
-    }
 
     let encoder = new mxCodec();
     let node = encoder.encode(this.graph.getModel());
@@ -207,10 +201,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     });
   }
 
-  renameBot() {
-    this.openRenameChatbotDialog();
-  }
-
   openChatbot(cb: Chatbot) {
     this.chatbot = cb;
     if (!this.chatbot.properties) {
@@ -284,24 +274,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   ngAfterViewInit(): void {
     this.loadGraphEditor();
     this.clearGraph();
-  }
-
-  openRenameChatbotDialog(): void {
-    if (!this.chatbot)
-      return;
-    let chatbotTitle: string = this.chatbot.title;
-    const dialogRef = this.dialog.open(DialogChatbotNameComponent, {
-      data: chatbotTitle,
-    });
-
-    dialogRef.afterClosed().subscribe((result: any) => {
-      if (result) {
-        if (!this.chatbot)
-          return;
-        this.chatbot.title = result;
-      }
-
-    });
   }
 
   openCreateDataSlotDialog(slotIndex: number): void {
@@ -389,20 +361,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
 
-  newBot() {
-    this.clearGraph();
-    this.chatbot = {
-      chatNodes: [],
-      content: '',
-      rasaServerUrl: 'http://localhost:5005',
-      nodeTransitions: [],
-      properties: {
-        dataSlots: [],
-      },
-      title: 'New Bot'
-    }
-  }
-
   loadGraphEditor() {
     // Disables the built-in context menu
     mxEvent.disableContextMenu(this.container);
@@ -413,7 +371,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     // Enables rubberband selection
     new mxRubberband(graph);
 
-    mxConnectionHandler.prototype.connectImage = new mxImage('assets/images/connector.gif', 16, 16);
+    mxConnectionHandler.prototype.connectImage = new mxImage('/assets/images/connector.gif', 16, 16);
 
     const toolbar = new mxToolbar(this.tbContainer);
 

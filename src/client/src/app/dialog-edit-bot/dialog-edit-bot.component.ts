@@ -1,0 +1,31 @@
+import {Component, Inject, OnInit} from '@angular/core';
+import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
+import {Chatbot} from "../models/chatbot.model";
+
+@Component({
+  selector: 'app-dialog-edit-bot',
+  templateUrl: './dialog-edit-bot.component.html',
+  styleUrls: ['./dialog-edit-bot.component.scss']
+})
+export class DialogEditBotComponent implements OnInit {
+  public bot: Chatbot;
+
+  constructor(
+      public dialogRef: MatDialogRef<DialogEditBotComponent>,
+      @Inject(MAT_DIALOG_DATA) private data: Chatbot,
+  ) {
+    this.bot = data;
+  }
+
+  ngOnInit(): void {
+  }
+
+  canClickOk(): boolean {
+    if (this.bot.title.trim().length === 0 || this.bot.rasaServerUrl.trim().length ===0 ) return false;
+    return true;
+  }
+
+  onNoClick(): void {
+    this.dialogRef.close();
+  }
+}

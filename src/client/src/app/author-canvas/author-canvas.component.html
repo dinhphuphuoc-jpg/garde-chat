@@ -1,38 +1,10 @@
 <button mat-button [matMenuTriggerFor]="aboveMenu">File</button>
 <mat-menu #aboveMenu="matMenu" yPosition="below">
-  <button mat-menu-item (click)="newBot()">New</button>
   <button mat-menu-item (click)="saveBot(false)">Save</button>
   <button mat-menu-item (click)="saveBot(true)">Save & Train</button>
-  <button mat-menu-item [matMenuTriggerFor]="botList">Open</button>
-  <button *ngIf="chatbot?.id" mat-menu-item (click)="renameBot()">Rename</button>
-  <button mat-menu-item>Delete</button>
+<!--  <button mat-menu-item>Delete</button>-->
   <button mat-menu-item (click)="drawer.toggle()">Show/hide toolbar</button>
 </mat-menu>
-
-<mat-menu #botList="matMenu">
-  <button *ngFor="let cb of chatbotList" mat-menu-item (click)="openChatbot(cb)">{{cb.title}}</button>
-</mat-menu>
-
-<button mat-button [matMenuTriggerFor]="belowMenu">Rasa</button>
-<mat-menu #belowMenu="matMenu" yPosition="below">
-  <button mat-menu-item>Generate Rasa files and Train bot</button>
-  <button mat-menu-item>Config</button>
-</mat-menu>
-
-<button mat-button [matMenuTriggerFor]="manageUsersMenu">Users</button>
-<mat-menu #manageUsersMenu="matMenu" yPosition="below">
-  <button mat-menu-item (click)="manageUsersClick()">Manage Users</button>
-</mat-menu>
-
-
-
-<!--<button mat-button [matMenuTriggerFor]="userMenu">User Profile</button>-->
-<!--<mat-menu #userMenu="matMenu" yPosition="below">-->
-<!--  <button mat-menu-item (click)="passwordChangeClick()">Change password</button>-->
-<!--  <button mat-menu-item (click)="signoutClick()">Sign out</button>-->
-<!--</mat-menu>-->
-
-
 
 <mat-label style="display: flex; justify-content: center">{{chatbot?.title}}</mat-label>
 
