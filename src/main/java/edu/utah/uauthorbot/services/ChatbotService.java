@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.services;
 
+import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 
 public interface ChatbotService {
@@ -7,5 +8,6 @@ public interface ChatbotService {
     Chatbot getChatbotById(Long id);
     Long createChatbot(Chatbot chatbot);
     void updateChatbot(Chatbot chatbot);
+    void trainBot(Long chatbotId, String botRasaModel) throws ChatbotException;
 }
 

@@ -12,23 +12,23 @@
   <app-root></app-root>
 
 
-<!--  <chat-widget id="widget" chatbot-coordinator-url="http://emersonu.xgubo.com:8080"  chatbot-avatar-image-url="" user-avatar-image-url="" theme="blue"></chat-widget>-->
-<!--  <script src="/assets/chat-widget.js"></script>-->
-<!--  <script>-->
-<!--    function initChatBotWidget(eventsData) {-->
-<!--      let event = new CustomEvent("initChatBotWidget",-->
-<!--              {-->
-<!--                detail: {sessionId: eventsData.sessionId}-->
-<!--              }-->
-<!--      );-->
-<!--      window.dispatchEvent(event);-->
-<!--    }-->
+  <chat-widget id="widget" chatbot-coordinator-url="http://emersonu.xgubo.com:8080" chatbot-avatar-image-url="" user-avatar-image-url="" theme="blue"></chat-widget>
+  <script src="/assets/chat-widget.js"></script>
+  <script>
+    function initChatBotWidget(eventsData) {
+      let event = new CustomEvent("initChatBotWidget",
+              {
+                detail: {sessionId: eventsData.sessionId}
+              }
+      );
+      window.dispatchEvent(event);
+    }
 
-<!--    function stopChatBotWidget() {-->
-<!--      let event = new CustomEvent("stopChatBotWidget");-->
-<!--      window.dispatchEvent(event);-->
-<!--    }-->
-<!--  </script>-->
-<script src="runtime.2d30ad9dc05b8543.js" type="module"></script><script src="polyfills.5e984f7d6608a036.js" type="module"></script><script src="scripts.c635aebb7385b11e.js" defer></script><script src="main.f0318470b2a11fca.js" type="module"></script>
+    function stopChatBotWidget() {
+      let event = new CustomEvent("stopChatBotWidget");
+      window.dispatchEvent(event);
+    }
+  </script>
+<script src="runtime.2d30ad9dc05b8543.js" type="module"></script><script src="polyfills.5e984f7d6608a036.js" type="module"></script><script src="scripts.c635aebb7385b11e.js" defer></script><script src="main.2a4a4ecd3a8868b7.js" type="module"></script>
 
 </body></html>

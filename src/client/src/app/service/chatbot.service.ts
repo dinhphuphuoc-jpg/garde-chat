@@ -17,36 +17,18 @@ export class ChatbotService {
     this.baseUrl = `${environment.apiUrl}`;
   }
 
-  trainbot(rasaServerUrl: string, rasaTrainingModel: string): Observable<any> {
-    const headers = new HttpHeaders({
-      'Content-Type':'application/x-yml; charset=utf-8',
-      'Accept':'application/octet-stream'
-
-    });
-    return (this.http.post(
-            rasaServerUrl + '/model/train?save_to_default_model_directory=true&force_training=false&augmentation=50&num_threads=1',
-            rasaTrainingModel,
-            {observe: 'response', responseType: 'blob','headers': headers},
-         ));
+  trainbot(chatbotId: number, rasaTrainingModel: string): Observable<any> {
+    let treatedUrl = `${this.url}/${chatbotId}/train`.replace("//", "/");
+    return (this.http.post(treatedUrl, rasaTrainingModel) as Observable<number>);
   }
-
-  loadbotmodel(rasaServerUrl: string, filename: string): Observable<any> {
-    let body = {
-      "model_file": "/Users/emersonborsato/rasa-bot/geninfa/models/"+filename
-    }
-    return (this.http.put(
-        rasaServerUrl + '/model',
-        body
-    ));
-  }
-
 
   getBots(): Observable<any> {
     return this.http.get(`${this.url}`);
   }
 
   getBotById(id: number): Observable<any> {
-    return this.http.get(`${this.url}/${id}`);
+    let treatedUrl = `${this.url}/${id}`.replace("//", "/");
+    return this.http.get(treatedUrl);
   }
 
   addBot(bot: Chatbot): Observable<number> {
@@ -54,7 +36,8 @@ export class ChatbotService {
   }
 
   deleteBot(id: number): Observable<any> {
-    return this.http.delete(`${this.url}/${id}`, {responseType: 'text'});
+    let treatedUrl = `${this.url}/${id}`.replace("//", "/");
+    return this.http.delete(treatedUrl, {responseType: 'text'});
   }
 
   registerSession(data: any): Observable<any> {

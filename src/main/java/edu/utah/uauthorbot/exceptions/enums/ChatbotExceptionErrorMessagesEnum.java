@@ -23,6 +23,8 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_SECURITY_ERROR_USER_NOT_FOUND("User not found for this operation."),
     CHATBOT_SECURITY_YOU_CANT_CHANGE_OWN_USER("User can't change own user configurations"),
 
+    CHATBOT_TRAINING_LOADING_ERROR("Error during training and loading chatbot. Contact system administrator."),
+
 
 
     ;

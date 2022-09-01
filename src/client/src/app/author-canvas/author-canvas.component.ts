@@ -174,29 +174,26 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       this.isTraining = true;
 
     this.chatbotService.addBot(this.chatbot).subscribe((data: any) => {
-      let rasaServerUrl:any = null;
       if (this.chatbot) {
         this.chatbot.id = data;
-        rasaServerUrl = this.chatbot.rasaServerUrl;
       }
 
-      if (!rasaServerUrl)
-        return;
       if (bShouldTrainBot) {
-        this.chatbotService.trainbot(rasaServerUrl, rasaModelString).subscribe(
-          (traindata: any) => {
-            let modelFileName: string = traindata.headers.get('filename');
-            this.chatbotService.loadbotmodel(rasaServerUrl, modelFileName).subscribe((loaddata: any) => {
-              this.isTraining = false;
-              // alert('Saved & Trained & model loaded.');
-          });
+        let chatbotId: number;
+        if (this.chatbot?.id)
+          chatbotId = this.chatbot.id;
+        else chatbotId = 1;
 
-        },
-        (error: any) => {
-          this.isTraining = false;
-          alert('An error occurred when training the bot.');
-        }
-        );
+        this.chatbotService.trainbot(chatbotId, rasaModelString).subscribe ({
+          next: (result: any) => {
+            this.isTraining = false;
+          },
+          error: (err: any) => {
+            this.isTraining = false;
+            alert('An error occurred when training the bot.');
+          },
+          complete: () => {}
+        });
       }
     });
   }
