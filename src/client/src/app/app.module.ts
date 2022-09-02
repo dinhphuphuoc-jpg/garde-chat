@@ -25,6 +25,7 @@ import {DialogEditUserComponent} from "./dialog-edit-user/dialog-edit-user.compo
 import { ManageBotsComponent } from './manage-bots/manage-bots.component';
 import { DialogEditBotComponent } from './dialog-edit-bot/dialog-edit-bot.component';
 import { AboutComponent } from './about/about.component';
+import {ElementModule} from "./element.module";
 
 @NgModule({
   declarations: [
@@ -43,12 +44,14 @@ import { AboutComponent } from './about/about.component';
     DialogEditBotComponent,
     AboutComponent,
   ],
+
     imports: [
         BrowserModule,
         AppRoutingModule,
         AngularMaterialModule,
         BrowserAnimationsModule,
         FormsModule,
+        ElementModule,
         HttpClientModule,
         MatDialogModule,
         MatButtonModule,

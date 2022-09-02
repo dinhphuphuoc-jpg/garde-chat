@@ -94,3 +94,4 @@
       <div class="graph-div" style="overflow: auto" #graphContainer></div>
     </div>
 </mat-drawer-container>
+<chat-widget *ngIf="demoSessionId" [sessionId]="demoSessionId" [chatbotCoordinatorUrl]=""></chat-widget>

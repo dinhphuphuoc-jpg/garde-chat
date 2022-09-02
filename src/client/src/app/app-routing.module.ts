@@ -8,6 +8,7 @@ import {ChangePasswordComponent} from "./change-password/change-password.compone
 import {ManageUsersComponent} from "./manage-users/manage-users.component";
 import {ManageBotsComponent} from "./manage-bots/manage-bots.component";
 import {AboutComponent} from "./about/about.component";
+import {ChatWidgetComponent} from "./widget-element";
 
 const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -19,7 +20,7 @@ const routes: Routes = [
   { path: 'clientManageBots', component: ManageBotsComponent },
   { path: 'clientAbout', component: AboutComponent },
   { path: 'authorcanvas/:chatbotId', component: AuthorCanvasComponent },
-
+  { path: 'chatapp/:sessionId', component: ChatWidgetComponent },
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

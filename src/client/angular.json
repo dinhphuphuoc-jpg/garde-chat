@@ -3,6 +3,43 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
+    "elements": {
+      "root": "",
+      "sourceRoot": "/src",
+      "projectType": "application",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "aot": true,
+            "outputPath": "dist/elements-build",
+            "index": "src/index.html",
+            "main": "src/main.element.ts",
+            "polyfills": "src/polyfills.element.ts",
+            "tsConfig": "src/tsconfig.element.json"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "none",
+              "sourceMap": false,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": false,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            }
+          }
+        }
+      }
+    },
+
     "authorbot": {
       "projectType": "application",
       "schematics": {

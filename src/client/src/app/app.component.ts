@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import {AfterViewInit, Component, OnInit} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {AuthService} from "./service/auth.service";
 
@@ -8,12 +8,20 @@ import {AuthService} from "./service/auth.service";
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, AfterViewInit {
+  isChatapp: boolean = true;
   constructor(private route: ActivatedRoute, public router: Router, private authService: AuthService) {
   }
 
   ngOnInit(): void {
+    console.log(location);
+    if (!location.pathname.startsWith("/chatapp"))
+      this.isChatapp = false;
     this.signInCheck();
+
+  }
+
+  ngAfterViewInit() {
   }
 
   getUsername(): string {
@@ -21,7 +29,8 @@ export class AppComponent implements OnInit {
   }
 
   signInCheck() {
-    // this.isSignedin = this.authService.isUserSignedin();
+    if (this.isChatapp)
+      return
     let isSignedin: boolean = this.authService.isUserSignedin();
 
     if (!isSignedin) {
@@ -35,7 +44,8 @@ export class AppComponent implements OnInit {
   }
 
   showSideNav(): boolean {
-    if (this.router.url.startsWith('/authorcanvas') ||
+    if (this.isChatapp ||
+        this.router.url.startsWith('/authorcanvas') ||
         this.router.url === '/clientsignin' ||
         this.router.url === '/clientsignup' ||
         this.router.url === '/clientChangePassword'

@@ -42,14 +42,13 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   @ViewChild("graphContainer") containerElementRef: ElementRef | any;
   @ViewChild("toolbarContainer") toolbarElementRef: ElementRef | any;
   graph: any;
-  tempUUID: string | any;
   selectedNode: any;
   isTraining: boolean = false
   chatbot?: Chatbot;
   chatbotModified: boolean = false;
   showFiller: boolean = false;
   drawerOpened: boolean = true;
-  graphContent: string | undefined;
+  demoSessionId?: string;
 
   isSignedin: boolean = false;
   signedinUser: string = '';
@@ -87,7 +86,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       this.router.navigateByUrl('clientsignin');
       return;
     }
-
 
   }
 
@@ -247,9 +245,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
             initChatBotWidget({
               sessionId: sessionId
             });
+            this.demoSessionId = result.sessionId;
           }
       );
     } catch (err) {
+      this.endChatWithBotClick();
       alert(err);
     }
   }
@@ -654,6 +654,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   endChatWithBotClick() {
+    this.demoSessionId = undefined;
     stopChatBotWidget();
   }
 
