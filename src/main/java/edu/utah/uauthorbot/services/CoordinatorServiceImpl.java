@@ -10,6 +10,7 @@ import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +28,16 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
     @Autowired
     private ChatbotService chatbotService;
+
+    @Value("${uauthorbot.default_chatbot_display_name}")
+    private String defaultChatbotDisplayName;
+    @Value("${uauthorbot.default_user_display_name}")
+    private String defaultUserDisplayName;
+    @Value("${uauthorbot.default_chatbot_display_avatar}")
+    private String defaultChatbotDisplayAvatar;
+    @Value("${uauthorbot.default_user_display_avatar}")
+    private String defaultUserDisplayAvatar;
+
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -55,12 +66,51 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_CLOSED);
 
+        map.put("chatbotDisplayName", computeChatbotDisplayName(chatbotSession));
+        map.put("userDisplayName", computeUserDisplayName(chatbotSession));
+        map.put("chatbotDisplayAvatar", computeChatbotDisplayAvatar(chatbotSession));
+        map.put("userDisplayAvatar", computeUserDisplayAvatar(chatbotSession));
+
         if (chatbotSession.getStatus() == ChatbotSessionStatus.IN_PROGRESS) {//here we will resume the chat
             map.put("transcript", chatbotSession.getTranscript());
             return map;
         }
         map.put("initialIntent", chatbotSession.getInitialIntent());
+
         return map;
+    }
+
+    private String computeChatbotDisplayName(ChatbotSession chatbotSession) {
+        String value = chatbotSession.getChatbotDisplayName();
+        if (value == null || value.isBlank() || value.isEmpty()) {
+            return this.defaultChatbotDisplayName;
+        }
+        return value;
+    }
+
+    private String computeUserDisplayName(ChatbotSession chatbotSession) {
+        String value = chatbotSession.getUserDisplayName();
+        if (value == null || value.isBlank() || value.isEmpty()) {
+            return this.defaultUserDisplayName;
+        }
+        return value;
+    }
+
+    private String computeChatbotDisplayAvatar(ChatbotSession chatbotSession) {
+        String value = chatbotSession.getChatbotDisplayAvatar();
+        if (value == null || value.isBlank() || value.isEmpty()) {
+            return this.defaultChatbotDisplayAvatar;
+        }
+        return value;
+    }
+
+
+    private String computeUserDisplayAvatar(ChatbotSession chatbotSession) {
+        String value = chatbotSession.getUserDisplayAvatar();
+        if (value == null || value.isBlank() || value.isEmpty()) {
+            return this.defaultUserDisplayAvatar;
+        }
+        return value;
     }
 
 
@@ -108,6 +158,10 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         chatbotSession.setInitialIntent(registrationDescriptor.getInitialIntent());
         chatbotSession.setCallbackUrl(registrationDescriptor.getCallbackUrl());
         chatbotSession.setDataSlots(registrationDescriptor.getInitialData());
+        chatbotSession.setChatbotDisplayName(registrationDescriptor.getChatbotDisplayName());
+        chatbotSession.setChatbotDisplayAvatar(registrationDescriptor.getChatbotDisplayAvatar());
+        chatbotSession.setUserDisplayName(registrationDescriptor.getUserDisplayName());
+        chatbotSession.setUserDisplayAvatar(registrationDescriptor.getUserDisplayAvatar());
 
         this.chatbotSessionService.createSession(chatbotSession);
 

@@ -50,6 +50,19 @@ public class ChatbotSession {
     @Column(name = "callback", nullable = true)
     private String callbackUrl;
 
+    @Column(name = "user_display_name")
+    private String userDisplayName;
+
+    @Column(name = "chatbot_display_name")
+    private String chatbotDisplayName;
+
+    @Column(name = "user_display_avatar", columnDefinition="TEXT")
+    private String userDisplayAvatar;
+
+    @Column(name = "chatbot_display_avatar", columnDefinition="TEXT")
+    private String chatbotDisplayAvatar;
+
+
 
     @JsonIgnore
     //@Lob
@@ -164,6 +177,38 @@ public class ChatbotSession {
 
     public void setCallbackUrl(String callback) {
         this.callbackUrl = callback;
+    }
+
+    public String getUserDisplayName() {
+        return userDisplayName;
+    }
+
+    public void setUserDisplayName(String userDisplayName) {
+        this.userDisplayName = userDisplayName;
+    }
+
+    public String getChatbotDisplayName() {
+        return chatbotDisplayName;
+    }
+
+    public void setChatbotDisplayName(String chatbotDisplayName) {
+        this.chatbotDisplayName = chatbotDisplayName;
+    }
+
+    public String getUserDisplayAvatar() {
+        return userDisplayAvatar;
+    }
+
+    public void setUserDisplayAvatar(String userDisplayAvatar) {
+        this.userDisplayAvatar = userDisplayAvatar;
+    }
+
+    public String getChatbotDisplayAvatar() {
+        return chatbotDisplayAvatar;
+    }
+
+    public void setChatbotDisplayAvatar(String chatbotDisplayAvatar) {
+        this.chatbotDisplayAvatar = chatbotDisplayAvatar;
     }
 
     public String getDataSlotsJson() {

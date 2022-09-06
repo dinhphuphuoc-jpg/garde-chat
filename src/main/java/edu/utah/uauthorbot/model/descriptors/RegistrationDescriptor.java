@@ -39,6 +39,30 @@ public class RegistrationDescriptor {
      */
     private String callbackUrl;
 
+    /**
+     * Optional. Indicates what is the user display avatar. If not informed a default will be displayed on the
+     * chatbot widget. The format can be a base64 encoded image or an image URL.
+     */
+    private String userDisplayAvatar;
+
+    /**
+     * Optional. Indicates what is the chat display avatar. If not informed a default will be displayed on the
+     * chatbot widget. The format can be a base64 encoded image or an image URL.
+     */
+    private String chatbotDisplayAvatar;
+
+    /**
+     * Optional. Indicates what is the user display name (e.g. first name, or nickname).
+     * If not informed a default "You" will be displayed on the chatbot widget.
+     */
+    private String userDisplayName;
+
+    /**
+     * Optional. Indicates what is the chatbot display name (e.g. GIA - Genetic Information Assistant.).
+     * If not informed a default "Chatbot" will be displayed on the chatbot widget.
+     */
+    private String chatbotDisplayName;
+
     public RegistrationDescriptor() {
     }
 
@@ -98,5 +122,37 @@ public class RegistrationDescriptor {
 
     public void setCallbackUrl(String callbackUrl) {
         this.callbackUrl = callbackUrl;
+    }
+
+    public String getUserDisplayAvatar() {
+        return userDisplayAvatar;
+    }
+
+    public void setUserDisplayAvatar(String userDisplayAvatar) {
+        this.userDisplayAvatar = userDisplayAvatar;
+    }
+
+    public String getChatbotDisplayAvatar() {
+        return chatbotDisplayAvatar;
+    }
+
+    public void setChatbotDisplayAvatar(String chatbotDisplayAvatar) {
+        this.chatbotDisplayAvatar = chatbotDisplayAvatar;
+    }
+
+    public String getUserDisplayName() {
+        return userDisplayName;
+    }
+
+    public void setUserDisplayName(String userDisplayName) {
+        this.userDisplayName = userDisplayName;
+    }
+
+    public String getChatbotDisplayName() {
+        return chatbotDisplayName;
+    }
+
+    public void setChatbotDisplayName(String chatbotDisplayName) {
+        this.chatbotDisplayName = chatbotDisplayName;
     }
 }

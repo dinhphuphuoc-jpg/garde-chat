@@ -34,7 +34,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
     @Override
     public void createSession(ChatbotSession chatbotSession) throws ChatbotException {
-        //prevent to created another chatbot session if id is already existent.
+        //prevent to create another chatbot session if id is already existent.
         if (chatbotSession.getId() != null
                 && !chatbotSession.getId().isBlank()
                 && chatbotSessionRepository.existsById(chatbotSession.getId())
@@ -87,10 +87,6 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         ChatbotSession chatbotSession = this.getById(sessionId);
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
-
-//        if (chatbotSession.getStatus() != ChatbotSessionStatus.CREATED) {
-//            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_ALREADY_STARTED_OR_ALREADY_FINISHED);
-//        }
 
         chatbotSession.setStatus(ChatbotSessionStatus.IN_PROGRESS);
         chatbotSession.setStartTs( Utils.now() );
