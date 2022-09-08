@@ -26,6 +26,7 @@ import { ManageBotsComponent } from './manage-bots/manage-bots.component';
 import { DialogEditBotComponent } from './dialog-edit-bot/dialog-edit-bot.component';
 import { AboutComponent } from './about/about.component';
 import {ElementModule} from "./element.module";
+import { DialogRegisterSessionDataComponent } from './dialog-register-session-data/dialog-register-session-data.component';
 
 @NgModule({
   declarations: [
@@ -43,6 +44,7 @@ import {ElementModule} from "./element.module";
     ManageBotsComponent,
     DialogEditBotComponent,
     AboutComponent,
+    DialogRegisterSessionDataComponent,
   ],
 
     imports: [

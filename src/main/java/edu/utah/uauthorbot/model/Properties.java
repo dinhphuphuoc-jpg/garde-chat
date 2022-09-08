@@ -4,6 +4,7 @@ import java.util.List;
 
 public class Properties {
     private List<DataSlot> dataSlots;
+    private SessionRegister initialDemoSession;
 
     public Properties() {
     }
@@ -14,5 +15,13 @@ public class Properties {
 
     public void setDataSlots(List<DataSlot> dataSlots) {
         this.dataSlots = dataSlots;
+    }
+
+    public SessionRegister getInitialDemoSession() {
+        return initialDemoSession;
+    }
+
+    public void setInitialDemoSession(SessionRegister initialDemoSession) {
+        this.initialDemoSession = initialDemoSession;
     }
 }

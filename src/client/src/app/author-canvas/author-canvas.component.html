@@ -39,6 +39,12 @@
       </button>
 
       <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="openDialogRegisterChatbotDemoSession()" [disabled]="!chatbot">
+        Configure demo launch
+      </button>
+
+
+      <mat-divider aria-orientation="horizontal"></mat-divider>
       <button class="side_menu" mat-raised-button (click)="initializeRasaDemoChatSession()" [disabled]="!chatbot">
         Start chat with bot
       </button>

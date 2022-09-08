@@ -13,6 +13,10 @@ import {DialogCreateDataSlotComponent} from "../dialog-create-data-slot/dialog-c
 import {DialogEditNodeTransitionComponent} from "../dialog-edit-node-transition/dialog-edit-node-transition.component";
 import {AuthService} from "../service/auth.service";
 import { ActivatedRoute, Router } from '@angular/router';
+import {
+  DialogRegisterSessionDataComponent
+} from "../dialog-register-session-data/dialog-register-session-data.component";
+import {SessionRegisterModel} from "../models/session-register.model";
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;
@@ -118,17 +122,14 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   }
 
-  /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
-  saveBot(bShouldTrainBot: boolean) {
+  populateChatbotNodesAndTransitionsFromGraph() {
     if (!this.chatbot)
       return;
 
     let encoder = new mxCodec();
     let node = encoder.encode(this.graph.getModel());
-    let xmlContent = mxUtils.getPrettyXml(node);
-    // mxUtils.popup(xmlContent, true);
-    //this.localStorageService.setItem("graphbot", xmlContent);
 
+    let xmlContent = mxUtils.getPrettyXml(node);
     let listOfChatNodes: ChatNode[] = [];
     let listOfNodeTransitions: NodeTransition[] = [];
 
@@ -165,6 +166,20 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     this.chatbot.chatNodes = listOfChatNodes;
     this.chatbot.nodeTransitions = listOfNodeTransitions;
 
+  }
+
+  /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
+  saveBot(bShouldTrainBot: boolean) {
+    if (!this.chatbot)
+      return;
+
+
+    // mxUtils.popup(xmlContent, true);
+    //this.localStorageService.setItem("graphbot", xmlContent);
+
+    this.populateChatbotNodesAndTransitionsFromGraph();
+
+
     let rasaModelString: string = this.rasaModelBuilder.buildRasaModel(this.chatbot);
 
     console.log(rasaModelString);
@@ -198,16 +213,34 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   openChatbot(cb: Chatbot) {
     this.chatbot = cb;
-    if (!this.chatbot.properties) {
-      let properties = {
-        dataSlots: []
-      }
-      this.chatbot.properties = properties;
-    }
+
+    this.normalizeChatbotProperties(this.chatbot);
+
     let chatbotContent: string|undefined = this.chatbot?.content;
     if (chatbotContent) {
       this.loadGraphXml(chatbotContent);
     }
+  }
+
+
+  openDialogRegisterChatbotDemoSession() {
+    this.populateChatbotNodesAndTransitionsFromGraph();
+
+    //open dialog here to populate session register dada
+    const dialogRef = this.dialog.open(DialogRegisterSessionDataComponent, {
+      width: '80%',
+      data: {
+        chatbot: this.chatbot
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result: any) => {
+      if (result) {
+        // this.initializeRasaDemoChatSession();
+      } else {
+        console.log('user clicked cancel');
+      }
+    });
   }
 
   initializeRasaDemoChatSession() {
@@ -235,7 +268,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       initialData: initData,
       startBy: null,
       finishBy: null,
-      initialIntent: 'start',
+      initialIntent: this.chatbot.properties.initialDemoSession.initialIntent,
+      chatbotDisplayAvatar: this.chatbot.properties.initialDemoSession.chatbotDisplayAvatar,
+      userDisplayAvatar: this.chatbot.properties.initialDemoSession.userDisplayAvatar,
+      chatbotDisplayName: this.chatbot.properties.initialDemoSession.chatbotDisplayName,
+      userDisplayName: this.chatbot.properties.initialDemoSession.userDisplayName,
       callbackUrl: 'http://emersonu.xgubo.com:8080/callback/test'
     }
 
@@ -273,6 +310,30 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     this.clearGraph();
   }
 
+  //this function is necessary so older chatbots that may not have all the properties can have them added without breaking the software
+  normalizeChatbotProperties(chatbot: Chatbot) {
+    let initialSessionData: SessionRegisterModel = {
+      initialIntent: '',
+      chatbotDisplayAvatar: '',
+      chatbotDisplayName: '',
+      userDisplayAvatar: '',
+      userDisplayName: ''
+    };
+
+    if (!chatbot.properties) {
+      let properties = {
+        dataSlots: [],
+        initialDemoSession: initialSessionData
+      }
+      chatbot.properties = properties;
+    }
+
+    if (!chatbot.properties.initialDemoSession) {
+      chatbot.properties.initialDemoSession = initialSessionData;
+    }
+
+  }
+
   openCreateDataSlotDialog(slotIndex: number): void {
     if (!this.chatbot)
       return;
@@ -287,12 +348,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       dataSlot = this.chatbot.properties.dataSlots[slotIndex];
     }
 
-    if (!this.chatbot.properties) {
-      let properties = {
-        dataSlots: []
-      }
-      this.chatbot.properties = properties;
-    }
+    this.normalizeChatbotProperties(this.chatbot);
 
     const dialogRef = this.dialog.open(DialogCreateDataSlotComponent, {
       data: {
