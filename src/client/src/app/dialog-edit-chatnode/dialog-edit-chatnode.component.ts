@@ -6,6 +6,7 @@ import {MatChipInputEvent} from "@angular/material/chips";
 import {Utterance} from "../models/utterance.model";
 import {DataSlot} from "../models/data-slot.model";
 import {SlotDataEntry} from "../models/slotDataEntry.model";
+import {UserDescriptor} from "../models/user-descriptor.model";
 
 @Component({
   selector: 'app-dialog-edit-chatnode',
@@ -74,6 +75,17 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
 
+  setImageUtteranceClick(utterance: Utterance) {
+    let newImage = prompt('Enter image:');
+    if (newImage) {
+      utterance.utteranceImage = newImage;
+    }
+  }
+
+
+  clearImageUtteranceClick(utterance: Utterance) {
+    utterance.utteranceImage = undefined;
+  }
 
   removeExample(example: string): void {
     const index = this.chatNode.matchingExamples.indexOf(example);

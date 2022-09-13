@@ -7,6 +7,7 @@ import java.util.List;
 
 public class MessageContent {
     private String text;
+    private String image;
     private String payload;
     private List<MessageButton> buttons;
 
@@ -46,5 +47,13 @@ public class MessageContent {
 
     public void setPayload(String payload) {
         this.payload = payload;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
     }
 }

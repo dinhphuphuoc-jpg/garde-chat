@@ -3,6 +3,7 @@ import {ResponseButton} from "./response-button.model";
 export class Response {
     private _utter: string | undefined;
     private _text: string | undefined;
+    private _image: string | undefined;
     private _buttons: ResponseButton[] | undefined;
     
     constructor() {
@@ -24,6 +25,15 @@ export class Response {
         this._text = value;
     }
 
+    get image(): string | undefined {
+        return this._image;
+    }
+
+    set image(value: string | undefined) {
+        this._image = value;
+    }
+
+
     get buttons(): ResponseButton[]  {
         if (!this._buttons) {
             this._buttons = [];
@@ -39,6 +49,10 @@ export class Response {
         sb.push("  - text: > " );
         sb.push("\n");
         sb.push("      " + this.text );
+        if (this.image) {
+            sb.push("\n");
+            sb.push("    image: " + this.image );
+        }
         if (this.buttons.length > 0) {
             sb.push("\n");
             sb.push("    buttons:" );

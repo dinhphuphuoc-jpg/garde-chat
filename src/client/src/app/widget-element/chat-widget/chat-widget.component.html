@@ -36,7 +36,8 @@
           <div>
             <chat-avatar [image]="message.from.avatar" [displayName]="message.from.name" class="chat-message-from-avatar"></chat-avatar>
             <div class="chat-message-text">
-              {{message.messageContent.text}}
+              <span *ngIf="message.messageContent.text">{{message.messageContent.text}}</span>
+              <img *ngIf="message.messageContent.image" [src]="message.messageContent.image"/>
               <div *ngIf="isFirst">
                 <div *ngFor="let msgButton of message.messageContent.buttons">
                   <button *ngIf="!isFreeTextEntry(msgButton)" class="chat-button-option" (click)="messageButtonClick(msgButton)">{{msgButton.title}}</button>

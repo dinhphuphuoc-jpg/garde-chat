@@ -100,9 +100,12 @@ export class RasaModelBuilderService {
       chatNode.utterances.forEach(utterance => {
         let utterId: string | undefined = utterance.id;
         let utterText: string | undefined = utterance.utteranceText;
+        let utterImage: string | undefined = utterance.utteranceImage;
         let response: Response = new Response();
         response.utter = utterId;
         response.text = utterText;
+        response.image = utterImage;
+
         domain.responses.push(response);
       });
 

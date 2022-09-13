@@ -20,7 +20,25 @@ export class ChatNode {
     addText(text: string) {
         let utterance: Utterance = new Utterance();
         utterance.id = "utter_" + UUID.UUID();
-        utterance.utteranceText = text
+
+        if (text.startsWith("image|")) {
+            // utterance.utteranceText = "Image";
+            utterance.utteranceImage = text.split("|")[1];
+        } else {
+            utterance.utteranceText = text;
+        }
+
+        this.utterances.push(utterance);
+    }
+
+    addImageUtterance(image: string) {
+
+    }
+
+    addImage(image: string) {
+        let utterance: Utterance = new Utterance();
+        utterance.id = "utter_" + UUID.UUID();
+        utterance.utteranceImage = image
         this.utterances.push(utterance);
     }
 

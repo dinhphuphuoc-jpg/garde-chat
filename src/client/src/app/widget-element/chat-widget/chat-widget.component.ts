@@ -10,7 +10,8 @@ export interface MessageButton {
 }
 
 export interface MessageContent {
-  text: string;
+  text?: string;
+  image?: string;
   buttons?: MessageButton[];
 }
 
@@ -135,7 +136,8 @@ export class ChatWidgetComponent implements OnInit {
     transcript.entries.forEach((entry: any) => {
       let msgContent: MessageContent =  {
         buttons: entry.content.buttons,
-        text: entry.content.text
+        text: entry.content.text,
+        image: entry.content.image
       }
       //entry.content = entry.content.replace("\n", "");
       if (entry.source === "USER") {
@@ -157,6 +159,10 @@ export class ChatWidgetComponent implements OnInit {
 
   public isFreeTextEntry(msgButton: any): boolean {
     return msgButton.title === freeTextEntry;
+  }
+
+  public getMessageButtons(messages:any) {
+
   }
 
   public scrollToBottom() {
@@ -252,6 +258,11 @@ export class ChatWidgetComponent implements OnInit {
 
   }
 
+  inspectMessageContent (message: any) {
+    console.log(message);
+    return "inspected";
+  }
+
 
   private postMessageAndPrintBotResponse (chatBotData: any) {
     let url = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
@@ -261,19 +272,39 @@ export class ChatWidgetComponent implements OnInit {
       let charactersPerSecond: number = 20;
       for (let i: number = 0; i < results.length; i++) {
         let result = results[i];
-        let receivedMessage: MessageContent = {
-          text: result.text,
-          buttons: result.buttons
-        };
 
-        previousWaitTimeMs = previousWaitTimeMs + ((receivedMessage.text.length / charactersPerSecond) * 1000);
-        this.botTyping = true;
-        setTimeout(() => {
-          this.addMessage(this.operator, receivedMessage, 'received');
-          if (i === results.length - 1)
+        if (result.text) {
+          let receivedMessage: MessageContent = {
+            text: result.text,
+            buttons: result.buttons
+          };
+
+          previousWaitTimeMs = previousWaitTimeMs + ((result.text.length / charactersPerSecond) * 1000);
+          this.botTyping = true;
+          setTimeout(() => {
+            this.addMessage(this.operator, receivedMessage, 'received');
+            if (i === results.length - 1)
+              this.botTyping = false;
+          }, previousWaitTimeMs);
+        } else if (result.image) {
+
+
+          console.log('It is an image');
+          let receivedMessage: MessageContent = {
+            image: result.image,
+          };
+
+          previousWaitTimeMs = previousWaitTimeMs + ((10 / charactersPerSecond) * 1000);
+          this.botTyping = true;
+          setTimeout(() => {
+            this.addMessage(this.operator, receivedMessage, 'received');
             this.botTyping = false;
-        }, previousWaitTimeMs);
+          }, previousWaitTimeMs);
+
+        }
       }
+
+
     });
   }
 
