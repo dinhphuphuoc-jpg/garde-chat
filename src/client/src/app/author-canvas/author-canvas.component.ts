@@ -170,6 +170,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
   saveBot(bShouldTrainBot: boolean) {
+    this.endChatWithBotClick();
     if (!this.chatbot)
       return;
 
@@ -244,6 +245,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   initializeRasaDemoChatSession() {
+    this.endChatWithBotClick();
     if (!this.chatbot)
       return;
     let initData: any = {};

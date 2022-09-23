@@ -7,18 +7,26 @@ import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
+import edu.utah.uauthorbot.repository.ChatbotTrainedModelRepository;
+import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Service
+@Transactional
 public class CoordinatorServiceImpl implements CoordinatorService {
     @Autowired
     private ChatbotSessionService chatbotSessionService;
@@ -28,6 +36,12 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
     @Autowired
     private ChatbotService chatbotService;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private ChatbotTrainedModelRepository chatbotTrainedModelRepository;
 
     @Value("${uauthorbot.default_chatbot_display_name}")
     private String defaultChatbotDisplayName;
@@ -77,8 +91,58 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         }
         map.put("initialIntent", chatbotSession.getInitialIntent());
 
+        checkAndWaitTillChatbotTrainedModelIsLoadedByRasa(chatbotSession.getChatbot().getId());
+
         return map;
     }
+
+    private void checkAndWaitTillChatbotTrainedModelIsLoadedByRasa(long chatbotId) {
+        int maxNumberOfAttempts = 10;
+        int currentAttempt = 0;
+        try {
+            do {
+                Date rasaLoadDate = jdbcTemplate.queryForObject("select loaded_by_rasa_ts from chatbot_trained_model where chatbot_id = ? and is_current = ?", Date.class, chatbotId, true);
+                if (rasaLoadDate != null)
+                    return;
+                TimeUnit.SECONDS.sleep(3);
+            } while (currentAttempt < maxNumberOfAttempts);
+        } catch (InterruptedException ex) {
+            logger.error("Problem waiting for trained model to be loaded", ex);
+        }
+
+        logger.error("Max wait time to load trained model exceeded.");
+    }
+
+    /*TODO: EMERSON'S NOTE: Not sure if this should stay in the coordinator or a separate service for it*/
+    @Override
+    public String getCurrentHashTrainedModel(long chatbotId) {
+        //here we are using JDBC template for performance.
+
+        //set all previous chatbot trained models current flag to false (if any)
+        try {
+            String currentHash = jdbcTemplate.queryForObject("select trained_content_hash from chatbot_trained_model where chatbot_id = ? and is_current = ?", String.class, chatbotId, true);
+            return currentHash;
+        } catch (EmptyResultDataAccessException ex) {
+            return null;
+        }
+    }
+
+    @Override
+    public byte[] getTrainedModel(Long chatbotId, String trainedContentHash) {
+        //here we are using JDBC template for performance.
+
+        //set all previous chatbot trained models current flag to false (if any)
+        byte[] trainedModel = jdbcTemplate.queryForObject("select lo_get(trained_content_model) from chatbot_trained_model where chatbot_id = ? and trained_content_hash = ? ", byte[].class, chatbotId, trainedContentHash);
+        return trainedModel;
+    }
+
+
+    @Override
+    public void markChatbotTrainedModelAsLoadedByRasa(Long chatbotId, String trainedContentHash) {
+        String sql = "update chatbot_trained_model set loaded_by_rasa_ts = ? where chatbot_id = ? and trained_content_hash = ?";
+        jdbcTemplate.update(sql, Utils.now(), chatbotId, trainedContentHash);
+    }
+
 
     private String computeChatbotDisplayName(ChatbotSession chatbotSession) {
         String value = chatbotSession.getChatbotDisplayName();
@@ -115,7 +179,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
 
     @Scheduled(cron = "${closeInactiveChatbotSessionsCron}")
-    private void scheduledCloseInactiveChatbotSessions() {
+    protected void scheduledCloseInactiveChatbotSessions() {
         List<ChatbotSession> sessionsToClose = chatbotSessionService.getNotFinishedExpiredSessions();
         for (ChatbotSession chatbotSession : sessionsToClose) {
             try {

@@ -55,11 +55,15 @@
       <chat-input [botTyping]="botTyping" [disabled]="inputDisabled()" (send)="sendTypedMessage($event)" (dismiss)="toggleChat()" [focus]="focus"></chat-input>
     </div>
   </div>
-  <button *ngIf="isLaunched" class="chat-button" (click)="toggleChat()">
+  <button *ngIf="isLaunched && !launchInProgress" class="chat-button" (click)="toggleChat()">
     <span [@fadeIn] *ngIf="visible">+</span>
     <span [@fadeIn] *ngIf="!visible">?</span>
   </button>
-  <button *ngIf="!isLaunched" class="chat-button">
+  <button *ngIf="!isLaunched && !launchInProgress" class="chat-button">
     <span (click)="sessionNotReadyClick()">✕</span>
+  </button>
+
+  <button *ngIf="launchInProgress" class="chat-button" matTooltip="Launching in progress">
+    ...
   </button>
 </div>

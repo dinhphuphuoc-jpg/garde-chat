@@ -31,6 +31,7 @@ export class ChatWidgetComponent implements OnInit {
   @Input() public sessionId?: string | null;
   @Input() public chatbotCoordinatorUrl?: string;
   public isLaunched: boolean = false;
+  public launchInProgress: boolean = false;
   public initialIntent?: string;
 
   public botTyping: boolean = false;
@@ -99,6 +100,7 @@ export class ChatWidgetComponent implements OnInit {
     let launchUrl: string = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     launchUrl += "/coordinator/launch/" + sessionId;
     console.log('launch URL: ' + launchUrl);
+    this.launchInProgress = true;
 
 
     this.clearConversation();
@@ -128,6 +130,7 @@ export class ChatWidgetComponent implements OnInit {
             }
           },
           complete: () => {
+            this.launchInProgress = false;
           }
         });
   }
