@@ -35,3 +35,7 @@ build/
 /.mvn/
 /src/client/.angular/
 /chatbot-widget/node_modules/
+
+
+##Python Virtual environment
+/RasaServer-docker/venv/
