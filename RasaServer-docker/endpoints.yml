@@ -1,3 +1,14 @@
+#Parameters needed for this
+#- CoordinatorUrl
+#- Chatbot ID
+#- tracker store database (coordinator database)
+#  - url
+#  - port
+#  - db
+#  - username
+#  - password
+
+
 # This file contains the different endpoints your bot can use.
 
 # Server where the models are pulled from.
@@ -6,12 +17,17 @@
 #models:
 #  url: http://my-server.com/models/default_core@latest
 #  wait_time_between_pulls:  10   # [optional](default: 100)
+models:
+  url: http://localhost:8080/coordinator/models/18/current
+  wait_time_between_pulls: 30
 
 # Server which runs your custom actions.
 # https://rasa.com/docs/rasa/custom-actions
 
 #action_endpoint:
 #  url: "http://localhost:5055/webhook"
+action_endpoint:
+  url: "http://localhost:8080/action/webhook"
 
 # Tracker store which is used to store the conversations.
 # By default the conversations are stored in memory.
@@ -31,6 +47,14 @@
 #    db: <name of the db within your mongo instance, e.g. rasa>
 #    username: <username used for authentication>
 #    password: <password used for authentication>
+tracker_store:
+  type: SQL
+  dialect: "postgresql"
+  url: "localhost"
+  port: "5432"
+  db: "uauthorbot"
+  username:  "uauthorbot"
+  password:  "uauthorbot"
 
 # Event broker which all conversation events should be streamed to.
 # https://rasa.com/docs/rasa/event-brokers
