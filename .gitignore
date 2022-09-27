@@ -40,3 +40,4 @@ build/
 ##Python Virtual environment
 /RasaServer-docker/venv/
 /RasaServer-docker/models/
+/RasaServer-docker/.rasa/
