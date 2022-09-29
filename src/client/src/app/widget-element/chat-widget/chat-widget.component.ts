@@ -108,7 +108,7 @@ export class ChatWidgetComponent implements OnInit {
         {
           next: (result: any) => {
             this.isLaunched = true;
-            this.sessionId = sessionId;
+            this.sessionId = result.sessionId;
             if (result.transcript) {
               this.loadHistoryConversation(result.transcript);
             } else {

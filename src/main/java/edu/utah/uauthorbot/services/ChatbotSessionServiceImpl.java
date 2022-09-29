@@ -2,10 +2,11 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.DataSlot;
+import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
-import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
@@ -15,15 +16,15 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
 
 @Service
 public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     @Autowired
-    ChatbotRepository chatbotRepository;
+    ChatbotService chatbotService;
     @Autowired
     ChatbotSessionRepository chatbotSessionRepository;
     @Autowired
@@ -59,6 +60,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSession.setDataSlotsJson( this.serialization.serializeDataSlots( chatbotSession.getDataSlots() ) );
         chatbotSession.setTranscriptJson(null);
         chatbotSession.setStatus(ChatbotSessionStatus.CREATED);
+        chatbotSession.setAnonymous(false);
 
         //if no ID is provided, a new one is created
         if (chatbotSession.getId() == null || chatbotSession.getId().isBlank()) {
@@ -68,7 +70,76 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         this.chatbotSessionRepository.save(chatbotSession);
 
         //delete any event (rasa tracker memory) for this session id
-        jdbcTemplate.update("delete from events where sender_id = ?", chatbotSession.getId());
+        this.deleteRasaTracerMemory(chatbotSession.getId());
+    }
+
+
+    @Override
+    public ChatbotSession createAnonymousSession(Long chatbotId) throws ChatbotException {
+
+        Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
+        if (chatbot == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        }
+
+        //check if the chatbot accepts anonymous sessions
+        if (!chatbot.getProperties().isAllowAnonymousSession()) {
+            logger.info("Chatbot Id " + chatbotId + " does not allow anonymous sessions");
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_ANONYMOUS_NOT_AVAILABLE);
+        }
+
+        //check if the number of open anonymous sessions is greater than the max number of session
+        int numberOfOpenSessions = this.jdbcTemplate.queryForObject("select count(*) from chatbot_session where is_anonymous=? and status=? and chatbot_id=?", Integer.class, true, ChatbotSessionStatus.IN_PROGRESS.name(), chatbotId);
+        if ( numberOfOpenSessions >= chatbot.getProperties().getMaxOpenAnonymousSessions()) {
+            logger.info("Chatbot Id " + chatbotId + " reached the maximum number of anonymous sessions.");
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_ANONYMOUS_NOT_AVAILABLE);
+        }
+
+        ChatbotSession chatbotSession = new ChatbotSession();
+        chatbotSession.setChatbot(chatbot);
+        chatbotSession.setId(UUID.randomUUID().toString());
+        chatbotSession.setAnonymous(true);
+        Date nowDate = Utils.now();
+        chatbotSession.setCreateTs( nowDate );
+        chatbotSession.setStartBy( nowDate );
+
+        //set the anonymous session finish by time
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime( nowDate );
+        calendar.add(Calendar.HOUR, chatbot.getProperties().getMaxHoursDurationAnonymousSession());
+        chatbotSession.setFinishBy( calendar.getTime() );
+
+        chatbotSession.setInitialIntent(chatbot.getProperties().getInitialSession().getInitialIntent());
+
+        chatbotSession.setFinishTs( null );
+        chatbotSession.setStartTs(null);
+        chatbotSession.setLastInteractionTs( null );
+        chatbotSession.setTranscriptJson(null);
+        chatbotSession.setStatus(ChatbotSessionStatus.CREATED);
+
+        //set the dataslots from the dataslots defined in the chatbot properties
+        Map<String, Object> slotMap = chatbot.getProperties().getDataSlots().stream().collect(Collectors.toMap( DataSlot::getName, DataSlot::getInitialValue ));
+        chatbotSession.setDataSlots(slotMap);
+        chatbotSession.setDataSlotsJson( this.serialization.serializeDataSlots( chatbotSession.getDataSlots() ) );
+
+        //set the avatars for the new session according to the chatbot properties
+        chatbotSession.setUserDisplayName(chatbot.getProperties().getInitialSession().getUserDisplayName());
+        chatbotSession.setUserDisplayAvatar(chatbot.getProperties().getInitialSession().getUserDisplayAvatar());
+        chatbotSession.setChatbotDisplayName(chatbot.getProperties().getInitialSession().getChatbotDisplayName());
+        chatbotSession.setChatbotDisplayAvatar(chatbot.getProperties().getInitialSession().getChatbotDisplayAvatar());
+
+        //set the callback
+        chatbotSession.setCallbackUrl(chatbot.getProperties().getInitialSession().getCallbackUrl());
+
+        this.chatbotSessionRepository.save(chatbotSession);
+
+        //delete any event (rasa tracker memory) for this session id
+        this.deleteRasaTracerMemory(chatbotSession.getId());
+        return chatbotSession;
+    }
+
+    private void deleteRasaTracerMemory (String chatbotSessionId) {
+        jdbcTemplate.update("delete from events where sender_id = ?", chatbotSessionId);
     }
 
     @Override

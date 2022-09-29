@@ -10,6 +10,7 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_SESSION_HAS_ALREADY_FINISHED("Chatbot session has already finished."),
     CHATBOT_SESSION_CLOSED("Chatbot session has already finished."),
     CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED("Chatbot session has not started or already finished."),
+    CHATBOT_SESSION_ANONYMOUS_NOT_AVAILABLE("Unable to create anonymous chatbot session."),
 
 
 

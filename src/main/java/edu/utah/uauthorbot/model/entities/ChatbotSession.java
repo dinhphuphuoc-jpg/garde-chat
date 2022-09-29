@@ -28,26 +28,28 @@ public class ChatbotSession {
     @Column(name = "status", nullable = false)
     @Enumerated(EnumType.STRING)
     private ChatbotSessionStatus status;
-    @Column(name = "status_reason", nullable = true)
+    @Column(name = "status_reason")
     @Enumerated(EnumType.STRING)
     private ChatbotSessionStatusReason statusReason;
+    @Column(name = "is_anonymous", nullable = false)
+    private boolean anonymous;
     @Column(name = "create_ts", nullable = false)
     private Date createTs;
-    @Column(name = "start_ts", nullable = true)
+    @Column(name = "start_ts")
     private Date startTs;
-    @Column(name = "last_iteraction_ts", nullable = true)
+    @Column(name = "last_iteraction_ts")
     private Date lastInteractionTs;
-    @Column(name = "finish_ts", nullable = true)
+    @Column(name = "finish_ts")
     private Date finishTs;
 
-    @Column(name = "start_by", nullable = true)
+    @Column(name = "start_by")
     private Date startBy;
-    @Column(name = "finish_by", nullable = true)
+    @Column(name = "finish_by")
     private Date finishBy;
 
-    @Column(name = "initial_intent", nullable = true)
+    @Column(name = "initial_intent")
     private String initialIntent;
-    @Column(name = "callback", nullable = true)
+    @Column(name = "callback")
     private String callbackUrl;
 
     @Column(name = "user_display_name")
@@ -66,11 +68,11 @@ public class ChatbotSession {
 
     @JsonIgnore
     //@Lob
-    @Column(name = "data_slots_json", nullable = true, columnDefinition="TEXT")
+    @Column(name = "data_slots_json", columnDefinition="TEXT")
     private String dataSlotsJson;
     @JsonIgnore
     //@Lob
-    @Column(name = "transcript_json", nullable = true, columnDefinition="TEXT")
+    @Column(name = "transcript_json", columnDefinition="TEXT")
     private String transcriptJson;
 
     @Transient
@@ -113,6 +115,14 @@ public class ChatbotSession {
 
     public void setStatusReason(ChatbotSessionStatusReason statusReason) {
         this.statusReason = statusReason;
+    }
+
+    public boolean isAnonymous() {
+        return anonymous;
+    }
+
+    public void setAnonymous(boolean anonymous) {
+        this.anonymous = anonymous;
     }
 
     public Date getCreateTs() {

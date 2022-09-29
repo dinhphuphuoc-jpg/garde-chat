@@ -26,7 +26,6 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 @Service
-@Transactional
 public class CoordinatorServiceImpl implements CoordinatorService {
     @Autowired
     private ChatbotSessionService chatbotSessionService;
@@ -71,7 +70,19 @@ public class CoordinatorServiceImpl implements CoordinatorService {
      */
     @Override
     public Map<String, Object> launchChatbotSession(String chatbotSessionId) throws ChatbotException {
-        ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
+        ChatbotSession chatbotSession;
+
+        //check if this chatbot session will be anonymous or not
+        if (chatbotSessionId.startsWith("chatbot-")) {
+            //here we register a anonymous session on the fly
+            Long chatbotId = Long.parseLong(chatbotSessionId.substring(8));
+            chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId);
+        } else {
+            chatbotSession = chatbotSessionService.getById(chatbotSessionId);
+        }
+
+
+
         Map<String, Object> map = new HashMap<>();
 
         if (chatbotSession == null)
@@ -80,6 +91,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_CLOSED);
 
+        map.put("sessionId", chatbotSession.getId());
         map.put("chatbotDisplayName", computeChatbotDisplayName(chatbotSession));
         map.put("userDisplayName", computeUserDisplayName(chatbotSession));
         map.put("chatbotDisplayAvatar", computeChatbotDisplayAvatar(chatbotSession));
