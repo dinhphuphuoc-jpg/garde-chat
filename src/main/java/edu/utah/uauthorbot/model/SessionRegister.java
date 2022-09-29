@@ -6,6 +6,7 @@ public class SessionRegister {
     private String chatbotDisplayAvatar;
     private String userDisplayName;
     private String chatbotDisplayName;
+    private String callbackUrl;
 
     public SessionRegister() {
     }
@@ -48,5 +49,13 @@ public class SessionRegister {
 
     public void setChatbotDisplayName(String chatbotDisplayName) {
         this.chatbotDisplayName = chatbotDisplayName;
+    }
+
+    public String getCallbackUrl() {
+        return callbackUrl;
+    }
+
+    public void setCallbackUrl(String callbackUrl) {
+        this.callbackUrl = callbackUrl;
     }
 }

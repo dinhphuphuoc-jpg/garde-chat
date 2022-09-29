@@ -97,7 +97,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     }
 
     private void checkAndWaitTillChatbotTrainedModelIsLoadedByRasa(long chatbotId) {
-        int maxNumberOfAttempts = 10;
+        final int maxNumberOfAttempts = 10;
         int currentAttempt = 0;
         try {
             do {
@@ -105,7 +105,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
                 if (rasaLoadDate != null)
                     return;
                 TimeUnit.SECONDS.sleep(3);
-            } while (currentAttempt < maxNumberOfAttempts);
+            } while (++currentAttempt < maxNumberOfAttempts);
         } catch (InterruptedException ex) {
             logger.error("Problem waiting for trained model to be loaded", ex);
         }

@@ -1,0 +1,120 @@
+<h1 mat-dialog-title>Demo Session Properties</h1>
+<div mat-dialog-content>
+
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-select [(ngModel)]="this.chatbot.properties.initialSession.initialIntent"
+                    (selectionChange)="updateStartNode($event)">
+            <mat-option *ngFor="let startNode of startNodeList"
+                        value="{{startNode.id}}">{{startNode.label}}</mat-option>
+        </mat-select>
+        <mat-label>Initial Node</mat-label>
+    </mat-form-field>
+    <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Callback URL (optional)</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbot.properties.initialSession.callbackUrl">
+    </mat-form-field>
+    <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Callback URL (optional)</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbot.properties.initialSession.callbackUrl">
+    </mat-form-field>
+    <p></p>
+
+    <fieldset>
+        <legend>Anonymous Sessions</legend>
+        <mat-checkbox [(ngModel)]="chatbot.properties.allowAnonymousSession">Allow anonymous sessions</mat-checkbox>
+        <p></p>
+        <div *ngIf="chatbot.properties.allowAnonymousSession">
+            <label>Maximum number of open anonymous sessions: </label>
+            <label>{{chatbot.properties.maxOpenAnonymousSessions}}</label>
+        </div>
+        <mat-slider *ngIf="chatbot.properties.allowAnonymousSession" [(ngModel)]="chatbot.properties.maxOpenAnonymousSessions" style="width: 100%"
+                thumbLabel
+                tickInterval="100"
+                step="10"
+                min="0"
+                max="1000"
+                aria-label="units"></mat-slider>
+
+        <p></p>
+        <div *ngIf="chatbot.properties.allowAnonymousSession">
+            <label>Maximum duration of anonymous session (in hours): </label>
+            <label>{{chatbot.properties.maxHoursDurationAnonymousSession}}</label>
+        </div>
+        <mat-slider *ngIf="chatbot.properties.allowAnonymousSession" [(ngModel)]="chatbot.properties.maxHoursDurationAnonymousSession" style="width: 100%"
+                    thumbLabel
+                    tickInterval="1"
+                    step="1"
+                    min="1"
+                    max="4"
+                    aria-label="units"></mat-slider>
+
+    </fieldset>
+
+    <fieldset>
+        <legend>Chatbot name and look</legend>
+        <mat-select placeholder="Select or enter Chatbot avatar"
+                    [(ngModel)]="chatbot.properties.initialSession.chatbotDisplayAvatar" name="avatar">
+            <mat-label>Select or enter Chatbot avatar</mat-label>
+            <input matInput placeholder="search">
+            <mat-option *ngFor="let avatar of avatars" [value]="avatar">
+                <img [src]="avatar" height="50" width="50"/>
+            </mat-option>
+        </mat-select>
+        <p></p>
+
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>Chatbot Avatar</mat-label>
+            <input matInput type="text" [(ngModel)]="chatbot.properties.initialSession.chatbotDisplayAvatar">
+        </mat-form-field>
+        <p></p>
+
+        <img *ngIf="chatbot.properties.initialSession.chatbotDisplayAvatar.length > 0" [src]="chatbot.properties.initialSession.chatbotDisplayAvatar">
+        <p></p>
+
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>Chatbot display name</mat-label>
+            <input matInput type="text" [(ngModel)]="chatbot.properties.initialSession.chatbotDisplayName">
+        </mat-form-field>
+        <p></p>
+    </fieldset>
+
+    <fieldset>
+        <legend>User display name and look</legend>
+
+        <mat-select placeholder="Select or enter User avatar"
+                    [(ngModel)]="chatbot.properties.initialSession.userDisplayAvatar" name="avatar">
+            <mat-label>Select or enter User avatar</mat-label>
+            <input matInput placeholder="search">
+            <mat-option *ngFor="let avatar of avatars" [value]="avatar">
+                <img [src]="avatar" height="50" width="50"/>
+            </mat-option>
+        </mat-select>
+        <p></p>
+
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>User Avatar</mat-label>
+            <input matInput type="text" [(ngModel)]="chatbot.properties.initialSession.userDisplayAvatar">
+        </mat-form-field>
+        <p></p>
+
+        <img *ngIf="chatbot.properties.initialSession.userDisplayAvatar.length > 0" [src]="chatbot.properties.initialSession.userDisplayAvatar">
+        <p></p>
+
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>User display name</mat-label>
+            <input matInput type="text" [(ngModel)]="chatbot.properties.initialSession.userDisplayName">
+        </mat-form-field>
+        <p></p>
+    </fieldset>
+
+</div>
+
+<div mat-dialog-actions>
+    <button mat-button (click)="onNoClick()">Cancel</button>
+    <button mat-button [mat-dialog-close]="chatbot" cdkFocusInitial>Ok</button>
+</div>

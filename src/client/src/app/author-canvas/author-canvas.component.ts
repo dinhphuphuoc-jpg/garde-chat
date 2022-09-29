@@ -13,10 +13,9 @@ import {DialogCreateDataSlotComponent} from "../dialog-create-data-slot/dialog-c
 import {DialogEditNodeTransitionComponent} from "../dialog-edit-node-transition/dialog-edit-node-transition.component";
 import {AuthService} from "../service/auth.service";
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  DialogRegisterSessionDataComponent
-} from "../dialog-register-session-data/dialog-register-session-data.component";
 import {SessionRegisterModel} from "../models/session-register.model";
+import {DialogChatbotPropertiesComponent} from "../dialog-chatbot-properties/dialog-chatbot-properties.component";
+import {Properties} from "../models/properties.model";
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;
@@ -224,11 +223,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
 
-  openDialogRegisterChatbotDemoSession() {
+  openDialogBotProperties() {
     this.populateChatbotNodesAndTransitionsFromGraph();
 
     //open dialog here to populate session register dada
-    const dialogRef = this.dialog.open(DialogRegisterSessionDataComponent, {
+    const dialogRef = this.dialog.open(DialogChatbotPropertiesComponent, {
       width: '80%',
       data: {
         chatbot: this.chatbot
@@ -270,11 +269,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       initialData: initData,
       startBy: null,
       finishBy: null,
-      initialIntent: this.chatbot.properties.initialDemoSession.initialIntent,
-      chatbotDisplayAvatar: this.chatbot.properties.initialDemoSession.chatbotDisplayAvatar,
-      userDisplayAvatar: this.chatbot.properties.initialDemoSession.userDisplayAvatar,
-      chatbotDisplayName: this.chatbot.properties.initialDemoSession.chatbotDisplayName,
-      userDisplayName: this.chatbot.properties.initialDemoSession.userDisplayName,
+      initialIntent: this.chatbot.properties.initialSession.initialIntent,
+      chatbotDisplayAvatar: this.chatbot.properties.initialSession.chatbotDisplayAvatar,
+      userDisplayAvatar: this.chatbot.properties.initialSession.userDisplayAvatar,
+      chatbotDisplayName: this.chatbot.properties.initialSession.chatbotDisplayName,
+      userDisplayName: this.chatbot.properties.initialSession.userDisplayName,
       callbackUrl: 'http://emersonu.xgubo.com:8080/callback/test'
     }
 
@@ -319,19 +318,23 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       chatbotDisplayAvatar: '',
       chatbotDisplayName: '',
       userDisplayAvatar: '',
-      userDisplayName: ''
+      userDisplayName: '',
+      callbackUrl: '',
     };
 
     if (!chatbot.properties) {
-      let properties = {
+      let properties: Properties = {
         dataSlots: [],
-        initialDemoSession: initialSessionData
+        initialSession: initialSessionData,
+        allowAnonymousSession: false,
+        maxOpenAnonymousSessions: 0,
+        maxHoursDurationAnonymousSession: 0,
       }
       chatbot.properties = properties;
     }
 
-    if (!chatbot.properties.initialDemoSession) {
-      chatbot.properties.initialDemoSession = initialSessionData;
+    if (!chatbot.properties.initialSession) {
+      chatbot.properties.initialSession = initialSessionData;
     }
 
   }

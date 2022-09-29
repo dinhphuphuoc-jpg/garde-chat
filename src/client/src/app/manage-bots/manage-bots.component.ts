@@ -62,13 +62,17 @@ export class ManageBotsComponent implements OnInit {
       nodeTransitions: [],
       properties: {
         dataSlots: [],
-        initialDemoSession: {
+        initialSession: {
             initialIntent: '',
             chatbotDisplayAvatar: '',
             chatbotDisplayName: '',
             userDisplayAvatar: '',
-            userDisplayName: ''
-        }
+            userDisplayName: '',
+            callbackUrl: ''
+        },
+        allowAnonymousSession: false,
+        maxHoursDurationAnonymousSession: 0,
+        maxOpenAnonymousSessions: 0,
       }
     }
     this.openEditDialog(newBot);

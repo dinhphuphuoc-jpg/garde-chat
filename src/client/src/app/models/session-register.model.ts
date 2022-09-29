@@ -5,4 +5,5 @@ export interface SessionRegisterModel {
     chatbotDisplayAvatar: string;
     userDisplayName: string;
     chatbotDisplayName: string;
+    callbackUrl: string;
 }

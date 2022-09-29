@@ -26,7 +26,9 @@ import { ManageBotsComponent } from './manage-bots/manage-bots.component';
 import { DialogEditBotComponent } from './dialog-edit-bot/dialog-edit-bot.component';
 import { AboutComponent } from './about/about.component';
 import {ElementModule} from "./element.module";
-import { DialogRegisterSessionDataComponent } from './dialog-register-session-data/dialog-register-session-data.component';
+import {DialogChatbotPropertiesComponent} from "./dialog-chatbot-properties/dialog-chatbot-properties.component";
+import {MatSliderModule} from "@angular/material/slider";
+
 
 @NgModule({
   declarations: [
@@ -44,7 +46,7 @@ import { DialogRegisterSessionDataComponent } from './dialog-register-session-da
     ManageBotsComponent,
     DialogEditBotComponent,
     AboutComponent,
-    DialogRegisterSessionDataComponent,
+    DialogChatbotPropertiesComponent,
   ],
 
     imports: [
@@ -61,6 +63,7 @@ import { DialogRegisterSessionDataComponent } from './dialog-register-session-da
         MatButtonModule,
         MatButtonModule,
         MatTooltipModule,
+        MatSliderModule,
     ],
   providers: [
       // AuthService,

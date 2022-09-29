@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # stop running container
-docker container stop authorbot-rasa
+docker container stop uauthorbot-rasa
 
 # remove the container anticpating rebuild
 docker container rm uauthorbot-rasa
@@ -13,4 +13,4 @@ docker image rm utahbmi/uauthorbot-rasa
 docker build -t utahbmi/uauthorbot-rasa .
 
 # Create a new container from the image
-docker run -p 5005:5005 --name uauthorbot-rasa -d utahbmi/uauthorbot-rasa
+docker run -p 5005:5005 --add-host=docker:127.0.0.1 --name uauthorbot-rasa -d utahbmi/uauthorbot-rasa

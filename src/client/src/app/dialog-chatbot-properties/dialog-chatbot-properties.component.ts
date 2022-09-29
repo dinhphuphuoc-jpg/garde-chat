@@ -4,11 +4,11 @@ import {Chatbot} from "../models/chatbot.model";
 import {ChatNode} from "../models/chat-node.model";
 
 @Component({
-  selector: 'app-dialog-register-session-data',
-  templateUrl: './dialog-register-session-data.component.html',
-  styleUrls: ['./dialog-register-session-data.component.scss']
+  selector: 'app-dialog-chatbot-properties',
+  templateUrl: './dialog-chatbot-properties.component.html',
+  styleUrls: ['./dialog-chatbot-properties.component.scss']
 })
-export class DialogRegisterSessionDataComponent implements OnInit {
+export class DialogChatbotPropertiesComponent implements OnInit {
   chatbot: Chatbot;
   startNodeList: ChatNode[] = [];
   avatars: string[] = [
@@ -134,7 +134,7 @@ export class DialogRegisterSessionDataComponent implements OnInit {
   ]
 
 
-  constructor(public dialogRef: MatDialogRef<DialogRegisterSessionDataComponent>,
+  constructor(public dialogRef: MatDialogRef<DialogChatbotPropertiesComponent>,
               @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatbot = data.chatbot;
@@ -146,7 +146,7 @@ export class DialogRegisterSessionDataComponent implements OnInit {
   }
 
   updateStartNode(event: any) {
-    this.chatbot.properties.initialDemoSession.initialIntent = event.value;
+    this.chatbot.properties.initialSession.initialIntent = event.value;
   }
 
   onNoClick(): void {
