@@ -82,6 +82,13 @@ export class DialogEditChatnodeComponent implements OnInit {
     }
   }
 
+  editUtteranceTextClick(utterance: Utterance) {
+    let newText = prompt('Enter image:', utterance.utteranceText);
+    if (newText) {
+      utterance.utteranceText = newText;
+    }
+  }
+
 
   clearImageUtteranceClick(utterance: Utterance) {
     utterance.utteranceImage = undefined;

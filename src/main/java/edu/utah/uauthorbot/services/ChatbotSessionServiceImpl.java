@@ -90,7 +90,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
         //check if the number of open anonymous sessions is greater than the max number of session
         int numberOfOpenSessions = this.jdbcTemplate.queryForObject("select count(*) from chatbot_session where is_anonymous=? and status=? and chatbot_id=?", Integer.class, true, ChatbotSessionStatus.IN_PROGRESS.name(), chatbotId);
-        if ( numberOfOpenSessions >= chatbot.getProperties().getMaxOpenAnonymousSessions()) {
+        if ( chatbot.getProperties().getMaxOpenAnonymousSessions() < numberOfOpenSessions ) {
             logger.info("Chatbot Id " + chatbotId + " reached the maximum number of anonymous sessions.");
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_ANONYMOUS_NOT_AVAILABLE);
         }

@@ -53,7 +53,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter{
     protected void configure(HttpSecurity http) throws Exception {
         http
                 .authorizeRequests()
-                    .antMatchers("/*.html", "/*.css", "/*.js", "/*.ico", "/*.txt", "/assets/**", "/coordinator", "/coordinator/**", "/proxy", "/proxy/**", "/login", "/index.html", "/", "/signin", "/signup", "/home", "/action", "/action/**", "/chatapp", "/chatapp/**").permitAll()
+                    .antMatchers("/*.html", "/*.css", "/*.js", "/*.ico", "/*.txt", "/assets/**", "/coordinator", "/coordinator/**", "/proxy", "/proxy/**", "/login", "/index.html", "/", "/signin", "/signup", "/home", "/action", "/action/**", "/chatapp", "/chatapp/**", "/authorcanvas", "/authorcanvas/**").permitAll()
                     .antMatchers("/bots", "/bots/**").hasAnyRole("USER", "ADMIN")
                     .antMatchers("/changePassword").hasAnyRole("USER", "ADMIN")
                     .antMatchers("/user", "/user/**").hasAnyRole("ADMIN")

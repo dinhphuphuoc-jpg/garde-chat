@@ -82,16 +82,15 @@
         <mat-chip-list #chipListUtterances aria-label="Bot responses selection">
             <mat-chip *ngFor="let utterance of chatNode.utterances; last as isLast" >
                 {{utterance.utteranceText}}
-                <button  *ngIf="!isLast" [matMenuTriggerFor]="aboveMenu" matChipRemove>
+                <button [matMenuTriggerFor]="aboveMenu" matChipRemove>
                     <mat-icon>menu</mat-icon>
                 </button>
 
                 <mat-menu #aboveMenu="matMenu" yPosition="above">
-                    <button mat-menu-item (click)="setImageUtteranceClick(utterance)"><mat-icon>image</mat-icon>Set image</button>
+                    <button *ngIf="!isLast" mat-menu-item (click)="setImageUtteranceClick(utterance)"><mat-icon>image</mat-icon>Set image</button>
                     <button *ngIf="utterance.utteranceImage" mat-menu-item (click)="clearImageUtteranceClick(utterance)"><mat-icon>hide_image</mat-icon>Clear image</button>
+                    <button mat-menu-item (click)="editUtteranceTextClick(utterance)"><mat-icon>edit</mat-icon>Edit text</button>
                 </mat-menu>
-
-
 
                 <button matChipRemove (click)="removeUtterance(utterance)">
                     <mat-icon>cancel</mat-icon>
