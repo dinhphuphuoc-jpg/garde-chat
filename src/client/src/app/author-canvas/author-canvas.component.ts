@@ -315,6 +315,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   normalizeChatbotProperties(chatbot: Chatbot) {
     let initialSessionData: SessionRegisterModel = {
       initialIntent: '',
+      label: '',
       chatbotDisplayAvatar: '',
       chatbotDisplayName: '',
       userDisplayAvatar: '',
@@ -329,6 +330,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         allowAnonymousSession: false,
         maxOpenAnonymousSessions: 0,
         maxHoursDurationAnonymousSession: 0,
+        botTypingCharactersPerSecond: 0,
+        createSessionSecret: ''
       }
       chatbot.properties = properties;
     }

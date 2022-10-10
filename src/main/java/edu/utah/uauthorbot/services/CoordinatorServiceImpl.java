@@ -42,13 +42,13 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     @Autowired
     private ChatbotTrainedModelRepository chatbotTrainedModelRepository;
 
-    @Value("${uauthorbot.default_chatbot_display_name}")
+    @Value("${uauthorbot.default-chatbot-display-name}")
     private String defaultChatbotDisplayName;
-    @Value("${uauthorbot.default_user_display_name}")
+    @Value("${uauthorbot.default-user-display-name}")
     private String defaultUserDisplayName;
-    @Value("${uauthorbot.default_chatbot_display_avatar}")
+    @Value("${uauthorbot.default-chatbot-display-avatar}")
     private String defaultChatbotDisplayAvatar;
-    @Value("${uauthorbot.default_user_display_avatar}")
+    @Value("${uauthorbot.default-user-display-avatar}")
     private String defaultUserDisplayAvatar;
 
 
@@ -222,15 +222,20 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             String chatbotSessionId = "demo-"+chatbot.getId();
             this.callbackService.deleteCallback(chatbotSessionId);
             this.chatbotSessionService.deleteSession(chatbotSessionId);
+            registrationDescriptor.setCreateSessionSecret(chatbot.getProperties().getCreateSessionSecret());
             registrationDescriptor.setSessionId(chatbotSessionId);
         }
 
+        if (!chatbot.getProperties().getCreateSessionSecret().equals(registrationDescriptor.getCreateSessionSecret())) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_SECRET_INVALID);
+        }
 
         ChatbotSession chatbotSession = new ChatbotSession();
         chatbotSession.setChatbot(chatbot);
         chatbotSession.setId(registrationDescriptor.getSessionId());
         chatbotSession.setStartBy(registrationDescriptor.getStartBy());
         chatbotSession.setFinishBy(registrationDescriptor.getFinishBy());
+        chatbotSession.setLabel(registrationDescriptor.getLabel());
         chatbotSession.setInitialIntent(registrationDescriptor.getInitialIntent());
         chatbotSession.setCallbackUrl(registrationDescriptor.getCallbackUrl());
         chatbotSession.setDataSlots(registrationDescriptor.getInitialData());

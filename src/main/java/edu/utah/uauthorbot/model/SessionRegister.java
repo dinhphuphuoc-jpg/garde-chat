@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.model;
 
 public class SessionRegister {
     private String initialIntent;
+    private String label;
     private String userDisplayAvatar;
     private String chatbotDisplayAvatar;
     private String userDisplayName;
@@ -17,6 +18,14 @@ public class SessionRegister {
 
     public void setInitialIntent(String initialIntent) {
         this.initialIntent = initialIntent;
+    }
+
+    public String getLabel() {
+        return label;
+    }
+
+    public void setLabel(String label) {
+        this.label = label;
     }
 
     public String getUserDisplayAvatar() {

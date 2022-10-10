@@ -4,7 +4,10 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotTrainedModel;
 import edu.utah.uauthorbot.services.CoordinatorService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.HttpStatus;
@@ -20,6 +23,10 @@ import java.util.Map;
 public class BotCoordinatorController {
     @Autowired
     private CoordinatorService coordinatorService;
+    @Value("${uauthorbot.coordinator-rasa-secret}")
+    private String rasaSecret;
+
+    private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @PostMapping("/registerSession")
     public ResponseEntity<Map<String, Object>> registerChatbotSession(@RequestBody RegistrationDescriptor registrationDescriptor) {
@@ -40,17 +47,23 @@ public class BotCoordinatorController {
         }
     }
 
-    @GetMapping("/models/{chatbotId}/current")
-    public ResponseEntity<byte[]> retrieveChatbotTrainedModelForRasa(@PathVariable Long chatbotId, HttpServletRequest request) {
+    //not sure if this is the right place for this method
+    @GetMapping("/{rasaSecret}/models/{chatbotId}/current")
+    public ResponseEntity<byte[]> retrieveChatbotTrainedModelForRasa(@PathVariable String rasaSecret, @PathVariable Long chatbotId, HttpServletRequest request) {
+
+        if (!this.rasaSecret.equals(rasaSecret)) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
 
         String hashModelRequest = request.getHeader("if-none-match");
         hashModelRequest = hashModelRequest.replace("\"", "");
-        System.out.println("I got to get the model. Hash is: " + hashModelRequest);
+        //System.out.println("I got to get the model. Hash is: " + hashModelRequest);
 
         String currentTrainedHash = this.coordinatorService.getCurrentHashTrainedModel(chatbotId);
 
         if (hashModelRequest.equals(currentTrainedHash)) {
             ResponseEntity responseEntity = new ResponseEntity(null, HttpStatus.NOT_MODIFIED);
+            logger.info("No changes on rasa model for chatbot id: " + chatbotId);
             return responseEntity;
         } else if (currentTrainedHash != null){
             byte[] trainedModelByteArray = this.coordinatorService.getTrainedModel(chatbotId, currentTrainedHash);
@@ -58,6 +71,7 @@ public class BotCoordinatorController {
             final HttpHeaders responseHeaders = new HttpHeaders();
             responseHeaders.add("ETag", currentTrainedHash);
             ResponseEntity responseEntity = new ResponseEntity(trainedModelByteArray, responseHeaders, HttpStatus.OK);
+            logger.info("Changes on rasa model detected for chatbot id: " + chatbotId + ". Delivering updated model to rasa server.");
             return responseEntity;
         }
         return null;//should never reach this point.

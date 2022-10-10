@@ -5,9 +5,11 @@ import java.util.List;
 public class Properties {
     private List<DataSlot> dataSlots;
     private SessionRegister initialSession;
+    private String createSessionSecret;
     private boolean allowAnonymousSession;
     private int maxHoursDurationAnonymousSession;
     private int maxOpenAnonymousSessions;
+    private int botTypingCharactersPerSecond;
 
 
     public Properties() {
@@ -27,6 +29,14 @@ public class Properties {
 
     public void setInitialSession(SessionRegister initialSession) {
         this.initialSession = initialSession;
+    }
+
+    public String getCreateSessionSecret() {
+        return createSessionSecret;
+    }
+
+    public void setCreateSessionSecret(String createSessionSecret) {
+        this.createSessionSecret = createSessionSecret;
     }
 
     public boolean isAllowAnonymousSession() {
@@ -53,4 +63,11 @@ public class Properties {
         this.maxOpenAnonymousSessions = maxOpenAnonymousSessions;
     }
 
+    public int getBotTypingCharactersPerSecond() {
+        return botTypingCharactersPerSecond;
+    }
+
+    public void setBotTypingCharactersPerSecond(int botTypingCharactersPerSecond) {
+        this.botTypingCharactersPerSecond = botTypingCharactersPerSecond;
+    }
 }

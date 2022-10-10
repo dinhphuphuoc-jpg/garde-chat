@@ -1,4 +1,4 @@
-<h1 mat-dialog-title>Demo Session Properties</h1>
+<h1 mat-dialog-title>Bot Properties</h1>
 <div mat-dialog-content>
 
 
@@ -17,6 +17,32 @@
         <input matInput type="text" [(ngModel)]="chatbot.properties.initialSession.callbackUrl">
     </mat-form-field>
     <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Create Session Secret</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbot.properties.createSessionSecret">
+    </mat-form-field>
+    <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Bot Label</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbot.properties.initialSession.label">
+    </mat-form-field>
+    <p></p>
+
+
+    <p></p>
+    <div>
+        <label>Bot typing speed (chars/second) (default 20) - Zero means no typing: </label>
+        <label>{{chatbot.properties.botTypingCharactersPerSecond}}</label>
+    </div>
+    <mat-slider [(ngModel)]="chatbot.properties.botTypingCharactersPerSecond" style="width: 100%"
+                thumbLabel
+                tickInterval="10"
+                step="10"
+                min="0"
+                max="50"
+                aria-label="units"></mat-slider>
 
 
     <fieldset>

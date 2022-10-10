@@ -47,6 +47,9 @@ public class ChatbotSession {
     @Column(name = "finish_by")
     private Date finishBy;
 
+    @Column(name = "label")
+    private String label;
+
     @Column(name = "initial_intent")
     private String initialIntent;
     @Column(name = "callback")
@@ -171,6 +174,14 @@ public class ChatbotSession {
 
     public void setFinishBy(Date finishBy) {
         this.finishBy = finishBy;
+    }
+
+    public String getLabel() {
+        return label;
+    }
+
+    public void setLabel(String label) {
+        this.label = label;
     }
 
     public String getInitialIntent() {

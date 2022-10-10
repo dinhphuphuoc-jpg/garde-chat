@@ -64,6 +64,7 @@ export class ManageBotsComponent implements OnInit {
         dataSlots: [],
         initialSession: {
             initialIntent: '',
+            label: '',
             chatbotDisplayAvatar: '',
             chatbotDisplayName: '',
             userDisplayAvatar: '',
@@ -73,6 +74,8 @@ export class ManageBotsComponent implements OnInit {
         allowAnonymousSession: false,
         maxHoursDurationAnonymousSession: 0,
         maxOpenAnonymousSessions: 0,
+        createSessionSecret: '',
+        botTypingCharactersPerSecond: 0
       }
     }
     this.openEditDialog(newBot);

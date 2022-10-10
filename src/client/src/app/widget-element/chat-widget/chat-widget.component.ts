@@ -282,7 +282,7 @@ export class ChatWidgetComponent implements OnInit {
             buttons: result.buttons
           };
 
-          previousWaitTimeMs = previousWaitTimeMs + ((result.text.length / charactersPerSecond) * 1000);
+          previousWaitTimeMs = charactersPerSecond===0 ? 0 : previousWaitTimeMs + ((result.text.length / charactersPerSecond) * 1000);
           this.botTyping = true;
           setTimeout(() => {
             this.addMessage(this.operator, receivedMessage, 'received');
@@ -297,7 +297,7 @@ export class ChatWidgetComponent implements OnInit {
             image: result.image,
           };
 
-          previousWaitTimeMs = previousWaitTimeMs + ((10 / charactersPerSecond) * 1000);
+          previousWaitTimeMs = charactersPerSecond===0 ? 0 :  previousWaitTimeMs + ((10 / charactersPerSecond) * 1000);
           this.botTyping = true;
           setTimeout(() => {
             this.addMessage(this.operator, receivedMessage, 'received');

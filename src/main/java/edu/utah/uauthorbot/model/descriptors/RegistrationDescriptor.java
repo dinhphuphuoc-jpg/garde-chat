@@ -51,6 +51,7 @@ public class RegistrationDescriptor {
      */
     private String chatbotDisplayAvatar;
 
+
     /**
      * Optional. Indicates what is the user display name (e.g. first name, or nickname).
      * If not informed a default "You" will be displayed on the chatbot widget.
@@ -62,6 +63,10 @@ public class RegistrationDescriptor {
      * If not informed a default "Chatbot" will be displayed on the chatbot widget.
      */
     private String chatbotDisplayName;
+
+    private String createSessionSecret;
+
+    private String label;
 
     public RegistrationDescriptor() {
     }
@@ -154,5 +159,21 @@ public class RegistrationDescriptor {
 
     public void setChatbotDisplayName(String chatbotDisplayName) {
         this.chatbotDisplayName = chatbotDisplayName;
+    }
+
+    public String getCreateSessionSecret() {
+        return createSessionSecret;
+    }
+
+    public void setCreateSessionSecret(String createSessionSecret) {
+        this.createSessionSecret = createSessionSecret;
+    }
+
+    public String getLabel() {
+        return label;
+    }
+
+    public void setLabel(String label) {
+        this.label = label;
     }
 }
