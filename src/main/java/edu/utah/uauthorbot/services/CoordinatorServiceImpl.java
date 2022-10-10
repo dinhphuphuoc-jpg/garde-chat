@@ -37,6 +37,9 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     private ChatbotService chatbotService;
 
     @Autowired
+    private Serialization serialization;
+
+    @Autowired
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
@@ -96,6 +99,13 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         map.put("userDisplayName", computeUserDisplayName(chatbotSession));
         map.put("chatbotDisplayAvatar", computeChatbotDisplayAvatar(chatbotSession));
         map.put("userDisplayAvatar", computeUserDisplayAvatar(chatbotSession));
+
+        Chatbot chatbot = chatbotSession.getChatbot();
+        String serializedProperties = chatbot.getPropertiesJson();
+        chatbot.setProperties( serialization.deserializeProperties(serializedProperties) );
+
+        map.put("botTypingCharactersPerSecond", chatbotSession.getChatbot().getProperties().getBotTypingCharactersPerSecond());
+        map.put("label", chatbotSession.getLabel());
 
         if (chatbotSession.getStatus() == ChatbotSessionStatus.IN_PROGRESS) {//here we will resume the chat
             map.put("transcript", chatbotSession.getTranscript());
@@ -223,6 +233,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             this.callbackService.deleteCallback(chatbotSessionId);
             this.chatbotSessionService.deleteSession(chatbotSessionId);
             registrationDescriptor.setCreateSessionSecret(chatbot.getProperties().getCreateSessionSecret());
+            registrationDescriptor.setLabel(chatbot.getProperties().getInitialSession().getLabel());
             registrationDescriptor.setSessionId(chatbotSessionId);
         }
 

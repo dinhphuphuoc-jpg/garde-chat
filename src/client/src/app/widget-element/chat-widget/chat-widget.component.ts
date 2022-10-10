@@ -33,6 +33,8 @@ export class ChatWidgetComponent implements OnInit {
   public isLaunched: boolean = false;
   public launchInProgress: boolean = false;
   public initialIntent?: string;
+  private botTypingCharactersPerSecond: number = 0;
+  public label: string ='';
 
   public botTyping: boolean = false;
 
@@ -119,6 +121,8 @@ export class ChatWidgetComponent implements OnInit {
             this.client.avatar = result.userDisplayAvatar;
             this.operator.name = result.chatbotDisplayName;
             this.client.name = result.userDisplayName;
+            this.botTypingCharactersPerSecond = result.botTypingCharactersPerSecond;
+            this.label = result.label;
 
             this.beginConversation();
           },
@@ -272,7 +276,7 @@ export class ChatWidgetComponent implements OnInit {
     url += '/proxy/webhooks/rest/webhook';
     this.chatbotApiService.post(url, chatBotData).subscribe( (results:any) => {
       let previousWaitTimeMs: number = 0;
-      let charactersPerSecond: number = 20;
+      let charactersPerSecond: number = this.botTypingCharactersPerSecond;
       for (let i: number = 0; i < results.length; i++) {
         let result = results[i];
 
