@@ -173,8 +173,9 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
         ChatbotSession chatbotSession = sessionOptional.get();
 
-        chatbotSession.setTranscript( serialization.deserializeTranscript(chatbotSession.getTranscriptJson()) );
-
+        if (chatbotSession.getTranscriptJson() != null && !chatbotSession.getTranscriptJson().isEmpty() && !chatbotSession.getTranscriptJson().isBlank()) {
+            chatbotSession.setTranscript(serialization.deserializeTranscript(chatbotSession.getTranscriptJson()));
+        }
         return chatbotSession;
     }
 

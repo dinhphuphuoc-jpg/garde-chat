@@ -30,6 +30,7 @@ declare var mxGeometry: any;
 declare var mxCell: any;
 declare var mxToolbar: any;
 declare var mxConnectionHandler: any;
+declare var mxConstants: any;
 declare var mxObjectCodec: any
 declare var mxCodecRegistry: any
 declare var mxImage: any;
@@ -156,6 +157,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         nodeTransition.dataSlotOptions = edgeEmbededData.dataSlotOptions;
         nodeTransition.dataSlot = edgeEmbededData.dataSlot;
         nodeTransition.text = edgeEmbededData.text;
+        nodeTransition.sequence = edgeEmbededData.sequence;
       }
 
       listOfNodeTransitions.push(nodeTransition);
@@ -397,9 +399,28 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
           this.selectedNode.chatnode = this.getJsonStringFromChatnode(result);
           this.selectedNode.value = result.label;
           this.selectedNode.id = result.id;
+
+          if (result.startNode === false && result.finishNode === false) {
+            this.setSelectedNodeBackgroundColor(null);
+          } else {
+            if (result.startNode == true) {
+              this.setSelectedNodeBackgroundColor('lightgreen')
+            }
+            if (result.finishNode == true) {
+              this.setSelectedNodeBackgroundColor('#ffcccb');
+            }
+          }
         }
       }
     });
+  }
+
+  private setSelectedNodeBackgroundColor(color: string | null) {
+    let style=this.graph.getModel().getStyle(this.selectedNode);
+    let newStyle=mxUtils.setStyle(style,mxConstants.STYLE_FILLCOLOR, color);
+    let cs= new Array();
+    cs[0]=this.selectedNode;
+    this.graph.setCellStyle(newStyle,cs);
   }
 
   openEditNodeTransitionDialog(nodeTransition: NodeTransition): void {

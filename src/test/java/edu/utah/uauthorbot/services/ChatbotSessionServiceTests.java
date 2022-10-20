@@ -64,18 +64,6 @@ public class ChatbotSessionServiceTests {
         assertNotNull(chatbotException);
     }
 
-    @Test
-    public void finishSessionThatHasntStarted()
-    {
-        ChatbotException chatbotException = null;
-        try {
-            this.chatbotSessionService.finishSession(this.chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
-        } catch (ChatbotException ex) {
-            chatbotException = ex;
-        }
-        assertNotNull(chatbotException);
-    }
-
 
     @Test
     public void startSession() throws Exception
@@ -102,24 +90,14 @@ public class ChatbotSessionServiceTests {
         assertNotNull(this.chatbotSession.getFinishTs());
     }
 
-    @Test
-    public void errorWhenFinishingSessionThatHasntStarted() throws Exception {
-        ChatbotException chatbotException = null;
-        try {
-            assertEquals(ChatbotSessionStatus.CREATED, this.chatbotSession.getStatus());
-            this.chatbotSessionService.finishSession(this.chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
-        } catch (ChatbotException ex) {
-            chatbotException = ex;
-        }
-        assertNotNull(chatbotException);
-    }
+
 
     @Test
     public void updateSession() throws Exception
     {
         assertEquals(ChatbotSessionStatus.CREATED,  this.chatbotSession.getStatus());
         this.chatbotSessionService.startSession(this.chatbotSession.getId());
-        this.chatbotSessionService.updateSession(this.chatbotSession.getId(), "TEST", "TEST");
+        this.chatbotSessionService.updateSession(this.chatbotSession.getId(), "{}", "{}");
 
         this.chatbotSession = this.chatbotSessionService.getById(this.chatbotSession.getId());
         assertEquals(ChatbotSessionStatus.IN_PROGRESS,  this.chatbotSession.getStatus());
@@ -134,19 +112,12 @@ public class ChatbotSessionServiceTests {
         ChatbotException chatbotException = null;
         try {
             assertEquals(ChatbotSessionStatus.CREATED, this.chatbotSession.getStatus());
-            this.chatbotSessionService.updateSession(this.chatbotSession.getId(), "TEST", "TEST");
+            this.chatbotSessionService.updateSession(this.chatbotSession.getId(), "{}", "{}");
         } catch (ChatbotException ex) {
             chatbotException = ex;
         }
         assertNotNull(chatbotException);
-
     }
-
-
-
-
-
-
 
 
     private ChatbotSession chatbotSessionBuilder() {

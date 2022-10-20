@@ -112,6 +112,15 @@ export class RasaModelBuilderService {
 
       //check if the node has a transition to another node, if so we create the button options.
       let outboundTransitions: NodeTransition[] = this.getTransitions(chatNode.id, nodeTransitionMap);
+
+      //sort the outbound transitions according to the sequence
+      outboundTransitions = outboundTransitions.sort((a, b) => {
+        if (!(a.sequence && b.sequence)) {
+          return -1;
+        }
+        return a.sequence < b.sequence ? -1 : 0 ;
+      });
+
       outboundTransitions.forEach(nodeTransition => {
         let numberOfResponses: number = domain.responses.length;
         if (numberOfResponses > 0) {

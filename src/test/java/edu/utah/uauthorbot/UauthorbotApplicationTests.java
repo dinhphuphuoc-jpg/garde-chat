@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot;
 
 import edu.utah.uauthorbot.rasamodel.*;
+import org.junit.Ignore;
 import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -63,79 +64,83 @@ class UauthorbotApplicationTests {
 			"  - action: utter_28\n" +
 			"  - checkpoint: merge_to_mainchat";
 
-	@Test
-	void nluYamlGeneration() {
-		Nlu nlu= new Nlu();
-
-		Intent intent = new Intent();
-		intent.setIntent("greet");
-		intent.getExamples().add("hey");
-		intent.getExamples().add("hello");
-		intent.getExamples().add("hi");
-		intent.getExamples().add("what's up");
-		nlu.getIntents().add(intent);
-
-		intent = new Intent();
-		intent.setIntent("goodbye");
-		intent.getExamples().add("goodbye");
-		intent.getExamples().add("ciao");
-		intent.getExamples().add("see you later");
-		intent.getExamples().add("bye");
-		nlu.getIntents().add(intent);
-
-		assert( nluSample.trim().equals(nlu.toYaml().trim()));
-	}
-
-	@Test
-	void domainYamlGeneration() {
-		Domain domain = new Domain();
-		String[] sIntents = {"greet", "second_greet", "continue1"};
-		for (String sIntent: sIntents)
-			domain.getIntents().add(sIntent);
-
-		Response response = new Response();
-		response.setUtter("utter_greet");
-		response.setText("Hello!");
-
-		Response response2 = new Response();
-		response2.setUtter("utter_options");
-		response2.setText("What do you want");
-		ResponseButton button1 = new ResponseButton();
-		button1.setTitle("Light");
-		button1.setPayload("/light");
-		ResponseButton button2 = new ResponseButton();
-		button2.setTitle("Darkness");
-		button2.setPayload("/darkness");
-		response2.getButtons().add(button1);
-		response2.getButtons().add(button2);
-
-		domain.getResponses().add(response);
-		domain.getResponses().add(response2);
-
-		assert(domainSample.trim().equals(domain.toYaml().trim()));
-	}
-
-	@Test
-	void storiesYamlGenerationTest() {
-		Stories stories = new Stories();
-		Story story1 = new Story();
-		Story story2 = new Story();
-
-		story1.setStory("happy path");
-		story1.getSteps().add( Step.buildIntent("greet") );
-		story1.getSteps().add( Step.buildAction("utter_1") );
-		story1.getSteps().add( Step.buildAction("utter_2") );
-		story1.getSteps().add( Step.buildIntent("second_greet") );
-		story1.setMetadataGroup("giabot");
-		stories.getStories().add(story1);
-
-		story2.setStory("branch_haskids");
-		story2.setInboundCheckpoint("checkpoint_kidsquestion");
-		story2.getSteps().add( Step.buildIntent("informsiblings"));
-		story2.getSteps().add( Step.buildAction("utter_28"));
-		story2.setOutboundCheckpoint("merge_to_mainchat");
-		stories.getStories().add(story2);
-		assert (storiesSample.trim().equals(stories.toYaml().trim()));
-	}
+//	//Tests in this place are being ignored as the Java code is no longer generating the YML files for RASA, we now do that on the UI level.
+//	@Ignore
+//	@Test
+//	void nluYamlGeneration() {
+//		Nlu nlu= new Nlu();
+//
+//		Intent intent = new Intent();
+//		intent.setIntent("greet");
+//		intent.getExamples().add("hey");
+//		intent.getExamples().add("hello");
+//		intent.getExamples().add("hi");
+//		intent.getExamples().add("what's up");
+//		nlu.getIntents().add(intent);
+//
+//		intent = new Intent();
+//		intent.setIntent("goodbye");
+//		intent.getExamples().add("goodbye");
+//		intent.getExamples().add("ciao");
+//		intent.getExamples().add("see you later");
+//		intent.getExamples().add("bye");
+//		nlu.getIntents().add(intent);
+//
+//		assert( nluSample.trim().equals(nlu.toYaml().trim()));
+//	}
+//
+//	@Ignore
+//	@Test
+//	void domainYamlGeneration() {
+//		Domain domain = new Domain();
+//		String[] sIntents = {"greet", "second_greet", "continue1"};
+//		for (String sIntent: sIntents)
+//			domain.getIntents().add(sIntent);
+//
+//		Response response = new Response();
+//		response.setUtter("utter_greet");
+//		response.setText("Hello!");
+//
+//		Response response2 = new Response();
+//		response2.setUtter("utter_options");
+//		response2.setText("What do you want");
+//		ResponseButton button1 = new ResponseButton();
+//		button1.setTitle("Light");
+//		button1.setPayload("/light");
+//		ResponseButton button2 = new ResponseButton();
+//		button2.setTitle("Darkness");
+//		button2.setPayload("/darkness");
+//		response2.getButtons().add(button1);
+//		response2.getButtons().add(button2);
+//
+//		domain.getResponses().add(response);
+//		domain.getResponses().add(response2);
+//
+//		assert(domainSample.trim().equals(domain.toYaml().trim()));
+//	}
+//
+//	@Ignore
+//	@Test
+//	void storiesYamlGenerationTest() {
+//		Stories stories = new Stories();
+//		Story story1 = new Story();
+//		Story story2 = new Story();
+//
+//		story1.setStory("happy path");
+//		story1.getSteps().add( Step.buildIntent("greet") );
+//		story1.getSteps().add( Step.buildAction("utter_1") );
+//		story1.getSteps().add( Step.buildAction("utter_2") );
+//		story1.getSteps().add( Step.buildIntent("second_greet") );
+//		story1.setMetadataGroup("giabot");
+//		stories.getStories().add(story1);
+//
+//		story2.setStory("branch_haskids");
+//		story2.setInboundCheckpoint("checkpoint_kidsquestion");
+//		story2.getSteps().add( Step.buildIntent("informsiblings"));
+//		story2.getSteps().add( Step.buildAction("utter_28"));
+//		story2.setOutboundCheckpoint("merge_to_mainchat");
+//		stories.getStories().add(story2);
+//		assert (storiesSample.trim().equals(stories.toYaml().trim()));
+//	}
 
 }
