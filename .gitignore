@@ -41,3 +41,4 @@ build/
 /RasaServer-docker/venv/
 /RasaServer-docker/models/
 /RasaServer-docker/.rasa/
+/logs/

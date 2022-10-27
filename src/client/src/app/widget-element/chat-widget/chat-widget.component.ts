@@ -3,6 +3,7 @@ import { Subject } from 'rxjs'
 import { fadeIn, fadeInOut } from '../animations'
 import {ChatbotHttpApiService} from "../../service/chatbot-http-api.service";
 import {ActivatedRoute} from "@angular/router";
+import {environment} from "../../../environments/environment";
 
 export interface MessageButton {
   title: string;
@@ -100,7 +101,7 @@ export class ChatWidgetComponent implements OnInit {
     //   return;
     // }
     let launchUrl: string = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
-    launchUrl += "/coordinator/launch/" + sessionId;
+    launchUrl +=  `${environment.apiUrl}` + "/coordinator/launch/" + sessionId;
     console.log('launch URL: ' + launchUrl);
     this.launchInProgress = true;
 
@@ -183,7 +184,7 @@ export class ChatWidgetComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (location.pathname.startsWith('/chatapp') && this.route.snapshot.paramMap.get('sessionId')) {
+    if (location.pathname.indexOf('/chatapp') > -1 && this.route.snapshot.paramMap.get('sessionId')) {
       this.sessionId = this.route.snapshot.paramMap.get('sessionId');
     }
 
@@ -273,7 +274,7 @@ export class ChatWidgetComponent implements OnInit {
 
   private postMessageAndPrintBotResponse (chatBotData: any) {
     let url = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
-    url += '/proxy/webhooks/rest/webhook';
+    url += `${environment.apiUrl}`+'/proxy/webhooks/rest/webhook';
     this.chatbotApiService.post(url, chatBotData).subscribe( (results:any) => {
       let previousWaitTimeMs: number = 0;
       let charactersPerSecond: number = this.botTypingCharactersPerSecond;

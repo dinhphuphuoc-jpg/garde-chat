@@ -15,7 +15,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     console.log(location);
-    if (!location.pathname.startsWith("/chatapp"))
+    if (location.pathname.indexOf("/chatapp") === -1)
       this.isChatapp = false;
     this.signInCheck();
 

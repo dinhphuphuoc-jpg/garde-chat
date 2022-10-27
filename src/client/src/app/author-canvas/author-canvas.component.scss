@@ -18,12 +18,12 @@
 
   .graph-div{
     position: absolute;
-    overflow: hidden;
+    overflow: auto;
     left: 24px;
     top: 0px;
     right: 0px;
     bottom: 0px;
-    background-image: url("/assets/images/grid.gif");
+    //background-image: url(`${environment.apiUrl}` +"/assets/images/grid.gif");
   }
 
   .graph-toolbar-div{

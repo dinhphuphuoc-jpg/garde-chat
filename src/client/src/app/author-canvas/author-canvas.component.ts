@@ -16,6 +16,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {SessionRegisterModel} from "../models/session-register.model";
 import {DialogChatbotPropertiesComponent} from "../dialog-chatbot-properties/dialog-chatbot-properties.component";
 import {Properties} from "../models/properties.model";
+import {environment} from "../../environments/environment";
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;
@@ -53,6 +54,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   showFiller: boolean = false;
   drawerOpened: boolean = true;
   demoSessionId?: string;
+  environmentApiUrl: string ='';
 
   isSignedin: boolean = false;
   signedinUser: string = '';
@@ -67,6 +69,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    this.environmentApiUrl = environment.apiUrl;
     this.signInCheck();
     this.route.paramMap.subscribe((params:any) => {
       let id = params.get('chatbotId');
@@ -453,7 +456,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     // Enables rubberband selection
     new mxRubberband(graph);
 
-    mxConnectionHandler.prototype.connectImage = new mxImage('/assets/images/connector.gif', 16, 16);
+    mxConnectionHandler.prototype.connectImage = new mxImage(`${environment.apiUrl}` +'/assets/images/connector.gif', 16, 16);
 
     const toolbar = new mxToolbar(this.tbContainer);
 
@@ -509,13 +512,13 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
 
     new mxKeyHandler(graph);
-    this.addVertex(graph, toolbar, '/assets/images/rectangle.gif', 100, 40, '');
-    this.addVertex(graph, toolbar, '/assets/images/rounded.gif', 100, 40, 'shape=rounded');
-    this.addVertex(graph, toolbar, '/assets/images/ellipse.gif', 40, 40, 'shape=ellipse');
-    this.addVertex(graph, toolbar, '/assets/images/rhombus.gif', 40, 40, 'shape=rhombus');
-    this.addVertex(graph, toolbar, '/assets/images/triangle.gif', 40, 40, 'shape=triangle');
-    this.addVertex(graph, toolbar, '/assets/images/cylinder.gif', 40, 40, 'shape=cylinder');
-    this.addVertex(graph, toolbar, '/assets/images/actor.gif', 30, 40, 'shape=actor');
+    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rectangle.gif', 100, 40, '');
+    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rounded.gif', 100, 40, 'shape=rounded');
+    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/ellipse.gif', 40, 40, 'shape=ellipse');
+    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rhombus.gif', 40, 40, 'shape=rhombus');
+    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/triangle.gif', 40, 40, 'shape=triangle');
+    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/cylinder.gif', 40, 40, 'shape=cylinder');
+    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/actor.gif', 30, 40, 'shape=actor');
 
 
     // Gets the default parent for inserting new cells. This

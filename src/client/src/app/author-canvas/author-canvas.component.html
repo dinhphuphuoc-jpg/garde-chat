@@ -97,7 +97,10 @@
   
     <div class="example-sidenav-content">
       <div class="graph-toolbar-div" #toolbarContainer></div>  
-      <div class="graph-div" style="overflow: auto" #graphContainer></div>
+      <div class="graph-div"
+           [ngStyle]="{'background-image': 'url(' + environmentApiUrl +  '/assets/images/grid.gif)'}"
+
+           #graphContainer></div>
     </div>
 </mat-drawer-container>
 <chat-widget *ngIf="demoSessionId" [sessionId]="demoSessionId" [chatbotCoordinatorUrl]=""></chat-widget>

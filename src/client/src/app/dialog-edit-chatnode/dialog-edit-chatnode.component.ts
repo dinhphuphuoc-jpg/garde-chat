@@ -54,7 +54,7 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   setIdFromLabel() {
-    this.chatNode.id = this.chatNode.label.toLowerCase().replace(' ', '-');
+    this.chatNode.id = this.chatNode.label.toLowerCase().replace(/ /g, '-');
   }
 
   addExample(event: MatChipInputEvent): void {
@@ -76,7 +76,7 @@ export class DialogEditChatnodeComponent implements OnInit {
 
 
   setImageUtteranceClick(utterance: Utterance) {
-    let newImage = prompt('Enter image:');
+    let newImage = prompt('Enter image:', utterance.utteranceImage);
     if (newImage) {
       utterance.utteranceImage = newImage;
     }
