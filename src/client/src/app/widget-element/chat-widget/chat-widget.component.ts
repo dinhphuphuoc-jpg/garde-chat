@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, Input, OnInit, ViewChild } from '@angular/core'
+import {AfterViewInit, Component, ElementRef, HostListener, Input, OnInit, ViewChild} from '@angular/core'
 import { Subject } from 'rxjs'
 import { fadeIn, fadeInOut } from '../animations'
 import {ChatbotHttpApiService} from "../../service/chatbot-http-api.service";
@@ -56,6 +56,13 @@ export class ChatWidgetComponent implements OnInit {
         this.focusMessage()
       }, 0)
     }
+  }
+
+  getFontSizeBasedOnTextLength (textInput: string) {
+    if (textInput.length > 23)
+      return 'small';
+    else
+      return 'large';
   }
 
   public focus: any = new Subject()

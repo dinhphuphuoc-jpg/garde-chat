@@ -40,7 +40,12 @@
               <img *ngIf="message.messageContent.image" [src]="message.messageContent.image"/>
               <div *ngIf="isFirst">
                 <div *ngFor="let msgButton of message.messageContent.buttons">
-                  <button style="width: 100%;height: 50px; font-size: large" *ngIf="!isFreeTextEntry(msgButton)" class="chat-button-option" (click)="messageButtonClick(msgButton)">{{msgButton.title}}</button>
+                  <button *ngIf="!isFreeTextEntry(msgButton)"
+                          style="width: 100%;height: 50px;"
+                          [ngStyle]="{'font-size': getFontSizeBasedOnTextLength(msgButton.title) }"
+                          class="chat-button-option" (click)="messageButtonClick(msgButton)">
+                      {{msgButton.title}}
+                  </button>
                 </div>
               </div>
             </div>
