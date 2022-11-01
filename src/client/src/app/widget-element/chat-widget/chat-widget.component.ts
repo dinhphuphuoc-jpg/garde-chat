@@ -59,8 +59,12 @@ export class ChatWidgetComponent implements OnInit {
   }
 
   getFontSizeBasedOnTextLength (textInput: string) {
-    if (textInput.length > 23)
+    if (textInput.length > 50)
+        //1.5vw
       return 'small';
+    else if (textInput.length > 25)
+      //1.5vw
+      return 'medium';
     else
       return 'large';
   }
