@@ -32,7 +32,7 @@ public class Callback {
     @Column(name = "last_attempt_ts", nullable = true)
     private Date lastAttemptTs;
 
-    @Column(name = "last_attempt_error_msg", nullable = true)
+    @Column(name = "last_attempt_error_msg", nullable = true, columnDefinition="TEXT")
     private String lastAttemptErrorMsg;
 
     public Callback() {

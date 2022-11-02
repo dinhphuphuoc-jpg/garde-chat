@@ -9,6 +9,7 @@ import {Chatbot} from "../models/chatbot.model";
 })
 export class DialogEditBotComponent implements OnInit {
   public bot: Chatbot;
+  public botContent:string | null = null;
 
   constructor(
       public dialogRef: MatDialogRef<DialogEditBotComponent>,
@@ -27,5 +28,11 @@ export class DialogEditBotComponent implements OnInit {
 
   onNoClick(): void {
     this.dialogRef.close();
+  }
+
+  setBotContent() {
+    if (this.botContent && this.botContent.length > 0) {
+      this.bot.content = btoa(this.botContent);
+    }
   }
 }

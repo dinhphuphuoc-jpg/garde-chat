@@ -118,7 +118,7 @@ export class RasaModelBuilderService {
         if (!(a.sequence && b.sequence)) {
           return -1;
         }
-        return a.sequence < b.sequence ? -1 : 0 ;
+        return Number(a.sequence) < Number(b.sequence) ? -1 : 0 ;
       });
 
       outboundTransitions.forEach(nodeTransition => {

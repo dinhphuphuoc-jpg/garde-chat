@@ -1,5 +1,6 @@
 <button mat-button [matMenuTriggerFor]="aboveMenu">File</button>
 <mat-menu #aboveMenu="matMenu" yPosition="below">
+  <button mat-menu-item (click)="copyBot()">Copy bot to clipboard</button>
   <button mat-menu-item (click)="saveBot(false)">Save</button>
   <button mat-menu-item (click)="saveBot(true)">Save & Train</button>
 <!--  <button mat-menu-item>Delete</button>-->

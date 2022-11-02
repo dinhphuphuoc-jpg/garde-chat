@@ -86,13 +86,20 @@ export class ChatWidgetComponent implements OnInit {
   public messages: any[] = [];
 
   public addMessage(from: any, messageContent: MessageContent, type: 'received' | 'sent', datetime?: Date) {
+
+    //check if we get a finished session message from the server.
+    if (messageContent.text === '/end_chat' && type === 'received') {
+      this.finishChatSession();
+      return;
+    }
+
     this.messages.unshift({
       from,
       messageContent,
       type,
       date: datetime ? datetime : new Date().getTime(),
-    })
-    this.scrollToBottom()
+    });
+    this.scrollToBottom();
   }
 
   sessionNotReadyClick(){
@@ -104,6 +111,11 @@ export class ChatWidgetComponent implements OnInit {
     const sessionId: string = eventsData.detail.sessionId;
     this.launchChatbotFromSessionId(sessionId);
 
+  }
+
+  finishChatSession() {
+    alert('This chat session is now finished. You can close this window.');
+    this.operator.status = 'offline';
   }
 
   launchChatbotFromSessionId(sessionId: string) {
@@ -331,7 +343,7 @@ export class ChatWidgetComponent implements OnInit {
 
   inputDisabled(): boolean {
     let firstMessage = this.messages[0];
-    if (this.botTyping)
+    if (this.botTyping || this.operator.status !== 'online')
       return true;
     if (firstMessage?.messageContent?.buttons && firstMessage?.messageContent?.buttons.length > 0) {
       let freeTextEntryButton = firstMessage.messageContent.buttons.find ((button:any) => button.title === freeTextEntry);

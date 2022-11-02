@@ -15,6 +15,7 @@ import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, 
 export class ChatInputComponent implements OnInit {
   @Input() public buttonText = '↩︎'
   @Input() public disabled: boolean = false;
+  @Input() public operatorOnline: boolean = true;
   @Input() public botTyping: boolean = false;
   @Input() public focus = new EventEmitter()
   @Output() public send = new EventEmitter()
@@ -34,6 +35,9 @@ export class ChatInputComponent implements OnInit {
   }
 
   public getPlaceHolder(): string {
+    if (!this.operatorOnline) {
+      return "Chat session terminated.";
+    }
     if (this.botTyping) {
       return "Wait, bot is typing...";
     }

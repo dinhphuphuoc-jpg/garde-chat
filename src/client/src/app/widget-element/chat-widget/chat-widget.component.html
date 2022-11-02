@@ -4,7 +4,7 @@
       <div class="">
         <div class="operator-status">
           {{operator.status}}
-          <span class="operator-status-online">●</span>
+          <span [ngClass]="operator.status === 'online' ? 'operator-status-online' : 'operator-status-offline'">●</span>
           <button class="chat-button-header" (click)="toggleChat()">✕</button>
         </div>
         <chat-avatar [image]="operator.avatar" [displayName]="operator.name"></chat-avatar>
@@ -57,7 +57,7 @@
       </ng-container>
     </div>
     <div class="chat-box-footer">
-      <chat-input [botTyping]="botTyping" [disabled]="inputDisabled()" (send)="sendTypedMessage($event)" (dismiss)="toggleChat()" [focus]="focus"></chat-input>
+      <chat-input [botTyping]="botTyping" [disabled]="inputDisabled()" [operatorOnline]="operator.status ==='online'" (send)="sendTypedMessage($event)" (dismiss)="toggleChat()" [focus]="focus"></chat-input>
     </div>
   </div>
   <button *ngIf="isLaunched && !launchInProgress" class="chat-button" (click)="toggleChat()">

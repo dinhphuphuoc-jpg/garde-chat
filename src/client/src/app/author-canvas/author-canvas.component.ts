@@ -17,6 +17,7 @@ import {SessionRegisterModel} from "../models/session-register.model";
 import {DialogChatbotPropertiesComponent} from "../dialog-chatbot-properties/dialog-chatbot-properties.component";
 import {Properties} from "../models/properties.model";
 import {environment} from "../../environments/environment";
+import {Clipboard} from "@angular/cdk/clipboard";
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;
@@ -61,6 +62,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
 
   constructor(private localStorageService: LocalStorageService,
+              private clipboard: Clipboard,
               private chatbotService: ChatbotService,
               private rasaModelBuilder: RasaModelBuilderService,
               private dialog: MatDialog,
@@ -83,6 +85,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       })
       ;
     })
+  }
+
+  copyBot() {
+    if (this.chatbot)
+      this.clipboard.copy(atob(this.chatbot.content));
   }
 
   signInCheck() {

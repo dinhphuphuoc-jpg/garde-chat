@@ -16,6 +16,13 @@
     </mat-form-field>
     <p></p>
 
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Bot content (MxGraph XML only)</mat-label>
+        <textarea matInput type="text" (change)="setBotContent()" [(ngModel)]="botContent"></textarea>
+    </mat-form-field>
+    <p></p>
+
+
 </div>
 <div mat-dialog-actions>
     <button mat-button (click)="onNoClick()">Cancel</button>

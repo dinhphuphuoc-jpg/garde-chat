@@ -127,6 +127,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSession.setUserDisplayAvatar(chatbot.getProperties().getInitialSession().getUserDisplayAvatar());
         chatbotSession.setChatbotDisplayName(chatbot.getProperties().getInitialSession().getChatbotDisplayName());
         chatbotSession.setChatbotDisplayAvatar(chatbot.getProperties().getInitialSession().getChatbotDisplayAvatar());
+        chatbotSession.setLabel(chatbot.getProperties().getInitialSession().getLabel());
 
         //set the callback
         chatbotSession.setCallbackUrl(chatbot.getProperties().getInitialSession().getCallbackUrl());

@@ -77,7 +77,9 @@ public class ActionServiceImpl implements ActionService {
                 this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
                 //Add to  callback queue
                 callbackService.addToCallbackQueue(chatbotSession.getId());
-                return this.buildActionResponse(); //return an empty response
+                ActionResponse actionResponse = this.buildActionResponse();
+                actionResponse.getResponses().get(0).put("text", "/end_chat");//send a signal to the client that the chatbot session is finished.
+                return actionResponse;
             }
 
             //update data session and slots
