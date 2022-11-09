@@ -5,6 +5,7 @@ import {DataSlot, DataType} from "../models/data-slot.model";
 import {ENTER} from "@angular/cdk/keycodes";
 import {MatChipInputEvent} from "@angular/material/chips";
 import {DataSlotOption} from "../models/data-slot-option.model";
+import {Utterance} from "../models/utterance.model";
 
 const freeTextEntryKey: string = "FREE_TEXT_ENTRY";
 
@@ -52,6 +53,24 @@ export class DialogEditNodeTransitionComponent implements OnInit {
   changeUseDataSlotButton(event: any) {
     if (!event.value) {
       this.clearSlot();
+    }
+  }
+
+  editDataOptionEntry(dataSlotOption: DataSlotOption) {
+    let newText = prompt('Enter text:', dataSlotOption.value === dataSlotOption.label ? dataSlotOption.label : dataSlotOption.value + "|" + dataSlotOption.label);
+
+
+    if (newText) {
+
+      let valueLabelArray: string[] = newText.split("|");
+      if (valueLabelArray.length > 1) {
+        dataSlotOption.value = valueLabelArray[0].trim();
+        dataSlotOption.label = valueLabelArray[1].trim();
+      } else {
+        dataSlotOption.value = newText;
+        dataSlotOption.label = newText;
+
+      }
     }
   }
 

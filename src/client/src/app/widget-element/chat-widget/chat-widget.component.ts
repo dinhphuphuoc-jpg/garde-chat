@@ -12,6 +12,7 @@ export interface MessageButton {
 
 export interface MessageContent {
   text?: string;
+  userInput?: string;
   image?: string;
   buttons?: MessageButton[];
 }
@@ -168,6 +169,7 @@ export class ChatWidgetComponent implements OnInit {
       let msgContent: MessageContent =  {
         buttons: entry.content.buttons,
         text: entry.content.text,
+        userInput: entry.source === "USER" ? entry.content.text : undefined,
         image: entry.content.image
       }
       //entry.content = entry.content.replace("\n", "");
@@ -281,12 +283,25 @@ export class ChatWidgetComponent implements OnInit {
     }
 
     let messageContent: MessageContent = {
-      text: label ? label : message
+      text: label ? label : message,
+      userInput: message
     }
     this.addMessage(this.client, messageContent, 'sent');
 
     this.postMessageAndPrintBotResponse(chatBotData);
 
+  }
+
+  buttonAlreadyClicked(msgButton: any): boolean {
+    if (this.messages[0])
+    console.log(msgButton);
+    return false;
+  }
+
+  isPayloadAlreadySent(messageButton: MessageButton): boolean {
+    if (this.messages.find( message=> message.messageContent.userInput === messageButton.payload ))
+      return true;
+    else return false;
   }
 
   inspectMessageContent (message: any) {
@@ -304,7 +319,7 @@ export class ChatWidgetComponent implements OnInit {
       for (let i: number = 0; i < results.length; i++) {
         let result = results[i];
 
-        if (result.text) {
+        if (result.text !== null && result.text !== undefined) {
           let receivedMessage: MessageContent = {
             text: result.text,
             buttons: result.buttons
@@ -318,9 +333,6 @@ export class ChatWidgetComponent implements OnInit {
               this.botTyping = false;
           }, previousWaitTimeMs);
         } else if (result.image) {
-
-
-          console.log('It is an image');
           let receivedMessage: MessageContent = {
             image: result.image,
           };

@@ -43,7 +43,7 @@
                   <button *ngIf="!isFreeTextEntry(msgButton)"
                           style="width: 100%;height: 50px; text-overflow: ellipsis; overflow: hidden"
                           [ngStyle]="{'font-size': getFontSizeBasedOnTextLength(msgButton.title) }"
-                          class="chat-button-option" (click)="messageButtonClick(msgButton)">
+                          [ngClass]="isPayloadAlreadySent(msgButton) ? 'chat-button-option-visited' : 'chat-button-option'" (click)="messageButtonClick(msgButton)">
                       {{msgButton.title}}
                   </button>
                 </div>

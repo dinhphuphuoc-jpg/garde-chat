@@ -49,6 +49,14 @@
                     ({{dataOption.value}}) {{dataOption.label}}
                 </span>
 
+
+                    <mat-icon [matMenuTriggerFor]="aboveMenu">menu</mat-icon>
+
+
+                <mat-menu #aboveMenu="matMenu" yPosition="above">
+                    <button mat-menu-item (click)="editDataOptionEntry(dataOption)"><mat-icon>edit</mat-icon>Edit text</button>
+                </mat-menu>
+
                 <button matChipRemove>
                     <mat-icon>cancel</mat-icon>
                 </button>

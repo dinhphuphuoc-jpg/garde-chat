@@ -23,6 +23,18 @@
   color: #fff;
 }
 
+.chat-button-option-visited {
+  box-shadow: 0 5px 40px rgba(0, 0, 0, 0.16);
+  background: #5fa6ec;
+  font-style: italic;
+  border-radius: 5px;
+  margin: 2px;
+  border: none;
+  outline: none;
+  color: #fff;
+}
+
+
 .blue .chat-button-option {
   background: #1976d2;
 }
@@ -34,6 +46,20 @@
 .red .chat-button-option {
   background: #DD0031;
 }
+
+
+.blue .chat-button-option-visited {
+  background: #5fa6ec;
+}
+
+.grey .chat-button-option-visited {
+  background: #84848b;
+}
+
+.red .chat-button-option-visited {
+  background: #ff436d;
+}
+
 
 
 .chat-button {
