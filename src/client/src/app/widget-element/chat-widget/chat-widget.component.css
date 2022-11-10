@@ -276,7 +276,7 @@ Sent message style
 }
 
 /* Small devices (landscape phones, 576px and up)*/
-@media (min-width: 576px) {
+@media (min-width: 1076px) {
   .wrapper {
     top: auto;
     right: 0;
@@ -300,22 +300,22 @@ Sent message style
 }
 
 /* Medium devices (tablets, 768px and up)*/
-@media (min-width: 768px) {
+@media (min-width: 1268px) {
   .chat-box {
     height: 70vh;
   }
 }
 
 /* Large devices (desktops, 992px and up)*/
-@media (min-width: 992px) {
+@media (min-width: 1492px) {
   .chat-box {
     height: 80vh;
   }
 }
 
 /* Extra large devices (large desktops, 1200px and up)*/
-@media (min-width: 1200px) {
-  .chat-box {
-    /*height: 80vh;*/
-  }
-}
+/*@media (min-width: 1200px) {*/
+/*  .chat-box {*/
+/*    !*height: 80vh;*!*/
+/*  }*/
+/*}*/
