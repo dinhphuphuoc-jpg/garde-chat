@@ -1,4 +1,14 @@
-import {AfterViewInit, Component, ElementRef, HostListener, Input, OnInit, ViewChild} from '@angular/core'
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  HostListener,
+  Input,
+  OnInit,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core'
 import { Subject } from 'rxjs'
 import { fadeIn, fadeInOut } from '../animations'
 import {ChatbotHttpApiService} from "../../service/chatbot-http-api.service";
@@ -27,8 +37,10 @@ const freeTextEntry = 'FREE_TEXT_ENTRY';
   styleUrls: ['./chat-widget.component.css'],
   animations: [fadeInOut, fadeIn],
 })
-export class ChatWidgetComponent implements OnInit {
-  @ViewChild('bottom') bottom?: ElementRef
+export class ChatWidgetComponent implements OnInit, AfterViewInit {
+  @ViewChild('bottom') bottom?: ElementRef;
+  @ViewChildren('buttonOption') chatButtons!: QueryList<ElementRef>;
+
   @Input() public theme: 'blue' | 'grey' | 'red' = 'blue'
   @Input() public sessionId?: string | null;
   @Input() public chatbotCoordinatorUrl?: string;
@@ -57,17 +69,6 @@ export class ChatWidgetComponent implements OnInit {
         this.focusMessage()
       }, 0)
     }
-  }
-
-  getFontSizeBasedOnTextLength (textInput: string) {
-    if (textInput.length > 50)
-        //1.5vw
-      return 'small';
-    else if (textInput.length > 25)
-      //1.5vw
-      return 'medium';
-    else
-      return 'large';
   }
 
   public focus: any = new Subject()
@@ -194,14 +195,15 @@ export class ChatWidgetComponent implements OnInit {
     return msgButton.title === freeTextEntry;
   }
 
-  public getMessageButtons(messages:any) {
-
-  }
-
   public scrollToBottom() {
     if (this.bottom !== undefined) {
       this.bottom.nativeElement.scrollIntoView()
     }
+
+    /*This is a hack to force fix font size of the buttons*/
+    setTimeout(() => {
+      this.fixButtonsFontSize();
+    }, 100);
   }
 
   public focusMessage() {
@@ -216,6 +218,9 @@ export class ChatWidgetComponent implements OnInit {
     if (this.sessionId) {
       this.launchChatbotFromSessionId(this.sessionId);
     }
+  }
+
+  ngAfterViewInit() {
   }
 
   beginConversation() {
@@ -346,12 +351,8 @@ export class ChatWidgetComponent implements OnInit {
 
         }
       }
-
-
     });
   }
-
-
 
   inputDisabled(): boolean {
     let firstMessage = this.messages[0];
@@ -370,7 +371,36 @@ export class ChatWidgetComponent implements OnInit {
     this.sendMessage(messageButton.payload, messageButton.title);
   }
 
+  @HostListener('window:resize', ['$event'])
+  onResize(event:any) {
+    this.fixButtonsFontSize()
+  }
 
+  @HostListener('window:load', ['$event'])
+  onLoad(event:any) {
+    this.fixButtonsFontSize()
+  }
+
+  fixButtonsFontSize() {
+    this.chatButtons.forEach( cb => {
+        let el: HTMLElement = cb.nativeElement;
+        el.style.fontSize ='large';
+
+        let numericFontSize: number = 25;
+        while (this.isOverflow(el)) {
+          el.style.fontSize = numericFontSize + 'px';
+          numericFontSize--;
+          if (numericFontSize === 4)
+            break;
+        }
+    });
+  }
+
+  isOverflow(el: HTMLElement): boolean {
+    let isOverflowing = el.clientWidth < el.scrollWidth
+        || el.clientHeight < el.scrollHeight;
+    return isOverflowing;
+  }
 
   @HostListener('document:keypress', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
