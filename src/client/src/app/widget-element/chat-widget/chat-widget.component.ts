@@ -1,5 +1,5 @@
 import {
-  AfterViewInit,
+  AfterViewInit, ChangeDetectorRef,
   Component,
   ElementRef,
   HostListener,
@@ -20,11 +20,18 @@ export interface MessageButton {
   payload: string;
 }
 
+export interface MessageVideo {
+  videoId: string;
+  allowFastForward: boolean;
+  mustWatchUntilTheEnd: boolean;
+}
+
 export interface MessageContent {
   text?: string;
   userInput?: string;
   image?: string;
   buttons?: MessageButton[];
+  video?: MessageVideo;
 }
 
 const rand = (max:any) => Math.floor(Math.random() * max)
@@ -49,8 +56,11 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   public initialIntent?: string;
   private botTypingCharactersPerSecond: number = 0;
   public label: string ='';
+  public videoPlaying: boolean = false;
 
   public botTyping: boolean = false;
+
+  public videoId: string = 'ibVm6HgNTjM';//'-MvEoyhn0i8';
 
   public _visible = false
 
@@ -58,7 +68,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     return this._visible
   }
 
-  constructor(private chatbotApiService: ChatbotHttpApiService, private route: ActivatedRoute) {
+  constructor(private chatbotApiService: ChatbotHttpApiService, private route: ActivatedRoute, private changeDetectorRef: ChangeDetectorRef) {
   }
 
   @Input() public set visible(visible) {
@@ -118,6 +128,13 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   finishChatSession() {
     alert('This chat session is now finished. You can close this window.');
     this.operator.status = 'offline';
+  }
+
+  videoFinished(isFinished: boolean) {
+    if (isFinished)
+      this.videoPlaying = false;
+    this.changeDetectorRef.detectChanges();
+
   }
 
   launchChatbotFromSessionId(sessionId: string) {
@@ -341,7 +358,6 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
           let receivedMessage: MessageContent = {
             image: result.image,
           };
-
           previousWaitTimeMs = charactersPerSecond===0 ? 0 :  previousWaitTimeMs + ((10 / charactersPerSecond) * 1000);
           this.botTyping = true;
           setTimeout(() => {
@@ -349,6 +365,23 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             this.botTyping = false;
           }, previousWaitTimeMs);
 
+        } else if (result.custom && result.custom.youtubeVideo) {
+          let youtubeVideo: any = result.custom.youtubeVideo;
+
+          let receivedMessage: MessageContent = {
+            text: youtubeVideo.text,
+            video: {
+              videoId: youtubeVideo.videoId,
+              allowFastForward: youtubeVideo.allowFastForward,
+              mustWatchUntilTheEnd: youtubeVideo.mustWatchUntilTheEnd
+            }
+
+          };
+          this.videoPlaying = true;
+          setTimeout(() => {
+            this.addMessage(this.operator, receivedMessage, 'received');
+            this.botTyping = false;
+          }, previousWaitTimeMs);
         }
       }
     });

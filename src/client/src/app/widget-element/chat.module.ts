@@ -9,12 +9,14 @@ import {HttpClientModule} from "@angular/common/http";
 import {MatIconModule} from "@angular/material/icon";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {RouterModule} from "@angular/router";
+import {ChatYoutubePlayerComponent} from "./chat-youtube-player/chat-youtube-player.component";
 
 
 @NgModule({
-    imports: [CommonModule, HttpClientModule, MatIconModule, MatTooltipModule,],
-  declarations: [ChatAvatarComponent, ChatWidgetComponent, ChatInputComponent, ChatConfigComponent, BotTypingComponent],
+  imports: [CommonModule, HttpClientModule, MatIconModule, MatTooltipModule,],
+  declarations: [ChatAvatarComponent, ChatWidgetComponent, ChatInputComponent, ChatConfigComponent, BotTypingComponent, ChatYoutubePlayerComponent],
   exports: [ChatWidgetComponent, ChatConfigComponent],
   entryComponents: [ChatWidgetComponent, ChatConfigComponent],
+  providers: [{ provide: Window, useValue: window }]
 })
 export class ChatModule {}

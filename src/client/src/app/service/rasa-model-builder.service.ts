@@ -14,6 +14,7 @@ import {Chatbot} from "../models/chatbot.model";
 import {DomainIntent} from "../rasamodels/domainIntent.model";
 import {DataSlot} from "../models/data-slot.model";
 import {DomainSlot} from "../rasamodels/domainSlot.model";
+import {YoutubeVideo} from "../rasamodels/youtube-video.model";
 
 @Injectable({
   providedIn: 'root'
@@ -101,10 +102,19 @@ export class RasaModelBuilderService {
         let utterId: string | undefined = utterance.id;
         let utterText: string | undefined = utterance.utteranceText;
         let utterImage: string | undefined = utterance.utteranceImage;
+        let utterYoutubeVideo: YoutubeVideo | undefined;
+        if (utterance.utteranceYoutubeVideo) {
+          utterYoutubeVideo = new YoutubeVideo();
+          utterYoutubeVideo.text = utterText;
+          utterYoutubeVideo.videoId = utterance.utteranceYoutubeVideo.videoId;
+          utterYoutubeVideo.allowFastForward = utterance.utteranceYoutubeVideo.allowFastForward;
+          utterYoutubeVideo.mustWatchUntilEnd = utterance.utteranceYoutubeVideo.mustWatchUntilEnd;
+        }
         let response: Response = new Response();
         response.utter = utterId;
         response.text = utterText;
         response.image = utterImage;
+        response.youtubeVideo = utterYoutubeVideo;
 
         domain.responses.push(response);
       });

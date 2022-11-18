@@ -38,9 +38,10 @@
             <div class="chat-message-text">
               <span *ngIf="message.messageContent.text">{{message.messageContent.text}}</span>
               <img *ngIf="message.messageContent.image" [src]="message.messageContent.image" style="width: 100%"/>
+              <chat-youtube-player *ngIf="videoPlaying && message.messageContent.video" [videoId]="message.messageContent.video.videoId" (videoFinishedEmitter)="videoFinished($event)"></chat-youtube-player>
               <div *ngIf="isFirst">
                 <div *ngFor="let msgButton of message.messageContent.buttons; let i=index">
-                  <button #buttonOption *ngIf="!isFreeTextEntry(msgButton)"
+                  <button #buttonOption *ngIf="!isFreeTextEntry(msgButton) && !videoPlaying"
                           style="width: 100%;height: 50px; text-overflow: ellipsis; overflow: hidden; font-size: large"
                           [ngClass]="isPayloadAlreadySent(msgButton) ? 'chat-button-option-visited' : 'chat-button-option'"
                           (click)="messageButtonClick(msgButton)"
@@ -48,6 +49,7 @@
                       {{msgButton.title}}
                   </button>
                 </div>
+
               </div>
             </div>
           </div>

@@ -87,8 +87,10 @@
                 </button>
 
                 <mat-menu #aboveMenu="matMenu" yPosition="above">
-                    <button *ngIf="!isLast" mat-menu-item (click)="setImageUtteranceClick(utterance)"><mat-icon>image</mat-icon>Set image</button>
+                    <button *ngIf="!isLast && !utterance.utteranceYoutubeVideo" mat-menu-item (click)="setImageUtteranceClick(utterance)"><mat-icon>image</mat-icon>Set image</button>
+                    <button *ngIf="!isLast && !utterance.utteranceImage" mat-menu-item (click)="setYoutubeVideoUtteranceClick(utterance)"><mat-icon>smart_display</mat-icon>Set Youtube video</button>
                     <button *ngIf="utterance.utteranceImage" mat-menu-item (click)="clearImageUtteranceClick(utterance)"><mat-icon>hide_image</mat-icon>Clear image</button>
+                    <button *ngIf="utterance.utteranceYoutubeVideo" mat-menu-item (click)="clearYoutubeVideoUtteranceClick(utterance)"><mat-icon>hide_source</mat-icon>Clear video</button>
                     <button mat-menu-item (click)="editUtteranceTextClick(utterance)"><mat-icon>edit</mat-icon>Edit text</button>
                 </mat-menu>
 

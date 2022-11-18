@@ -80,6 +80,22 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
 
+  setYoutubeVideoUtteranceClick(utterance: Utterance) {
+    let videoId = prompt('Enter video ID:', utterance.utteranceYoutubeVideo?.videoId);
+    if (videoId) {
+      if (!utterance.utteranceYoutubeVideo) {
+        utterance.utteranceYoutubeVideo = {
+          videoId: videoId,
+          allowFastForward: false,
+          mustWatchUntilEnd: true,
+        }
+      }
+      else {
+        utterance.utteranceYoutubeVideo.videoId = videoId;
+      }
+    }
+  }
+
   setImageUtteranceClick(utterance: Utterance) {
     let newImage = prompt('Enter image:', utterance.utteranceImage);
     if (newImage) {
@@ -98,6 +114,11 @@ export class DialogEditChatnodeComponent implements OnInit {
   clearImageUtteranceClick(utterance: Utterance) {
     utterance.utteranceImage = undefined;
   }
+
+  clearYoutubeVideoUtteranceClick(utterance: Utterance) {
+    utterance.utteranceYoutubeVideo = undefined;
+  }
+
 
   removeExample(example: string): void {
     const index = this.chatNode.matchingExamples.indexOf(example);
