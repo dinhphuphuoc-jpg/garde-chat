@@ -18,6 +18,7 @@ import {DialogChatbotPropertiesComponent} from "../dialog-chatbot-properties/dia
 import {Properties} from "../models/properties.model";
 import {environment} from "../../environments/environment";
 import {Clipboard} from "@angular/cdk/clipboard";
+import {Utterance} from "../models/utterance.model";
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;

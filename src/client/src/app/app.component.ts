@@ -1,6 +1,8 @@
 import {AfterViewInit, Component, OnInit} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {AuthService} from "./service/auth.service";
+import {MatIconRegistry} from "@angular/material/icon";
+import {DomSanitizer} from "@angular/platform-browser";
 
 
 @Component({
@@ -10,7 +12,14 @@ import {AuthService} from "./service/auth.service";
 })
 export class AppComponent implements OnInit, AfterViewInit {
   isChatapp: boolean = true;
-  constructor(private route: ActivatedRoute, public router: Router, private authService: AuthService) {
+  constructor(private route: ActivatedRoute, public router: Router, private authService: AuthService,
+              private matIconRegistry: MatIconRegistry,
+              private domSanitizer: DomSanitizer) {
+
+    this.matIconRegistry.addSvgIcon("usFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/us.svg"));
+    this.matIconRegistry.addSvgIcon("brazilFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/br.svg"));
+    this.matIconRegistry.addSvgIcon("spainFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/es.svg"));
+    this.matIconRegistry.addSvgIcon("franceFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/fr.svg"));
   }
 
   ngOnInit(): void {

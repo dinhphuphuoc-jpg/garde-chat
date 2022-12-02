@@ -1,12 +1,14 @@
 import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {ChatNode} from "../models/chat-node.model";
+import {AlternateLanguageEntry} from "../models/alternate-language-entry.model";
 import {COMMA, ENTER} from "@angular/cdk/keycodes";
 import {MatChipInputEvent} from "@angular/material/chips";
 import {Utterance} from "../models/utterance.model";
 import {DataSlot} from "../models/data-slot.model";
 import {SlotDataEntry} from "../models/slotDataEntry.model";
-import {UserDescriptor} from "../models/user-descriptor.model";
+import {ChatbotService} from "../service/chatbot.service";
+import {Language} from "../models/language.model";
 
 @Component({
   selector: 'app-dialog-edit-chatnode',
@@ -19,9 +21,11 @@ export class DialogEditChatnodeComponent implements OnInit {
   chatNode: ChatNode;
   dataSlots: DataSlot[];
   dataSlotsOptionsArray: string[];
+  public supportedLanguages: Language[] = [];
 
   constructor(
       public dialogRef: MatDialogRef<DialogEditChatnodeComponent>,
+      private chatbotService: ChatbotService,
       @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatNode = data.chatNode;
@@ -31,6 +35,33 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.chatbotService.getSupportedLanguages().subscribe({
+      next: (value: Language[]) => {
+        this.supportedLanguages = value;
+      },
+      error: (err: any) => {},
+      complete: () => {},
+    });
+    ;
+  }
+
+  getFlagIconBasedOnLanguage(languageCode: string): string {
+    let icon: string = '';
+    switch (languageCode) {
+      case 'en':
+        icon = 'usFlag';
+        break;
+      case 'fr':
+        icon = 'franceFlag';
+        break;
+      case 'es':
+        icon = 'spainFlag';
+        break;
+      case 'pt':
+        icon = 'brazilFlag';
+        break;
+    }
+    return icon;
   }
 
   updateDataSlot(event: any) {
@@ -107,6 +138,39 @@ export class DialogEditChatnodeComponent implements OnInit {
     let newText = prompt('Enter image:', utterance.utteranceText);
     if (newText) {
       utterance.utteranceText = newText;
+    }
+  }
+
+  editAlternateLanguageUtterance(utterance: Utterance, languageKey: string) {
+    let supportedLanguage = this.supportedLanguages.find( l => l.code === languageKey);
+    if (!supportedLanguage)
+      return;
+
+    if (!utterance.alternateLanguageArray) {
+      utterance.alternateLanguageArray = [];
+    }
+
+    let alternateLanguageEntryPosition = utterance.alternateLanguageArray.findIndex( (l) => l.code === languageKey);
+    let entryExistInCurrentArray: boolean = alternateLanguageEntryPosition !== -1 ? true : false;
+
+    let alternateLanguageEntry: AlternateLanguageEntry;
+    if (!entryExistInCurrentArray) {
+      alternateLanguageEntry = new AlternateLanguageEntry();
+      alternateLanguageEntry.code = languageKey;
+      alternateLanguageEntry.value = '';
+    } else {
+      alternateLanguageEntry = utterance.alternateLanguageArray[alternateLanguageEntryPosition]
+    }
+
+    let newText = prompt('Enter text for ' + supportedLanguage.name  + ' language: (Cancel will remove text if any)', alternateLanguageEntry.value);
+    if (newText && newText.trim().length > 0) {
+      alternateLanguageEntry.value = newText;
+      if (!entryExistInCurrentArray) {
+        utterance.alternateLanguageArray.push(alternateLanguageEntry);
+      }
+    } else {
+      if (entryExistInCurrentArray)
+        utterance.alternateLanguageArray.splice(alternateLanguageEntryPosition, 1);
     }
   }
 

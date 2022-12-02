@@ -3,6 +3,7 @@ import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {environment} from "../../environments/environment";
 import {Chatbot} from "../models/chatbot.model";
 import {Observable} from "rxjs";
+import {Language} from "../models/language.model";
 
 @Injectable({
   providedIn: 'root'
@@ -30,6 +31,12 @@ export class ChatbotService {
     let treatedUrl = `${this.url}/${id}`.replace("//", "/");
     return this.http.get(treatedUrl);
   }
+
+  getSupportedLanguages(): Observable<Language[]> {
+    let treatedUrl = `${this.url}/supported-languages`.replace("//", "/");
+    return (this.http.get(treatedUrl) as Observable<Language[]>);
+  }
+
 
   addBot(bot: Chatbot): Observable<number> {
     return (this.http.post(`${this.url}`, bot) as Observable<number>);

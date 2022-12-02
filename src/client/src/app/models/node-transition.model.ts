@@ -4,6 +4,7 @@ import {DataSlotOption} from "./data-slot-option.model";
 export class NodeTransition {
     id: string;
     text: string;
+    alternateLanguageTextMap?: Map<string, string>;
     sourceId: string;
     targetId: string;
     sequence: number | undefined;

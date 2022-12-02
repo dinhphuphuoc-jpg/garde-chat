@@ -1,13 +1,18 @@
 package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.model.Language;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.ChatbotSessionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -22,6 +27,10 @@ public class AuthorBotController {
     public Iterable<Chatbot> getBots() {
         return chatbotService.getChatbots();
     }
+
+    @Value("#{${uauthorbot.supported-languages-map}}")
+    private Map<String, String> supportedLanguagesMap;
+
 
     @GetMapping("/{id}")
     public Chatbot getBot(@PathVariable("id") Long id) {
@@ -49,4 +58,12 @@ public class AuthorBotController {
             return ControllerUtils.generateErrorResponse(ex);
         }
     }
+
+    @GetMapping("/supported-languages")
+    public List<Language> getSupportedLanguages() {
+        List<Language> languages = new ArrayList<>();
+        this.supportedLanguagesMap.forEach( (k,v) -> languages.add(new Language(k, v)) );
+        return languages;
+    }
+
 }

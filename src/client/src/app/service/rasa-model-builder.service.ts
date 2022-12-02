@@ -45,6 +45,20 @@ export class RasaModelBuilderService {
   private generateDomain(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>, dataSlots: DataSlot[]): Domain {
     let domain: Domain = new Domain();
 
+    //we always check if there's a need to add a language slot
+    if (!dataSlots) {
+      dataSlots = [];
+    }
+    if (!dataSlots.find( (ds) => ds.name === 'language' )) {
+      let languageDataSlot: DataSlot = {
+        name: 'language',
+        dataType: "TEXT",
+        initialValue: undefined
+      };
+
+      dataSlots.push(languageDataSlot);
+    }
+
     let botChallengeIntent: DomainIntent = new DomainIntent();
     botChallengeIntent.intent = "bot_challenge";
     let goodbyeIntent: DomainIntent = new DomainIntent();
@@ -62,37 +76,33 @@ export class RasaModelBuilderService {
     });
 
     //populate entities from slots
-    if (dataSlots && dataSlots.length > 0) {
-      dataSlots.forEach( dataSlot => {
-        domain.entities.push(dataSlot.name);
-      });
-    }
+    dataSlots.forEach( dataSlot => {
+      domain.entities.push(dataSlot.name);
+    });
 
+    //slots
     //populate slots in the domain from slots array
-    if (dataSlots && dataSlots.length > 0) {
-      dataSlots.forEach( dataSlot => {
-        let domainSlot: DomainSlot = new DomainSlot();
-        domainSlot.name  = dataSlot.name;
-        let slotType: string;
-        switch (dataSlot.dataType) {
-          case "BOOLEAN":
-            slotType = 'bool';
-            break;
-          case "NUMERIC":
-            slotType = 'float';
-            break;
-          case "TEXT":
-            slotType = 'text';
-            break;
-          default:
-            slotType = 'text';
-            break;
-        }
-        domainSlot.type = slotType;
-
-        domain.slots.push(domainSlot);
-      });
-    }
+    dataSlots.forEach( dataSlot => {
+      let domainSlot: DomainSlot = new DomainSlot();
+      domainSlot.name  = dataSlot.name;
+      let slotType: string;
+      switch (dataSlot.dataType) {
+        case "BOOLEAN":
+          slotType = 'bool';
+          break;
+        case "NUMERIC":
+          slotType = 'float';
+          break;
+        case "TEXT":
+          slotType = 'text';
+          break;
+        default:
+          slotType = 'text';
+          break;
+      }
+      domainSlot.type = slotType;
+      domain.slots.push(domainSlot);
+    });
 
 
     let slotDataEntryActions: string[] = [];

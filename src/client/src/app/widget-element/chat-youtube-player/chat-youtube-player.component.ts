@@ -40,7 +40,7 @@ export class ChatYoutubePlayerComponent implements OnInit, AfterViewInit {
   /* 2. Initialize method for YT IFrame API */
   init() {
     let tag = document.createElement('script');
-    tag.src = 'http://www.youtube.com/iframe_api';
+    tag.src = 'https://www.youtube.com/iframe_api';
     let firstScriptTag: any = document.getElementsByTagName('script')[0];
     firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 

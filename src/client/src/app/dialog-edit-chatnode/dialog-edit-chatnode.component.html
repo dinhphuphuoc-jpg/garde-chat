@@ -82,17 +82,34 @@
         <mat-chip-list #chipListUtterances aria-label="Bot responses selection">
             <mat-chip *ngFor="let utterance of chatNode.utterances; last as isLast" >
                 {{utterance.utteranceText}}
+
+                <button *ngFor="let alternateLanguageEntry of utterance.alternateLanguageArray" [matTooltip]="alternateLanguageEntry.value" matChipRemove>
+                    <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(alternateLanguageEntry.code)}}" (click)="editAlternateLanguageUtterance(utterance, alternateLanguageEntry.code)"></mat-icon>
+                </button>
+
                 <button [matMenuTriggerFor]="aboveMenu" matChipRemove>
                     <mat-icon>menu</mat-icon>
                 </button>
 
                 <mat-menu #aboveMenu="matMenu" yPosition="above">
+                    <button mat-menu-item [matMenuTriggerFor]="altLanguageMenu" matChipRemove>
+                        <mat-icon>translate</mat-icon>
+                        Alt language
+                    </button>
                     <button *ngIf="!isLast && !utterance.utteranceYoutubeVideo" mat-menu-item (click)="setImageUtteranceClick(utterance)"><mat-icon>image</mat-icon>Set image</button>
                     <button *ngIf="!isLast && !utterance.utteranceImage" mat-menu-item (click)="setYoutubeVideoUtteranceClick(utterance)"><mat-icon>smart_display</mat-icon>Set Youtube video</button>
                     <button *ngIf="utterance.utteranceImage" mat-menu-item (click)="clearImageUtteranceClick(utterance)"><mat-icon>hide_image</mat-icon>Clear image</button>
                     <button *ngIf="utterance.utteranceYoutubeVideo" mat-menu-item (click)="clearYoutubeVideoUtteranceClick(utterance)"><mat-icon>hide_source</mat-icon>Clear video</button>
                     <button mat-menu-item (click)="editUtteranceTextClick(utterance)"><mat-icon>edit</mat-icon>Edit text</button>
                 </mat-menu>
+
+
+                <mat-menu #altLanguageMenu="matMenu">
+                    <button *ngFor="let supportedLanguage of supportedLanguages" mat-menu-item (click)="editAlternateLanguageUtterance(utterance, supportedLanguage.code)"><mat-icon svgIcon="{{getFlagIconBasedOnLanguage(supportedLanguage.code)}}"></mat-icon>
+                        {{supportedLanguage.name}}</button>
+                </mat-menu>
+
+
 
                 <button matChipRemove (click)="removeUtterance(utterance)">
                     <mat-icon>cancel</mat-icon>
