@@ -42,7 +42,7 @@ export class DialogEditChatnodeComponent implements OnInit {
       error: (err: any) => {},
       complete: () => {},
     });
-    ;
+
   }
 
   getFlagIconBasedOnLanguage(languageCode: string): string {

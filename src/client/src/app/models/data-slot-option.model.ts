@@ -1,8 +1,9 @@
+import {AlternateLanguageEntry} from "./alternate-language-entry.model";
 
 export class DataSlotOption {
     label: string;
     value: string;
-    alternateLanguageLabelMap?: Map<string, string>;
+    alternateLanguageLabelArray?: AlternateLanguageEntry[];
 
     constructor(value: string, label: string) {
         this.label = label;

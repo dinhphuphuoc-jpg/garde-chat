@@ -1,11 +1,14 @@
 import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {NodeTransition} from "../models/node-transition.model";
-import {DataSlot, DataType} from "../models/data-slot.model";
+import {DataSlot} from "../models/data-slot.model";
 import {ENTER} from "@angular/cdk/keycodes";
 import {MatChipInputEvent} from "@angular/material/chips";
 import {DataSlotOption} from "../models/data-slot-option.model";
+import {Language} from "../models/language.model";
+import {ChatbotService} from "../service/chatbot.service";
 import {Utterance} from "../models/utterance.model";
+import {AlternateLanguageEntry} from "../models/alternate-language-entry.model";
 
 const freeTextEntryKey: string = "FREE_TEXT_ENTRY";
 
@@ -23,9 +26,11 @@ export class DialogEditNodeTransitionComponent implements OnInit {
   selectedDataSlot: DataSlot | undefined;
   shouldShowOptions: boolean = false;
   allowFreeTextEntry: boolean = false;
+  public supportedLanguages: Language[] = [];
 
   constructor(
       public dialogRef: MatDialogRef<DialogEditNodeTransitionComponent>,
+      private chatbotService: ChatbotService,
       @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     let freeTextDataSlotEntryIndex: number = data.nodeTransition.dataSlotOptions.indexOf(freeTextEntryKey)
@@ -41,6 +46,75 @@ export class DialogEditNodeTransitionComponent implements OnInit {
       this.setSelectedDataSlot(this.nodeTransition.dataSlot);
     }
   }
+
+  editAlternateLanguageDataSlotOption(dataSlotOption: DataSlotOption, languageKey: string) {
+    let supportedLanguage = this.supportedLanguages.find( l => l.code === languageKey);
+    if (!supportedLanguage)
+      return;
+
+    if (!dataSlotOption.alternateLanguageLabelArray) {
+      dataSlotOption.alternateLanguageLabelArray = [];
+    }
+
+    let alternateLanguageEntryPosition = dataSlotOption.alternateLanguageLabelArray.findIndex( (l) => l.code === languageKey);
+    let entryExistInCurrentArray: boolean = alternateLanguageEntryPosition !== -1 ? true : false;
+
+    let alternateLanguageEntry: AlternateLanguageEntry;
+    if (!entryExistInCurrentArray) {
+      alternateLanguageEntry = new AlternateLanguageEntry();
+      alternateLanguageEntry.code = languageKey;
+      alternateLanguageEntry.value = '';
+    } else {
+      alternateLanguageEntry = dataSlotOption.alternateLanguageLabelArray[alternateLanguageEntryPosition]
+    }
+
+    let newText = prompt('Enter text for ' + supportedLanguage.name  + ' language: (Cancel will remove text if any)', alternateLanguageEntry.value);
+    if (newText && newText.trim().length > 0) {
+      alternateLanguageEntry.value = newText;
+      if (!entryExistInCurrentArray) {
+        dataSlotOption.alternateLanguageLabelArray.push(alternateLanguageEntry);
+      }
+    } else {
+      if (entryExistInCurrentArray)
+        dataSlotOption.alternateLanguageLabelArray.splice(alternateLanguageEntryPosition, 1);
+    }
+  }
+
+
+  addAlternateLabelLanguage(languageCode: string) {
+    if (!this.nodeTransition.alternateLanguageLabelArray) {
+      this.nodeTransition.alternateLanguageLabelArray = [];
+    }
+    //check if the language is already there, if so, do nothing
+    if (this.nodeTransition.alternateLanguageLabelArray.find(l => l.code === languageCode))
+      return;
+
+    this.nodeTransition.alternateLanguageLabelArray.push( {code: languageCode, value: ''} );
+  }
+
+  removeAlternateLabelLanguage(index: number) {
+    this.nodeTransition.alternateLanguageLabelArray?.splice(index, 1);
+  }
+
+  getFlagIconBasedOnLanguage(languageCode: string): string {
+    let icon: string = '';
+    switch (languageCode) {
+      case 'en':
+        icon = 'usFlag';
+        break;
+      case 'fr':
+        icon = 'franceFlag';
+        break;
+      case 'es':
+        icon = 'spainFlag';
+        break;
+      case 'pt':
+        icon = 'brazilFlag';
+        break;
+    }
+    return icon;
+  }
+
 
   clearSlot() {
     this.nodeTransition.dataSlot = undefined;
@@ -129,6 +203,14 @@ export class DialogEditNodeTransitionComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.chatbotService.getSupportedLanguages().subscribe({
+      next: (value: Language[]) => {
+        this.supportedLanguages = value;
+      },
+      error: (err: any) => {},
+      complete: () => {},
+    });
+
   }
 
   onNoClick(): void {

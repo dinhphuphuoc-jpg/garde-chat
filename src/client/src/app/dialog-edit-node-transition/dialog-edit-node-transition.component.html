@@ -7,11 +7,38 @@
     </mat-form-field>
     <p></p>
 
-    <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>Label</mat-label>
-        <input matInput type="text" [(ngModel)]="nodeTransition.text">
-    </mat-form-field>
+    <fieldset>
+        <legend>Label</legend>
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>Label</mat-label>
+            <input matInput type="text" [(ngModel)]="nodeTransition.text">
+        </mat-form-field>
+        <p></p>
+
+        <button [matMenuTriggerFor]="aboveMenu">
+            <mat-icon>translate</mat-icon>
+            Alternate languages label
+        </button>
+        <mat-menu #aboveMenu="matMenu" >
+            <button *ngFor="let supportedLanguage of supportedLanguages" (click)="addAlternateLabelLanguage(supportedLanguage.code)" mat-menu-item>
+            <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(supportedLanguage.code)}}"></mat-icon>
+                {{supportedLanguage.name}}</button>
+        </mat-menu>
+        <p></p>
+
+        <div *ngFor="let altLanguage of nodeTransition.alternateLanguageLabelArray; let i = index">
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label></mat-label>
+            <mat-icon matPrefix svgIcon="{{getFlagIconBasedOnLanguage(altLanguage.code)}}"></mat-icon>
+            <mat-icon matSuffix (click)="removeAlternateLabelLanguage(i)">remove</mat-icon>
+            <input matInput type="text" [(ngModel)]="altLanguage.value">
+        </mat-form-field>
+        <p></p>
+        </div>
+
+    </fieldset>
     <p></p>
+
 
     <mat-form-field class="example-form-field" appearance="fill">
         <mat-label>Sequence</mat-label>
@@ -41,7 +68,7 @@
     <mat-form-field *ngIf="shouldShowOptions" class="example-chip-list" appearance="fill">
         <mat-label>Data entry options</mat-label>
         <mat-chip-list #chipListDataEntryOptions aria-label="Data entry options selection">
-            <mat-chip *ngFor="let dataOption of nodeTransition.dataSlotOptions" (removed)="removeOption(dataOption)">
+            <mat-chip *ngFor="let dataOption of nodeTransition.dataSlotOptions">
                 <span *ngIf="dataOption.value === dataOption.label">
                     {{dataOption.label}}
                 </span>
@@ -50,14 +77,28 @@
                 </span>
 
 
-                    <mat-icon [matMenuTriggerFor]="aboveMenu">menu</mat-icon>
+                <button *ngFor="let alternateLanguageEntry of dataOption.alternateLanguageLabelArray" [matTooltip]="alternateLanguageEntry.value" matChipRemove>
+                    <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(alternateLanguageEntry.code)}}" (click)="editAlternateLanguageDataSlotOption(dataOption, alternateLanguageEntry.code)"></mat-icon>
+                </button>
+                <mat-icon [matMenuTriggerFor]="aboveMenu">menu</mat-icon>
 
 
                 <mat-menu #aboveMenu="matMenu" yPosition="above">
+                    <button mat-menu-item [matMenuTriggerFor]="altLanguageMenu" >
+                        <mat-icon>translate</mat-icon>
+                        Alt language
+                    </button>
+
                     <button mat-menu-item (click)="editDataOptionEntry(dataOption)"><mat-icon>edit</mat-icon>Edit text</button>
                 </mat-menu>
 
-                <button matChipRemove>
+                <mat-menu #altLanguageMenu="matMenu">
+                    <button *ngFor="let supportedLanguage of supportedLanguages" mat-menu-item (click)="editAlternateLanguageDataSlotOption(dataOption, supportedLanguage.code)">
+                        <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(supportedLanguage.code)}}"></mat-icon>
+                        {{supportedLanguage.name}}</button>
+                </mat-menu>
+
+                <button (click)="removeOption(dataOption)" matChipRemove>
                     <mat-icon>cancel</mat-icon>
                 </button>
             </mat-chip>

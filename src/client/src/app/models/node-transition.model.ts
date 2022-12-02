@@ -1,10 +1,11 @@
 import {UUID} from "angular2-uuid";
 import {DataSlotOption} from "./data-slot-option.model";
+import {AlternateLanguageEntry} from "./alternate-language-entry.model";
 
 export class NodeTransition {
     id: string;
     text: string;
-    alternateLanguageTextMap?: Map<string, string>;
+    alternateLanguageLabelArray?: AlternateLanguageEntry[];
     sourceId: string;
     targetId: string;
     sequence: number | undefined;
