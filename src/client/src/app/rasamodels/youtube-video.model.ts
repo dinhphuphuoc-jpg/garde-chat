@@ -47,15 +47,15 @@ export class YoutubeVideo {
     toYaml(): string {
         let sb: string[] = [];
         sb.push("\n");
-        sb.push("      youtubeVideo:");
+        sb.push("        youtubeVideo:");
         sb.push("\n");
-        sb.push("        videoId: " + this.videoId);
+        sb.push("          videoId: " + this.videoId);
         sb.push("\n");
-        sb.push("        text: " + this.text);
+        sb.push("          text: " + this.text);
         sb.push("\n");
-        sb.push("        allowFastForward: " + this.allowFastForward);
+        sb.push("          allowFastForward: " + this.allowFastForward);
         sb.push("\n");
-        sb.push("        mustWatchUtilEnd: " + this.mustWatchUntilEnd);
+        sb.push("          mustWatchUtilEnd: " + this.mustWatchUntilEnd);
         return sb.join("");
 
     }

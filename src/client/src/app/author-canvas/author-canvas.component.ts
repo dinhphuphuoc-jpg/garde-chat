@@ -169,6 +169,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         nodeTransition.dataSlot = edgeEmbededData.dataSlot;
         nodeTransition.text = edgeEmbededData.text;
         nodeTransition.sequence = edgeEmbededData.sequence;
+        nodeTransition.alternateLanguageLabelArray = edgeEmbededData.alternateLanguageLabelArray;
       }
 
       listOfNodeTransitions.push(nodeTransition);

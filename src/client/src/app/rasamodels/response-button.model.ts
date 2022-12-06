@@ -1,6 +1,9 @@
+import {AlternateLanguageEntry} from "../models/alternate-language-entry.model";
+
 export class ResponseButton {
 
     private _title: string | undefined;
+    private _language: string | undefined;
     private _payload: string | undefined;
 
     constructor() {
@@ -14,6 +17,14 @@ export class ResponseButton {
         this._title = value;
     }
 
+    get language(): string | undefined {
+        return this._language;
+    }
+
+    set language(value: string | undefined) {
+        this._language = value;
+    }
+
     get payload(): string | undefined {
         return this._payload;
     }
@@ -25,9 +36,9 @@ export class ResponseButton {
     toYaml(): string {
         let sb: string[] = [];
         sb.push("\n");
-        sb.push("    - title: " + this.title);
+        sb.push("      - title: " + this.title);
         sb.push("\n");
-        sb.push("      payload: " + this.payload);
+        sb.push("        payload: " + this.payload);
         return sb.join("");
 
     }

@@ -15,6 +15,7 @@ import {DomainIntent} from "../rasamodels/domainIntent.model";
 import {DataSlot} from "../models/data-slot.model";
 import {DomainSlot} from "../rasamodels/domainSlot.model";
 import {YoutubeVideo} from "../rasamodels/youtube-video.model";
+import {AlternateLanguageEntry} from "../models/alternate-language-entry.model";
 
 @Injectable({
   providedIn: 'root'
@@ -112,6 +113,7 @@ export class RasaModelBuilderService {
         let utterId: string | undefined = utterance.id;
         let utterText: string | undefined = utterance.utteranceText;
         let utterImage: string | undefined = utterance.utteranceImage;
+        let utterAlternateLanguageTextArray: AlternateLanguageEntry[] | undefined = utterance.alternateLanguageArray;
         let utterYoutubeVideo: YoutubeVideo | undefined;
         if (utterance.utteranceYoutubeVideo) {
           utterYoutubeVideo = new YoutubeVideo();
@@ -125,7 +127,7 @@ export class RasaModelBuilderService {
         response.text = utterText;
         response.image = utterImage;
         response.youtubeVideo = utterYoutubeVideo;
-
+        response.alternateLanguageArray = utterAlternateLanguageTextArray;
         domain.responses.push(response);
       });
 
@@ -154,6 +156,16 @@ export class RasaModelBuilderService {
               let targetNode: ChatNode | undefined = chatNodeMap.get(nodeTransition.targetId);
               responseButton.payload = "/" + targetNode?.id + '{{"' + nodeTransition.dataSlot + '":"' + dataSlotOption.value + '"}}';
               lastResponse.buttons.push(responseButton);
+
+              //add response buttons for other languages if any:
+              dataSlotOption.alternateLanguageLabelArray?.forEach((altDataSlotOption) => {
+                let altResponseButton: ResponseButton = new ResponseButton();
+                altResponseButton.language = altDataSlotOption.code;
+                altResponseButton.title = '"' + altDataSlotOption.value + '"';
+                altResponseButton.payload = responseButton.payload;
+                lastResponse.buttons.push(altResponseButton);
+              });
+
             });
 
           } else {
@@ -161,7 +173,19 @@ export class RasaModelBuilderService {
             responseButton.title = nodeTransition.text;
             let targetNode: ChatNode | undefined = chatNodeMap.get(nodeTransition.targetId);
             responseButton.payload = "/" + targetNode?.id;
+            responseButton.language = 'default';
             lastResponse.buttons.push(responseButton);
+
+            //add response buttons for other languages
+            nodeTransition.alternateLanguageLabelArray?.forEach( (altLanguage) =>{
+              let altLanguageResponseButton = new ResponseButton();
+              altLanguageResponseButton.language = altLanguage.code;
+              altLanguageResponseButton.title = altLanguage.value;
+              altLanguageResponseButton.payload = responseButton.payload;
+              lastResponse.buttons.push(altLanguageResponseButton);
+            });
+
+
           }
 
         }
