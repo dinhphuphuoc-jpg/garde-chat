@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -39,9 +40,9 @@ public class BotCoordinatorController {
     }
 
     @GetMapping("/launch/{sessionId}")
-    public ResponseEntity<Map<String, Object>> launchChatbot(@PathVariable String sessionId) {
+    public ResponseEntity<Map<String, Object>> launchChatbot(@PathVariable String sessionId, @RequestParam(required = false) String profile) {
         try {
-            return new ResponseEntity<>(this.coordinatorService.launchChatbotSession(sessionId), HttpStatus.OK);
+            return new ResponseEntity<>(this.coordinatorService.launchChatbotSession(sessionId, profile), HttpStatus.OK);
         } catch (ChatbotException ex) {
             return ControllerUtils.generateErrorResponse(ex);
         }

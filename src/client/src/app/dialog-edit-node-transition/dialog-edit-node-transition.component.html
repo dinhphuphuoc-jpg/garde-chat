@@ -35,7 +35,21 @@
         </mat-form-field>
         <p></p>
         </div>
-
+    </fieldset>
+    <p></p>
+    <fieldset>
+        <legend>Profile</legend>
+        <button color="primary" mat-mini-fab *ngIf="nodeTransition.profile === undefined" (click)="addProfile()">
+            <mat-icon>add</mat-icon>
+        </button>
+        <p></p>
+        <div *ngIf="nodeTransition.profile !== undefined">
+            <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label>Profile Name</mat-label>
+                <mat-icon matSuffix (click)="removeProfile()">remove</mat-icon>
+                <input matInput  placeholder="Profile name" type="text" [(ngModel)]="nodeTransition.profile">
+            </mat-form-field>
+        </div>
     </fieldset>
     <p></p>
 
@@ -48,7 +62,7 @@
 
 
 
-    <mat-checkbox class="example-margin" [(ngModel)]="useDataSlots" (change)="changeUseDataSlotButton($event)">Use Data Slot</mat-checkbox>
+    <mat-checkbox class="example-margin" [(ngModel)]="useDataSlots" (change)="changeUseDataSlotButton($event)">Populate Data Slot</mat-checkbox>
     <p></p>
 <!--    </mat-form-field>-->
 

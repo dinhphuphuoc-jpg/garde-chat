@@ -68,6 +68,11 @@ public class RegistrationDescriptor {
 
     private String label;
 
+    /**
+     * Optional. Profile indicates what profile the chatbot session will run, some option buttons may only appear
+     * under certain profiles. */
+    private String profile;
+
     public RegistrationDescriptor() {
     }
 
@@ -175,5 +180,13 @@ public class RegistrationDescriptor {
 
     public void setLabel(String label) {
         this.label = label;
+    }
+
+    public String getProfile() {
+        return profile;
+    }
+
+    public void setProfile(String profile) {
+        this.profile = profile;
     }
 }

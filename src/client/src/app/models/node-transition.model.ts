@@ -9,6 +9,7 @@ export class NodeTransition {
     sourceId: string;
     targetId: string;
     sequence: number | undefined;
+    profile?: string;
     dataSlot?: string;
     dataSlotOptions: DataSlotOption[] = [];
     allowFreeTextEntry: boolean;

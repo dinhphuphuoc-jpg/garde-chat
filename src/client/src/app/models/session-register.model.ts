@@ -2,6 +2,7 @@
 export interface SessionRegisterModel {
     initialIntent: string;
     label: string;
+    profile?: string;
     userDisplayAvatar: string;
     chatbotDisplayAvatar: string;
     userDisplayName: string;

@@ -17,6 +17,7 @@ import {environment} from "../../../environments/environment";
 
 export interface MessageButton {
   title: string;
+  profile: string;
   payload: string;
 }
 
@@ -50,6 +51,8 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   @Input() public theme: 'blue' | 'grey' | 'red' = 'blue'
   @Input() public sessionId?: string | null;
+  public profile?: string | undefined;
+  public launchProfile?: string | null;
   @Input() public chatbotCoordinatorUrl?: string;
   public isLaunched: boolean = false;
   public launchInProgress: boolean = false;
@@ -144,6 +147,11 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     // }
     let launchUrl: string = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     launchUrl +=  `${environment.apiUrl}` + "/coordinator/launch/" + sessionId;
+
+    if (this.launchProfile) {
+      launchUrl +=  "?profile=" + this.launchProfile;
+    }
+
     console.log('launch URL: ' + launchUrl);
     this.launchInProgress = true;
 
@@ -166,6 +174,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             this.client.name = result.userDisplayName;
             this.botTypingCharactersPerSecond = result.botTypingCharactersPerSecond;
             this.label = result.label;
+            this.profile = result.profile;
 
             this.beginConversation();
           },
@@ -230,6 +239,9 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   ngOnInit() {
     if (location.pathname.indexOf('/chatapp') > -1 && this.route.snapshot.paramMap.get('sessionId')) {
       this.sessionId = this.route.snapshot.paramMap.get('sessionId');
+      if (this.route.snapshot.paramMap.get('launchProfile')) {
+        this.launchProfile = this.route.snapshot.paramMap.get('launchProfile');
+      }
     }
 
     if (this.sessionId) {
@@ -344,7 +356,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
         if (result.text !== null && result.text !== undefined) {
           let receivedMessage: MessageContent = {
             text: result.text,
-            buttons: result.buttons
+            buttons: result.buttons.filter((btn:MessageButton) => !btn.profile || btn.profile === this.profile)
           };
 
           previousWaitTimeMs = charactersPerSecond===0 ? 0 : previousWaitTimeMs + ((result.text.length / charactersPerSecond) * 1000);

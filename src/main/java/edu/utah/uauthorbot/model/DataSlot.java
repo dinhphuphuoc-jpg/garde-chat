@@ -28,6 +28,9 @@ public class DataSlot {
     }
 
     public String getInitialValue() {
+        if (this.initialValue == null) {
+            return "";
+        }
         return initialValue;
     }
 

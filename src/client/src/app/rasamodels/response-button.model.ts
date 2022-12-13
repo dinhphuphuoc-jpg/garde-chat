@@ -5,6 +5,7 @@ export class ResponseButton {
     private _title: string | undefined;
     private _language: string | undefined;
     private _payload: string | undefined;
+    private _profile: string | undefined;
 
     constructor() {
     }
@@ -33,12 +34,25 @@ export class ResponseButton {
         this._payload = value;
     }
 
+
+    get profile(): string | undefined {
+        return this._profile;
+    }
+
+    set profile(value: string | undefined) {
+        this._profile = value;
+    }
+
     toYaml(): string {
         let sb: string[] = [];
         sb.push("\n");
         sb.push("      - title: " + this.title);
         sb.push("\n");
         sb.push("        payload: " + this.payload);
+        if (this.profile) {
+            sb.push("\n");
+            sb.push("        profile: " + this.profile);
+        }
         return sb.join("");
 
     }

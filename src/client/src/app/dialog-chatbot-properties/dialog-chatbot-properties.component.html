@@ -25,6 +25,12 @@
     <p></p>
 
     <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Profile</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbot.properties.initialSession.profile">
+    </mat-form-field>
+    <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
         <mat-label>Bot Label</mat-label>
         <input matInput type="text" [(ngModel)]="chatbot.properties.initialSession.label">
     </mat-form-field>

@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface ChatbotSessionService {
     void createSession(ChatbotSession chatbotSession) throws ChatbotException;
-    ChatbotSession createAnonymousSession(Long chatbotId) throws ChatbotException;
+    ChatbotSession createAnonymousSession(Long chatbotId, String profile) throws ChatbotException;
     void deleteSession(String sessionId);
     void startSession(String sessionId) throws ChatbotException;
     void updateSession(String sessionId, String transcriptJson, String dataSlotsJson) throws ChatbotException;

@@ -50,6 +50,9 @@ public class ChatbotSession {
     @Column(name = "label")
     private String label;
 
+    @Column(name = "profile")
+    private String profile;
+
     @Column(name = "initial_intent")
     private String initialIntent;
     @Column(name = "callback")
@@ -182,6 +185,14 @@ public class ChatbotSession {
 
     public void setLabel(String label) {
         this.label = label;
+    }
+
+    public String getProfile() {
+        return profile;
+    }
+
+    public void setProfile(String profile) {
+        this.profile = profile;
     }
 
     public String getInitialIntent() {

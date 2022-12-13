@@ -92,9 +92,21 @@ export class DialogEditNodeTransitionComponent implements OnInit {
     this.nodeTransition.alternateLanguageLabelArray.push( {code: languageCode, value: ''} );
   }
 
+  addProfile() {
+    if (!this.nodeTransition.profile) {
+      this.nodeTransition.profile = "";
+    }
+  }
+
+
   removeAlternateLabelLanguage(index: number) {
     this.nodeTransition.alternateLanguageLabelArray?.splice(index, 1);
   }
+
+  removeProfile() {
+    this.nodeTransition.profile = undefined;
+  }
+
 
   getFlagIconBasedOnLanguage(languageCode: string): string {
     let icon: string = '';

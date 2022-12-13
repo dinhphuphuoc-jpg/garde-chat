@@ -153,6 +153,7 @@ export class RasaModelBuilderService {
             nodeTransition.dataSlotOptions.forEach( dataSlotOption => {
               let responseButton: ResponseButton = new ResponseButton();
               responseButton.title = '"' + dataSlotOption.label + '"';
+              responseButton.profile = nodeTransition.profile;
               let targetNode: ChatNode | undefined = chatNodeMap.get(nodeTransition.targetId);
               responseButton.payload = "/" + targetNode?.id + '{{"' + nodeTransition.dataSlot + '":"' + dataSlotOption.value + '"}}';
               lastResponse.buttons.push(responseButton);
@@ -173,6 +174,7 @@ export class RasaModelBuilderService {
             responseButton.title = nodeTransition.text;
             let targetNode: ChatNode | undefined = chatNodeMap.get(nodeTransition.targetId);
             responseButton.payload = "/" + targetNode?.id;
+            responseButton.profile = nodeTransition.profile;
             responseButton.language = 'default';
             lastResponse.buttons.push(responseButton);
 
@@ -181,6 +183,7 @@ export class RasaModelBuilderService {
               let altLanguageResponseButton = new ResponseButton();
               altLanguageResponseButton.language = altLanguage.code;
               altLanguageResponseButton.title = altLanguage.value;
+              altLanguageResponseButton.profile = nodeTransition.profile;
               altLanguageResponseButton.payload = responseButton.payload;
               lastResponse.buttons.push(altLanguageResponseButton);
             });

@@ -75,7 +75,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
 
     @Override
-    public ChatbotSession createAnonymousSession(Long chatbotId) throws ChatbotException {
+    public ChatbotSession createAnonymousSession(Long chatbotId, String profile) throws ChatbotException {
 
         Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null) {
@@ -98,6 +98,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         ChatbotSession chatbotSession = new ChatbotSession();
         chatbotSession.setChatbot(chatbot);
         chatbotSession.setId(UUID.randomUUID().toString());
+        chatbotSession.setProfile(profile);
         chatbotSession.setAnonymous(true);
         Date nowDate = Utils.now();
         chatbotSession.setCreateTs( nowDate );
@@ -118,7 +119,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSession.setStatus(ChatbotSessionStatus.CREATED);
 
         //set the dataslots from the dataslots defined in the chatbot properties
-        Map<String, Object> slotMap = chatbot.getProperties().getDataSlots().stream().collect(Collectors.toMap( DataSlot::getName, DataSlot::getInitialValue ));
+        Map<String, Object> slotMap = chatbot.getProperties().getDataSlots().stream().collect(Collectors.toMap( DataSlot::getName, DataSlot::getInitialValue));
         chatbotSession.setDataSlots(slotMap);
         chatbotSession.setDataSlotsJson( this.serialization.serializeDataSlots( chatbotSession.getDataSlots() ) );
 

@@ -67,19 +67,20 @@ public class CoordinatorServiceImpl implements CoordinatorService {
      * 3. Return the URL for that server.
      *
      * @param chatbotSessionId
+     * @param profile: the profile parameter is only necessary when launching an anonymous session, otherwhise not necessary
      * @return
      * @throws ChatbotException if the chatbot session ID is not present or if is has already finished
      *                          or if for any other motive the chatbot can't be initiated (e.g. outside of time window)
      */
     @Override
-    public Map<String, Object> launchChatbotSession(String chatbotSessionId) throws ChatbotException {
+    public Map<String, Object> launchChatbotSession(String chatbotSessionId, String profile) throws ChatbotException {
         ChatbotSession chatbotSession;
 
         //check if this chatbot session will be anonymous or not
         if (chatbotSessionId.startsWith("chatbot-")) {
             //here we register a anonymous session on the fly
             Long chatbotId = Long.parseLong(chatbotSessionId.substring(8));
-            chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId);
+            chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile);
         } else {
             chatbotSession = chatbotSessionService.getById(chatbotSessionId);
         }
@@ -99,6 +100,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         map.put("userDisplayName", computeUserDisplayName(chatbotSession));
         map.put("chatbotDisplayAvatar", computeChatbotDisplayAvatar(chatbotSession));
         map.put("userDisplayAvatar", computeUserDisplayAvatar(chatbotSession));
+        map.put("profile", chatbotSession.getProfile());
 
         Chatbot chatbot = chatbotSession.getChatbot();
         String serializedProperties = chatbot.getPropertiesJson();
@@ -247,6 +249,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         chatbotSession.setStartBy(registrationDescriptor.getStartBy());
         chatbotSession.setFinishBy(registrationDescriptor.getFinishBy());
         chatbotSession.setLabel(registrationDescriptor.getLabel());
+        chatbotSession.setProfile(registrationDescriptor.getProfile());
         chatbotSession.setInitialIntent(registrationDescriptor.getInitialIntent());
         chatbotSession.setCallbackUrl(registrationDescriptor.getCallbackUrl());
         chatbotSession.setDataSlots(registrationDescriptor.getInitialData());

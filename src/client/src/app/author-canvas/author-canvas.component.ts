@@ -144,14 +144,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     let listOfChatNodes: ChatNode[] = [];
     let listOfNodeTransitions: NodeTransition[] = [];
 
-    console.log("Vertices");
     let vertices: any[] = this.graph.getChildVertices()
-    console.log(vertices);
-    // console.log( "Nodes");
-    // console.log( this.graph.getChildNodes());
-    console.log("Edges");
     let edges: any[] = this.graph.getChildEdges();
-    console.log(edges);
 
     vertices.forEach(v => {
       if (v.chatnode) {
@@ -170,6 +164,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         nodeTransition.text = edgeEmbededData.text;
         nodeTransition.sequence = edgeEmbededData.sequence;
         nodeTransition.alternateLanguageLabelArray = edgeEmbededData.alternateLanguageLabelArray;
+        nodeTransition.profile = edgeEmbededData.profile;
       }
 
       listOfNodeTransitions.push(nodeTransition);
@@ -288,6 +283,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       userDisplayAvatar: this.chatbot.properties.initialSession.userDisplayAvatar,
       chatbotDisplayName: this.chatbot.properties.initialSession.chatbotDisplayName,
       userDisplayName: this.chatbot.properties.initialSession.userDisplayName,
+      profile: this.chatbot.properties.initialSession.profile,
       callbackUrl: 'http://emersonu.xgubo.com:8080/callback/test'
     }
 

@@ -21,6 +21,7 @@ const routes: Routes = [
   { path: 'clientAbout', component: AboutComponent },
   { path: 'authorcanvas/:chatbotId', component: AuthorCanvasComponent },
   { path: 'chatapp/:sessionId', component: ChatWidgetComponent },
+  { path: 'chatapp/:sessionId/profile/:launchProfile', component: ChatWidgetComponent },
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
