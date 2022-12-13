@@ -354,9 +354,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
         let result = results[i];
 
         if (result.text !== null && result.text !== undefined) {
+          let buttonsToShow = result.buttons ? result.buttons.filter((btn:MessageButton) => !btn.profile || btn.profile === this.profile) : undefined;
           let receivedMessage: MessageContent = {
             text: result.text,
-            buttons: result.buttons.filter((btn:MessageButton) => !btn.profile || btn.profile === this.profile)
+            buttons: buttonsToShow
           };
 
           previousWaitTimeMs = charactersPerSecond===0 ? 0 : previousWaitTimeMs + ((result.text.length / charactersPerSecond) * 1000);
