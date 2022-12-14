@@ -28,6 +28,7 @@ import { AboutComponent } from './about/about.component';
 import {ElementModule} from "./element.module";
 import {DialogChatbotPropertiesComponent} from "./dialog-chatbot-properties/dialog-chatbot-properties.component";
 import {MatSliderModule} from "@angular/material/slider";
+import {MarkdownModule} from "ngx-markdown";
 
 
 @NgModule({
@@ -62,6 +63,7 @@ import {MatSliderModule} from "@angular/material/slider";
         MatButtonModule,
         MatTooltipModule,
         MatSliderModule,
+        MarkdownModule.forRoot(),
     ],
   providers: [
       // AuthService,

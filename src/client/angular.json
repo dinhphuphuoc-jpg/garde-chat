@@ -78,7 +78,9 @@
             ],
             "scripts": [
               "src/config/mxgraph-config.js",
-              "node_modules/mxgraph/javascript/mxClient.js"
+              "node_modules/mxgraph/javascript/mxClient.js",
+              "node_modules/marked/marked.min.js",
+              "node_modules/emoji-toolkit/lib/js/joypixels.min.js"
             ]
           },
           "configurations": {
@@ -153,5 +155,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }
