@@ -1,0 +1,19 @@
+{
+  "chatbotId": 2,
+  "sessionId": "OPTIONAL, if informed this is the session ID CREATED",
+  "initialData": {
+    "language": "es",
+    "patient_address": ""
+  },
+  "startBy": "2022-12-12",
+  "finishBy": "2022-12-12",
+  "initialIntent": "intro",
+  "callbackUrl": "",
+  "userDisplayAvatar": "",
+  "chatbotDisplayAvatar": "",
+  "userDisplayName": "You",
+  "chatbotDisplayName": "Sam",
+  "createSessionSecret": "secretScaleup2",
+  "label": "ScaleUp2",
+  "profile": ""
+}

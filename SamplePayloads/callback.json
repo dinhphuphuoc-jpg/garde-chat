@@ -1,0 +1,38 @@
+{
+  "sessionId": "AAAA",
+  "createTsMillis": 1212121,
+  "finishTsMillis": 2121212112,
+  "status": "",
+  "statusReason": "",
+  "data": {
+    "language": "es",
+    "patient_address": ""
+  },
+  "transcript": [
+    {
+      "source": "CHATBOT",
+      "content": {
+        "text": "ASSDFSDF",
+        "image": "IMAGE",
+        "buttons": [
+          {
+            "title": "title",
+            "payload": "/payload"
+          },
+          {
+            "title": "title2",
+            "payload": "/payload2"
+          }
+        ]
+      },
+      "datetimeMillis": 212121
+    },
+    {
+      "source": "USER",
+      "content": {
+        "text": "sasdfsdf"
+      },
+      "datetimeMillis": 212121
+    }
+  ]
+}
