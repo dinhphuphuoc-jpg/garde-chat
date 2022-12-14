@@ -14,10 +14,9 @@ import {MatButtonModule} from "@angular/material/button";
 
 
 @NgModule({
-  imports: [CommonModule, HttpClientModule, MatIconModule, MatButtonModule, MatIconModule, MatTooltipModule],
-  declarations: [ChatAvatarComponent, ChatWidgetComponent, ChatInputComponent, ChatConfigComponent, BotTypingComponent, ChatYoutubePlayerComponent],
-  exports: [ChatWidgetComponent, ChatConfigComponent],
-  entryComponents: [ChatWidgetComponent, ChatConfigComponent],
-  providers: [{ provide: Window, useValue: window }]
+    imports: [CommonModule, HttpClientModule, MatIconModule, MatButtonModule, MatIconModule, MatTooltipModule],
+    declarations: [ChatAvatarComponent, ChatWidgetComponent, ChatInputComponent, ChatConfigComponent, BotTypingComponent, ChatYoutubePlayerComponent],
+    exports: [ChatWidgetComponent, ChatConfigComponent],
+    providers: [{ provide: Window, useValue: window }]
 })
 export class ChatModule {}
