@@ -29,6 +29,7 @@ import {ElementModule} from "./element.module";
 import {DialogChatbotPropertiesComponent} from "./dialog-chatbot-properties/dialog-chatbot-properties.component";
 import {MatSliderModule} from "@angular/material/slider";
 import {MarkdownModule} from "ngx-markdown";
+import {DragDropModule} from "@angular/cdk/drag-drop";
 
 
 @NgModule({
@@ -63,6 +64,7 @@ import {MarkdownModule} from "ngx-markdown";
         MatButtonModule,
         MatTooltipModule,
         MatSliderModule,
+        DragDropModule,
         MarkdownModule.forRoot(),
     ],
   providers: [

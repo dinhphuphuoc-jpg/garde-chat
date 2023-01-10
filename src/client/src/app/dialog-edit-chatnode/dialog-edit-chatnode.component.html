@@ -15,19 +15,9 @@
     <p></p>
     <mat-checkbox class="example-margin" [(ngModel)]="chatNode.finishNode">Finish node</mat-checkbox>
 
-
-
-<!--    <mat-form-field  class="example-form-field" appearance="fill">-->
-<!--        <mat-select [(ngModel)]="this.chatNode.dataSlotPreCondition" (selectionChange)="updateDataSlot($event)">-->
-<!--            <mat-option *ngFor="let dataSlot of dataSlotsOptionsArray" value="{{dataSlot}}">{{dataSlot}}</mat-option>-->
-<!--        </mat-select>-->
-<!--        <mat-label>Data pre-condition</mat-label>-->
-<!--    </mat-form-field>-->
-
     <fieldset>
         <legend>Set data slots</legend>
         <button mat-mini-fab color="primary" [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu">
-<!--            <span>Data slot</span>-->
             <mat-icon>add</mat-icon>
         </button>
 
@@ -122,6 +112,24 @@
                    (matChipInputTokenEnd)="addUtterance($event)">
         </mat-chip-list>
     </mat-form-field>
+    <fieldset>
+        <legend>Outbound Transitions</legend>
+        <span style="font-size: xx-small;font-style: italic">(Double click transition to edit. Drag and drop to change the order.)</span>
+
+        <div cdkDropList class="example-list" (cdkDropListDropped)="drop($event)">
+            <div class="example-box" *ngFor="let edge of outboundTransitions" cdkDrag (dblclick)="openEditNodeTransitionDialog(edge)">
+                {{getLabelTransition(edge)}}
+                    <span *ngFor="let alternateLanguageEntry of getEdgeLanguagesArray(edge)">
+                    <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(alternateLanguageEntry.code)}}"></mat-icon>
+                </span>
+
+            </div>
+        </div>
+
+
+
+    </fieldset>
+
 </div>
 <div mat-dialog-actions>
     <button mat-button (click)="onNoClick()">Cancel</button>

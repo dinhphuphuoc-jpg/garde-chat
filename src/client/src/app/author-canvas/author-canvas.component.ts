@@ -18,7 +18,7 @@ import {DialogChatbotPropertiesComponent} from "../dialog-chatbot-properties/dia
 import {Properties} from "../models/properties.model";
 import {environment} from "../../environments/environment";
 import {Clipboard} from "@angular/cdk/clipboard";
-import {Utterance} from "../models/utterance.model";
+import {AuthoringUtilsService} from "../service/authoring-utils.service";
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;
@@ -68,6 +68,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
               private rasaModelBuilder: RasaModelBuilderService,
               private dialog: MatDialog,
               private authService: AuthService,
+              private authoringUtilsService: AuthoringUtilsService,
               private route: ActivatedRoute, private router: Router) {
   }
 
@@ -149,7 +150,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
     vertices.forEach(v => {
       if (v.chatnode) {
-        listOfChatNodes.push(this.getChatNodeFromJson(v.chatnode));
+        listOfChatNodes.push(this.authoringUtilsService.getChatNodeFromJson(v.chatnode));
       } else {
         listOfChatNodes.push(this.buildChatNodeFromVertice(v));
       }
@@ -158,7 +159,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     edges.forEach(e => {
       let nodeTransition: NodeTransition = this.buildNodeTransitionFromEdge(e)
       if (e.nodeTransition) {
-        let edgeEmbededData: NodeTransition = this.getNodeTransitionFromJson(e.nodeTransition);
+        let edgeEmbededData: NodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(e.nodeTransition);
         nodeTransition.dataSlotOptions = edgeEmbededData.dataSlotOptions;
         nodeTransition.dataSlot = edgeEmbededData.dataSlot;
         nodeTransition.text = edgeEmbededData.text;
@@ -392,60 +393,77 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
 
 
-  openEditChatnodeDialog(chatNode: ChatNode): void {
+  openEditChatnodeDialog(selectedNode: any): void {
+    let jsonChatNode: string = selectedNode.chatnode;
+    let chatNode = this.authoringUtilsService.getChatNodeFromJson(jsonChatNode);
+
     const dialogRef = this.dialog.open(DialogEditChatnodeComponent, {
       width: '80%',
       data: {
         chatNode: chatNode,
+        currentNode: selectedNode,
         dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
       },
     });
 
     dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
-        if (this.selectedNode) {
-          this.selectedNode.chatnode = this.getJsonStringFromChatnode(result);
-          this.selectedNode.value = result.label;
-          this.selectedNode.id = result.id;
+        if (selectedNode) {
+          selectedNode.chatnode = this.authoringUtilsService.getJsonStringFromChatnode(result);
+          selectedNode.value = result.label;
+          selectedNode.id = result.id;
 
           if (result.startNode === false && result.finishNode === false) {
-            this.setSelectedNodeBackgroundColor(null);
+            this.setSelectedNodeBackgroundColor(null, selectedNode);
           } else {
             if (result.startNode == true) {
-              this.setSelectedNodeBackgroundColor('lightgreen')
+              this.setSelectedNodeBackgroundColor('lightgreen', selectedNode)
             }
             if (result.finishNode == true) {
-              this.setSelectedNodeBackgroundColor('#ffcccb');
+              this.setSelectedNodeBackgroundColor('#ffcccb', selectedNode);
             }
           }
         }
+        this.updateGraph();
       }
     });
   }
 
-  private setSelectedNodeBackgroundColor(color: string | null) {
-    let style=this.graph.getModel().getStyle(this.selectedNode);
+  private updateGraph() {
+    this.graph.getModel().endUpdate();
+    if (this.selectedNode)
+      this.graph.refresh();
+
+    this.saveBot(false);
+  }
+
+  private setSelectedNodeBackgroundColor(color: string | null, selectedNode: any) {
+    let style=this.graph.getModel().getStyle(selectedNode);
     let newStyle=mxUtils.setStyle(style,mxConstants.STYLE_FILLCOLOR, color);
     let cs= new Array();
-    cs[0]=this.selectedNode;
+    cs[0]=selectedNode;
     this.graph.setCellStyle(newStyle,cs);
   }
 
-  openEditNodeTransitionDialog(nodeTransition: NodeTransition): void {
+  openEditNodeTransitionDialog(selectedNode: any): void {
+    let jsonNodeTransition: string = selectedNode.nodeTransition;
+    let nodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(jsonNodeTransition);
     const dialogRef = this.dialog.open(DialogEditNodeTransitionComponent, {
       width: '80%',
       data: {
         nodeTransition: nodeTransition,
+        currentNode: selectedNode,
         dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
       },
     });
 
     dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
-        if (this.selectedNode) {
-          this.selectedNode.nodeTransition = this.getJsonStringFromNodeTransition(result);
-          this.selectedNode.value = result.text;
+        if (selectedNode) {
+          selectedNode.nodeTransition = this.authoringUtilsService.getJsonStringFromNodeTransition(result);
+          selectedNode.value = result.text;
         }
+        this.updateGraph();
       }
     });
   }
@@ -490,20 +508,16 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         if (this.selectedNode.edge) {
           if (!(this.selectedNode.nodeTransition)) {
             let nodeTransition = new NodeTransition(this.selectedNode.value, "source", "target");
-            this.selectedNode.nodeTransition = this.getJsonStringFromNodeTransition(nodeTransition);
+            this.selectedNode.nodeTransition = this.authoringUtilsService.getJsonStringFromNodeTransition(nodeTransition);
           }
 
-          let jsonNodeTransition: string = this.selectedNode.nodeTransition;
-          let obj = this.getNodeTransitionFromJson(jsonNodeTransition);
-          this.openEditNodeTransitionDialog(obj);
+          this.openEditNodeTransitionDialog(this.selectedNode);
         } else if (this.selectedNode.vertex) {
 
           //open dialog to edit the chatnode
           if (!(this.selectedNode.chatnode))
             return;
-          let jsonChatNode: string = this.selectedNode.chatnode;
-          let obj = this.getChatNodeFromJson(jsonChatNode);
-          this.openEditChatnodeDialog(obj);
+          this.openEditChatnodeDialog(this.selectedNode);
         }
       } else {
         this.selectedNode = null;
@@ -540,32 +554,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       graph.getModel().endUpdate();
     }
   }
-
-  getChatNodeFromJson(jsonString: string): ChatNode {
-    let obj = JSON.parse(jsonString);
-    obj.constructor = ChatNode;
-    obj.addMatchingExample = ChatNode.prototype.addMatchingExample;
-    obj.addText = ChatNode.prototype.addText;
-    obj.addSlotDataEntry = ChatNode.prototype.addSlotDataEntry;
-    return obj;
-  }
-
-  getNodeTransitionFromJson(jsonString: string): NodeTransition {
-    let obj = JSON.parse(jsonString);
-    obj.constructor = NodeTransition;
-    return obj;
-  }
-
-
-  getJsonStringFromChatnode(chatnode: ChatNode) : string {
-    let stringfyed = JSON.stringify(chatnode);
-    return stringfyed;
-  }
-
-  getJsonStringFromNodeTransition(nodeTransition: NodeTransition) : string {
-    return JSON.stringify(nodeTransition);
-  }
-
 
   addVertex(graph: any, toolbar: any, icon: any, w: any, h: any, style: any) {
     const vertex = new mxCell(null, new mxGeometry(0, 0, w, h), style);
@@ -628,7 +616,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       cn.label = "New chatnode"
 
       const newNode = this.graph.insertVertex(parent, cn.id, cn.label, 20, 10, 80, 30);
-      newNode.chatnode = this.getJsonStringFromChatnode(cn);
+      newNode.chatnode = this.authoringUtilsService.getJsonStringFromChatnode(cn);
 
     } finally {
       // Updates the display

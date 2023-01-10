@@ -1,5 +1,5 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog";
 import {ChatNode} from "../models/chat-node.model";
 import {AlternateLanguageEntry} from "../models/alternate-language-entry.model";
 import {COMMA, ENTER} from "@angular/cdk/keycodes";
@@ -9,6 +9,10 @@ import {DataSlot} from "../models/data-slot.model";
 import {SlotDataEntry} from "../models/slotDataEntry.model";
 import {ChatbotService} from "../service/chatbot.service";
 import {Language} from "../models/language.model";
+import {DialogEditNodeTransitionComponent} from "../dialog-edit-node-transition/dialog-edit-node-transition.component";
+import {NodeTransition} from "../models/node-transition.model";
+import {AuthoringUtilsService} from "../service/authoring-utils.service";
+import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-dialog-edit-chatnode',
@@ -22,13 +26,28 @@ export class DialogEditChatnodeComponent implements OnInit {
   dataSlots: DataSlot[];
   dataSlotsOptionsArray: string[];
   public supportedLanguages: Language[] = [];
+  public currentNode: any;
+  public outboundTransitions: any[] = [];
 
   constructor(
       public dialogRef: MatDialogRef<DialogEditChatnodeComponent>,
       private chatbotService: ChatbotService,
+      private authoringUtilsService: AuthoringUtilsService,
+      private dialog: MatDialog,
       @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatNode = data.chatNode;
+    this.currentNode = data.currentNode;
+    this.outboundTransitions = this.currentNode.edges.filter( (edge: any) => edge.source.mxObjectId === this.currentNode.mxObjectId );
+
+    this.outboundTransitions = this.outboundTransitions.sort((a, b) => {
+      let ta = this.authoringUtilsService.getNodeTransitionFromJson(a.nodeTransition);
+      let tb = this.authoringUtilsService.getNodeTransitionFromJson(b.nodeTransition);
+      if (!ta.sequence) return 1;
+      if (!tb.sequence) return -1;
+      return ta.sequence - tb.sequence;
+    });
+
     this.dataSlots = data.dataSlots;
     this.dataSlotsOptionsArray = [];
     this.dataSlots.forEach( dataSlot => this.dataSlotsOptionsArray.push(dataSlot.name) );
@@ -202,4 +221,55 @@ export class DialogEditChatnodeComponent implements OnInit {
   onNoClick(): void {
     this.dialogRef.close();
   }
+
+
+  openEditNodeTransitionDialog(selectedNode: any): void {
+    let jsonNodeTransition: string = selectedNode.nodeTransition;
+    let nodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(jsonNodeTransition);
+    const dialogRef = this.dialog.open(DialogEditNodeTransitionComponent, {
+      width: '80%',
+      data: {
+        nodeTransition: nodeTransition,
+        currentNode: selectedNode,
+        dataSlots: this.dataSlots
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result: any) => {
+      if (result) {
+        if (selectedNode) {
+          selectedNode.nodeTransition = this.authoringUtilsService.getJsonStringFromNodeTransition(result);
+          selectedNode.value = result.text;
+        }
+
+      }
+    });
+  }
+
+  getLabelTransition(edge:any): string {
+    let nodeTransition: NodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
+    return nodeTransition.text;
+  }
+
+  drop(event: CdkDragDrop<any[]>) {
+    moveItemInArray(this.outboundTransitions, event.previousIndex, event.currentIndex);
+
+    for(let i=0; i< this.outboundTransitions.length; i++) {
+      let outboundTransition = this.outboundTransitions[i];
+      let nodeTransition: NodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(outboundTransition.nodeTransition);
+      nodeTransition.sequence = i+1;
+      outboundTransition.nodeTransition = this.authoringUtilsService.getJsonStringFromNodeTransition(nodeTransition);
+    }
+
+    // console.log(this.outboundTransitions);
+  }
+
+  getEdgeLanguagesArray(edge: any): AlternateLanguageEntry[] {
+    let nodeTransition: NodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
+    if (!nodeTransition.alternateLanguageLabelArray)
+      return [];
+    return nodeTransition.alternateLanguageLabelArray;
+  }
+
+
 }
