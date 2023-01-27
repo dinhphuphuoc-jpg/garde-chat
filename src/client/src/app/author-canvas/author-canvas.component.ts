@@ -171,7 +171,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       listOfNodeTransitions.push(nodeTransition);
     });
 
-    this.chatbot.content = btoa(xmlContent);
+    // this.chatbot.content = btoa(xmlContent);
+    this.chatbot.content = xmlContent;
     this.chatbot.chatNodes = listOfChatNodes;
     this.chatbot.nodeTransitions = listOfNodeTransitions;
 
@@ -430,11 +431,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   private updateGraph() {
-    this.graph.getModel().endUpdate();
-    if (this.selectedNode)
-      this.graph.refresh();
+    // this.graph.getModel().endUpdate();
+    // if (this.selectedNode)
+    //   this.graph.refresh();
 
-    this.saveBot(false);
+    // this.saveBot(false);
   }
 
   private setSelectedNodeBackgroundColor(color: string | null, selectedNode: any) {
@@ -698,8 +699,16 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   loadGraphXml(chatbotContent: string) {
+    let xml: string = '';
 
-    let xml =  atob(chatbotContent);  //this.localStorageService.getItem("graphbot");//mxUtils.getTextContent(container);
+    /*This try catch is temporary so we can migrate the content from retrieveing encoded to plain xml*/
+    try {
+      xml = atob(chatbotContent);
+    } catch(e) {
+      xml = chatbotContent;
+    }
+    // let xml =  chatbotContent;  //this.localStorageService.getItem("graphbot");//mxUtils.getTextContent(container);
+
     let xmlDocument = mxUtils.parseXml(xml);
 
     let decoder = new mxCodec(xmlDocument);

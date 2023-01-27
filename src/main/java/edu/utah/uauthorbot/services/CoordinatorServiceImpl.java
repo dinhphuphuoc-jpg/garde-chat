@@ -73,14 +73,14 @@ public class CoordinatorServiceImpl implements CoordinatorService {
      *                          or if for any other motive the chatbot can't be initiated (e.g. outside of time window)
      */
     @Override
-    public Map<String, Object> launchChatbotSession(String chatbotSessionId, String profile) throws ChatbotException {
+    public Map<String, Object> launchChatbotSession(String chatbotSessionId, String profile, String initialIntent, Map<String, String> slotData) throws ChatbotException {
         ChatbotSession chatbotSession;
 
         //check if this chatbot session will be anonymous or not
         if (chatbotSessionId.startsWith("chatbot-")) {
             //here we register a anonymous session on the fly
             Long chatbotId = Long.parseLong(chatbotSessionId.substring(8));
-            chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile);
+            chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile, initialIntent, slotData);
         } else {
             chatbotSession = chatbotSessionService.getById(chatbotSessionId);
         }

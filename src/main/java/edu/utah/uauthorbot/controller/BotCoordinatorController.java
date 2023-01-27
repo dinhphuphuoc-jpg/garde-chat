@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -40,9 +41,26 @@ public class BotCoordinatorController {
     }
 
     @GetMapping("/launch/{sessionId}")
-    public ResponseEntity<Map<String, Object>> launchChatbot(@PathVariable String sessionId, @RequestParam(required = false) String profile) {
+    public ResponseEntity<Map<String, Object>> launchChatbot(@PathVariable String sessionId, @RequestParam(required = false) Map<String, String> valuesMap) {
         try {
-            return new ResponseEntity<>(this.coordinatorService.launchChatbotSession(sessionId, profile), HttpStatus.OK);
+            String profile = null;
+            String initialIntent = null;
+            Map<String, String> slotData = new HashMap<>();
+
+            if (valuesMap != null && !valuesMap.isEmpty()) {
+                Iterator<Map.Entry<String, String>> iterator = valuesMap.entrySet().iterator();
+                while (iterator.hasNext()) {
+                    Map.Entry<String, String> entry = iterator.next();
+                    if (entry.getKey().equalsIgnoreCase("profile")) {
+                        profile = entry.getValue();
+                    } else if (entry.getKey().equalsIgnoreCase("initialIntent")) {
+                        initialIntent = entry.getValue();
+                    } else {
+                        slotData.put(entry.getKey(), entry.getValue());
+                    }
+                }
+            }
+            return new ResponseEntity<>(this.coordinatorService.launchChatbotSession(sessionId, profile, initialIntent, slotData), HttpStatus.OK);
         } catch (ChatbotException ex) {
             return ControllerUtils.generateErrorResponse(ex);
         }

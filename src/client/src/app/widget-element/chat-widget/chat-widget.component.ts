@@ -52,7 +52,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   @Input() public theme: 'blue' | 'grey' | 'red' = 'blue'
   @Input() public sessionId?: string | null;
   public profile?: string | undefined;
-  public launchProfile?: string | null;
+  public additionalParameters: string = '';
   @Input() public chatbotCoordinatorUrl?: string;
   public isLaunched: boolean = false;
   public launchInProgress: boolean = false;
@@ -148,8 +148,8 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     let launchUrl: string = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     launchUrl +=  `${environment.apiUrl}` + "/coordinator/launch/" + sessionId;
 
-    if (this.launchProfile) {
-      launchUrl +=  "?profile=" + this.launchProfile;
+    if (this.additionalParameters) {
+      launchUrl +=  "?" + this.additionalParameters;
     }
 
     console.log('launch URL: ' + launchUrl);
@@ -240,9 +240,21 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     if (location.pathname.indexOf('/chatapp') > -1 && this.route.snapshot.paramMap.get('sessionId')) {
       this.sessionId = this.route.snapshot.paramMap.get('sessionId');
       if (this.route.snapshot.paramMap.get('launchProfile')) {
-        this.launchProfile = this.route.snapshot.paramMap.get('launchProfile');
+        //this.launchProfile = this.route.snapshot.paramMap.get('launchProfile');
       }
     }
+
+    this.route.queryParams
+        .subscribe(params => {
+          let entries: any[] = Object.entries(params);
+          for (let i=0; i<entries.length; i++) {
+            if (i > 0) {
+              this.additionalParameters += "&";
+            }
+            this.additionalParameters += entries[i][0] + "=" + entries[i][1];
+          }
+        });
+
 
     if (this.sessionId) {
       this.launchChatbotFromSessionId(this.sessionId);

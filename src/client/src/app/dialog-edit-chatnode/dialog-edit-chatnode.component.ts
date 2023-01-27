@@ -38,7 +38,9 @@ export class DialogEditChatnodeComponent implements OnInit {
   ) {
     this.chatNode = data.chatNode;
     this.currentNode = data.currentNode;
-    this.outboundTransitions = this.currentNode.edges.filter( (edge: any) => edge.source.mxObjectId === this.currentNode.mxObjectId );
+    if (this.currentNode.edges) {
+      this.outboundTransitions = this.currentNode.edges.filter((edge: any) => edge.source.mxObjectId === this.currentNode.mxObjectId);
+    }
 
     this.outboundTransitions = this.outboundTransitions.sort((a, b) => {
       let ta = this.authoringUtilsService.getNodeTransitionFromJson(a.nodeTransition);

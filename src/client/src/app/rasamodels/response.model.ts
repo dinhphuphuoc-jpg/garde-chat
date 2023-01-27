@@ -89,7 +89,10 @@ export class Response {
                     sb.push("      text: > ");
                     sb.push("\n");
                     sb.push("        " + altLanguage.value);
-
+                    if (this.image) {
+                        sb.push("\n");
+                        sb.push("      image: " + this.image);
+                    }
 
                     sb.push("\n");
                     sb.push("      buttons:");

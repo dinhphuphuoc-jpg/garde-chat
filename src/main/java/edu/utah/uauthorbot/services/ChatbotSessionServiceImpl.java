@@ -75,8 +75,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
 
     @Override
-    public ChatbotSession createAnonymousSession(Long chatbotId, String profile) throws ChatbotException {
-
+    public ChatbotSession createAnonymousSession(Long chatbotId, String profile, String initialIntent, Map<String, String> slotData) throws ChatbotException {
         Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
@@ -110,7 +109,10 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         calendar.add(Calendar.HOUR, chatbot.getProperties().getMaxHoursDurationAnonymousSession());
         chatbotSession.setFinishBy( calendar.getTime() );
 
-        chatbotSession.setInitialIntent(chatbot.getProperties().getInitialSession().getInitialIntent());
+        if (initialIntent != null && !initialIntent.isBlank())
+            chatbotSession.setInitialIntent(initialIntent);
+        else
+            chatbotSession.setInitialIntent(chatbot.getProperties().getInitialSession().getInitialIntent());
 
         chatbotSession.setFinishTs( null );
         chatbotSession.setStartTs(null);
@@ -121,6 +123,15 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         //set the dataslots from the dataslots defined in the chatbot properties
         Map<String, Object> slotMap = chatbot.getProperties().getDataSlots().stream().collect(Collectors.toMap( DataSlot::getName, DataSlot::getInitialValue));
         chatbotSession.setDataSlots(slotMap);
+        //if there's data slots set on the  parameters that they match the dataslots we will use the ones on the parameters
+        Iterator<Map.Entry<String, Object>> iterator = chatbotSession.getDataSlots().entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<String, Object> entry = iterator.next();
+            if (slotData.containsKey(entry.getKey())) {
+                entry.setValue(slotData.get(entry.getKey()));
+            }
+        }
+
         chatbotSession.setDataSlotsJson( this.serialization.serializeDataSlots( chatbotSession.getDataSlots() ) );
 
         //set the avatars for the new session according to the chatbot properties
