@@ -91,7 +91,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   copyBot() {
     if (this.chatbot)
-      this.clipboard.copy(atob(this.chatbot.content));
+      this.clipboard.copy(this.chatbot.content);
   }
 
   signInCheck() {
