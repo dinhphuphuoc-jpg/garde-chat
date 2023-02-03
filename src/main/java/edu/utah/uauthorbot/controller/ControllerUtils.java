@@ -15,6 +15,18 @@ public class ControllerUtils {
         return new ResponseEntity<>(map, HttpStatus.BAD_REQUEST);
     }
 
+    public static ResponseEntity<Map<String, Object>> generateErrorNotFoundResponse (ChatbotException chatbotException) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("errorMessage", chatbotException.getChatbotError().getErrorMessage());
+        return new ResponseEntity<>(map, HttpStatus.NOT_FOUND);
+    }
+
+    public static ResponseEntity<Map<String, Object>> generateNotAuthorizedResponse (ChatbotException chatbotException) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("errorMessage", chatbotException.getChatbotError().getErrorMessage());
+        return new ResponseEntity<>(map, HttpStatus.UNAUTHORIZED);
+    }
+
 
     public static ResponseEntity<Map<String, Object>> generateSuccessResponse (String message) {
         Map<String, Object> map = new HashMap<>();

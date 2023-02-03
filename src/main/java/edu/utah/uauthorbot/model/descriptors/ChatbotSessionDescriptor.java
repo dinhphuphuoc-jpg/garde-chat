@@ -4,16 +4,17 @@ import edu.utah.uauthorbot.model.Transcript;
 
 import java.util.Map;
 
-public class CallbackPayload {
+public class ChatbotSessionDescriptor {
     private String sessionId;
     private long createTsMillis;
     private long finishTsMillis;
     private String status;
     private String statusReason;
+    private String profile;
     private Map<String, Object> data;
     private Transcript transcript;
 
-    public CallbackPayload() {
+    public ChatbotSessionDescriptor() {
     }
 
     public String getSessionId() {
@@ -54,6 +55,14 @@ public class CallbackPayload {
 
     public void setStatusReason(String statusReason) {
         this.statusReason = statusReason;
+    }
+
+    public String getProfile() {
+        return profile;
+    }
+
+    public void setProfile(String profile) {
+        this.profile = profile;
     }
 
     public Map<String, Object> getData() {

@@ -2,11 +2,13 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
+import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.ChatbotTrainedModelRepository;
 import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
@@ -17,12 +19,9 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -45,6 +44,12 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     @Autowired
     private ChatbotTrainedModelRepository chatbotTrainedModelRepository;
 
+    @Autowired
+    private ChatbotRepository chatbotRepository;
+
+    @Autowired
+    private RestTemplate restTemplate;
+
     @Value("${uauthorbot.default-chatbot-display-name}")
     private String defaultChatbotDisplayName;
     @Value("${uauthorbot.default-user-display-name}")
@@ -57,21 +62,88 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
+
     /***
-     * Retrieves the Chatbot server URL (Rasa Server) that runs that has that chatbot service loaded
-     * The following steps:
-     * 1. Retrieves the chatbot id for the current chatbot session id
-     * 2. Find the URL of the rasa server running that chatbot instance, if any.
-     *  2.1. If no chatbot server running the instance, a new rasa server will be spawn
-     *       and have the chatbot model loaded to it
-     * 3. Return the URL for that server.
-     *
-     * @param chatbotSessionId
-     * @param profile: the profile parameter is only necessary when launching an anonymous session, otherwhise not necessary
-     * @return
-     * @throws ChatbotException if the chatbot session ID is not present or if is has already finished
-     *                          or if for any other motive the chatbot can't be initiated (e.g. outside of time window)
+     * This service retrieves a list of all the chatbots in the system.
+     * @return Chatbot's list that contains id and title
+     * @throws ChatbotException
      */
+    @Override
+    public List<Map<String, Object>> getChatbotsList() {
+        List<Map<String, Object>> mapList = new ArrayList<>();
+        Iterable<Chatbot> bots = chatbotRepository.findAll();
+
+        bots.forEach( bot -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", bot.getId());
+            map.put("title", bot.getTitle());
+            /*We can add more properties here if needed*/
+            mapList.add(map);
+        } );
+        return mapList;
+    }
+
+
+    @Override
+    public Map<String, Object> getRasaServerStatus(Long chatbotId, String chatbotSessionSecret) throws ChatbotException {
+        Chatbot chatbot = this.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
+
+        Map<String, Object> resultMap;
+        try {
+            Object result = restTemplate.getForObject(chatbot.getRasaServerUrl() + "/status", Object.class);
+            resultMap = (Map<String, Object>) result;
+        } catch (Exception ex) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_RASA_SERVER_NOT_OPERATIONAL);
+        }
+        return resultMap;
+    }
+
+    @Override
+    public ChatbotSessionDescriptor getChatbotSessionDescriptor(Long chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
+        Chatbot chatbot = this.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
+        ChatbotSession chatbotSession = this.chatbotSessionService.getById(chatbotSessionId);
+        if (chatbotSession.getChatbot().getId() != chatbot.getId()) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
+        }
+        return this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession);
+    }
+
+    @Override
+    public void finishChatbotSession(Long chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
+        Chatbot chatbot = this.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
+        ChatbotSession chatbotSession = this.chatbotSessionService.getById(chatbotSessionId);
+        if (chatbotSession.getChatbot().getId() != chatbot.getId()) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
+        }
+        this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_SYSTEM_REQUEST);
+    }
+
+
+    private Chatbot getChatbotValidatingSecret(Long chatbotId, String chatbotSessionSecret) throws ChatbotException{
+        Chatbot chatbot = this.chatbotService.getChatbotById(chatbotId);
+        if (!chatbot.getProperties().getCreateSessionSecret().equals(chatbotSessionSecret)) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECRET_INVALID);
+        }
+        return chatbot;
+    }
+
+
+
+    /***
+         * Retrieves the Chatbot server URL (Rasa Server) that runs that has that chatbot service loaded
+         * The following steps:
+         * 1. Retrieves the chatbot id for the current chatbot session id
+         * 2. Find the URL of the rasa server running that chatbot instance, if any.
+         *  2.1. If no chatbot server running the instance, a new rasa server will be spawn
+         *       and have the chatbot model loaded to it
+         * 3. Return the URL for that server.
+         *
+         * @param chatbotSessionId
+         * @param profile: the profile parameter is only necessary when launching an anonymous session, otherwhise not necessary
+         * @return
+         * @throws ChatbotException if the chatbot session ID is not present or if is has already finished
+         *                          or if for any other motive the chatbot can't be initiated (e.g. outside of time window)
+         */
     @Override
     public Map<String, Object> launchChatbotSession(String chatbotSessionId, String profile, String initialIntent, Map<String, String> slotData) throws ChatbotException {
         ChatbotSession chatbotSession;
@@ -240,7 +312,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         }
 
         if (!chatbot.getProperties().getCreateSessionSecret().equals(registrationDescriptor.getCreateSessionSecret())) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_SECRET_INVALID);
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECRET_INVALID);
         }
 
         ChatbotSession chatbotSession = new ChatbotSession();

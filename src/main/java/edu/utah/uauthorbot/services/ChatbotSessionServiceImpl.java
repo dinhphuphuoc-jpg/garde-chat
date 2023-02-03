@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.DataSlot;
+import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
@@ -246,6 +247,57 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSession.setStatus(ChatbotSessionStatus.CLOSED);
 
         chatbotSessionRepository.save(chatbotSession);
+    }
+
+    @Override
+    public ChatbotSessionDescriptor buildChatbotSessionDescriptor(ChatbotSession chatbotSession) {
+        ChatbotSessionDescriptor chatbotSessionDescriptor = new ChatbotSessionDescriptor();
+        chatbotSessionDescriptor.setSessionId( chatbotSession.getId() );
+        chatbotSessionDescriptor.setTranscript( chatbotSession.getTranscript() );
+        chatbotSessionDescriptor.setProfile(chatbotSession.getProfile());
+        String status;
+        switch (chatbotSession.getStatus()) {
+            case IN_PROGRESS:
+                status = "IN_PROGRESS";
+                break;
+            case CLOSED:
+                status = "CLOSED";
+                break;
+            case CREATED:
+                status = "CREATED";
+                break;
+            default:
+                status = "";
+                break;
+        }
+
+        chatbotSessionDescriptor.setStatus( status );
+        chatbotSessionDescriptor.setCreateTsMillis( chatbotSession.getCreateTs().toInstant().toEpochMilli() );
+        if (chatbotSession.getFinishTs() != null)
+            chatbotSessionDescriptor.setFinishTsMillis( chatbotSession.getFinishTs().toInstant().toEpochMilli() );
+        chatbotSessionDescriptor.setData( serialization.deserializeDataSlots( chatbotSession.getDataSlotsJson()) );
+
+        String statusReason = "";
+        if (chatbotSession.getStatusReason() != null) {
+
+            switch (chatbotSession.getStatusReason()) {
+                case FINISHED_BY_USER:
+                    statusReason = "FINISHED_BY_USER";
+                    break;
+                case FINISHED_BY_SYSTEM_REQUEST:
+                    statusReason = "FINISHED_BY_SYSTEM_REQUEST";
+                    break;
+                case EXPIRED:
+                    statusReason = "EXPIRED";
+                    break;
+                default:
+                    statusReason = "";
+                    break;
+            }
+        }
+
+        chatbotSessionDescriptor.setStatusReason(statusReason);
+        return chatbotSessionDescriptor;
     }
 
 }

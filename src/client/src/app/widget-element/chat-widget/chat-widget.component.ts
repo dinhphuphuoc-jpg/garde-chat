@@ -276,7 +276,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
           this.postMessageAndPrintBotResponse(chatBotData);
         } else {
           if (this.messages && this.messages.length > 0) {
-            //send a message to the user (possibily using a snackbar that the session is restored) alert('It seems we are resuming a previous conversation. I will load it so you can see it.');
+            //send a message to the user (possibly using a snackbar that the session is restored) alert('It seems we are resuming a previous conversation. I will load it so you can see it.');
           }
           else {
             let messageContent: MessageContent = {

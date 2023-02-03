@@ -1,9 +1,7 @@
 package edu.utah.uauthorbot.services;
 
-import edu.utah.uauthorbot.model.actions.ActionRequest;
-import edu.utah.uauthorbot.model.actions.ActionResponse;
-
-import java.util.concurrent.CompletableFuture;
+import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
+import edu.utah.uauthorbot.model.entities.ChatbotSession;
 
 public interface CallbackService {
     void addToCallbackQueue(String chatbotSessionId);

@@ -5,7 +5,7 @@ public enum ChatbotExceptionErrorMessagesEnum {
 
 
     CHATBOT_SESSION_ID_ALREADY_EXIST("Chatbot session id already exists."),
-    CHATBOT_SESSION_SECRET_INVALID("Chatbot create session secret is invalid."),
+    CHATBOT_SECRET_INVALID("Chatbot secret is invalid."),
     CHATBOT_SESSION_DOES_NOT_EXIST("Chatbot session does not exist."),
     CHATBOT_SESSION_HAS_ALREADY_STARTED_OR_ALREADY_FINISHED("Chatbot session has already started or already finished."),
     CHATBOT_SESSION_HAS_ALREADY_FINISHED("Chatbot session has already finished."),
@@ -27,7 +27,7 @@ public enum ChatbotExceptionErrorMessagesEnum {
 
     CHATBOT_TRAINING_LOADING_ERROR("Error during training and loading chatbot. Contact system administrator."),
 
-
+    CHATBOT_RASA_SERVER_NOT_OPERATIONAL("Chatbot Rasa server is not operational."),
 
     ;
 

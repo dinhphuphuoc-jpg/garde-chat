@@ -1,6 +1,8 @@
 package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotTrainedModel;
 import edu.utah.uauthorbot.services.CoordinatorService;
@@ -39,6 +41,17 @@ public class BotCoordinatorController {
             return ControllerUtils.generateErrorResponse(ex);
         }
     }
+
+    @GetMapping("/isAlive")
+    public ResponseEntity<Boolean> isAlive() {
+        return new ResponseEntity<>(true, HttpStatus.OK);
+    }
+
+    @GetMapping("/chatbots")
+    public ResponseEntity<List<Map<String, Object>>> listOfChatbots() {
+        return new ResponseEntity<>(this.coordinatorService.getChatbotsList(), HttpStatus.OK);
+    }
+
 
     @GetMapping("/launch/{sessionId}")
     public ResponseEntity<Map<String, Object>> launchChatbot(@PathVariable String sessionId, @RequestParam(required = false) Map<String, String> valuesMap) {
@@ -95,5 +108,37 @@ public class BotCoordinatorController {
         }
         return null;//should never reach this point.
 
+    }
+
+    @GetMapping("/chatbot/{chatbotId}/{chatbotSecret}")
+    public ResponseEntity<Map<String, Object>> rasaServerStatus(@PathVariable Long chatbotId, @PathVariable String chatbotSecret, HttpServletRequest request) {
+        try {
+            return new ResponseEntity<>(this.coordinatorService.getRasaServerStatus(chatbotId, chatbotSecret), HttpStatus.OK );
+        } catch (ChatbotException ex) {
+            if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_RASA_SERVER_NOT_OPERATIONAL) {
+                return ControllerUtils.generateErrorNotFoundResponse(ex);
+            }
+            return ControllerUtils.generateNotAuthorizedResponse(ex);
+        }
+
+    }
+
+    @GetMapping("/chatbot/{chatbotId}/{chatbotSecret}/session/{sessionId}")
+    public ResponseEntity<ChatbotSessionDescriptor> retrieveChatbotSession(@PathVariable Long chatbotId, @PathVariable String chatbotSecret, @PathVariable String sessionId, HttpServletRequest request) {
+        try {
+            return new ResponseEntity<>(this.coordinatorService.getChatbotSessionDescriptor(chatbotId, chatbotSecret, sessionId), HttpStatus.OK );
+        } catch (ChatbotException ex) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
+    }
+
+    @DeleteMapping("/chatbot/{chatbotId}/{chatbotSecret}/session/{sessionId}")
+    public ResponseEntity<Void> finishChatbotSession(@PathVariable Long chatbotId, @PathVariable String chatbotSecret, @PathVariable String sessionId, HttpServletRequest request) {
+        try {
+            this.coordinatorService.finishChatbotSession(chatbotId, chatbotSecret, sessionId);
+            return new ResponseEntity<>(HttpStatus.OK);
+        } catch (ChatbotException ex) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
     }
 }

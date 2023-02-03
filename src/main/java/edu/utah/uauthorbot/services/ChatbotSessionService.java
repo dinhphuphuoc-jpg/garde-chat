@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 
@@ -17,5 +18,6 @@ public interface ChatbotSessionService {
     void finishSession(String sessionId, ChatbotSessionStatusReason statusReason) throws ChatbotException;
     ChatbotSession getById(String sessionId);
     List<ChatbotSession> getNotFinishedExpiredSessions();
+    ChatbotSessionDescriptor buildChatbotSessionDescriptor(ChatbotSession chatbotSession);
 }
 

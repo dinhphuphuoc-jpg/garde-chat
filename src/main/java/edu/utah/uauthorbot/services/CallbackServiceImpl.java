@@ -2,7 +2,7 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.model.entities.Callback;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
-import edu.utah.uauthorbot.model.descriptors.CallbackPayload;
+import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.enums.CallbackStatus;
 import edu.utah.uauthorbot.repository.CallbackRepository;
 import edu.utah.uauthorbot.util.Utils;
@@ -104,7 +104,7 @@ public class CallbackServiceImpl implements CallbackService {
             logger.error("Chatbot sessionId ("+chatbotSessionId+") not found for callback execution");
             return;
         }
-        HttpEntity<CallbackPayload> httpEntity = new HttpEntity<>(buildCallbackPayload(chatbotSession));
+        HttpEntity<ChatbotSessionDescriptor> httpEntity = new HttpEntity<>(this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession));
 
         ResponseEntity<Object> voidResponseEntity = null;
         Exception responseException = null;
@@ -131,45 +131,4 @@ public class CallbackServiceImpl implements CallbackService {
         callbackRepository.save(callback);
     }
 
-    private CallbackPayload buildCallbackPayload(ChatbotSession chatbotSession) {
-        CallbackPayload callbackPayload = new CallbackPayload();
-        callbackPayload.setSessionId( chatbotSession.getId() );
-        callbackPayload.setTranscript( chatbotSession.getTranscript() );
-        String status;
-        switch (chatbotSession.getStatus()) {
-            case IN_PROGRESS:
-                status = "IN_PROGRESS";
-                break;
-            case CLOSED:
-                status = "CLOSED";
-                break;
-            case CREATED:
-                status = "CREATED";
-                break;
-            default:
-                status = "";
-                break;
-        }
-
-        callbackPayload.setStatus( status );
-        callbackPayload.setCreateTsMillis( chatbotSession.getCreateTs().toInstant().toEpochMilli() );
-        callbackPayload.setFinishTsMillis( chatbotSession.getFinishTs().toInstant().toEpochMilli() );
-        callbackPayload.setData( serialization.deserializeDataSlots( chatbotSession.getDataSlotsJson()) );
-
-        String statusReason;
-        switch (chatbotSession.getStatusReason()) {
-            case FINISHED_BY_USER:
-                statusReason = "FINISHED_BY_USER";
-                break;
-            case EXPIRED:
-                statusReason = "EXPIRED";
-                break;
-            default:
-                statusReason = "";
-                break;
-        }
-
-        callbackPayload.setStatusReason(statusReason);
-        return callbackPayload;
-    }
 }
