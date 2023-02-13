@@ -1,5 +1,5 @@
 package edu.utah.uauthorbot.model.enums;
 
-public enum CallbackStatus {
+public enum CallStatus {
     NEW, SUCCESS, ERROR;
 }

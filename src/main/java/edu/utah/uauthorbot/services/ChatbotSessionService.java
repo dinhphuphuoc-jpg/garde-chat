@@ -10,7 +10,7 @@ import java.util.Map;
 
 public interface ChatbotSessionService {
     void createSession(ChatbotSession chatbotSession) throws ChatbotException;
-    ChatbotSession createAnonymousSession(Long chatbotId, String profile, String initialIntent, Map<String, String> slotData) throws ChatbotException;
+    ChatbotSession createAnonymousSession(Long chatbotId, String profile, String initialIntent, boolean sftpPersist, Map<String, String> slotData) throws ChatbotException;
     void deleteSession(String sessionId);
     void startSession(String sessionId) throws ChatbotException;
     void updateSession(String sessionId, String transcriptJson, String dataSlotsJson) throws ChatbotException;

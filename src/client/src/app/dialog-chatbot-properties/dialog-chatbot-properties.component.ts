@@ -2,6 +2,7 @@ import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {Chatbot} from "../models/chatbot.model";
 import {ChatNode} from "../models/chat-node.model";
+import {SftpTarget} from "../models/sftp-target.model";
 
 @Component({
   selector: 'app-dialog-chatbot-properties',
@@ -11,6 +12,7 @@ import {ChatNode} from "../models/chat-node.model";
 export class DialogChatbotPropertiesComponent implements OnInit {
   chatbot: Chatbot;
   startNodeList: ChatNode[] = [];
+  hideSftpPassword: boolean = true;
   avatars: string[] = [
     'https://randomuser.me/api/portraits/women/1.jpg',
     'https://randomuser.me/api/portraits/women/2.jpg',
@@ -151,6 +153,24 @@ export class DialogChatbotPropertiesComponent implements OnInit {
 
   onNoClick(): void {
     this.dialogRef.close();
+  }
+
+  addSFTPTargetServer() {
+    if (!this.chatbot.properties.sftpTarget) {
+      this.chatbot.properties.sftpTarget = {
+        host: "",
+        port: "",
+        directory: "",
+        username: "",
+        password: "",
+        sessionTimeout: 10000,
+        channelTimeout: 5000,
+      };
+    }
+  }
+
+  removeSFTPTargetServer() {
+    this.chatbot.properties.sftpTarget = undefined;
   }
 
 }

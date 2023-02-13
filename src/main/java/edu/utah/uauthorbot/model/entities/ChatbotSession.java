@@ -58,6 +58,9 @@ public class ChatbotSession {
     @Column(name = "callback")
     private String callbackUrl;
 
+    @Column(name = "persist_sftp_when_closed", nullable = false)
+    private boolean persistViaSftpWhenClosed;
+
     @Column(name = "user_display_name")
     private String userDisplayName;
 
@@ -209,6 +212,14 @@ public class ChatbotSession {
 
     public void setCallbackUrl(String callback) {
         this.callbackUrl = callback;
+    }
+
+    public boolean isPersistViaSftpWhenClosed() {
+        return persistViaSftpWhenClosed;
+    }
+
+    public void setPersistViaSftpWhenClosed(boolean persistViaSftpWhenClosed) {
+        this.persistViaSftpWhenClosed = persistViaSftpWhenClosed;
     }
 
     public String getUserDisplayName() {

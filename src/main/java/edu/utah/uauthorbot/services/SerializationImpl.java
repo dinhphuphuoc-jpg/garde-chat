@@ -6,6 +6,7 @@ import com.google.gson.reflect.TypeToken;
 import edu.utah.uauthorbot.adapters.LocalDateAdapter;
 import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.Properties;
+import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import org.springframework.stereotype.Service;
 
 import java.lang.reflect.Type;
@@ -27,6 +28,11 @@ public class SerializationImpl implements Serialization {
 
     }
 
+    @Override
+    public String serializeChatbotSessionDescriptor(ChatbotSessionDescriptor chatbotSessionDescriptor) {
+        String jsonString = getGson().toJson(chatbotSessionDescriptor);
+        return jsonString;
+    }
 
     @Override
     public String serializeProperties(Properties properties) {

@@ -1,5 +1,9 @@
 package edu.utah.uauthorbot.model;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
 public class SessionRegister {
     private String initialIntent;
     private String label;
@@ -9,6 +13,7 @@ public class SessionRegister {
     private String userDisplayName;
     private String chatbotDisplayName;
     private String callbackUrl;
+    private boolean persistViaSftpWhenClosed;
 
     public SessionRegister() {
     }
@@ -75,5 +80,13 @@ public class SessionRegister {
 
     public void setCallbackUrl(String callbackUrl) {
         this.callbackUrl = callbackUrl;
+    }
+
+    public boolean isPersistViaSftpWhenClosed() {
+        return persistViaSftpWhenClosed;
+    }
+
+    public void setPersistViaSftpWhenClosed(boolean persistViaSftpWhenClosed) {
+        this.persistViaSftpWhenClosed = persistViaSftpWhenClosed;
     }
 }

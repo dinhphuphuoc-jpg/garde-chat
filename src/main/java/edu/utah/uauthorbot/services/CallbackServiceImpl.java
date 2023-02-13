@@ -3,7 +3,7 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.model.entities.Callback;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
-import edu.utah.uauthorbot.model.enums.CallbackStatus;
+import edu.utah.uauthorbot.model.enums.CallStatus;
 import edu.utah.uauthorbot.repository.CallbackRepository;
 import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
@@ -32,9 +32,6 @@ public class CallbackServiceImpl implements CallbackService {
     private CallbackRepository callbackRepository;
 
     @Autowired
-    private Serialization serialization;
-
-    @Autowired
     private TaskExecutor taskExecutor;
 
     @Autowired
@@ -58,7 +55,6 @@ public class CallbackServiceImpl implements CallbackService {
     @Override
     public void addToCallbackQueue(String chatbotSessionId) {
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
-
         //only add to the queue sessions that have a callback URL.
         if (chatbotSession.getCallbackUrl() == null || chatbotSession.getCallbackUrl().trim().isEmpty() || chatbotSession.getCallbackUrl().trim().isBlank())
             return;
@@ -68,15 +64,15 @@ public class CallbackServiceImpl implements CallbackService {
         callback.setChatbotSession(chatbotSession);
         callback.setAttempts( 0 );
         callback.setCreateTs( Utils.now() );
-        callback.setStatus( CallbackStatus.NEW );
+        callback.setStatus( CallStatus.NEW );
         callbackRepository.save(callback);
     }
 
 
     @Scheduled(cron = "${callbackExecutionScheduleCron}")
     private void scheduleRunCallbacks() {
-        List<Callback> newCallbacks =  callbackRepository.findAllByStatus(CallbackStatus.NEW);
-        List<Callback> failedCallbacks =  callbackRepository.findAllByStatusAndAttemptsIsLessThanEqual(CallbackStatus.ERROR, callbackMaxAttempts);
+        List<Callback> newCallbacks =  callbackRepository.findAllByStatus(CallStatus.NEW);
+        List<Callback> failedCallbacks =  callbackRepository.findAllByStatusAndAttemptsIsLessThanEqual(CallStatus.ERROR, callbackMaxAttempts);
 
         List<Callback> allCallbacks = new ArrayList<>();
         allCallbacks.addAll(newCallbacks);
@@ -120,12 +116,12 @@ public class CallbackServiceImpl implements CallbackService {
         callback.setLastAttemptTs( Utils.now() );
 
         if (responseException != null) {
-            callback.setStatus(CallbackStatus.ERROR);
+            callback.setStatus(CallStatus.ERROR);
             callback.setLastAttemptErrorMsg(responseException.getMessage());
         } else if (voidResponseEntity != null && voidResponseEntity.getStatusCodeValue() == 200) {
-            callback.setStatus(CallbackStatus.SUCCESS);
+            callback.setStatus(CallStatus.SUCCESS);
         } else {
-            callback.setStatus(CallbackStatus.ERROR);
+            callback.setStatus(CallStatus.ERROR);
             callback.setLastAttemptErrorMsg("Error at executing callback");
         }
         callbackRepository.save(callback);

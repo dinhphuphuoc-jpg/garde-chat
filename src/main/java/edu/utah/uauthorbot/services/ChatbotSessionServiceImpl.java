@@ -76,7 +76,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
 
     @Override
-    public ChatbotSession createAnonymousSession(Long chatbotId, String profile, String initialIntent, Map<String, String> slotData) throws ChatbotException {
+    public ChatbotSession createAnonymousSession(Long chatbotId, String profile, String initialIntent, boolean sftpPersist, Map<String, String> slotData) throws ChatbotException {
         Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
@@ -120,6 +120,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSession.setLastInteractionTs( null );
         chatbotSession.setTranscriptJson(null);
         chatbotSession.setStatus(ChatbotSessionStatus.CREATED);
+        chatbotSession.setPersistViaSftpWhenClosed(sftpPersist);
 
         //set the dataslots from the dataslots defined in the chatbot properties
         Map<String, Object> slotMap = chatbot.getProperties().getDataSlots().stream().collect(Collectors.toMap( DataSlot::getName, DataSlot::getInitialValue));

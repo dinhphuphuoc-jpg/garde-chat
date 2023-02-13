@@ -40,6 +40,11 @@ public class RegistrationDescriptor {
     private String callbackUrl;
 
     /**
+     * Optional. Indicates if the session should be persisted on a SFTP site when closed. A SFTP server must be set on the chatbot properties for this to work.
+     */
+    private boolean persistViaSftpWhenClosed;
+
+    /**
      * Optional. Indicates what is the user display avatar. If not informed a default will be displayed on the
      * chatbot widget. The format can be a base64 encoded image or an image URL.
      */
@@ -132,6 +137,14 @@ public class RegistrationDescriptor {
 
     public void setCallbackUrl(String callbackUrl) {
         this.callbackUrl = callbackUrl;
+    }
+
+    public boolean isPersistViaSftpWhenClosed() {
+        return persistViaSftpWhenClosed;
+    }
+
+    public void setPersistViaSftpWhenClosed(boolean persistViaSftpWhenClosed) {
+        this.persistViaSftpWhenClosed = persistViaSftpWhenClosed;
     }
 
     public String getUserDisplayAvatar() {

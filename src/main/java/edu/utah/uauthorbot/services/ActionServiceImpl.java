@@ -34,6 +34,9 @@ public class ActionServiceImpl implements ActionService {
     private CallbackService callbackService;
 
     @Autowired
+    private SftpService sftpService;
+
+    @Autowired
     private Serialization serialization;
 
 
@@ -77,6 +80,7 @@ public class ActionServiceImpl implements ActionService {
                 this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
                 //Add to  callback queue
                 callbackService.addToCallbackQueue(chatbotSession.getId());
+                sftpService.addToSftpQueue(chatbotSession.getId());
                 ActionResponse actionResponse = this.buildActionResponse();
                 actionResponse.getResponses().get(0).put("text", "/end_chat");//send a signal to the client that the chatbot session is finished.
                 return actionResponse;

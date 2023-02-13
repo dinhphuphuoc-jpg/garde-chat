@@ -15,7 +15,7 @@ public interface CoordinatorService {
     ChatbotSessionDescriptor getChatbotSessionDescriptor(Long chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException;
     void finishChatbotSession(Long chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException;
 
-    Map<String, Object> launchChatbotSession(String chatbotSessionId, String profile, String initialIntent, Map<String, String> slotData) throws ChatbotException;
+    Map<String, Object> launchChatbotSession(String chatbotSessionId, String profile, String initialIntent, boolean sftpPersist, Map<String, String> slotData) throws ChatbotException;
     Map<String, Object> registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException;
 
     String getCurrentHashTrainedModel(long chatbotId);

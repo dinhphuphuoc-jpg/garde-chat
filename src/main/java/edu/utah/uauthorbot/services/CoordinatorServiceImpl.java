@@ -33,6 +33,9 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     private CallbackService callbackService;
 
     @Autowired
+    private SftpService sftpService;
+
+    @Autowired
     private ChatbotService chatbotService;
 
     @Autowired
@@ -145,14 +148,14 @@ public class CoordinatorServiceImpl implements CoordinatorService {
          *                          or if for any other motive the chatbot can't be initiated (e.g. outside of time window)
          */
     @Override
-    public Map<String, Object> launchChatbotSession(String chatbotSessionId, String profile, String initialIntent, Map<String, String> slotData) throws ChatbotException {
+    public Map<String, Object> launchChatbotSession(String chatbotSessionId, String profile, String initialIntent, boolean sftpPersist, Map<String, String> slotData) throws ChatbotException {
         ChatbotSession chatbotSession;
 
         //check if this chatbot session will be anonymous or not
         if (chatbotSessionId.startsWith("chatbot-")) {
             //here we register a anonymous session on the fly
             Long chatbotId = Long.parseLong(chatbotSessionId.substring(8));
-            chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile, initialIntent, slotData);
+            chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile, initialIntent, sftpPersist, slotData);
         } else {
             chatbotSession = chatbotSessionService.getById(chatbotSessionId);
         }
@@ -281,6 +284,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             try {
                 this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.EXPIRED);
                 this.callbackService.addToCallbackQueue(chatbotSession.getId());
+                this.sftpService.addToSftpQueue(chatbotSession.getId());
                 logger.info("Closed inactive chatbot session due to expired date. Session Id: " + chatbotSession.getId() );
             } catch (ChatbotException e) {
                 logger.error("Error when closing inactive chatbot session. Session Id: " + chatbotSession.getId() + ". Error: " + e.getChatbotError().getErrorMessage());
@@ -305,6 +309,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         if (registrationDescriptor.getSessionId().startsWith("demo")) {
             String chatbotSessionId = "demo-"+chatbot.getId();
             this.callbackService.deleteCallback(chatbotSessionId);
+            this.sftpService.deleteSftp(chatbotSessionId);
             this.chatbotSessionService.deleteSession(chatbotSessionId);
             registrationDescriptor.setCreateSessionSecret(chatbot.getProperties().getCreateSessionSecret());
             registrationDescriptor.setLabel(chatbot.getProperties().getInitialSession().getLabel());
@@ -329,6 +334,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         chatbotSession.setChatbotDisplayAvatar(registrationDescriptor.getChatbotDisplayAvatar());
         chatbotSession.setUserDisplayName(registrationDescriptor.getUserDisplayName());
         chatbotSession.setUserDisplayAvatar(registrationDescriptor.getUserDisplayAvatar());
+        chatbotSession.setPersistViaSftpWhenClosed(registrationDescriptor.isPersistViaSftpWhenClosed());
 
         this.chatbotSessionService.createSession(chatbotSession);
 

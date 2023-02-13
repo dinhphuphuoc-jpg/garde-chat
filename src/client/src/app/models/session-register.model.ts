@@ -8,4 +8,5 @@ export interface SessionRegisterModel {
     userDisplayName: string;
     chatbotDisplayName: string;
     callbackUrl: string;
+    persistViaSftpWhenClosed?: boolean;
 }

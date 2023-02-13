@@ -18,6 +18,47 @@
     </mat-form-field>
     <p></p>
 
+    <mat-checkbox [(ngModel)]="chatbot.properties.initialSession.persistViaSftpWhenClosed">Persist session on SFTP when finished.</mat-checkbox>
+    <p></p>
+
+
+
+    <fieldset>
+        <legend>SFTP Server</legend>
+        <button *ngIf="!chatbot.properties.sftpTarget" mat-mini-fab color="primary" (click)="addSFTPTargetServer()">
+            <mat-icon>add</mat-icon>
+        </button>
+
+
+        <div *ngIf="chatbot.properties.sftpTarget">
+            <button mat-mini-fab color="primary" (click)="removeSFTPTargetServer()"><mat-icon>remove</mat-icon></button>
+            <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label>Host</mat-label>
+                <input matInput type="text" [(ngModel)]="chatbot.properties.sftpTarget.host">
+            </mat-form-field>
+            <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label>Port</mat-label>
+                <input matInput type="text" [(ngModel)]="chatbot.properties.sftpTarget.port">
+            </mat-form-field>
+              <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label>Directory</mat-label>
+                <input matInput type="text" [(ngModel)]="chatbot.properties.sftpTarget.directory">
+            </mat-form-field>
+            <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label>Username</mat-label>
+                <input matInput type="text" [(ngModel)]="chatbot.properties.sftpTarget.username">
+            </mat-form-field>
+
+            <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label>Password</mat-label>
+                <input matInput [type]="hideSftpPassword ? 'password' : 'text'" [(ngModel)]="chatbot.properties.sftpTarget.password">
+                <mat-icon matSuffix (click)="hideSftpPassword = !hideSftpPassword">{{hideSftpPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </mat-form-field>
+        </div>
+
+    </fieldset>
+    <p></p>
+
     <mat-form-field class="example-form-field" appearance="fill">
         <mat-label>Create Session Secret</mat-label>
         <input matInput type="text" [(ngModel)]="chatbot.properties.createSessionSecret">

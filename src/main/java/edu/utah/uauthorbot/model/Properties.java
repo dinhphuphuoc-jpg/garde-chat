@@ -1,6 +1,9 @@
 package edu.utah.uauthorbot.model;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Properties {
     private List<DataSlot> dataSlots;
@@ -10,6 +13,7 @@ public class Properties {
     private int maxHoursDurationAnonymousSession;
     private int maxOpenAnonymousSessions;
     private int botTypingCharactersPerSecond;
+    private SftpTarget sftpTarget;
 
 
     public Properties() {
@@ -69,5 +73,13 @@ public class Properties {
 
     public void setBotTypingCharactersPerSecond(int botTypingCharactersPerSecond) {
         this.botTypingCharactersPerSecond = botTypingCharactersPerSecond;
+    }
+
+    public SftpTarget getSftpTarget() {
+        return sftpTarget;
+    }
+
+    public void setSftpTarget(SftpTarget sftpTarget) {
+        this.sftpTarget = sftpTarget;
     }
 }

@@ -1,6 +1,6 @@
 package edu.utah.uauthorbot.model.entities;
 
-import edu.utah.uauthorbot.model.enums.CallbackStatus;
+import edu.utah.uauthorbot.model.enums.CallStatus;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -21,7 +21,7 @@ public class Callback {
 
     @Column(name = "status", nullable = false)
     @Enumerated(EnumType.STRING)
-    private CallbackStatus status;
+    private CallStatus status;
 
     @Column(name = "create_ts", nullable = false)
     private Date createTs;
@@ -54,11 +54,11 @@ public class Callback {
         this.chatbotSession = chatbotSession;
     }
 
-    public CallbackStatus getStatus() {
+    public CallStatus getStatus() {
         return status;
     }
 
-    public void setStatus(CallbackStatus status) {
+    public void setStatus(CallStatus status) {
         this.status = status;
     }
 

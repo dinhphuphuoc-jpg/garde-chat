@@ -58,6 +58,7 @@ public class BotCoordinatorController {
         try {
             String profile = null;
             String initialIntent = null;
+            boolean persistSftp = false;
             Map<String, String> slotData = new HashMap<>();
 
             if (valuesMap != null && !valuesMap.isEmpty()) {
@@ -68,12 +69,14 @@ public class BotCoordinatorController {
                         profile = entry.getValue();
                     } else if (entry.getKey().equalsIgnoreCase("initialIntent")) {
                         initialIntent = entry.getValue();
+                    } else if (entry.getKey().equalsIgnoreCase("persistSftp")) {
+                        persistSftp = Boolean.parseBoolean(entry.getValue());
                     } else {
                         slotData.put(entry.getKey(), entry.getValue());
                     }
                 }
             }
-            return new ResponseEntity<>(this.coordinatorService.launchChatbotSession(sessionId, profile, initialIntent, slotData), HttpStatus.OK);
+            return new ResponseEntity<>(this.coordinatorService.launchChatbotSession(sessionId, profile, initialIntent, persistSftp,slotData), HttpStatus.OK);
         } catch (ChatbotException ex) {
             return ControllerUtils.generateErrorResponse(ex);
         }
