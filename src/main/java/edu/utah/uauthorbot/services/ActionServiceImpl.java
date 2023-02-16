@@ -274,8 +274,11 @@ public class ActionServiceImpl implements ActionService {
                     break;
                 case NUMERIC:
                     if (slotValue instanceof String) {
-                        SlotEvent slotEvent = new SlotEvent(slotName, Double.valueOf((String) slotValue));
-                        actionResponse.getEvents().add(slotEvent);
+                        String slotValueString = (String) slotValue;
+                        if ( !(slotValueString.isBlank() || slotValueString.isEmpty())) {
+                            SlotEvent slotEvent = new SlotEvent(slotName, Double.valueOf(slotValueString));
+                            actionResponse.getEvents().add(slotEvent);
+                        }
                     }
                     break;
                 default:

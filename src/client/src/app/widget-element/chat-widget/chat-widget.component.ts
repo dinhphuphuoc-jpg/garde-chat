@@ -9,7 +9,7 @@ import {
   ViewChild,
   ViewChildren,
 } from '@angular/core'
-import { Subject } from 'rxjs'
+import {Subject} from 'rxjs'
 import { fadeIn, fadeInOut } from '../animations'
 import {ChatbotHttpApiService} from "../../service/chatbot-http-api.service";
 import {ActivatedRoute} from "@angular/router";
@@ -229,6 +229,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     /*This is a hack to force fix font size of the buttons*/
     setTimeout(() => {
       this.fixButtonsFontSize();
+      this.changeDetectorRef.detectChanges();
     }, 100);
   }
 
@@ -374,6 +375,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
           previousWaitTimeMs = charactersPerSecond===0 ? 0 : previousWaitTimeMs + ((result.text.length / charactersPerSecond) * 1000);
           this.botTyping = true;
+          this.changeDetectorRef.detectChanges();
           setTimeout(() => {
             this.addMessage(this.operator, receivedMessage, 'received');
             if (i === results.length - 1)
@@ -385,6 +387,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
           };
           previousWaitTimeMs = charactersPerSecond===0 ? 0 :  previousWaitTimeMs + ((10 / charactersPerSecond) * 1000);
           this.botTyping = true;
+          this.changeDetectorRef.detectChanges();
           setTimeout(() => {
             this.addMessage(this.operator, receivedMessage, 'received');
             this.botTyping = false;
@@ -403,6 +406,11 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
           };
           this.videoPlaying = true;
+
+          previousWaitTimeMs = charactersPerSecond===0 ? 0 :  previousWaitTimeMs + ((10 / charactersPerSecond) * 1000);
+          this.botTyping = true;
+          this.changeDetectorRef.detectChanges();
+
           setTimeout(() => {
             this.addMessage(this.operator, receivedMessage, 'received');
             this.botTyping = false;
