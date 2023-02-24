@@ -44,6 +44,10 @@ export class ResponseButton {
     }
 
     toYaml(): string {
+        return this.toYamlExtraSpace("");
+    }
+
+    toYamlExtraSpace(extraSpaces: string): string {
         let sb: string[] = [];
         sb.push("\n");
         sb.push("      - title: " + this.title);

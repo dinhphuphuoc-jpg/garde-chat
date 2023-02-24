@@ -115,12 +115,14 @@ export class RasaModelBuilderService {
         let utterImage: string | undefined = utterance.utteranceImage;
         let utterAlternateLanguageTextArray: AlternateLanguageEntry[] | undefined = utterance.alternateLanguageArray;
         let utterYoutubeVideo: YoutubeVideo | undefined;
+        let profile: string | undefined = utterance.profile;
         if (utterance.utteranceYoutubeVideo) {
           utterYoutubeVideo = new YoutubeVideo();
           utterYoutubeVideo.text = utterText;
           utterYoutubeVideo.videoId = utterance.utteranceYoutubeVideo.videoId;
           utterYoutubeVideo.allowFastForward = utterance.utteranceYoutubeVideo.allowFastForward;
           utterYoutubeVideo.mustWatchUntilEnd = utterance.utteranceYoutubeVideo.mustWatchUntilEnd;
+          //TODO: EMERSON we will need to add profile to Videos
         }
         let response: Response = new Response();
         response.utter = utterId;
@@ -128,6 +130,7 @@ export class RasaModelBuilderService {
         response.image = utterImage;
         response.youtubeVideo = utterYoutubeVideo;
         response.alternateLanguageArray = utterAlternateLanguageTextArray;
+        response.profile = profile;
         domain.responses.push(response);
       });
 

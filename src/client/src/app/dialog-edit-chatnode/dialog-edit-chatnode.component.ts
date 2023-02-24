@@ -162,6 +162,17 @@ export class DialogEditChatnodeComponent implements OnInit {
     }
   }
 
+  editUtteranceProfileClick(utterance: Utterance) {
+    if (!utterance.profile) {
+      utterance.profile = '';
+    }
+    let newText = prompt('Profile:', utterance.profile);
+    if (newText != null) {
+      utterance.profile = newText.trim();
+    }
+  }
+
+
   editAlternateLanguageUtterance(utterance: Utterance, languageKey: string) {
     let supportedLanguage = this.supportedLanguages.find( l => l.code === languageKey);
     if (!supportedLanguage)

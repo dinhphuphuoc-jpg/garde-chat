@@ -77,6 +77,10 @@
                     <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(alternateLanguageEntry.code)}}" (click)="editAlternateLanguageUtterance(utterance, alternateLanguageEntry.code)"></mat-icon>
                 </button>
 
+                <button *ngIf="utterance.profile && utterance.profile.length > 0" [matTooltip]="utterance.profile" matChipRemove>
+                    <mat-icon (click)="editUtteranceProfileClick(utterance)">style</mat-icon>
+                </button>
+
                 <button [matMenuTriggerFor]="aboveMenu" matChipRemove>
                     <mat-icon>menu</mat-icon>
                 </button>
@@ -91,6 +95,7 @@
                     <button *ngIf="utterance.utteranceImage" mat-menu-item (click)="clearImageUtteranceClick(utterance)"><mat-icon>hide_image</mat-icon>Clear image</button>
                     <button *ngIf="utterance.utteranceYoutubeVideo" mat-menu-item (click)="clearYoutubeVideoUtteranceClick(utterance)"><mat-icon>hide_source</mat-icon>Clear video</button>
                     <button mat-menu-item (click)="editUtteranceTextClick(utterance)"><mat-icon>edit</mat-icon>Edit text</button>
+                    <button mat-menu-item (click)="editUtteranceProfileClick(utterance)"><mat-icon>style</mat-icon>Profile</button>
                 </mat-menu>
 
 

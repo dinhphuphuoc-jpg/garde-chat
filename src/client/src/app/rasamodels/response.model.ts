@@ -5,6 +5,7 @@ import {AlternateLanguageEntry} from "../models/alternate-language-entry.model";
 export class Response {
     private _utter: string | undefined;
     private _text: string | undefined;
+    private _profile: string | undefined;
     private _image: string | undefined;
     private _alternateLanguageArray: AlternateLanguageEntry[] | undefined;
     private _youtubeVideo: YoutubeVideo | undefined;
@@ -27,6 +28,14 @@ export class Response {
 
     set text(value: string | undefined) {
         this._text = value;
+    }
+
+    get profile(): string | undefined {
+        return this._profile;
+    }
+
+    set profile(value: string | undefined) {
+        this._profile = value;
     }
 
     get image(): string | undefined {
@@ -73,19 +82,71 @@ export class Response {
             sb.push("\n");
             sb.push("    - custom:" );
             sb.push(this.youtubeVideo.toYaml())
+
+        } else if (this.profile && this.profile.length > 0) {
+
+            //add text for alternate languages if any
+            if (this.alternateLanguageArray && this.alternateLanguageArray.length > 0) {
+                this.alternateLanguageArray.forEach( (altLanguage) => {
+                    this.buildConditionYaml(sb, altLanguage.code)
+                    sb.push("\n");
+                    sb.push("      custom: ");
+                    sb.push("\n");
+                    sb.push("        profileText: ");
+                    sb.push("\n");
+                    sb.push("          text: >");
+                    sb.push("\n");
+                    sb.push("            " + altLanguage.value);
+                    sb.push("\n");
+                    sb.push("          profile: "+ this.profile);
+
+                    if (this.image) {
+                        sb.push("\n");
+                        sb.push("      image: " + this.image);
+                    }
+
+                    sb.push("\n");
+                    sb.push("      buttons:");
+                    this.buttons.forEach( (btn) => {
+                        if (btn.language === altLanguage.code) {
+                            sb.push(btn.toYaml());
+                        }
+                    });
+
+                } );
+            }
+
+            sb.push("\n");
+            sb.push("    - custom: ");
+            sb.push("\n");
+            sb.push("        profileText: ");
+            sb.push("\n");
+            sb.push("          text: >");
+            sb.push("\n");
+            sb.push("            " + this.text);
+            sb.push("\n");
+            sb.push("          profile: "+ this.profile);
+
+
+
+            if (this.image) {
+                sb.push("\n");
+                sb.push("          image: " + this.image);
+            }
+            if (this.buttons.length > 0) {
+                sb.push("\n");
+                sb.push("        buttons:");
+                this.buttons.forEach(button => {
+                    if (button.language === 'default' || button.language === undefined)
+                        sb.push(button.toYamlExtraSpace("  "));
+                });
+            }
+
         } else {
             //add text for alternate languages if any
             if (this.alternateLanguageArray && this.alternateLanguageArray.length > 0) {
                 this.alternateLanguageArray.forEach( (altLanguage) => {
-                    sb.push("\n");
-                    sb.push("    - condition:");
-                    sb.push("\n");
-                    sb.push("      - type: slot");
-                    sb.push("\n");
-                    sb.push("        name: language");
-                    sb.push("\n");
-                    sb.push("        value: " + altLanguage.code);
-                    sb.push("\n");
+                    this.buildConditionYaml(sb, altLanguage.code);
                     sb.push("      text: > ");
                     sb.push("\n");
                     sb.push("        " + altLanguage.value);
@@ -123,5 +184,17 @@ export class Response {
             }
         }
         return sb.join("");
+    }
+
+    buildConditionYaml (sb: String[], languageCode: string) {
+        sb.push("\n");
+        sb.push("    - condition:");
+        sb.push("\n");
+        sb.push("      - type: slot");
+        sb.push("\n");
+        sb.push("        name: language");
+        sb.push("\n");
+        sb.push("        value: " + languageCode);
+        sb.push("\n");
     }
 }

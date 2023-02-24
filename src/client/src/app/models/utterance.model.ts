@@ -8,6 +8,7 @@ export class Utterance {
     alternateLanguageArray?: AlternateLanguageEntry[];
     utteranceImage: string | undefined;
     utteranceYoutubeVideo: YoutubeVideo | undefined;
+    profile?: string;
 
     constructor() {
     }

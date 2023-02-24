@@ -51,7 +51,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   @Input() public theme: 'blue' | 'grey' | 'red' = 'blue'
   @Input() public sessionId?: string | null;
-  public profile?: string | undefined;
+  public profiles?: string[] | undefined;
   public additionalParameters: string = '';
   @Input() public chatbotCoordinatorUrl?: string;
   public isLaunched: boolean = false;
@@ -60,6 +60,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   private botTypingCharactersPerSecond: number = 0;
   public label: string ='';
   public videoPlaying: boolean = false;
+  public previousWaitTimeMs: number = 0;
 
   public botTyping: boolean = false;
 
@@ -174,7 +175,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             this.client.name = result.userDisplayName;
             this.botTypingCharactersPerSecond = result.botTypingCharactersPerSecond;
             this.label = result.label;
-            this.profile = result.profile;
+            this.profiles = result.profile.split(",");
 
             this.beginConversation();
           },
@@ -356,42 +357,57 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     return "inspected";
   }
 
+  private postMessage(receivedMessage: MessageContent, loopCycle: number, resultsLength: number) {
+    let charactersPerSecond: number = this.botTypingCharactersPerSecond;
+    let messageLength: number = 0;
+    if (receivedMessage.text) {
+      messageLength = receivedMessage.text.length;
+    }
+    this.previousWaitTimeMs = charactersPerSecond === 0 ? 0 : this.previousWaitTimeMs + ((messageLength / charactersPerSecond) * 1000);
+    this.botTyping = true;
+    this.changeDetectorRef.detectChanges();
+    setTimeout(() => {
+      this.addMessage(this.operator, receivedMessage, 'received');
+      if (loopCycle === resultsLength - 1)
+        this.botTyping = false;
+    }, this.previousWaitTimeMs);
+
+  }
+
+
 
   private postMessageAndPrintBotResponse (chatBotData: any) {
     let url = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     url += `${environment.apiUrl}`+'/proxy/webhooks/rest/webhook';
     this.chatbotApiService.post(url, chatBotData).subscribe( (results:any) => {
-      let previousWaitTimeMs: number = 0;
-      let charactersPerSecond: number = this.botTypingCharactersPerSecond;
+      // let previousWaitTimeMs: number = 0;
+      // let charactersPerSecond: number = this.botTypingCharactersPerSecond;
       for (let i: number = 0; i < results.length; i++) {
         let result = results[i];
 
         if (result.text !== null && result.text !== undefined) {
-          let buttonsToShow = result.buttons ? result.buttons.filter((btn:MessageButton) => !btn.profile || btn.profile === this.profile) : undefined;
+          let buttonsToShow = result.buttons ? result.buttons.filter((btn: MessageButton) => !btn.profile || this.profiles?.find(p => p === btn.profile)) : undefined;
           let receivedMessage: MessageContent = {
             text: result.text,
             buttons: buttonsToShow
           };
 
-          previousWaitTimeMs = charactersPerSecond===0 ? 0 : previousWaitTimeMs + ((result.text.length / charactersPerSecond) * 1000);
-          this.botTyping = true;
-          this.changeDetectorRef.detectChanges();
-          setTimeout(() => {
-            this.addMessage(this.operator, receivedMessage, 'received');
-            if (i === results.length - 1)
-              this.botTyping = false;
-          }, previousWaitTimeMs);
+          this.postMessage(receivedMessage, i, results.length);
+        } else if (result.custom && result.custom.profileText) {
+          let buttonsToShow = result.buttons ? result.buttons.filter((btn:MessageButton) => !btn.profile || this.profiles?.find(p => p === btn.profile)) : undefined;
+          if (this.profiles?.find( p => result.custom.profileText.profile)) {
+            let receivedMessage: MessageContent = {
+              text: result.custom.profileText.text,
+              buttons: buttonsToShow
+            };
+            this.postMessage(receivedMessage, i, results.length);
+          }
+
         } else if (result.image) {
           let receivedMessage: MessageContent = {
             image: result.image,
           };
-          previousWaitTimeMs = charactersPerSecond===0 ? 0 :  previousWaitTimeMs + ((10 / charactersPerSecond) * 1000);
-          this.botTyping = true;
-          this.changeDetectorRef.detectChanges();
-          setTimeout(() => {
-            this.addMessage(this.operator, receivedMessage, 'received');
-            this.botTyping = false;
-          }, previousWaitTimeMs);
+          this.postMessage(receivedMessage, i, results.length);
 
         } else if (result.custom && result.custom.youtubeVideo) {
           let youtubeVideo: any = result.custom.youtubeVideo;
@@ -407,14 +423,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
           };
           this.videoPlaying = true;
 
-          previousWaitTimeMs = charactersPerSecond===0 ? 0 :  previousWaitTimeMs + ((10 / charactersPerSecond) * 1000);
-          this.botTyping = true;
-          this.changeDetectorRef.detectChanges();
-
-          setTimeout(() => {
-            this.addMessage(this.operator, receivedMessage, 'received');
-            this.botTyping = false;
-          }, previousWaitTimeMs);
+          this.postMessage(receivedMessage, i, results.length);
         }
       }
     });
