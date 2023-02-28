@@ -375,10 +375,28 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
 
+  private isProfileAccepted (profileString: string) : boolean {
+    let profilesAccepted: string[] = profileString.split('|');
+    let foundArray: string | undefined = this.profiles?.find( p => {
+      //let profilesAccepted: string[] = result.custom.profileText.profile.split('|');
+      for (let i = 0; i < profilesAccepted.length; i++) {
+        if (profilesAccepted[i] === p)
+          return true;
+      }
+      return false;
+    })
+
+    if (foundArray && foundArray.length > 0)
+      return true;
+    return false;
+
+  }
+
 
   private postMessageAndPrintBotResponse (chatBotData: any) {
     let url = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     url += `${environment.apiUrl}`+'/proxy/webhooks/rest/webhook';
+    this.previousWaitTimeMs = 0;
     this.chatbotApiService.post(url, chatBotData).subscribe( (results:any) => {
       // let previousWaitTimeMs: number = 0;
       // let charactersPerSecond: number = this.botTypingCharactersPerSecond;
@@ -386,7 +404,12 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
         let result = results[i];
 
         if (result.text !== null && result.text !== undefined) {
-          let buttonsToShow = result.buttons ? result.buttons.filter((btn: MessageButton) => !btn.profile || this.profiles?.find(p => p === btn.profile)) : undefined;
+          let buttonsToShow = result.buttons ?
+              result.buttons.filter(
+                  (btn: MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile) //this.profiles?.find(p => p === btn.profile)
+              )
+              :
+              undefined;
           let receivedMessage: MessageContent = {
             text: result.text,
             buttons: buttonsToShow
@@ -394,8 +417,13 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
           this.postMessage(receivedMessage, i, results.length);
         } else if (result.custom && result.custom.profileText) {
-          let buttonsToShow = result.buttons ? result.buttons.filter((btn:MessageButton) => !btn.profile || this.profiles?.find(p => p === btn.profile)) : undefined;
-          if (this.profiles?.find( p => result.custom.profileText.profile)) {
+          let buttonsToShow = result.buttons ?
+              result.buttons.filter(
+                (btn:MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile) //this.profiles?.find(p => p === btn.profile)
+              )
+              :
+              undefined;
+          if (this.isProfileAccepted(result.custom.profileText.profile)) {
             let receivedMessage: MessageContent = {
               text: result.custom.profileText.text,
               buttons: buttonsToShow
