@@ -175,7 +175,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             this.client.name = result.userDisplayName;
             this.botTypingCharactersPerSecond = result.botTypingCharactersPerSecond;
             this.label = result.label;
-            this.profiles = result.profile.split(",");
+            this.profiles = result.profile ? result.profile.split(",") : [];
 
             this.beginConversation();
           },
@@ -371,7 +371,6 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
       if (loopCycle === resultsLength - 1)
         this.botTyping = false;
     }, this.previousWaitTimeMs);
-
   }
 
 
@@ -429,6 +428,13 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
               buttons: buttonsToShow
             };
             this.postMessage(receivedMessage, i, results.length);
+
+            if (result.custom.profileText.image) {
+              let receivedMessage: MessageContent = {
+                image: result.custom.profileText.image,
+              };
+              this.postMessage(receivedMessage, i, results.length);
+            }
           }
 
         } else if (result.image) {

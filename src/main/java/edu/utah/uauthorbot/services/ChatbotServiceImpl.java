@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -58,15 +59,29 @@ public class ChatbotServiceImpl implements ChatbotService{
 
     @Override
     public Chatbot getChatbotById(Long id) {
-        Optional<Chatbot> chatbotOptional = chatbotRepository.findById(id);
-        if (chatbotOptional.isPresent()) {
-            Chatbot bot = chatbotOptional.get();
+        if (id == null)
+            return null;
+        return this.getChatbotFromOptional( chatbotRepository.findById(id) );
+    }
+
+    @Override
+    public Long getChatbotIdByUrlId(String urlId) {
+        try {
+            Long chatbotId = jdbcTemplate.queryForObject("select id from chatbot where url_id = ? ", Long.class, urlId);
+            return chatbotId;
+        } catch (EmptyResultDataAccessException ex) {
+            return null;
+        }
+    }
+
+    private Chatbot getChatbotFromOptional(Optional<Chatbot> optionalChatbot) {
+        if (optionalChatbot.isPresent()) {
+            Chatbot bot = optionalChatbot.get();
             if (bot.getPropertiesJson() != null && bot.getPropertiesJson().length() > 0 ) {
                 bot.setProperties( serialization.deserializeProperties(bot.getPropertiesJson()) );
             }
             return bot;
         }
-
         return null;
     }
 
@@ -89,7 +104,11 @@ public class ChatbotServiceImpl implements ChatbotService{
 
         Chatbot existingBot = optionalChatbot.get();
         existingBot.setTitle(bot.getTitle());
-        existingBot.setContent(bot.getContent());
+
+        //this prevents to erase the bot content if empty content is passed.
+        if (bot.getContent() != null && !bot.getContent().trim().isEmpty() && !bot.getContent().trim().isBlank()) {
+            existingBot.setContent(bot.getContent());
+        }
 
         chatbotRepository.save(bot);
 //                rasaBuilder.buildRasaFiles(bot.getChatNodes(), bot.getNodeTransitions());

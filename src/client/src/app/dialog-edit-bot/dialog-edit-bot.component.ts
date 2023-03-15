@@ -22,7 +22,7 @@ export class DialogEditBotComponent implements OnInit {
   }
 
   canClickOk(): boolean {
-    if (this.bot.title.trim().length === 0 || this.bot.rasaServerUrl.trim().length ===0 ) return false;
+    if (this.bot.title.trim().length === 0 || this.bot.rasaServerUrl.trim().length ===0 || this.bot.urlId.trim().length ===0 ) return false;
     return true;
   }
 
@@ -32,7 +32,7 @@ export class DialogEditBotComponent implements OnInit {
 
   setBotContent() {
     if (this.botContent && this.botContent.length > 0) {
-      this.bot.content = btoa(this.botContent);
+      this.bot.content = this.botContent;
     }
   }
 }

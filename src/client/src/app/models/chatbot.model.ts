@@ -4,6 +4,7 @@ import {Properties} from "./properties.model";
 
 export interface Chatbot {
     id?: number;
+    urlId: string;
     title: string;
     content: string;
     rasaServerUrl: string;

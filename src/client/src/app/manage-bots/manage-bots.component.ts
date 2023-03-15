@@ -57,6 +57,7 @@ export class ManageBotsComponent implements OnInit {
     let newBot: Chatbot = {
       title: "",
       content: "",
+      urlId: "",
       rasaServerUrl: "",
       chatNodes: [],
       nodeTransitions: [],

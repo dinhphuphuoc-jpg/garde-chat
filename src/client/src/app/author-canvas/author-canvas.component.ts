@@ -275,7 +275,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     });
     let data =
     {
-      chatbotId: this.chatbot.id,
+      chatbotId: this.chatbot.urlId,
       sessionId: 'demo',
       initialData: initData,
       startBy: null,

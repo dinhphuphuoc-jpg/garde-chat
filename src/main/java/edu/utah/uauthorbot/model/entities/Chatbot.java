@@ -20,6 +20,8 @@ public class Chatbot {
     private String content;
     @Column(name = "rasa_server_url", nullable = true)
     private String rasaServerUrl;
+    @Column(unique = true, nullable = false)
+    private String urlId;
     @Transient
     private List<ChatNode> chatNodes;
     @Transient
@@ -67,6 +69,14 @@ public class Chatbot {
 
     public void setRasaServerUrl(String rasaServerUrl) {
         this.rasaServerUrl = rasaServerUrl;
+    }
+
+    public String getUrlId() {
+        return urlId;
+    }
+
+    public void setUrlId(String urlId) {
+        this.urlId = urlId;
     }
 
     public List<ChatNode> getChatNodes() {

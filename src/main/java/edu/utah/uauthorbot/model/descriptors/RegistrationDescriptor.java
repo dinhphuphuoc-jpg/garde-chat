@@ -6,9 +6,9 @@ import java.util.Map;
 
 public class RegistrationDescriptor {
     /**
-     * Required. Represents the Id of the chatbot for what the session is being registered.
+     * Required. Represents the Id (url id) of the chatbot for what the session is being registered.
      */
-    private Long chatbotId;
+    private String chatbotId;
     /**
      * Optional. Represents a session ID for the session being registered. If not informed the server will generate a
      * sessionId automatically.
@@ -81,11 +81,11 @@ public class RegistrationDescriptor {
     public RegistrationDescriptor() {
     }
 
-    public Long getChatbotId() {
+    public String getChatbotId() {
         return chatbotId;
     }
 
-    public void setChatbotId(Long chatbotId) {
+    public void setChatbotId(String chatbotId) {
         this.chatbotId = chatbotId;
     }
 

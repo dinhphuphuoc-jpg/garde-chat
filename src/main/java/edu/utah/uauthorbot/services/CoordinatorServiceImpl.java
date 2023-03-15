@@ -80,6 +80,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             Map<String, Object> map = new HashMap<>();
             map.put("id", bot.getId());
             map.put("title", bot.getTitle());
+            map.put("urlId", bot.getUrlId());
             /*We can add more properties here if needed*/
             mapList.add(map);
         } );
@@ -154,7 +155,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         //check if this chatbot session will be anonymous or not
         if (chatbotSessionId.startsWith("chatbot-")) {
             //here we register a anonymous session on the fly
-            Long chatbotId = Long.parseLong(chatbotSessionId.substring(8));
+            Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotSessionId.substring(8));
             chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile, initialIntent, sftpPersist, slotData);
         } else {
             chatbotSession = chatbotSessionService.getById(chatbotSessionId);
@@ -301,13 +302,14 @@ public class CoordinatorServiceImpl implements CoordinatorService {
      */
     @Override
     public Map<String, Object> registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException {
-        Chatbot chatbot = chatbotService.getChatbotById(registrationDescriptor.getChatbotId());
+        Long chatbotId = this.chatbotService.getChatbotIdByUrlId(registrationDescriptor.getChatbotId());
+        Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null)
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST, "Chatbot id: " + registrationDescriptor.getChatbotId());
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST, "Chatbot url id: " + registrationDescriptor.getChatbotId());
 
         //check if this is a demo chatbot session, so we create only one in the server
         if (registrationDescriptor.getSessionId().startsWith("demo")) {
-            String chatbotSessionId = "demo-"+chatbot.getId();
+            String chatbotSessionId = "demo-"+chatbot.getUrlId();
             this.callbackService.deleteCallback(chatbotSessionId);
             this.sftpService.deleteSftp(chatbotSessionId);
             this.chatbotSessionService.deleteSession(chatbotSessionId);
