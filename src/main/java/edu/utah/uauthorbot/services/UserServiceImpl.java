@@ -3,9 +3,13 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.UserDescriptor;
+import edu.utah.uauthorbot.model.entities.Chatbot;
+import edu.utah.uauthorbot.model.entities.ChatbotCustodian;
 import edu.utah.uauthorbot.model.entities.User;
 import edu.utah.uauthorbot.model.entities.UserRole;
 import edu.utah.uauthorbot.model.enums.Role;
+import edu.utah.uauthorbot.repository.ChatbotCustodianRepository;
+import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.UserRepository;
 import edu.utah.uauthorbot.repository.UserRoleRepository;
 import org.slf4j.Logger;
@@ -19,6 +23,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,6 +36,10 @@ public class UserServiceImpl implements UserService{
     private UserRepository userRepository;
     @Autowired
     private UserRoleRepository userRoleRepository;
+    @Autowired
+    private ChatbotRepository chatbotRepository;
+    @Autowired
+    private ChatbotCustodianRepository chatbotCustodianRepository;
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -41,12 +50,7 @@ public class UserServiceImpl implements UserService{
         List<UserDescriptor> usersReturn = new ArrayList<>();
 
         users.forEach( user -> {
-            UserDescriptor userDescriptor = new UserDescriptor();
-            userDescriptor.setId(user.getId());
-            userDescriptor.setUserName(user.getUserName());
-            userDescriptor.setEnabled(user.isEnabled());
-            userDescriptor.setRoles(user.getUserRoles().stream().map(r -> r.getRole().name()).collect(Collectors.toSet()));
-            usersReturn.add(userDescriptor);
+            usersReturn.add( buildUserDescriptor(user) );
         });
         return usersReturn;
     }
@@ -57,12 +61,26 @@ public class UserServiceImpl implements UserService{
         if (!optionalUser.isPresent())
             return null;
         User user = optionalUser.get();
-        UserDescriptor returnUser = new UserDescriptor();
-        returnUser.setId(user.getId());
-        returnUser.setUserName(user.getUserName());
-        returnUser.setEnabled(user.isEnabled());
-        returnUser.setRoles(user.getUserRoles().stream().map(r -> r.getRole().name()).collect(Collectors.toSet()));
-        return returnUser;
+        return buildUserDescriptor(user);
+    }
+
+    @Override
+    public UserDescriptor getByUsername(String username) {
+        Optional<User> optionalUser = userRepository.findByUserName(username);
+        if (!optionalUser.isPresent())
+            return null;
+        User user = optionalUser.get();
+        return buildUserDescriptor(user);
+    }
+
+    private UserDescriptor buildUserDescriptor(User user) {
+        UserDescriptor userDescriptor = new UserDescriptor();
+        userDescriptor.setId(user.getId());
+        userDescriptor.setUserName(user.getUserName());
+        userDescriptor.setEnabled(user.isEnabled());
+        userDescriptor.setRoles(user.getUserRoles().stream().map(r -> r.getRole().name()).collect(Collectors.toSet()));
+        userDescriptor.setChatbotCustodianSet(user.getChatbotCustodianSet().stream().map(custodian -> custodian.getChatbot().getId()).collect(Collectors.toSet()));
+        return userDescriptor;
     }
 
 
@@ -99,8 +117,7 @@ public class UserServiceImpl implements UserService{
     @Override
     public void changeUserPassword(String newPassword) throws ChatbotException{
         try {
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            String username = ((org.springframework.security.core.userdetails.User) authentication.getPrincipal()).getUsername();
+            String username = getUsernameFromLoggedUser();
             User user = this.userRepository.findByUserName(username).get();
             user.setUserPass(passwordEncoder.encode(newPassword));
             userRepository.save(user);
@@ -124,7 +141,7 @@ public class UserServiceImpl implements UserService{
 
 
     /***
-     * Updates a user, but does not touch the password, neither username. to update password use method changeUserPassword
+     * Updates a user, but does not touch the password, neither username nor the custodianship set. to update password use method changeUserPassword
      * @param id
      * @param userDescriptor
      * @throws ChatbotException
@@ -133,28 +150,73 @@ public class UserServiceImpl implements UserService{
     public void updateUser(Integer id, UserDescriptor userDescriptor) throws ChatbotException{
         try {
             User user = this.userRepository.findById(id).get();
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            String username = ((org.springframework.security.core.userdetails.User) authentication.getPrincipal()).getUsername();
+            String username = this.getUsernameFromLoggedUser();
 
             if (username.equals(user.getUserName())) {
                 throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_YOU_CANT_CHANGE_OWN_USER);
             }
 
+            // Set user roles
             List<UserRole> userRoles = this.userRoleRepository.findAllByUser(user);
             this.userRoleRepository.deleteAllInBatch(userRoles);
-
             user.setUserRoles(userDescriptor.getRoles().stream().map(r -> {
                 UserRole userRole = new UserRole();
                 userRole.setRole(Role.valueOf(r));
                 return userRole;
             }).collect(Collectors.toSet()));
             user.setEnabled(userDescriptor.isEnabled());
-
             userRepository.save(user);
         } catch (Exception ex) {
             logger.error("problem updating user.", ex);
+            if (ex instanceof ChatbotException)
+                throw ex;
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_ERROR_USER_NOT_FOUND);
         }
+    }
+
+
+    /***
+     * updates a list of custodianship of chatbots for a user
+     * @param id
+     * @param custodianshipSet
+     * @throws ChatbotException
+     */
+    @Override
+    public void updateUserCustodianshipSet(Integer id, Set<Long> custodianshipSet) throws ChatbotException{
+        try {
+            User user = this.userRepository.findById(id).get();
+
+            //Set chatbot custodians for the user
+            List<ChatbotCustodian> chatbotCustodianList = this.chatbotCustodianRepository.findAllByUser(user);
+            this.chatbotCustodianRepository.deleteAllInBatch(chatbotCustodianList);
+            if (custodianshipSet != null && !custodianshipSet.isEmpty()) {
+                user.setChatbotCustodianSet(custodianshipSet.stream().map(r -> {
+                    ChatbotCustodian chatbotCustodian = new ChatbotCustodian();
+                    Optional<Chatbot> optionalChatbot = chatbotRepository.findById(r);
+                    if (optionalChatbot.isPresent()) {
+                        Chatbot cb = optionalChatbot.get();
+                        chatbotCustodian.setChatbot(cb);
+                        chatbotCustodian.setUser(user);
+                        return chatbotCustodian;
+                    }
+                    return null;
+                }).collect(Collectors.toSet()));
+            }
+
+            userRepository.save(user);
+        } catch (Exception ex) {
+            logger.error("problem updating user custodianship set.", ex);
+            if (ex instanceof ChatbotException)
+                throw ex;
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_ERROR_USER_NOT_FOUND);
+        }
+    }
+
+    @Override
+    public String getUsernameFromLoggedUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = ((org.springframework.security.core.userdetails.User) authentication.getPrincipal()).getUsername();
+        return username;
     }
 
 }

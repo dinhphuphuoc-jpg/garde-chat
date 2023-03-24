@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/user")
@@ -48,6 +49,17 @@ public class UsersController {
             return ControllerUtils.generateErrorResponse(ex);
         }
     }
+
+    @PutMapping("/{id}/custodianset")
+    public ResponseEntity<Map<String, Object>> update(@PathVariable("id") Integer id, @RequestBody Set<Long> custodianshipSet) {
+        try {
+            userService.updateUserCustodianshipSet(id, custodianshipSet);
+            return ControllerUtils.generateSuccessResponse("User custodianship set successfully updated");
+        } catch (ChatbotException ex) {
+            return ControllerUtils.generateErrorResponse(ex);
+        }
+    }
+
 
     @PutMapping("/{id}/newPassword")
     public ResponseEntity<Map<String, Object>> update(@PathVariable("id") Integer id, @RequestBody Map<String, String> request) {

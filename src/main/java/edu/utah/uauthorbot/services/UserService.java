@@ -4,6 +4,7 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.UserDescriptor;
 
 import java.util.List;
+import java.util.Set;
 
 
 public interface UserService {
@@ -13,5 +14,8 @@ public interface UserService {
     void changeUserPassword(String newPassword) throws ChatbotException;
     void changeUserPassword(Integer id, String newPassword) throws ChatbotException;
     void updateUser(Integer id, UserDescriptor userDescriptor) throws ChatbotException;
+    void updateUserCustodianshipSet(Integer id, Set<Long> custodianshipSet) throws ChatbotException;
     UserDescriptor getById(Integer id);
+    UserDescriptor getByUsername(String username);
+    String getUsernameFromLoggedUser();
 }

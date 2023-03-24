@@ -3,6 +3,7 @@ import {UserService} from "../service/user.service";
 import {UserDescriptor} from "../models/user-descriptor.model";
 import {DialogEditUserComponent} from "../dialog-edit-user/dialog-edit-user.component";
 import {MatDialog} from "@angular/material/dialog";
+import {DialogEditUserBotCustodianship} from "../dialog-edit-user-bot-custodianship/dialog-edit-user-bot-custodianship";
 
 @Component({
   selector: 'app-manage-users',
@@ -69,6 +70,14 @@ export class ManageUsersComponent implements OnInit {
     }
   }
 
+
+  editUserChatbotCustodianshipClick(id: number) {
+    let selectedUser: UserDescriptor | undefined = this.users.find(u => u.id === id);
+    if (selectedUser) {
+      this.openEditUserChatbotCustodianshipDialog(selectedUser);
+    }
+  }
+
   toggleUser(e: any, user: UserDescriptor) {
     user.enabled = e.checked;
     this.userService.updateUser(user).subscribe( ()=> {
@@ -79,6 +88,30 @@ export class ManageUsersComponent implements OnInit {
     } )
 
   }
+
+  private openEditUserChatbotCustodianshipDialog(userDescriptor: UserDescriptor) {
+    const dialogRef = this.dialog.open(DialogEditUserBotCustodianship, {
+      data: userDescriptor,
+    });
+
+    dialogRef.afterClosed().subscribe((result: UserDescriptor) => {
+      if (result) {
+          this.userService.updateCustodianShip(result).subscribe({
+          next: (v: any) => {
+            this.loadUsers();
+          },
+          error: (e: any) => {
+            alert(e.error.errorMessage);
+          },
+          complete: () => {/*do nothing*/
+          }
+        });
+      } else {
+        // console.log('Clicked cancel');
+      }
+    });
+  }
+
 
   private openEditUserDialog(user: UserDescriptor) {
     const dialogRef = this.dialog.open(DialogEditUserComponent, {

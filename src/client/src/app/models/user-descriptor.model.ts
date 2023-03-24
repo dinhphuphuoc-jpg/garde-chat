@@ -4,5 +4,6 @@ export interface UserDescriptor {
     userPwd: string;
     roles: string[];
     enabled: boolean;
+    chatbotCustodianSet?: number[];
 }
 

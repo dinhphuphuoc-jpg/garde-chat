@@ -1,0 +1,12 @@
+package edu.utah.uauthorbot.repository;
+
+import edu.utah.uauthorbot.model.entities.ChatbotCustodian;
+import edu.utah.uauthorbot.model.entities.User;
+import edu.utah.uauthorbot.model.entities.UserRole;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface ChatbotCustodianRepository extends JpaRepository<ChatbotCustodian, Integer> {
+    List<ChatbotCustodian> findAllByUser(User user);
+}

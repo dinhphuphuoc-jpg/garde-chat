@@ -29,6 +29,12 @@ export class UserService {
     return this.http.put(url, user);
   }
 
+  updateCustodianShip(user: UserDescriptor): Observable<any> {
+    let url = this.baseUrl + '/user/' + user.id + '/custodianset';
+    return this.http.put(url, user.chatbotCustodianSet);
+  }
+
+
   changePassword(user: UserDescriptor, newPassword: string): Observable<any> {
     let url = this.baseUrl + '/user/' + user.id +'/newPassword';
     let body = {

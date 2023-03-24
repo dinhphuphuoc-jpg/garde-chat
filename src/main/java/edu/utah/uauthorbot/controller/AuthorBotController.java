@@ -2,13 +2,17 @@ package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.Language;
+import edu.utah.uauthorbot.model.UserDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.ChatbotSessionService;
+import edu.utah.uauthorbot.services.UserService;
+import net.bytebuddy.asm.Advice;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -25,6 +29,7 @@ public class AuthorBotController {
 
     @GetMapping("/")
     public Iterable<Chatbot> getBots() {
+        //if user is admin all bots will be retrieved.
         return chatbotService.getChatbots();
     }
 
@@ -33,27 +38,33 @@ public class AuthorBotController {
 
 
     @GetMapping("/{id}")
-    public Chatbot getBot(@PathVariable("id") Long id) {
-        return this.chatbotService.getChatbotById(id);
+    public ResponseEntity<Chatbot> getBot(@PathVariable("id") Long id) {
+        return new ResponseEntity<>(this.chatbotService.getChatbotById(id), HttpStatus.OK);
     }
 
     @PostMapping("/")
     public ResponseEntity<Long> addBot(@RequestBody Chatbot bot) {
-        if (bot.getId() == null) {
-            this.chatbotService.createChatbot(bot);
-        } else {
-            this.chatbotService.updateChatbot(bot);
-        }
+        try {
+            //only admin can create new bots
+            if (bot.getId() == null) {
+                this.chatbotService.createChatbot(bot);
+            } else {
+                this.chatbotService.updateChatbot(bot);
+            }
 
-        return new ResponseEntity<>(bot.getId(), HttpStatus.CREATED);
+            return new ResponseEntity<>(bot.getId(), HttpStatus.CREATED);
+        } catch (ChatbotException ex) {
+            return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
+        }
     }
 
     //add proxy controllers to load a bot and to train the bot, so the client does not interface with rasa servers directly
     @PostMapping("/{id}/train")
-    public ResponseEntity<Map<String, Object>> trainBot(@PathVariable("id") Long id, @RequestBody String rasaModel) {
+    public ResponseEntity<Map<String, Object>> trainBot(@PathVariable("id") Long id, @RequestBody String rasaModel, Authentication authentication) {
+        //only bot custodian can request to train a bot
         try {
-        this.chatbotService.trainBot(id, rasaModel);
-        return new ResponseEntity<>( HttpStatus.OK);
+            this.chatbotService.trainBot(id, rasaModel);
+            return new ResponseEntity<>( HttpStatus.OK);
         } catch (ChatbotException ex) {
             return ControllerUtils.generateErrorResponse(ex);
         }

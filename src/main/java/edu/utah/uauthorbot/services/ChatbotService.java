@@ -7,8 +7,8 @@ public interface ChatbotService {
     Iterable<Chatbot> getChatbots();
     Chatbot getChatbotById(Long id);
     Long getChatbotIdByUrlId(String urlId);
-    Long createChatbot(Chatbot chatbot);
-    void updateChatbot(Chatbot chatbot);
+    Long createChatbot(Chatbot chatbot) throws ChatbotException;
+    void updateChatbot(Chatbot chatbot) throws ChatbotException;
     void trainBot(Long chatbotId, String botRasaModel) throws ChatbotException;
 }
 

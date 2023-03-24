@@ -30,6 +30,7 @@ import {DialogChatbotPropertiesComponent} from "./dialog-chatbot-properties/dial
 import {MatSliderModule} from "@angular/material/slider";
 import {MarkdownModule} from "ngx-markdown";
 import {DragDropModule} from "@angular/cdk/drag-drop";
+import {DialogEditUserBotCustodianship} from "./dialog-edit-user-bot-custodianship/dialog-edit-user-bot-custodianship";
 
 
 @NgModule({
@@ -49,6 +50,7 @@ import {DragDropModule} from "@angular/cdk/drag-drop";
     DialogEditBotComponent,
     AboutComponent,
     DialogChatbotPropertiesComponent,
+    DialogEditUserBotCustodianship,
   ],
 
     imports: [

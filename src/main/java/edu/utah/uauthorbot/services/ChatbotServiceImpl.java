@@ -2,11 +2,14 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+
 import edu.utah.uauthorbot.model.entities.Chatbot;
-import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.entities.ChatbotTrainedModel;
+import edu.utah.uauthorbot.model.entities.User;
+import edu.utah.uauthorbot.model.enums.Role;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.ChatbotTrainedModelRepository;
+import edu.utah.uauthorbot.repository.UserRepository;
 import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,12 +19,8 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.client.RestTemplate;
 
-import javax.servlet.http.HttpServletRequest;
-import java.net.URISyntaxException;
 import java.util.*;
 
 @Service
@@ -29,11 +28,15 @@ public class ChatbotServiceImpl implements ChatbotService{
     @Autowired
     ChatbotRepository chatbotRepository;
     @Autowired
+    UserRepository userRepository;
+    @Autowired
     ChatbotTrainedModelRepository chatbotTrainedModelRepository;
     @Autowired
     Serialization serialization;
     @Autowired
     RestTemplate restTemplate;
+    @Autowired
+    UserService userService;
     @Autowired
     JdbcTemplate jdbcTemplate;
 
@@ -42,7 +45,20 @@ public class ChatbotServiceImpl implements ChatbotService{
 
     @Override
     public Iterable<Chatbot> getChatbots() {
+        User user = getUserFromUsername(userService.getUsernameFromLoggedUser());
+        if (user == null)
+            return null;
         Iterable<Chatbot> bots = chatbotRepository.findAll();
+
+        //if user is not admin, filter out bots where user is not custodian
+        if (!isUserAdmin(user)) {
+            Iterator<Chatbot> chatbotIterator = bots.iterator();
+            while (chatbotIterator.hasNext()) {
+                Chatbot cb = chatbotIterator.next();
+                if (!isUserCustodianOfChatbot(user, cb))
+                    chatbotIterator.remove();
+            }
+        }
 
         bots.forEach( bot -> {
             if (bot.getPropertiesJson() != null && bot.getPropertiesJson().length() > 0 ) {
@@ -54,9 +70,31 @@ public class ChatbotServiceImpl implements ChatbotService{
             bot.setChatNodes(null);
             bot.setNodeTransitions(null);
         } );
+
+
         return bots;
     }
 
+    private User getUserFromUsername(String username) {
+        Optional<User> userOptional = userRepository.findByUserName(username);
+        if (!userOptional.isPresent())
+            return null;
+        return userOptional.get();
+    }
+
+    private boolean isUserCustodianOfChatbot(String username, Chatbot chatbot) {
+        User user = getUserFromUsername(username);
+        return isUserCustodianOfChatbot(user, chatbot);
+    }
+
+
+    private boolean isUserCustodianOfChatbot(User user, Chatbot chatbot) {
+        return user.getChatbotCustodianSet().stream().filter( chatbotCustodian -> chatbotCustodian.getChatbot().getId() == chatbot.getId()).findAny().isPresent();
+    }
+
+    private boolean isUserAdmin(User user) {
+        return user.getUserRoles().stream().filter(userRole -> userRole.getRole() == Role.ROLE_ADMIN).findAny().isPresent();
+    }
     @Override
     public Chatbot getChatbotById(Long id) {
         if (id == null)
@@ -85,15 +123,21 @@ public class ChatbotServiceImpl implements ChatbotService{
         return null;
     }
 
+    //a chatbot can only be created if the user is a admin
     @Override
-    public Long createChatbot(Chatbot bot) {
+    public Long createChatbot(Chatbot bot) throws ChatbotException {
+        User user = getUserFromUsername(userService.getUsernameFromLoggedUser());
+        if (!isUserAdmin(user)) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_ADMIN_TO_CREATE_CHATBOT);
+        }
         bot.setPropertiesJson(serialization.serializeProperties(bot.getProperties()));
         chatbotRepository.save(bot);
         return bot.getId();
     }
 
+    //a bot can only be updated if the user is listed as the custodian of the bot
     @Override
-    public void updateChatbot (Chatbot bot) {
+    public void updateChatbot (Chatbot bot) throws ChatbotException {
         bot.setPropertiesJson(serialization.serializeProperties(bot.getProperties()));
         if (bot.getId() == null) {
             return;
@@ -103,6 +147,11 @@ public class ChatbotServiceImpl implements ChatbotService{
             return;
 
         Chatbot existingBot = optionalChatbot.get();
+
+        if (!isUserCustodianOfChatbot(userService.getUsernameFromLoggedUser(), existingBot)) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN);
+        }
+
         existingBot.setTitle(bot.getTitle());
 
         //this prevents to erase the bot content if empty content is passed.
@@ -111,7 +160,6 @@ public class ChatbotServiceImpl implements ChatbotService{
         }
 
         chatbotRepository.save(bot);
-//                rasaBuilder.buildRasaFiles(bot.getChatNodes(), bot.getNodeTransitions());
 
     }
 
@@ -120,6 +168,11 @@ public class ChatbotServiceImpl implements ChatbotService{
         try {
             Chatbot chatbot = this.getChatbotById(chatbotId);
             if (chatbot == null) return;
+
+            if (!isUserCustodianOfChatbot(userService.getUsernameFromLoggedUser(), chatbot)) {
+                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN);
+            }
+
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.TEXT_PLAIN);
             headers.set("Content-Type", "application/x-yml; charset=utf-8");
@@ -140,7 +193,7 @@ public class ChatbotServiceImpl implements ChatbotService{
         }
     }
 
-    private void saveTrainedModel(Chatbot chatbot, String filename, byte[] trainedModelContent) throws ChatbotException {
+    private void saveTrainedModel(Chatbot chatbot, String filename, byte[] trainedModelContent) {
         //assembling the object
         ChatbotTrainedModel chatbotTrainedModel = new ChatbotTrainedModel();
         chatbotTrainedModel.setId(UUID.randomUUID().toString());
@@ -156,31 +209,10 @@ public class ChatbotServiceImpl implements ChatbotService{
         //set all previous chatbot trained models current flag to false (if any)
         jdbcTemplate.update("update chatbot_trained_model set is_current = ? where chatbot_id = ?", false, chatbot.getId());
 
-
         //delete the previous models so we save space on the database
         //jdbcTemplate.update("delete from chatbot_trained_model where chatbot_id = ?", chatbot.getId());
 
         //save the current chatbot trained model in the database
         chatbotTrainedModelRepository.save(chatbotTrainedModel);
     }
-//    private void loadTrainedModel(String rasaServerUrl, String modelFilename) throws ChatbotException {
-//        try {
-//            HttpHeaders headers = new HttpHeaders();
-//            headers.setContentType(MediaType.APPLICATION_JSON);
-//            headers.setAccept(Collections.singletonList(MediaType.ALL));
-//
-//            Map<String, String> bodyMap = new HashMap<>();
-//
-//            String fileLocation = "/Users/emersonborsato/rasa-bot/geninfa/models/";
-//
-//            bodyMap.put("model_file", fileLocation + modelFilename);
-//
-//            String targetUrl = rasaServerUrl + "/model";
-//            ResponseEntity<Object> responseEntityLoadModel = restTemplate.exchange(targetUrl, HttpMethod.PUT, new HttpEntity<>(bodyMap, headers), Object.class);
-//        } catch (Exception ex) {
-//            logger.error("Error during loading trained model. ", ex);
-//            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_TRAINING_LOADING_ERROR);
-//        }
-//
-//    }
 }

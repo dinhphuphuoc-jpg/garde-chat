@@ -4,12 +4,17 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.NodeTransition;
 import edu.utah.uauthorbot.model.Properties;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.*;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "chatbot")
+@Audited(targetAuditMode = RelationTargetAuditMode.AUDITED)
 public class Chatbot {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,6 +36,10 @@ public class Chatbot {
 //    @Lob
     @Column(columnDefinition="TEXT")
     private String propertiesJson;
+//
+//    @OneToMany(mappedBy = "chatbot", cascade = CascadeType.ALL)
+//    private Set<ChatbotCustodian> chatbotCustodianSet = new HashSet<>();
+//
 
     @Transient
     private Properties properties;
@@ -110,4 +119,12 @@ public class Chatbot {
     public void setProperties(Properties properties) {
         this.properties = properties;
     }
+
+//    public Set<ChatbotCustodian> getChatbotCustodianSet() {
+//        return chatbotCustodianSet;
+//    }
+//
+//    public void setChatbotCustodianSet(Set<ChatbotCustodian> chatbotCustodianSet) {
+//        this.chatbotCustodianSet = chatbotCustodianSet;
+//    }
 }

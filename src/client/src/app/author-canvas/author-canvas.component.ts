@@ -197,27 +197,36 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     if (bShouldTrainBot)
       this.isTraining = true;
 
-    this.chatbotService.addBot(this.chatbot).subscribe((data: any) => {
-      if (this.chatbot) {
-        this.chatbot.id = data;
-      }
+    this.chatbotService.addBot(this.chatbot).subscribe({
+      next: (data: any) => {
+        if (this.chatbot) {
+          this.chatbot.id = data;
+        }
 
-      if (bShouldTrainBot) {
-        let chatbotId: number;
-        if (this.chatbot?.id)
-          chatbotId = this.chatbot.id;
-        else chatbotId = 1;
+        if (bShouldTrainBot) {
+          let chatbotId: number;
+          if (this.chatbot?.id)
+            chatbotId = this.chatbot.id;
+          else chatbotId = 1;
 
-        this.chatbotService.trainbot(chatbotId, rasaModelString).subscribe ({
-          next: (result: any) => {
-            this.isTraining = false;
-          },
-          error: (err: any) => {
-            this.isTraining = false;
-            alert('An error occurred when training the bot.');
-          },
-          complete: () => {}
-        });
+          this.chatbotService.trainbot(chatbotId, rasaModelString).subscribe ({
+            next: (result: any) => {
+              this.isTraining = false;
+            },
+            error: (err: any) => {
+              this.isTraining = false;
+              alert('An error occurred when training the bot.');
+            },
+            complete: () => {}
+          });
+        }
+      },
+      error: (err: any) => {
+        alert('An error occurred when saving and/or training the bot., possibly you do not have custodianship of this chatbot.');
+        this.isTraining = false;
+      },
+      complete: () => {
+
       }
     });
   }

@@ -100,10 +100,11 @@ export class ManageBotsComponent implements OnInit {
               {
                 next: (v: any) => {
                   //success
+                    this.loadBots();
                 },
                 error: (e: any) => {
                   //error
-                  alert(e.error.errorMessage);
+                  alert("Error saving the chatbot. If your creating a new chatbot, you must have administrator privileges, if you're modifying an existing bot, you need to have custodianship of the chatbot.");
                 },
                 complete: () => {
                   //done

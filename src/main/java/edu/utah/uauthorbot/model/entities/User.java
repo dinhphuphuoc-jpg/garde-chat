@@ -28,6 +28,9 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private Set<UserRole> userRoles = new HashSet<>();
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    private Set<ChatbotCustodian> chatbotCustodianSet = new HashSet<>();
+
     public int getId() {
         return id;
     }
@@ -62,6 +65,14 @@ public class User {
         for (UserRole r : userRoles) {
             r.setUser(this);
         }
+    }
+
+    public Set<ChatbotCustodian> getChatbotCustodianSet() {
+        return chatbotCustodianSet;
+    }
+
+    public void setChatbotCustodianSet(Set<ChatbotCustodian> chatbotCustodianSet) {
+        this.chatbotCustodianSet = chatbotCustodianSet;
     }
 
     public boolean isEnabled() {

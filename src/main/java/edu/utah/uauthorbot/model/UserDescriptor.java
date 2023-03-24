@@ -9,6 +9,7 @@ public class UserDescriptor {
     private String userPwd;
     private Set<String> roles;
     private boolean isEnabled;
+    private Set<Long> chatbotCustodianSet;
 
 
     public UserDescriptor() {
@@ -54,5 +55,13 @@ public class UserDescriptor {
 
     public void setId(Integer id) {
         this.id = id;
+    }
+
+    public Set<Long> getChatbotCustodianSet() {
+        return chatbotCustodianSet;
+    }
+
+    public void setChatbotCustodianSet(Set<Long> chatbotCustodianSet) {
+        this.chatbotCustodianSet = chatbotCustodianSet;
     }
 }
