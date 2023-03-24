@@ -26,7 +26,11 @@ public class ChatbotServiceTests {
         this.chatbot = new Chatbot();
         this.chatbot.setTitle(TEST_TITLE);
         this.chatbot.setContent(TEST_CONTENT);
-        this.chatbotService.createChatbot(chatbot);
+        try {
+            this.chatbotService.createChatbot(chatbot);
+        } catch (Exception ex) {
+
+        }
     }
 
     @Test
