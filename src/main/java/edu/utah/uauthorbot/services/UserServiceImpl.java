@@ -219,4 +219,12 @@ public class UserServiceImpl implements UserService{
         return username;
     }
 
+    public User getUserFromUsername(String username) {
+        Optional<User> userOptional = userRepository.findByUserName(username);
+        if (!userOptional.isPresent())
+            return null;
+        return userOptional.get();
+    }
+
+
 }

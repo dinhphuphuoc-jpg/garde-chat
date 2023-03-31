@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.UserDescriptor;
+import edu.utah.uauthorbot.model.entities.User;
 
 import java.util.List;
 import java.util.Set;
@@ -18,4 +19,5 @@ public interface UserService {
     UserDescriptor getById(Integer id);
     UserDescriptor getByUsername(String username);
     String getUsernameFromLoggedUser();
+    User getUserFromUsername(String username);
 }

@@ -38,6 +38,8 @@ public class ChatbotServiceImpl implements ChatbotService{
     @Autowired
     UserService userService;
     @Autowired
+    ChatbotCustodianService chatbotCustodianService;
+    @Autowired
     JdbcTemplate jdbcTemplate;
 
 
@@ -45,7 +47,7 @@ public class ChatbotServiceImpl implements ChatbotService{
 
     @Override
     public Iterable<Chatbot> getChatbots() {
-        User user = getUserFromUsername(userService.getUsernameFromLoggedUser());
+        User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
         if (user == null)
             return null;
         Iterable<Chatbot> bots = chatbotRepository.findAll();
@@ -55,7 +57,7 @@ public class ChatbotServiceImpl implements ChatbotService{
             Iterator<Chatbot> chatbotIterator = bots.iterator();
             while (chatbotIterator.hasNext()) {
                 Chatbot cb = chatbotIterator.next();
-                if (!isUserCustodianOfChatbot(user, cb))
+                if (!chatbotCustodianService.isUserCustodianOfChatbot(user, cb))
                     chatbotIterator.remove();
             }
         }
@@ -75,22 +77,6 @@ public class ChatbotServiceImpl implements ChatbotService{
         return bots;
     }
 
-    private User getUserFromUsername(String username) {
-        Optional<User> userOptional = userRepository.findByUserName(username);
-        if (!userOptional.isPresent())
-            return null;
-        return userOptional.get();
-    }
-
-    private boolean isUserCustodianOfChatbot(String username, Chatbot chatbot) {
-        User user = getUserFromUsername(username);
-        return isUserCustodianOfChatbot(user, chatbot);
-    }
-
-
-    private boolean isUserCustodianOfChatbot(User user, Chatbot chatbot) {
-        return user.getChatbotCustodianSet().stream().filter( chatbotCustodian -> chatbotCustodian.getChatbot().getId() == chatbot.getId()).findAny().isPresent();
-    }
 
     private boolean isUserAdmin(User user) {
         return user.getUserRoles().stream().filter(userRole -> userRole.getRole() == Role.ROLE_ADMIN).findAny().isPresent();
@@ -126,7 +112,7 @@ public class ChatbotServiceImpl implements ChatbotService{
     //a chatbot can only be created if the user is a admin
     @Override
     public Long createChatbot(Chatbot bot) throws ChatbotException {
-        User user = getUserFromUsername(userService.getUsernameFromLoggedUser());
+        User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
         if (!isUserAdmin(user)) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_ADMIN_TO_CREATE_CHATBOT);
         }
@@ -148,7 +134,7 @@ public class ChatbotServiceImpl implements ChatbotService{
 
         Chatbot existingBot = optionalChatbot.get();
 
-        if (!isUserCustodianOfChatbot(userService.getUsernameFromLoggedUser(), existingBot)) {
+        if (!chatbotCustodianService.isUserCustodianOfChatbot(userService.getUsernameFromLoggedUser(), existingBot)) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN);
         }
 
@@ -169,7 +155,7 @@ public class ChatbotServiceImpl implements ChatbotService{
             Chatbot chatbot = this.getChatbotById(chatbotId);
             if (chatbot == null) return;
 
-            if (!isUserCustodianOfChatbot(userService.getUsernameFromLoggedUser(), chatbot)) {
+            if (!chatbotCustodianService.isUserCustodianOfChatbot(userService.getUsernameFromLoggedUser(), chatbot)) {
                 throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN);
             }
 

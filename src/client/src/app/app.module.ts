@@ -7,51 +7,53 @@ import {AuthorCanvasComponent} from './author-canvas/author-canvas.component';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {AngularMaterialModule} from './angular-material/angular-material.module';
 import {HTTP_INTERCEPTORS, HttpClientModule} from "@angular/common/http";
-import {FormsModule} from "@angular/forms";
+import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {MatDialogModule} from "@angular/material/dialog";
 import {DialogEditChatnodeComponent} from './dialog-edit-chatnode/dialog-edit-chatnode.component';
 import {DialogCreateDataSlotComponent} from './dialog-create-data-slot/dialog-create-data-slot.component';
 import {DialogEditNodeTransitionComponent} from './dialog-edit-node-transition/dialog-edit-node-transition.component';
 import {HomeComponent} from './home/home.component';
 import {HttpInterceptorService} from "./service/http-interceptor.service";
-import { SigninComponent } from './signin/signin.component';
-import { SignupComponent } from './signup/signup.component';
-import { ChangePasswordComponent } from './change-password/change-password.component';
-import { ManageUsersComponent } from './manage-users/manage-users.component';
+import {SigninComponent} from './signin/signin.component';
+import {SignupComponent} from './signup/signup.component';
+import {ChangePasswordComponent} from './change-password/change-password.component';
+import {ManageUsersComponent} from './manage-users/manage-users.component';
 import {MatButtonModule} from "@angular/material/button";
 import {MatSlideToggleModule} from "@angular/material/slide-toggle";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {DialogEditUserComponent} from "./dialog-edit-user/dialog-edit-user.component";
-import { ManageBotsComponent } from './manage-bots/manage-bots.component';
-import { DialogEditBotComponent } from './dialog-edit-bot/dialog-edit-bot.component';
-import { AboutComponent } from './about/about.component';
+import {ManageBotsComponent} from './manage-bots/manage-bots.component';
+import {DialogEditBotComponent} from './dialog-edit-bot/dialog-edit-bot.component';
+import {AboutComponent} from './about/about.component';
 import {ElementModule} from "./element.module";
 import {DialogChatbotPropertiesComponent} from "./dialog-chatbot-properties/dialog-chatbot-properties.component";
 import {MatSliderModule} from "@angular/material/slider";
 import {MarkdownModule} from "ngx-markdown";
 import {DragDropModule} from "@angular/cdk/drag-drop";
 import {DialogEditUserBotCustodianship} from "./dialog-edit-user-bot-custodianship/dialog-edit-user-bot-custodianship";
+import {ChatbotSessionDataReportsComponent} from "./manage-chatbot-reports/chatbot-session-data-reports.component";
 
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    AuthorCanvasComponent,
-    DialogEditChatnodeComponent,
-    DialogCreateDataSlotComponent,
-    DialogEditNodeTransitionComponent,
-    HomeComponent,
-    SigninComponent,
-    SignupComponent,
-    ChangePasswordComponent,
-    ManageUsersComponent,
-    DialogEditUserComponent,
-    ManageBotsComponent,
-    DialogEditBotComponent,
-    AboutComponent,
-    DialogChatbotPropertiesComponent,
-    DialogEditUserBotCustodianship,
-  ],
+    declarations: [
+        AppComponent,
+        AuthorCanvasComponent,
+        DialogEditChatnodeComponent,
+        DialogCreateDataSlotComponent,
+        DialogEditNodeTransitionComponent,
+        HomeComponent,
+        SigninComponent,
+        SignupComponent,
+        ChangePasswordComponent,
+        ManageUsersComponent,
+        DialogEditUserComponent,
+        ManageBotsComponent,
+        ChatbotSessionDataReportsComponent,
+        DialogEditBotComponent,
+        AboutComponent,
+        DialogChatbotPropertiesComponent,
+        DialogEditUserBotCustodianship,
+    ],
 
     imports: [
         BrowserModule,
@@ -68,15 +70,17 @@ import {DialogEditUserBotCustodianship} from "./dialog-edit-user-bot-custodiansh
         MatSliderModule,
         DragDropModule,
         MarkdownModule.forRoot(),
+        ReactiveFormsModule,
     ],
-  providers: [
-      // AuthService,
-      {
-        provide: HTTP_INTERCEPTORS,
-        useClass: HttpInterceptorService,
-        multi: true
-      }
-  ],
-  bootstrap: [AppComponent]
+    providers: [
+        // AuthService,
+        {
+            provide: HTTP_INTERCEPTORS,
+            useClass: HttpInterceptorService,
+            multi: true
+        }
+    ],
+    bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule {
+}

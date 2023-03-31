@@ -2,7 +2,9 @@ const PROXY_CONFIG = [
     {
         context: [
             "/action",
+            // "/sessiondata/test",
             "/bots",
+            // "/sessiondata",
             "/coordinator",
             "/coordinator/registerSession",
             "/coordinator/launch",

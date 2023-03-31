@@ -9,6 +9,7 @@ import {ManageUsersComponent} from "./manage-users/manage-users.component";
 import {ManageBotsComponent} from "./manage-bots/manage-bots.component";
 import {AboutComponent} from "./about/about.component";
 import {ChatWidgetComponent} from "./widget-element";
+import {ChatbotSessionDataReportsComponent} from "./manage-chatbot-reports/chatbot-session-data-reports.component";
 
 const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -20,6 +21,7 @@ const routes: Routes = [
   { path: 'clientManageBots', component: ManageBotsComponent },
   { path: 'clientAbout', component: AboutComponent },
   { path: 'authorcanvas/:chatbotId', component: AuthorCanvasComponent },
+  { path: 'clientreports/:chatbotId', component: ChatbotSessionDataReportsComponent },
   { path: 'chatapp/:sessionId', component: ChatWidgetComponent },
   { path: 'chatapp/:sessionId/profile/:launchProfile', component: ChatWidgetComponent },
 ];
