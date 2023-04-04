@@ -32,6 +32,9 @@ import {MarkdownModule} from "ngx-markdown";
 import {DragDropModule} from "@angular/cdk/drag-drop";
 import {DialogEditUserBotCustodianship} from "./dialog-edit-user-bot-custodianship/dialog-edit-user-bot-custodianship";
 import {ChatbotSessionDataReportsComponent} from "./manage-chatbot-reports/chatbot-session-data-reports.component";
+import {MatSortModule} from "@angular/material/sort";
+import {MatTableModule} from "@angular/material/table";
+import {MatPaginatorModule} from "@angular/material/paginator";
 
 
 @NgModule({
@@ -68,6 +71,9 @@ import {ChatbotSessionDataReportsComponent} from "./manage-chatbot-reports/chatb
         MatButtonModule,
         MatTooltipModule,
         MatSliderModule,
+        MatTableModule,
+        MatSortModule,
+        MatPaginatorModule,
         DragDropModule,
         MarkdownModule.forRoot(),
         ReactiveFormsModule,

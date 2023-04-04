@@ -1,8 +1,10 @@
-import {Component, OnInit} from '@angular/core';
-import {ChatbotService} from "../service/chatbot.service";
+import {Component, OnInit, ViewChild} from '@angular/core';
 import {ChatbotSessionDataService} from "../service/chatbot-session-data.service";
 import {ActivatedRoute} from "@angular/router";
 import {FormControl} from "@angular/forms";
+import {MatTableDataSource} from "@angular/material/table";
+import {MatSort, Sort} from "@angular/material/sort";
+import {LiveAnnouncer} from "@angular/cdk/a11y";
 
 
 @Component({
@@ -14,19 +16,42 @@ import {FormControl} from "@angular/forms";
 export class ChatbotSessionDataReportsComponent implements OnInit {
     columnsFormControl = new FormControl('');
 
-    constructor(private chatbotSessionDataService: ChatbotSessionDataService,
-                private route: ActivatedRoute) {
+    tableObj={
+        "displayedColumns":[],
+        "dataSource":new MatTableDataSource()
     }
 
-    public sessionData: any[] = [];
-    public keysOfSessionData: any[] = [];
-    public displayedColumns: any = [];
-    public canRenderTable: boolean = false;
 
+    sessionData = [];
+    public keysOfSessionData: any[] = [];
+
+
+    @ViewChild(MatSort) sort: MatSort;
+
+    constructor(private chatbotSessionDataService: ChatbotSessionDataService,
+                private route: ActivatedRoute,
+                private liveAnnouncer: LiveAnnouncer) {
+    }
+
+    ngAfterViewInit() {
+    }
+
+
+    /** Announce the change in sort state for assistive technology. */
+    announceSortChange(sortState: Sort) {
+        // This example uses English messages. If your application supports
+        // multiple language, you would internationalize these strings.
+        // Furthermore, you can customize the message to add additional
+        // details about the values being sorted.
+        if (sortState.direction) {
+            this.liveAnnouncer.announce(`Sorted ${sortState.direction}ending`);
+        } else {
+            this.liveAnnouncer.announce('Sorting cleared');
+        }
+    }
 
 
     ngOnInit(): void {
-
         this.route.paramMap.subscribe((params: any) => {
             let id = params.get('chatbotId');
             this.getChatbotSessionData(id);
@@ -34,24 +59,13 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
     }
 
     upateSelectedColumns(event:any) {
-        this.displayedColumns = event.value;
+        this.tableObj.displayedColumns = event.value;
         console.log(event);
     }
 
-    private populateKeysOfSessionData() {
-        let objKeys: any[] = [];
-        if (!this.sessionData || this.sessionData.length === 0 || !this.sessionData[0])
-            return;
-        let firstObject: any = this.sessionData[0];
 
-        for (let objKey in firstObject) {
-            objKeys.push(objKey);
-        }
-        this.keysOfSessionData = objKeys;
-    }
-
-    tableHasData(): boolean{
-        if (this.canRenderTable && this.sessionData.length >0 && this.displayedColumns.length > 0 )
+    tableHasDataToShow(): boolean {
+        if (this.sessionData.length > 0 && this.tableObj.displayedColumns.length > 0 )
             return true;
         return false;
     }
@@ -60,8 +74,16 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
         this.chatbotSessionDataService.getChatbotSessionData(chatbotId).subscribe({
             next: value => {
                 this.sessionData = value;
-                this.populateKeysOfSessionData();
-                this.canRenderTable = true;
+
+
+                for (let key of Object.keys(this.sessionData[0])) {
+                    // @ts-ignore
+                    this.keysOfSessionData.push(key);
+                }
+
+                // @ts-ignore
+                this.tableObj.dataSource = new MatTableDataSource(this.sessionData);
+                this.tableObj.dataSource.sort = this.sort;
             },
             error: err => {
                 console.log("Got in error", err);

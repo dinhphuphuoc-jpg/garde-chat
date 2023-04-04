@@ -12,10 +12,14 @@ import {RouterModule} from "@angular/router";
 import {ChatYoutubePlayerComponent} from "./chat-youtube-player/chat-youtube-player.component";
 import {MatButtonModule} from "@angular/material/button";
 import {MarkdownModule} from "ngx-markdown";
+import {MatTableModule} from "@angular/material/table";
+import {MatPaginatorModule} from "@angular/material/paginator";
+import {MatSortModule} from "@angular/material/sort";
 
 
 @NgModule({
-    imports: [CommonModule, HttpClientModule, MatIconModule, MatButtonModule, MatIconModule, MatTooltipModule, MarkdownModule.forRoot()],
+    imports: [CommonModule, HttpClientModule, MatIconModule, MatButtonModule, MatIconModule, MatTooltipModule, MarkdownModule.forRoot(), MatSortModule,
+        MatTableModule,MatPaginatorModule],
     declarations: [ChatAvatarComponent, ChatWidgetComponent, ChatInputComponent, ChatConfigComponent, BotTypingComponent, ChatYoutubePlayerComponent],
     exports: [ChatWidgetComponent, ChatConfigComponent],
     providers: [{ provide: Window, useValue: window }]
