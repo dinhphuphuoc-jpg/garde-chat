@@ -25,7 +25,7 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
     sessionData = [];
     public keysOfSessionData: any[] = [];
 
-
+    // @ts-ignore
     @ViewChild(MatSort) sort: MatSort;
 
     constructor(private chatbotSessionDataService: ChatbotSessionDataService,
