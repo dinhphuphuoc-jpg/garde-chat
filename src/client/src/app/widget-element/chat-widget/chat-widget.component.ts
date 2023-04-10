@@ -101,7 +101,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   public messages: any[] = [];
 
-  public addMessage(from: any, messageContent: MessageContent, type: 'received' | 'sent', datetime?: Date) {
+  public addMessage(from: any, messageContent: MessageContent, isRedbackground: boolean, type: 'received' | 'sent', datetime?: Date) {
 
     //check if we get a finished session message from the server.
     if (messageContent.text === '/end_chat' && type === 'received') {
@@ -114,6 +114,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
       messageContent,
       type,
       date: datetime ? datetime : new Date().getTime(),
+      isRedbackground: isRedbackground
     });
     this.scrollToBottom();
   }
@@ -130,7 +131,12 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
   finishChatSession() {
-    alert('This chat session is now finished. You can close this window.');
+
+    let message: MessageContent = {
+      text: 'This chat session is now finished. You can close this window.'
+    }
+
+    this.addMessage(this.operator, message, true, 'received');
     this.operator.status = 'offline';
   }
 
@@ -202,9 +208,9 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
       }
       //entry.content = entry.content.replace("\n", "");
       if (entry.source === "USER") {
-        this.addMessage(this.client, msgContent, "sent", new Date(entry.datetimeMillis) );
+        this.addMessage(this.client, msgContent, false, "sent", new Date(entry.datetimeMillis) );
       } else {
-        this.addMessage(this.operator, msgContent, "received", new Date(entry.datetimeMillis) );
+        this.addMessage(this.operator, msgContent, false, "received", new Date(entry.datetimeMillis) );
       }
     });
   }
@@ -284,7 +290,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             let messageContent: MessageContent = {
               text: 'Hi, how can we help you?'
             }
-            this.addMessage(this.operator, messageContent, 'received');
+            this.addMessage(this.operator, messageContent, false,'received');
           }
         }
       }, 1500);
@@ -334,7 +340,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
       text: label ? label : message,
       userInput: message
     }
-    this.addMessage(this.client, messageContent, 'sent');
+    this.addMessage(this.client, messageContent, false,'sent');
 
     this.postMessageAndPrintBotResponse(chatBotData);
 
@@ -367,7 +373,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     this.botTyping = true;
     this.changeDetectorRef.detectChanges();
     setTimeout(() => {
-      this.addMessage(this.operator, receivedMessage, 'received');
+      this.addMessage(this.operator, receivedMessage, false, 'received');
       if (loopCycle === resultsLength - 1)
         this.botTyping = false;
     }, this.previousWaitTimeMs);

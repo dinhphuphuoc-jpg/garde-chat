@@ -208,6 +208,12 @@ Received message style
   margin-right: 50px;
 }
 
+.chat-message-received .chat-message-text-redbackground {
+  background: #f2b9b9;
+  margin-left: 50px;
+  border-bottom-left-radius: 0;
+}
+
 .chat-message-received .chat-message-text {
   background: #B9D6F2;
   margin-left: 50px;

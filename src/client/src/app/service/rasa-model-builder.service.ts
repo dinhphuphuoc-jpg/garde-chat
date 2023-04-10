@@ -209,14 +209,15 @@ export class RasaModelBuilderService {
 
     /*ADD THE DEFAULT RESPONSES AS IT SEEMS RASA NEEDS THEM*/
     let goodbyeResponse: Response = new Response();
-    goodbyeResponse.text = "Goodbye!";
+    goodbyeResponse.text = "This chatbot session is no longer active. Goodbye!";
     goodbyeResponse.utter = "utter_goodbye";
+    domain.responses.push(goodbyeResponse);
+
     let iamabotResponse: Response = new Response();
     iamabotResponse.text = "I am a bot, powered by UofU";
     iamabotResponse.utter = "utter_iamabot";
-
-    domain.responses.push(goodbyeResponse);
     domain.responses.push(iamabotResponse);
+
     for (let i=0; i< domain.intents.length; i++) {
       domain.actions.push("action_custom_flowcheck_"+i);
     }

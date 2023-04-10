@@ -35,7 +35,7 @@
              [class.chat-message-sent]="message.type === 'sent'">
           <div>
             <chat-avatar [image]="message.from.avatar" [displayName]="message.from.name" class="chat-message-from-avatar"></chat-avatar>
-            <div class="chat-message-text">
+            <div [ngClass]="message.isRedbackground ? 'chat-message-text-redbackground' : 'chat-message-text'" >
 <!--              <span *ngIf="message.messageContent.text">{{message.messageContent.text}}</span>-->
               <markdown *ngIf="message.messageContent.text" emoji [data]="message.messageContent.text"></markdown>
 
