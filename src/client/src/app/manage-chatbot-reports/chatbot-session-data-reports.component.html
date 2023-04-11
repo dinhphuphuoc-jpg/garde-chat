@@ -1,25 +1,31 @@
 <h1>Manage Chatbot Reports component</h1>
 
-Here is the test session data.
-
-<div>
-    <mat-form-field appearance="fill">
-        <mat-label>Select columns</mat-label>
-        <mat-select [formControl]="columnsFormControl" multiple (selectionChange)="upateSelectedColumns($event)">
-            <mat-select-trigger>
-                {{keysOfSessionData[0] || ''}}
-                <span *ngIf="(columnsFormControl.value?.length || 0) > 1" class="example-additional-selection">
-        (+{{(columnsFormControl.value?.length || 0) - 1}} {{columnsFormControl.value?.length === 2 ? 'other' : 'others'}})
-      </span>
-            </mat-select-trigger>
-            <mat-option *ngFor="let keycolumn of keysOfSessionData" [value]="keycolumn">{{keycolumn}}</mat-option>
-        </mat-select>
-    </mat-form-field>
-
-</div>
 
 
+<mat-chip-list>
+    <mat-chip *ngFor="let keycolumn of keysOfSessionData" mat-raised-button (click)="toggleSelectedColumn(keycolumn)">
+        <mat-icon *ngIf="isColumnSelected(keycolumn)">done</mat-icon>
+        <label for="colname{{keycolumn}}">{{keycolumn}}</label>
+    </mat-chip>
+</mat-chip-list>
 
+<!--<div>-->
+<!--    <mat-form-field appearance="fill">-->
+<!--        <mat-label>Select columns</mat-label>-->
+<!--        <mat-select [formControl]="columnsFormControl" multiple (selectionChange)="updateSelectedColumns($event)">-->
+<!--            <mat-select-trigger>-->
+<!--                {{keysOfSessionData[0] || ''}}-->
+<!--                <span *ngIf="(columnsFormControl.value?.length || 0) > 1" class="example-additional-selection">-->
+<!--        (+{{(columnsFormControl.value?.length || 0) - 1}} {{columnsFormControl.value?.length === 2 ? 'other' : 'others'}})-->
+<!--      </span>-->
+<!--            </mat-select-trigger>-->
+<!--            <mat-option *ngFor="let keycolumn of keysOfSessionData" [value]="keycolumn">{{keycolumn}}</mat-option>-->
+<!--        </mat-select>-->
+<!--    </mat-form-field>-->
+<!--</div>-->
+
+
+<button style="float: right" (click)="generateAndDownloadCSVData()" [style]="tableHasDataToShow() ? 'visibility: unset' : 'visibility: hidden'">Download CSV Data</button>
 <table mat-table [dataSource]="tableObj.dataSource" matSort (matSortChange)="announceSortChange($event)"  class="mat-elevation-z8" [style]="tableHasDataToShow() ? 'visibility: unset' : 'visibility: hidden'">
 
     <!--- Note that these columns can be defined in any order.
@@ -32,7 +38,12 @@ Here is the test session data.
     </ng-container>
 
 
-
     <tr mat-header-row *matHeaderRowDef="tableObj.displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: tableObj.displayedColumns;"></tr>
 </table>
+
+<mat-paginator [pageSizeOptions]="[10, 20, 50, 100, 500, 1000]"
+               showFirstLastButtons
+               aria-label="Select page of periodic elements"
+               [style]="tableHasDataToShow() ? 'visibility: unset' : 'visibility: hidden'">
+</mat-paginator>

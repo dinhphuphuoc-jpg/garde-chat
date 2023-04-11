@@ -5,6 +5,7 @@ import {FormControl} from "@angular/forms";
 import {MatTableDataSource} from "@angular/material/table";
 import {MatSort, Sort} from "@angular/material/sort";
 import {LiveAnnouncer} from "@angular/cdk/a11y";
+import {MatPaginator} from "@angular/material/paginator";
 
 
 @Component({
@@ -27,6 +28,9 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
 
     // @ts-ignore
     @ViewChild(MatSort) sort: MatSort;
+    // @ts-ignore
+    @ViewChild(MatPaginator) paginator: MatPaginator;
+
 
     constructor(private chatbotSessionDataService: ChatbotSessionDataService,
                 private route: ActivatedRoute,
@@ -51,6 +55,7 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
     }
 
 
+
     ngOnInit(): void {
         this.route.paramMap.subscribe((params: any) => {
             let id = params.get('chatbotId');
@@ -58,9 +63,25 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
         });
     }
 
-    upateSelectedColumns(event:any) {
+    updateSelectedColumns(event:any) {
         this.tableObj.displayedColumns = event.value;
         console.log(event);
+    }
+
+    toggleSelectedColumn(columnName: string) {
+        if (this.isColumnSelected(columnName)) {
+            // @ts-ignore
+            let indexToBeRemoved = this.tableObj.displayedColumns.indexOf(columnName);
+            this.tableObj.displayedColumns.splice(indexToBeRemoved, 1);
+        } else {
+            // @ts-ignore
+            this.tableObj.displayedColumns.push(columnName);
+        }
+    }
+
+    isColumnSelected(columnName: string): boolean {
+        return !!this.tableObj.displayedColumns.find(c => c ===columnName);
+
     }
 
 
@@ -68,6 +89,11 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
         if (this.sessionData.length > 0 && this.tableObj.displayedColumns.length > 0 )
             return true;
         return false;
+    }
+
+    generateAndDownloadCSVData() {
+        this.chatbotSessionDataService.downloadFile(this.sessionData, this.tableObj.displayedColumns, 'chatbotData')
+
     }
 
     getChatbotSessionData(chatbotId: number) {
@@ -84,6 +110,7 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
                 // @ts-ignore
                 this.tableObj.dataSource = new MatTableDataSource(this.sessionData);
                 this.tableObj.dataSource.sort = this.sort;
+                this.tableObj.dataSource.paginator = this.paginator;
             },
             error: err => {
                 console.log("Got in error", err);
