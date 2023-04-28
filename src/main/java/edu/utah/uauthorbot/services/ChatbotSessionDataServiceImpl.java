@@ -40,14 +40,8 @@ public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService 
 
     @Override
     public List<Map<String, Object>> getChatbotSessionData(Long chatbotId) throws ChatbotException {
-        String username = userService.getUsernameFromLoggedUser();
-
         Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
-
-        if (!chatbotCustodianService.isUserCustodianOfChatbot(username, chatbot)) {
-            logger.error("Non custodian user attempt to retrieve chatbot session data. Chatbot ID:" + chatbotId + ", Username: " +username);
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN);
-        }
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
 
         String selectString =
                 "select\n" +
@@ -83,7 +77,6 @@ public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService 
                 "where cs.chatbot_id = ?;\n";
 
         List<Map<String, Object>> resultList = jdbcTemplate.queryForList(selectString, chatbotId);
-        logger.info("User retrieved chatbot session data. Chatbot ID:" + chatbotId + ", Username: " +username);
 
         return resultList;
 

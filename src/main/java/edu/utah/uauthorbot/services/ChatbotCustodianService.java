@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface ChatbotCustodianService {
-    boolean isUserCustodianOfChatbot(String username, Chatbot chatbot);
+//    boolean isUserCustodianOfChatbot(String username, Chatbot chatbot);
     boolean isUserCustodianOfChatbot(User user, Chatbot chatbot);
+    void verifyLoggedUserIsCustodianOfChatbot(Chatbot chatbot) throws ChatbotException;
 }

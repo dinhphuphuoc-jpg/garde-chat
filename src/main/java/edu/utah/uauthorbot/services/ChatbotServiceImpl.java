@@ -133,10 +133,8 @@ public class ChatbotServiceImpl implements ChatbotService{
             return;
 
         Chatbot existingBot = optionalChatbot.get();
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(existingBot);
 
-        if (!chatbotCustodianService.isUserCustodianOfChatbot(userService.getUsernameFromLoggedUser(), existingBot)) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN);
-        }
 
         existingBot.setTitle(bot.getTitle());
 
@@ -155,9 +153,7 @@ public class ChatbotServiceImpl implements ChatbotService{
             Chatbot chatbot = this.getChatbotById(chatbotId);
             if (chatbot == null) return;
 
-            if (!chatbotCustodianService.isUserCustodianOfChatbot(userService.getUsernameFromLoggedUser(), chatbot)) {
-                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN);
-            }
+            this.chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.TEXT_PLAIN);
