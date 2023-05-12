@@ -32,6 +32,7 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_RASA_SERVER_NOT_OPERATIONAL("Chatbot Rasa server is not operational."),
 
     CHATBOT_MEDIA_DOES_NOT_EXIST("Chatbot media does not exist."),
+    CHATBOT_MEDIA_DUPLICATED_LABEL("Chatbot media label already exist."),
 
     ;
 

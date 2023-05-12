@@ -1,6 +1,6 @@
 package edu.utah.uauthorbot.controller;
 
-import edu.utah.uauthorbot.model.entities.ChatbotMedia;
+import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.services.ChatbotMediaService;
 import edu.utah.uauthorbot.services.ChatbotService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,13 +21,12 @@ public class ChatbotMediaController {
 
 
     @GetMapping("/{chatbotUrlId}/{id}")
-    public ResponseEntity<ChatbotMedia> getBot(@PathVariable("chatbotUrlId") String chatbotUrlId, @PathVariable("id") String id) {
-
+    public ResponseEntity<ChatbotMediaDescriptor> getBotMedia(@PathVariable("chatbotUrlId") String chatbotUrlId, @PathVariable("id") String id) {
         Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
-        ChatbotMedia chatbotMedia = this.chatbotMediaService.getById(id, chatbotId);
-        if (chatbotMedia == null) {
+        ChatbotMediaDescriptor chatbotMediaDescriptor = this.chatbotMediaService.getById(id, chatbotId);
+        if (chatbotMediaDescriptor == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>(chatbotMedia, HttpStatus.OK);
+        return new ResponseEntity<>(chatbotMediaDescriptor, HttpStatus.OK);
     }
 }

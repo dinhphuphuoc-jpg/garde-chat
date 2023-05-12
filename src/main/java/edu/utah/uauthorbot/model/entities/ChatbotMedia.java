@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.model.entities;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import edu.utah.uauthorbot.model.MediaContent;
 import edu.utah.uauthorbot.model.Transcript;
+import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.enums.MediaType;
@@ -27,7 +28,7 @@ public class ChatbotMedia {
             foreignKey = @ForeignKey(name = "FK_media_chatbot", foreignKeyDefinition=""))
     Chatbot chatbot;
 
-    @Column(name = "label")
+    @Column(name = "label", nullable = false)
     private String label;
 
     @Column(name = "type", nullable = false)
@@ -35,13 +36,20 @@ public class ChatbotMedia {
     private MediaType mediaType;
 
     @JsonIgnore
-    @Lob
+    @Column(columnDefinition="TEXT")
     private String mediaContentJson;
 
     @Transient
     private MediaContent mediaContent;
 
     public ChatbotMedia() {
+    }
+
+    public ChatbotMedia(ChatbotMediaDescriptor chatbotMediaDescriptor) {
+        this.id = chatbotMediaDescriptor.getId();
+        this.label = chatbotMediaDescriptor.getLabel();
+        this.mediaContent = chatbotMediaDescriptor.getMediaContent();
+        this.mediaType = chatbotMediaDescriptor.getMediaType();
     }
 
 

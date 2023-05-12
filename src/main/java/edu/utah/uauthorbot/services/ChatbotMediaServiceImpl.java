@@ -3,12 +3,17 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.MediaContent;
+import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotMedia;
 import edu.utah.uauthorbot.repository.ChatbotMediaRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,69 +24,96 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
     @Autowired
     ChatbotService chatbotService;
     @Autowired
+    Serialization serialization;
+    @Autowired
     ChatbotCustodianService chatbotCustodianService;
     @Autowired
     ChatbotMediaRepository chatbotMediaRepository;
 
+    private Logger logger = LoggerFactory.getLogger(this.getClass());
+
 
     @Override
-    public List<ChatbotMedia> getAll(Long chatbotId) throws ChatbotException {
+    public List<ChatbotMediaDescriptor> getAll(Long chatbotId) throws ChatbotException {
         Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null)
             return null;
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
-        return chatbotMediaRepository.findAllByChatbot(chatbot);
 
+        List<ChatbotMediaDescriptor> chatbotMediaDescriptors = new ArrayList<>();
+        chatbotMediaRepository.findAllByChatbot(chatbot).stream().forEach( chatbotMedia -> {
+            chatbotMedia.setMediaContent(this.serialization.deserializeMediaContent(chatbotMedia.getMediaContentJson()));
+            chatbotMediaDescriptors.add(new ChatbotMediaDescriptor(chatbotMedia));
+        } );
+        return chatbotMediaDescriptors;
     }
 
 
     @Override
-    public ChatbotMedia getByUrlId(String id, String chatbotUrlId) {
+    public ChatbotMediaDescriptor getByUrlId(String id, String chatbotUrlId) {
         Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
         return this.getById(id, chatbotId);
     }
 
     @Override
-    public ChatbotMedia getById(String id, Long chatbotId) {
+    public ChatbotMediaDescriptor getById(String id, Long chatbotId) {
         Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null)
             return null;
+        Optional<ChatbotMedia> optionalChatbotMedia = this.chatbotMediaRepository.findById(id);
+        if (optionalChatbotMedia.isEmpty()) {
+            return null;
+        }
+        ChatbotMedia chatbotMedia = optionalChatbotMedia.get();
+        if (chatbotMedia.getChatbot().getId() != chatbotId)
+            return null;
 
-        return null;
+        return new ChatbotMediaDescriptor(chatbotMedia);
     }
 
     @Override
-    public void create(ChatbotMedia chatbotMedia, Long chatbotId) throws ChatbotException {
+    public void create(ChatbotMediaDescriptor chatbotMediaDescriptor, Long chatbotId) throws ChatbotException {
         Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
 
+        ChatbotMedia chatbotMedia = new ChatbotMedia(chatbotMediaDescriptor);
         chatbotMedia.setChatbot(chatbot);
         chatbotMedia.setId(UUID.randomUUID().toString());
-        chatbotMediaRepository.save(chatbotMedia);
+        try {
+            chatbotMedia.setMediaContentJson( this.serialization.serializeMediaContent(chatbotMedia.getMediaContent()) );
+            chatbotMediaRepository.save(chatbotMedia);
+        } catch (DataIntegrityViolationException ex) {
+            logger.error("Error creating chatbot media.", ex.getMessage());
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_MEDIA_DUPLICATED_LABEL);
+        } catch (Exception ex) {
+            logger.error("Error creating chatbot media.", ex.getMessage());
+        }
+
+
     }
 
     @Override
-    public void update(ChatbotMedia chatbotMedia, Long chatbotId) throws ChatbotException {
+    public void update(ChatbotMediaDescriptor chatbotMediaDescriptor, Long chatbotId) throws ChatbotException {
         Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
 
         //need to make sure the media is present on the current chatbot.
-        Optional<ChatbotMedia> chatbotMediaOptional = chatbotMediaRepository.findById(chatbotMedia.getId());
+        Optional<ChatbotMedia> chatbotMediaOptional = chatbotMediaRepository.findById(chatbotMediaDescriptor.getId());
         ChatbotMedia mediaToUpdate = chatbotMediaOptional.isPresent() ? chatbotMediaOptional.get() : null;
-        if (chatbotMedia == null || chatbotMedia.getChatbot().getId() != chatbotId) {
+        if (mediaToUpdate == null || mediaToUpdate.getChatbot().getId() != chatbotId) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_MEDIA_DOES_NOT_EXIST);
         }
 
-        mediaToUpdate.setMediaContent( chatbotMedia.getMediaContent() );
-        mediaToUpdate.setMediaType( chatbotMedia.getMediaType() );
-        mediaToUpdate.setLabel( chatbotMedia.getLabel() );
+        mediaToUpdate.setMediaContent( chatbotMediaDescriptor.getMediaContent() );
+        mediaToUpdate.setMediaType( chatbotMediaDescriptor.getMediaType() );
+        mediaToUpdate.setLabel( chatbotMediaDescriptor.getLabel() );
+        mediaToUpdate.setMediaContentJson(this.serialization.serializeMediaContent(mediaToUpdate.getMediaContent()));
 
         chatbotMediaRepository.save(mediaToUpdate);
-
     }
 
     @Override

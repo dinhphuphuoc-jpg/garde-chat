@@ -60,6 +60,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   isSignedin: boolean = false;
   signedinUser: string = '';
+  chatbotId: number = -1;
 
 
   constructor(private localStorageService: LocalStorageService,
@@ -77,6 +78,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     this.signInCheck();
     this.route.paramMap.subscribe((params:any) => {
       let id = params.get('chatbotId');
+      this.chatbotId = id;
 
       this.chatbotService.getBotById(id).subscribe({
         next: (value: any) => {
@@ -635,25 +637,25 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   }
 
-  addTransition() {
-    if (!this.graph)
-      return;
-    const parent = this.graph.getDefaultParent();
-
-    this.graph.getModel().beginUpdate();
-    try {
-      const edgeId = UUID.UUID();
-      const cells = this.graph.getChildVertices();
-
-      this.graph.insertEdge(parent, edgeId, "FROIDS", cells[0], cells[1]);
-
-
-    } finally {
-      // Updates the display
-      this.graph.getModel().endUpdate();
-    }
-
-  }
+  // addTransition() {
+  //   if (!this.graph)
+  //     return;
+  //   const parent = this.graph.getDefaultParent();
+  //
+  //   this.graph.getModel().beginUpdate();
+  //   try {
+  //     const edgeId = UUID.UUID();
+  //     const cells = this.graph.getChildVertices();
+  //
+  //     this.graph.insertEdge(parent, edgeId, "FROIDS", cells[0], cells[1]);
+  //
+  //
+  //   } finally {
+  //     // Updates the display
+  //     this.graph.getModel().endUpdate();
+  //   }
+  //
+  // }
 
   removeSelected() {
     if (!this.graph)
@@ -726,30 +728,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     decoder.decode(node, this.graph.getModel());
   }
 
-  viewGraphXml() {
-    alert('not yet implemented.');
-    // let xml =  mxUtils.getTextContent(container);
-    // let xmlDocument = mxUtils.parseXml(xml);
-    //
-    // let decoder = new mxCodec(xmlDocument);
-    // let node = xmlDocument.documentElement;
-    //
-    // decoder.decode(node, this.graph.getModel());
-  }
-
-  selfEdge() {
-    if (!this.graph)
-      return;
-    const parent = this.graph.getDefaultParent();
-
-    this.graph.getModel().beginUpdate();
-    try {
-      const edgeId = UUID.UUID();
-      this.graph.insertEdge(parent, edgeId, "FROIDS", this.selectedNode, this.selectedNode);
-    } finally {
-      // Updates the display
-      this.graph.getModel().endUpdate();
-    }
+  mediaLibrary() {
+    this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/media-library');
   }
 
   endChatWithBotClick() {

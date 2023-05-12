@@ -1,0 +1,74 @@
+<h1 mat-dialog-title>Chatbot Media</h1>
+<div mat-dialog-content>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Id</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbotMedia.id" readonly>
+    </mat-form-field>
+    <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Label</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbotMedia.label">
+    </mat-form-field>
+    <p></p>
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Media Type</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbotMedia.mediaType" readonly>
+    </mat-form-field>
+    <p></p>
+
+    <input type="file" class="file-upload" accept=".png,.jpg,.jpeg,.bmp" (change)="handleFileSelect(-1, $event)">
+    <p>
+    </p>
+
+    <div *ngIf="chatbotMedia.mediaContent && chatbotMedia.mediaContent.defaultContent">
+        <img height="50" width="50" [src]="chatbotMedia.mediaContent.defaultContent" />
+    </div>
+
+    <p></p>
+
+    <button [matMenuTriggerFor]="aboveMenu">
+        <mat-icon>translate</mat-icon>
+        Alternate language images
+    </button>
+    <mat-menu #aboveMenu="matMenu" >
+        <button *ngFor="let supportedLanguage of supportedLanguages" (click)="addAlternateImageLanguage(supportedLanguage.code)" mat-menu-item>
+            <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(supportedLanguage.code)}}"></mat-icon>
+            {{supportedLanguage.name}}</button>
+    </mat-menu>
+
+    <div *ngFor="let altLanguage of chatbotMedia.mediaContent.alternateLanguageMediaContentList; let i = index">
+            <mat-icon matPrefix svgIcon="{{getFlagIconBasedOnLanguage(altLanguage.language)}}"></mat-icon>
+            <mat-icon matSuffix (click)="removeAlternateImageLanguage(i)">remove</mat-icon>
+            <input type="file" [id]="getFileInputId(i)" class="file-upload" accept=".png,.jpg,.jpeg,.bmp" (change)="handleFileSelect(i, $event)">
+            <div *ngIf="altLanguage.content">
+                <img height="50" width="50" [src]="altLanguage.content" />
+            </div>
+
+        <p></p>
+    </div>
+
+
+<!--    -->
+<!--    <mat-form-field class="example-form-field" appearance="fill">-->
+<!--        <mat-label>URL Id</mat-label>-->
+<!--        <input matInput type="text" [(ngModel)]="bot.urlId">-->
+<!--    </mat-form-field>-->
+<!--    <p></p>-->
+
+
+<!--    <mat-form-field class="example-form-field" appearance="fill">-->
+<!--        <mat-label>Bot content (MxGraph XML only)</mat-label>-->
+<!--        <textarea matInput type="text" (change)="setBotContent()" [(ngModel)]="botContent"></textarea>-->
+<!--    </mat-form-field>-->
+<!--    <p></p>-->
+
+
+
+</div>
+
+<div mat-dialog-actions>
+    <button mat-button (click)="onNoClick()">Cancel</button>
+    <button mat-button [mat-dialog-close]="chatbotMedia" cdkFocusInitial>Ok</button>
+</div>

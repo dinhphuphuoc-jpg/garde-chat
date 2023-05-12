@@ -9,6 +9,7 @@ import {Language} from "../models/language.model";
 import {ChatbotService} from "../service/chatbot.service";
 import {Utterance} from "../models/utterance.model";
 import {AlternateLanguageEntry} from "../models/alternate-language-entry.model";
+import {AuthoringUtilsService} from "../service/authoring-utils.service";
 
 const freeTextEntryKey: string = "FREE_TEXT_ENTRY";
 
@@ -31,6 +32,7 @@ export class DialogEditNodeTransitionComponent implements OnInit {
   constructor(
       public dialogRef: MatDialogRef<DialogEditNodeTransitionComponent>,
       private chatbotService: ChatbotService,
+      private authoringUtilsService: AuthoringUtilsService,
       @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     let freeTextDataSlotEntryIndex: number = data.nodeTransition.dataSlotOptions.indexOf(freeTextEntryKey)
@@ -109,22 +111,7 @@ export class DialogEditNodeTransitionComponent implements OnInit {
 
 
   getFlagIconBasedOnLanguage(languageCode: string): string {
-    let icon: string = '';
-    switch (languageCode) {
-      case 'en':
-        icon = 'usFlag';
-        break;
-      case 'fr':
-        icon = 'franceFlag';
-        break;
-      case 'es':
-        icon = 'spainFlag';
-        break;
-      case 'pt':
-        icon = 'brazilFlag';
-        break;
-    }
-    return icon;
+    return this.authoringUtilsService.getFlagIconBasedOnLanguage(languageCode);
   }
 
 

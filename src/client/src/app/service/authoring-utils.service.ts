@@ -36,6 +36,26 @@ export class AuthoringUtilsService {
     return JSON.stringify(nodeTransition);
   }
 
+  getFlagIconBasedOnLanguage(languageCode: string): string {
+    let icon: string = '';
+    switch (languageCode) {
+      case 'en':
+        icon = 'usFlag';
+        break;
+      case 'fr':
+        icon = 'franceFlag';
+        break;
+      case 'es':
+        icon = 'spainFlag';
+        break;
+      case 'pt':
+        icon = 'brazilFlag';
+        break;
+    }
+    return icon;
+  }
+
+
 
 
 }

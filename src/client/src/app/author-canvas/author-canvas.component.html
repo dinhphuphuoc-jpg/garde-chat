@@ -21,13 +21,13 @@
         Create Node
       </button>
       <mat-divider aria-orientation="horizontal"></mat-divider>
-      <button class="side_menu" mat-raised-button (click)="addTransition()" [disabled]="!chatbot">
-        Create transition
+      <button class="side_menu" mat-raised-button (click)="copyBot()" [disabled]="!chatbot">
+        Copy to clipboard
       </button>
 
       <mat-divider aria-orientation="horizontal"></mat-divider>
-      <button class="side_menu" mat-raised-button (click)="selfEdge()" [disabled]="!chatbot">
-        Self relationship
+      <button class="side_menu" mat-raised-button (click)="saveBot(false)" [disabled]="!chatbot">
+        Save
       </button>
 
       <mat-divider aria-orientation="horizontal"></mat-divider>
@@ -35,8 +35,8 @@
         Remove Selected
       </button>
       <mat-divider aria-orientation="horizontal"></mat-divider>
-      <button class="side_menu" mat-raised-button (click)="viewGraphXml()"  [disabled]="!chatbot">
-        View Graph XML
+      <button class="side_menu" mat-raised-button (click)="mediaLibrary()"  [disabled]="!chatbot">
+        Media Library
       </button>
 
       <mat-divider aria-orientation="horizontal"></mat-divider>

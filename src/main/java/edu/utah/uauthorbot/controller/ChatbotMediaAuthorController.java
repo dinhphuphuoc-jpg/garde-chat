@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.controller;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.Language;
+import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotMedia;
 import edu.utah.uauthorbot.services.ChatbotMediaService;
@@ -32,7 +33,7 @@ public class ChatbotMediaAuthorController {
 
 
     @GetMapping("/{chatbotId}/media")
-    public ResponseEntity<List<ChatbotMedia>> getChatbotMedias(@PathVariable("chatbotId") Long id) {
+    public ResponseEntity<List<ChatbotMediaDescriptor>> getChatbotMedias(@PathVariable("chatbotId") Long id) {
         try {
             return new ResponseEntity<>(chatbotMediaService.getAll(id), HttpStatus.OK);
         } catch (ChatbotException ex) {
@@ -48,28 +49,30 @@ public class ChatbotMediaAuthorController {
 
 
     @GetMapping("/{chatbotId}/media/{id}")
-    public ResponseEntity<ChatbotMedia> getBot(@PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
+    public ResponseEntity<ChatbotMediaDescriptor> getBot(@PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
         return new ResponseEntity<>(chatbotMediaService.getById(id, chatbotId), HttpStatus.OK);
     }
 
     @PostMapping("/{chatbotId}/media/")
-    public ResponseEntity<String> addMedia(@RequestBody ChatbotMedia chatbotMedia, @PathVariable("chatbotId") Long chatbotId) {
+    public ResponseEntity<String> addMedia(@RequestBody ChatbotMediaDescriptor chatbotMediaDescriptor, @PathVariable("chatbotId") Long chatbotId) {
         try {
-            chatbotMediaService.create(chatbotMedia, chatbotId);
-            return new ResponseEntity<>(chatbotMedia.getId(), HttpStatus.CREATED);
+            chatbotMediaService.create(chatbotMediaDescriptor, chatbotId);
+            return new ResponseEntity<>(chatbotMediaDescriptor.getId(), HttpStatus.CREATED);
         } catch (ChatbotException ex) {
             if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN)
                 return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.FORBIDDEN);
+            else if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_MEDIA_DUPLICATED_LABEL)
+                return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.BAD_REQUEST);
             else
                 return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.BAD_REQUEST);
         }
     }
 
     @PutMapping("/{chatbotId}/media/{id}")
-    public ResponseEntity<String> updateMedia(@RequestBody ChatbotMedia chatbotMedia, @PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
+    public ResponseEntity<String> updateMedia(@RequestBody ChatbotMediaDescriptor chatbotMediaDescriptor, @PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
         try {
-            chatbotMediaService.update(chatbotMedia, chatbotId);
-            return new ResponseEntity<>(chatbotMedia.getId(), HttpStatus.OK);
+            chatbotMediaService.update(chatbotMediaDescriptor, chatbotId);
+            return new ResponseEntity<>(chatbotMediaDescriptor.getId(), HttpStatus.OK);
         } catch (ChatbotException ex) {
             if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN)
                 return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.FORBIDDEN);

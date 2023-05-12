@@ -4,11 +4,13 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import edu.utah.uauthorbot.adapters.LocalDateAdapter;
+import edu.utah.uauthorbot.model.MediaContent;
 import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.Properties;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import org.springframework.stereotype.Service;
 
+import javax.print.attribute.standard.Media;
 import java.lang.reflect.Type;
 import java.time.LocalDate;
 import java.util.Map;
@@ -33,6 +35,19 @@ public class SerializationImpl implements Serialization {
         String jsonString = getGson().toJson(chatbotSessionDescriptor);
         return jsonString;
     }
+
+    @Override
+    public String serializeMediaContent(MediaContent mediaContent) {
+        String jsonString = getGson().toJson(mediaContent);
+        return jsonString;
+    }
+
+    @Override
+    public MediaContent deserializeMediaContent(String json) {
+        MediaContent mediaContent = getGson().fromJson(json, MediaContent.class);
+        return mediaContent;
+    }
+
 
     @Override
     public String serializeProperties(Properties properties) {

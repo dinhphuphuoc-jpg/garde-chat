@@ -67,22 +67,7 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   getFlagIconBasedOnLanguage(languageCode: string): string {
-    let icon: string = '';
-    switch (languageCode) {
-      case 'en':
-        icon = 'usFlag';
-        break;
-      case 'fr':
-        icon = 'franceFlag';
-        break;
-      case 'es':
-        icon = 'spainFlag';
-        break;
-      case 'pt':
-        icon = 'brazilFlag';
-        break;
-    }
-    return icon;
+    return this.authoringUtilsService.getFlagIconBasedOnLanguage(languageCode);
   }
 
   updateDataSlot(event: any) {
