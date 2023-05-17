@@ -19,6 +19,9 @@ import {Properties} from "../models/properties.model";
 import {environment} from "../../environments/environment";
 import {Clipboard} from "@angular/cdk/clipboard";
 import {AuthoringUtilsService} from "../service/authoring-utils.service";
+import {ChatbotMediaLibraryService} from "../service/chatbot-media-library.service";
+import {MatTableDataSource} from "@angular/material/table";
+import {ChatbotMedia} from "../models/chatbot-media.model";
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;
@@ -59,6 +62,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   environmentApiUrl: string ='';
 
   isSignedin: boolean = false;
+  isLoadingMedia: boolean = false;
+  chatbotMediaList: ChatbotMedia[] = [];
   signedinUser: string = '';
   chatbotId: number = -1;
 
@@ -66,6 +71,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   constructor(private localStorageService: LocalStorageService,
               private clipboard: Clipboard,
               private chatbotService: ChatbotService,
+              private mediaService: ChatbotMediaLibraryService,
               private rasaModelBuilder: RasaModelBuilderService,
               private dialog: MatDialog,
               private authService: AuthService,
@@ -88,6 +94,9 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         complete: () => {},
       })
       ;
+
+      this.loadChatbotMedia(this.chatbotId);
+
     })
   }
 
@@ -105,6 +114,24 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       return;
     }
 
+  }
+
+
+  loadChatbotMedia(chatbotId: number) {
+    this.isLoadingMedia = true;
+    this.mediaService.getChatbotMediaLibrary(chatbotId).subscribe(
+        {
+          next: (value: any) => {
+            this.isLoadingMedia = false;
+            this.chatbotMediaList = value;
+          },
+          error: (e: Error) => {
+            console.log('Error happened when trying to load media library for the chatbot. ', e);
+          },
+          complete: () => {/*do nothing*/
+          }
+        }
+    );
   }
 
 
@@ -413,6 +440,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       width: '80%',
       data: {
         chatNode: chatNode,
+        chatbotMediaList: this.chatbotMediaList,
         currentNode: selectedNode,
         dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
       },
@@ -728,7 +756,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     decoder.decode(node, this.graph.getModel());
   }
 
-  mediaLibrary() {
+  navigateToMediaLibraryComponent() {
     this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/media-library');
   }
 

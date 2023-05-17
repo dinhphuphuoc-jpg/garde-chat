@@ -8,23 +8,30 @@
     <p></p>
 
     <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>Label</mat-label>
-        <input matInput type="text" [(ngModel)]="chatbotMedia.label">
-    </mat-form-field>
-    <p></p>
-    <mat-form-field class="example-form-field" appearance="fill">
         <mat-label>Media Type</mat-label>
         <input matInput type="text" [(ngModel)]="chatbotMedia.mediaType" readonly>
     </mat-form-field>
     <p></p>
 
-    <input type="file" class="file-upload" accept=".png,.jpg,.jpeg,.bmp" (change)="handleFileSelect(-1, $event)">
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Label</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbotMedia.label">
+    </mat-form-field>
+    <p></p>
+
+    <input *ngIf="!isYoutubeVideo()" type="file" class="file-upload" accept=".png,.jpg,.jpeg,.bmp" (change)="handleFileSelect(-1, $event)">
     <p>
     </p>
 
-    <div *ngIf="chatbotMedia.mediaContent && chatbotMedia.mediaContent.defaultContent">
+    <div *ngIf="chatbotMedia.mediaContent && chatbotMedia.mediaContent.defaultContent && !isYoutubeVideo()">
         <img height="50" width="50" [src]="chatbotMedia.mediaContent.defaultContent" />
     </div>
+
+    <mat-form-field *ngIf="isYoutubeVideo" class="example-form-field" appearance="fill">
+        <mat-label>Youtube Video ID</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbotMedia.mediaContent.defaultContent">
+    </mat-form-field>
+
 
     <p></p>
 
@@ -38,16 +45,36 @@
             {{supportedLanguage.name}}</button>
     </mat-menu>
 
-    <div *ngFor="let altLanguage of chatbotMedia.mediaContent.alternateLanguageMediaContentList; let i = index">
-            <mat-icon matPrefix svgIcon="{{getFlagIconBasedOnLanguage(altLanguage.language)}}"></mat-icon>
-            <mat-icon matSuffix (click)="removeAlternateImageLanguage(i)">remove</mat-icon>
-            <input type="file" [id]="getFileInputId(i)" class="file-upload" accept=".png,.jpg,.jpeg,.bmp" (change)="handleFileSelect(i, $event)">
-            <div *ngIf="altLanguage.content">
-                <img height="50" width="50" [src]="altLanguage.content" />
-            </div>
-
-        <p></p>
-    </div>
+        <table style="width: 100%">
+            <tr>
+                <td>Language</td>
+                <td *ngIf="!isYoutubeVideo()">Upload image</td>
+                <td *ngIf="!isYoutubeVideo()">Preview</td>
+                <td *ngIf="isYoutubeVideo">Youtube Video ID</td>
+                <td>Action</td>
+            </tr>
+            <tr *ngFor="let altLanguage of chatbotMedia.mediaContent.alternateLanguageMediaContentList; let i = index">
+                <td>
+                    <mat-icon matPrefix svgIcon="{{getFlagIconBasedOnLanguage(altLanguage.language)}}"></mat-icon></td>
+                <td *ngIf="!isYoutubeVideo()">
+                    <input type="file" [id]="getFileInputId(i)" class="file-upload" accept=".png,.jpg,.jpeg,.bmp" (change)="handleFileSelect(i, $event)" title="image upload">
+                </td>
+                <td *ngIf="!isYoutubeVideo()">
+                    <div *ngIf="altLanguage.content">
+                        <img height="50" width="50" [src]="altLanguage.content" />
+                    </div>
+                </td>
+                <td *ngIf="isYoutubeVideo()">
+                    <mat-form-field class="example-form-field" appearance="fill">
+                        <mat-label>Youtube Video ID</mat-label>
+                        <input matInput type="text" [(ngModel)]="altLanguage.content">
+                    </mat-form-field>
+                </td>
+                <td>
+                    <mat-icon matSuffix (click)="removeAlternateImageLanguage(i)" matTooltip="Delete">remove</mat-icon>
+                </td>
+            </tr>
+        </table>
 
 
 <!--    -->

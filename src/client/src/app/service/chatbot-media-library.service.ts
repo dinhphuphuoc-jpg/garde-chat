@@ -32,7 +32,23 @@ export class ChatbotMediaLibraryService {
 
     updateMedia(chatbotId: number, chatbotMedia: ChatbotMedia): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
-        return this.http.put(idEdUrl + '/' +chatbotMedia.id, chatbotMedia);
+        let headers = {
+            headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
+            responseType: 'text' as 'json'
+        };
+
+        return this.http.put(idEdUrl + '/' +chatbotMedia.id, chatbotMedia, headers);
+    }
+
+
+    deleteMedia(chatbotId: number, chatbotMedia: ChatbotMedia): Observable<any> {
+        let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
+        let headers = {
+            headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
+            responseType: 'text' as 'json'
+        };
+
+        return this.http.delete(idEdUrl + '/' +chatbotMedia.id, headers);
     }
 
 

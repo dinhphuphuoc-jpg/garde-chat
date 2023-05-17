@@ -55,6 +55,10 @@ export class DialogChatbotMediaItemComponent implements OnInit {
     this.chatbotMedia.mediaContent.alternateLanguageMediaContentList?.splice(index, 1);
   }
 
+  isYoutubeVideo(): boolean {
+    return this.chatbotMedia.mediaType === "YOUTUBE_VIDEO";
+  }
+
 
 
   handleFileSelect(index: number, evt: any){

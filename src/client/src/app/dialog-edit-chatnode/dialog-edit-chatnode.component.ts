@@ -13,6 +13,7 @@ import {DialogEditNodeTransitionComponent} from "../dialog-edit-node-transition/
 import {NodeTransition} from "../models/node-transition.model";
 import {AuthoringUtilsService} from "../service/authoring-utils.service";
 import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
+import {ChatbotMedia} from "../models/chatbot-media.model";
 
 @Component({
   selector: 'app-dialog-edit-chatnode',
@@ -25,6 +26,7 @@ export class DialogEditChatnodeComponent implements OnInit {
   chatNode: ChatNode;
   dataSlots: DataSlot[];
   dataSlotsOptionsArray: string[];
+  chatbotMediaList: ChatbotMedia [] = [];
   public supportedLanguages: Language[] = [];
   public currentNode: any;
   public outboundTransitions: any[] = [];
@@ -37,6 +39,7 @@ export class DialogEditChatnodeComponent implements OnInit {
       @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatNode = data.chatNode;
+    this.chatbotMediaList = data.chatbotMediaList;
     this.currentNode = data.currentNode;
     if (this.currentNode.edges) {
       this.outboundTransitions = this.currentNode.edges.filter((edge: any) => edge.source.mxObjectId === this.currentNode.mxObjectId);
@@ -147,6 +150,38 @@ export class DialogEditChatnodeComponent implements OnInit {
     }
   }
 
+  getLabelChatbotMediaId(chatbotMediaId: string) : string {
+    let foundMedia: ChatbotMedia | undefined = this.chatbotMediaList.find(media => media.id === chatbotMediaId);
+    if (foundMedia) {
+      return foundMedia.label;
+    }
+    return '';
+  }
+
+  getMediaIcon(chatbotMediaId: string) : string {
+    let foundMedia: ChatbotMedia | undefined = this.chatbotMediaList.find(media => media.id === chatbotMediaId);
+    let returnValue = 'image';
+    if (foundMedia) {
+      switch (foundMedia.mediaType) {
+        case "IMAGE":
+          returnValue = 'image';
+          break;
+        case "VIDEO":
+          returnValue = 'smart_display';
+          break;
+        case "YOUTUBE_VIDEO":
+          returnValue = 'smart_display';
+          break;
+        default:
+          break;
+      }
+    }
+
+    return returnValue;
+  }
+
+
+
   editUtteranceProfileClick(utterance: Utterance) {
     if (!utterance.profile) {
       utterance.profile = '';
@@ -157,6 +192,9 @@ export class DialogEditChatnodeComponent implements OnInit {
     }
   }
 
+  setMediaOnUtteranceClick(utterance: Utterance, mediaId: string| undefined) {
+    utterance.mediaId = mediaId;
+  }
 
   editAlternateLanguageUtterance(utterance: Utterance, languageKey: string) {
     let supportedLanguage = this.supportedLanguages.find( l => l.code === languageKey);

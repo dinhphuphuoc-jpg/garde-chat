@@ -1,14 +1,12 @@
-import {Component, Inject, OnInit} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog";
+import {Component, OnInit} from '@angular/core';
+import {MatDialog} from "@angular/material/dialog";
 import {ChatbotMediaLibraryService} from "../service/chatbot-media-library.service";
 import {ChatbotMedia, MediaType} from "../models/chatbot-media.model";
 import {MatTableDataSource} from "@angular/material/table";
 import {environment} from "../../environments/environment";
 import {AuthService} from "../service/auth.service";
 import {ActivatedRoute, Router} from "@angular/router";
-import {DialogCreateDataSlotComponent} from "../dialog-create-data-slot/dialog-create-data-slot.component";
 import {DialogChatbotMediaItemComponent} from "../dialog-chatbot-media-item/dialog-chatbot-media-item.component";
-import {Chatbot} from "../models/chatbot.model";
 
 @Component({
     selector: 'chatbot-media-library',
@@ -19,10 +17,9 @@ export class ChatbotMediaLibraryComponent implements OnInit {
     chatbotId: number = -1;
     isLoading: boolean = false;
     chatbotMediaList: ChatbotMedia[] = [];
-    public keysOfDataArray: any[] = [];
 
     tableObj={
-        "displayedColumns":['label', 'mediaType', 'mediaContent', 'actions'],
+        "displayedColumns":['label', 'mediaType', 'actions'],
         "dataSource":new MatTableDataSource()
     }
 
@@ -73,11 +70,25 @@ export class ChatbotMediaLibraryComponent implements OnInit {
         if (!chatbotMedia)
             return;
         this.runMediaDialog(chatbotMedia);
+    }
 
+    deleteMedia(mediaId: string) {
+        let chatbotMedia = this.chatbotMediaList.find(media => media.id === mediaId);
+        if (!chatbotMedia)
+            return;
+        if (confirm("Are sure you want to delete this media? This can't be undone.") === true) {
+            this.mediaService.deleteMedia(this.chatbotId, chatbotMedia).subscribe(v=> {
+                this.loadChatbotMedia(this.chatbotId);
+            }) ;
+        }
     }
 
     addVideoMedia() {
         alert('media not yet supported');
+    }
+
+    navigateBack() {
+        this.router.navigateByUrl("/authorcanvas/" + this.chatbotId);
     }
 
     addYoutubeVideoMedia() {
@@ -141,7 +152,7 @@ export class ChatbotMediaLibraryComponent implements OnInit {
     updateChatbotMedia(chatbotMedia: ChatbotMedia): void {
         this.mediaService.updateMedia(this.chatbotId, chatbotMedia).subscribe(
             {
-                next: (v: string) => {
+                next: (v: any) => {
                     console.log("Media Updated");
                     this.loadChatbotMedia(this.chatbotId);
                 },

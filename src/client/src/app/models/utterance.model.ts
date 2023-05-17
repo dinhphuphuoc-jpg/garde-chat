@@ -6,6 +6,7 @@ export class Utterance {
     id: string | undefined;
     utteranceText: string | undefined;
     alternateLanguageArray?: AlternateLanguageEntry[];
+    mediaId: string | undefined;
     utteranceImage: string | undefined;
     utteranceYoutubeVideo: YoutubeVideo | undefined;
     profile?: string;
