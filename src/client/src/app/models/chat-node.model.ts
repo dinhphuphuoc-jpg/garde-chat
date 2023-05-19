@@ -20,44 +20,12 @@ export class ChatNode {
     addText(text: string) {
         let utterance: Utterance = new Utterance();
         utterance.id = "utter_" + UUID.UUID();
-
-        // if (text.startsWith("image|")) {
-        //     // utterance.utteranceText = "Image";
-        //     utterance.utteranceImage = text.split("|")[1];
-        // } else if (text.startsWith("youtubevideo|")) {
-        //     utterance.utteranceYoutubeVideo = {
-        //         videoId: text.split("|")[1],
-        //         allowFastForward: false,
-        //         mustWatchUntilEnd: true
-        //     }
-        //
-        // } else {
-            utterance.utteranceText = text;
-        // }
-
+        utterance.utteranceText = text;
         this.utterances.push(utterance);
     }
 
     addImageUtterance(image: string) {
 
-    }
-
-    addImage(image: string) {
-        let utterance: Utterance = new Utterance();
-        utterance.id = "utter_" + UUID.UUID();
-        utterance.utteranceImage = image
-        this.utterances.push(utterance);
-    }
-
-    addYoutubeVideo(videoId: string) {
-        let utterance: Utterance = new Utterance();
-        utterance.id = "utter_" + UUID.UUID();
-        utterance.utteranceYoutubeVideo = {
-            videoId: videoId,
-            allowFastForward: false,
-            mustWatchUntilEnd: true,
-        }
-        this.utterances.push(utterance);
     }
 
     addMatchingExample(text: string){

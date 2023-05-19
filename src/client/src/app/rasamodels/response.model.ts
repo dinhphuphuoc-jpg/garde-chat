@@ -1,14 +1,15 @@
 import {ResponseButton} from "./response-button.model";
 import {YoutubeVideo} from "./youtube-video.model";
 import {AlternateLanguageEntry} from "../models/alternate-language-entry.model";
+import {ChatbotMedia} from "../models/chatbot-media.model";
+import {AlternateLanguageMediaContent} from "../models/alternate-language-media-content.model";
 
 export class Response {
     private _utter: string | undefined;
     private _text: string | undefined;
     private _profile: string | undefined;
-    private _image: string | undefined;
+    private _chatbotMedia: ChatbotMedia | undefined;
     private _alternateLanguageArray: AlternateLanguageEntry[] | undefined;
-    private _youtubeVideo: YoutubeVideo | undefined;
     private _buttons: ResponseButton[] | undefined;
     
     constructor() {
@@ -38,14 +39,13 @@ export class Response {
         this._profile = value;
     }
 
-    get image(): string | undefined {
-        return this._image;
+    get chatbotMedia(): ChatbotMedia | undefined {
+        return this._chatbotMedia;
     }
 
-    set image(value: string | undefined) {
-        this._image = value;
+    set chatbotMedia(value: ChatbotMedia | undefined) {
+        this._chatbotMedia = value;
     }
-
 
     get alternateLanguageArray(): AlternateLanguageEntry[] | undefined {
         if (!this._alternateLanguageArray) {
@@ -58,14 +58,6 @@ export class Response {
         this._alternateLanguageArray = value;
     }
 
-    get youtubeVideo(): YoutubeVideo | undefined {
-        return this._youtubeVideo;
-    }
-
-    set youtubeVideo(value: YoutubeVideo | undefined) {
-        this._youtubeVideo = value;
-    }
-
     get buttons(): ResponseButton[]  {
         if (!this._buttons) {
             this._buttons = [];
@@ -73,15 +65,47 @@ export class Response {
         return this._buttons;
     }
 
+    getMediaContentByLanguage(languageCode: string): string {
+        if (!this.chatbotMedia) {
+            return '';
+        }
+        let alternateLangMediaContent: AlternateLanguageMediaContent | undefined = this.chatbotMedia.mediaContent.alternateLanguageMediaContentList.find(value => value.language === languageCode );
+        if (alternateLangMediaContent) {
+            return alternateLangMediaContent.content;
+        }
+        return this.chatbotMedia.mediaContent.defaultContent;
+    }
+
+    buildYoutubeVideoObject(text: string, videoId: string): YoutubeVideo {
+        let newYoutubeVideoObj: YoutubeVideo = new YoutubeVideo();
+        newYoutubeVideoObj.videoId = videoId;
+        newYoutubeVideoObj.text = text;
+        newYoutubeVideoObj.allowFastForward = false;
+        newYoutubeVideoObj.mustWatchUntilEnd = true;
+        return newYoutubeVideoObj;
+    }
+
     toYaml() : string {
         let sb: string[] = [];
         sb.push("\n");
         sb.push("  "+this.utter+":");
 
-        if (this.youtubeVideo) {
+        if (this.chatbotMedia?.mediaType === "YOUTUBE_VIDEO") {
             sb.push("\n");
+
+            this.alternateLanguageArray?.forEach( (altLanguage) => {
+                let alternateLanguageYoutubeVideo: YoutubeVideo = this.buildYoutubeVideoObject(altLanguage.value, this.getMediaContentByLanguage(altLanguage.code));
+
+                this.buildConditionYaml(sb, altLanguage.code);
+                sb.push("\n");
+                sb.push("      custom: ");
+                sb.push(alternateLanguageYoutubeVideo.toYaml())
+                sb.push("\n");
+
+            });
             sb.push("    - custom:" );
-            sb.push(this.youtubeVideo.toYaml())
+            let defaultYoutubeVideo: YoutubeVideo = this.buildYoutubeVideoObject(this.text ? this.text : '', this.chatbotMedia.mediaContent.defaultContent);
+            sb.push(defaultYoutubeVideo.toYaml())
 
         } else if (this.profile && this.profile.length > 0) {
 
@@ -100,9 +124,9 @@ export class Response {
                     sb.push("\n");
                     sb.push("          profile: "+ this.profile);
 
-                    if (this.image) {
+                    if (this.chatbotMedia?.mediaType === "IMAGE") {
                         sb.push("\n");
-                        sb.push("      image: " + this.image);
+                        sb.push("      image: " + this.getMediaContentByLanguage(altLanguage.code));
                     }
 
                     sb.push("\n");
@@ -129,9 +153,9 @@ export class Response {
 
 
 
-            if (this.image) {
+            if (this.chatbotMedia?.mediaType === "IMAGE") {
                 sb.push("\n");
-                sb.push("          image: " + this.image);
+                sb.push("          image: " + this.chatbotMedia.mediaContent.defaultContent);
             }
             if (this.buttons.length > 0) {
                 sb.push("\n");
@@ -150,9 +174,9 @@ export class Response {
                     sb.push("      text: > ");
                     sb.push("\n");
                     sb.push("        " + altLanguage.value);
-                    if (this.image) {
+                    if (this.chatbotMedia?.mediaType === "IMAGE") {
                         sb.push("\n");
-                        sb.push("      image: " + this.image);
+                        sb.push("      image: " + this.getMediaContentByLanguage(altLanguage.code));
                     }
 
                     sb.push("\n");
@@ -170,9 +194,9 @@ export class Response {
             sb.push("    - text: > ");
             sb.push("\n");
             sb.push("        " + this.text);
-            if (this.image) {
+            if (this.chatbotMedia?.mediaType === "IMAGE") {
                 sb.push("\n");
-                sb.push("      image: " + this.image);
+                sb.push("      image: " + this.chatbotMedia.mediaContent.defaultContent);
             }
             if (this.buttons.length > 0) {
                 sb.push("\n");

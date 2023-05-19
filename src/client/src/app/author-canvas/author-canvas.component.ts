@@ -220,7 +220,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     this.populateChatbotNodesAndTransitionsFromGraph();
 
 
-    let rasaModelString: string = this.rasaModelBuilder.buildRasaModel(this.chatbot);
+    let rasaModelString: string = this.rasaModelBuilder.buildRasaModel(this.chatbot, this.chatbotMediaList);
 
     console.log(rasaModelString);
     if (bShouldTrainBot)

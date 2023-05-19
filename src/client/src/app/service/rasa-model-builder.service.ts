@@ -16,6 +16,7 @@ import {DataSlot} from "../models/data-slot.model";
 import {DomainSlot} from "../rasamodels/domainSlot.model";
 import {YoutubeVideo} from "../rasamodels/youtube-video.model";
 import {AlternateLanguageEntry} from "../models/alternate-language-entry.model";
+import {ChatbotMedia} from "../models/chatbot-media.model";
 
 @Injectable({
   providedIn: 'root'
@@ -24,14 +25,14 @@ export class RasaModelBuilderService {
 
   constructor() { }
 
-  buildRasaModel(chatBot: Chatbot): string {
+  buildRasaModel(chatBot: Chatbot, chatbotMediaList: ChatbotMedia[]): string {
     let chatNodeMap: Map<string, ChatNode> = new Map<string, ChatNode>();
     let nodeTransitionMap: Map<string, NodeTransition> = new Map<string, NodeTransition>();
 
     chatBot.chatNodes.forEach(chatNode => chatNodeMap.set( chatNode.id, chatNode ));
     chatBot.nodeTransitions.forEach(nodeTransition => nodeTransitionMap.set( nodeTransition.id, nodeTransition ));
 
-    let domain: Domain = this.generateDomain(chatNodeMap, nodeTransitionMap, chatBot.properties.dataSlots);
+    let domain: Domain = this.generateDomain(chatNodeMap, nodeTransitionMap, chatBot.properties.dataSlots, chatbotMediaList);
     let nlu: Nlu = this.generateNlu(chatNodeMap);
     let stories: Stories = this.generateStories(chatNodeMap, nodeTransitionMap);
     let rules: Rules = this.generateRules(chatNodeMap, nodeTransitionMap);
@@ -43,7 +44,15 @@ export class RasaModelBuilderService {
     return consolidatedString;
   }
 
-  private generateDomain(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>, dataSlots: DataSlot[]): Domain {
+  findChatbotMediaById(mediaId: string | undefined, chatbotMediaList: ChatbotMedia[]) : ChatbotMedia | undefined {
+    if (!mediaId) {
+      return undefined;
+    }
+
+    return chatbotMediaList.find(media => media.id === mediaId);
+  }
+
+  private generateDomain(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>, dataSlots: DataSlot[], chatbotMediaList: ChatbotMedia[]): Domain {
     let domain: Domain = new Domain();
 
     //we always check if there's a need to add a language slot
@@ -112,23 +121,14 @@ export class RasaModelBuilderService {
       chatNode.utterances.forEach(utterance => {
         let utterId: string | undefined = utterance.id;
         let utterText: string | undefined = utterance.utteranceText;
-        let utterImage: string | undefined = utterance.utteranceImage;
         let utterAlternateLanguageTextArray: AlternateLanguageEntry[] | undefined = utterance.alternateLanguageArray;
-        let utterYoutubeVideo: YoutubeVideo | undefined;
         let profile: string | undefined = utterance.profile;
-        if (utterance.utteranceYoutubeVideo) {
-          utterYoutubeVideo = new YoutubeVideo();
-          utterYoutubeVideo.text = utterText;
-          utterYoutubeVideo.videoId = utterance.utteranceYoutubeVideo.videoId;
-          utterYoutubeVideo.allowFastForward = utterance.utteranceYoutubeVideo.allowFastForward;
-          utterYoutubeVideo.mustWatchUntilEnd = utterance.utteranceYoutubeVideo.mustWatchUntilEnd;
-          //TODO: EMERSON we will need to add profile to Videos
-        }
+        let chatbotMedia: ChatbotMedia | undefined = this.findChatbotMediaById(utterance.mediaId, chatbotMediaList);
+
         let response: Response = new Response();
         response.utter = utterId;
+        response.chatbotMedia = chatbotMedia
         response.text = utterText;
-        response.image = utterImage;
-        response.youtubeVideo = utterYoutubeVideo;
         response.alternateLanguageArray = utterAlternateLanguageTextArray;
         response.profile = profile;
         domain.responses.push(response);
