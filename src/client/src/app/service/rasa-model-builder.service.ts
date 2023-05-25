@@ -44,12 +44,12 @@ export class RasaModelBuilderService {
     return consolidatedString;
   }
 
-  findChatbotMediaById(mediaId: string | undefined, chatbotMediaList: ChatbotMedia[]) : ChatbotMedia | undefined {
-    if (!mediaId) {
+  findChatbotMediaByName(mediaName: string | undefined, chatbotMediaList: ChatbotMedia[]) : ChatbotMedia | undefined {
+    if (!mediaName) {
       return undefined;
     }
 
-    return chatbotMediaList.find(media => media.id === mediaId);
+    return chatbotMediaList.find(media => media.name === mediaName);
   }
 
   private generateDomain(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>, dataSlots: DataSlot[], chatbotMediaList: ChatbotMedia[]): Domain {
@@ -123,7 +123,7 @@ export class RasaModelBuilderService {
         let utterText: string | undefined = utterance.utteranceText;
         let utterAlternateLanguageTextArray: AlternateLanguageEntry[] | undefined = utterance.alternateLanguageArray;
         let profile: string | undefined = utterance.profile;
-        let chatbotMedia: ChatbotMedia | undefined = this.findChatbotMediaById(utterance.mediaId, chatbotMediaList);
+        let chatbotMedia: ChatbotMedia | undefined = this.findChatbotMediaByName(utterance.mediaName, chatbotMediaList);
 
         let response: Response = new Response();
         response.utter = utterId;
@@ -367,26 +367,6 @@ export class RasaModelBuilderService {
     config = "language: en\n" +
         "\n" +
         "\n" +
-        // "pipeline:\n" +
-        // "  - name: WhitespaceTokenizer\n" +
-        // "  - name: RegexFeaturizer\n" +
-        // "  - name: LexicalSyntacticFeaturizer\n" +
-        // "  - name: CountVectorsFeaturizer\n" +
-        // "  - name: CountVectorsFeaturizer\n" +
-        // "    analyzer: char_wb\n" +
-        // "    min_ngram: 1\n" +
-        // "    max_ngram: 4\n" +
-        // "  - name: DIETClassifier\n" +
-        // "    epochs: 100\n" +
-        // "    constrain_similarities: true\n" +
-        // "\n" +
-        // "policies:\n" +
-        // "  - name: MemoizationPolicy\n" +
-        // "  - name: RulePolicy\n" +
-        // "  - name: TEDPolicy\n" +
-        // "    max_history: 5\n" +
-        // "    epochs: 100\n" +
-        // "    constrain_similarities: true \n\n"
         "policies:\n" +
         "  - name: MemoizationPolicy\n" +
         "  - name: RulePolicy\n" +

@@ -22,25 +22,10 @@
         </button>
     </mat-menu>
 
-
-    <table *ngIf="!isLoading" mat-table [dataSource]="tableObj.dataSource" class="mat-elevation-z8" style="width: 100%"
-           >
-
-        <!--           [style]="tableHasDataToShow() ? 'visibility: unset' : 'visibility: hidden'"-->
-
-        <!--- Note that these columns can be defined in any order.
-              The actual rendered columns are set as a property on the row definition" -->
-
-        <!-- Position Column -->
-<!--        <ng-container *ngFor="let keyColumn of tableObj.displayedColumns" [matColumnDef]="keyColumn">-->
-<!--            <th mat-header-cell *matHeaderCellDef>{{keyColumn}}</th>-->
-<!--            <td mat-cell *matCellDef="let row">{{row[keyColumn]}}</td>-->
-<!--        </ng-container>-->
-
-
-        <ng-container [matColumnDef]="'label'">
-            <th mat-header-cell *matHeaderCellDef>Label</th>
-            <td mat-cell *matCellDef="let row">{{row.label}}</td>
+    <table *ngIf="!isLoading" mat-table [dataSource]="tableObj.dataSource" class="mat-elevation-z8" style="width: 100%">
+        <ng-container [matColumnDef]="'name'">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let row">{{row.name}}</td>
         </ng-container>
         <ng-container [matColumnDef]="'mediaType'">
             <th mat-header-cell *matHeaderCellDef>Media Type</th>
@@ -54,14 +39,10 @@
         <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef> Actions </th>
             <td mat-cell *matCellDef="let row">
-<!--                <button class="rowButton" mat-icon-button (click)="authorCanvasClick(row.id)" matTooltip="Canvas"><mat-icon>construction</mat-icon></button>-->
                 <button class="rowButton" mat-icon-button (click)="editMedia(row.id)" matTooltip="Edit media"><mat-icon>edit</mat-icon></button>
-                <button class="rowButton" mat-icon-button (click)="deleteMedia(row.id)" matTooltip="Delete media"><mat-icon>remove</mat-icon></button>
-<!--                <button class="rowButton" mat-icon-button (click)="dataReportsClick(bot)" matTooltip="Data reports"><mat-icon>analytics</mat-icon></button>-->
+                <button class="rowButton" mat-icon-button (click)="deleteMedia(row.name)" matTooltip="Delete media"><mat-icon>remove</mat-icon></button>
             </td>
         </ng-container>
-
-
 
         <tr mat-header-row *matHeaderRowDef="tableObj.displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: tableObj.displayedColumns;"></tr>

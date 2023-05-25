@@ -19,7 +19,7 @@ export class ChatbotMediaLibraryComponent implements OnInit {
     chatbotMediaList: ChatbotMedia[] = [];
 
     tableObj={
-        "displayedColumns":['label', 'mediaType', 'actions'],
+        "displayedColumns":['name', 'mediaType', 'actions'],
         "dataSource":new MatTableDataSource()
     }
 
@@ -72,10 +72,13 @@ export class ChatbotMediaLibraryComponent implements OnInit {
         this.runMediaDialog(chatbotMedia);
     }
 
-    deleteMedia(mediaId: string) {
-        let chatbotMedia = this.chatbotMediaList.find(media => media.id === mediaId);
+    deleteMedia(mediaName: string) {
+        let chatbotMedia = this.chatbotMediaList.find(media => media.name === mediaName);
         if (!chatbotMedia)
             return;
+
+        //TODO: Here we check if the media is being currently in use, if so, prevent the deletion
+
         if (confirm("Are sure you want to delete this media? This can't be undone.") === true) {
             this.mediaService.deleteMedia(this.chatbotId, chatbotMedia).subscribe(v=> {
                 this.loadChatbotMedia(this.chatbotId);
@@ -101,7 +104,7 @@ export class ChatbotMediaLibraryComponent implements OnInit {
     buildMedia(chatbotId: number, mediaType:MediaType): ChatbotMedia {
         let chatbotMedia: ChatbotMedia = {
             chatbotId: chatbotId,
-            label: '',
+            name: '',
             mediaContent: {
                 defaultContent: '',
                 alternateLanguageMediaContentList: []

@@ -6,7 +6,7 @@ export class Utterance {
     id: string | undefined;
     utteranceText: string | undefined;
     alternateLanguageArray?: AlternateLanguageEntry[];
-    mediaId: string | undefined;
+    mediaName: string | undefined;
     profile?: string;
 
     constructor() {

@@ -15,6 +15,8 @@ export class DialogChatbotMediaItemComponent implements OnInit {
   tempType: string = '';
   tempIndex: number = -1;
   public supportedLanguages: Language[] = [];
+  isValidMediaName: boolean = true;
+  okButtonEnabled: boolean = false;
 
 
   constructor(public dialogRef: MatDialogRef<DialogChatbotMediaItemComponent>,
@@ -59,6 +61,15 @@ export class DialogChatbotMediaItemComponent implements OnInit {
     return this.chatbotMedia.mediaType === "YOUTUBE_VIDEO";
   }
 
+  validateMediaName() {
+    if (this.chatbotMedia.name === undefined || this.chatbotMedia.name.length === 0) {
+      this.isValidMediaName = true;
+      this.okButtonEnabled = false;
+    } else {
+      this.isValidMediaName = /^[a-zA-Z_$][a-zA-Z_$0-9]*$/.test(this.chatbotMedia.name);
+      this.okButtonEnabled = this.isValidMediaName;
+    }
+  }
 
 
   handleFileSelect(index: number, evt: any){

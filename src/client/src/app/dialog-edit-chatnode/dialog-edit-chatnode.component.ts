@@ -126,16 +126,16 @@ export class DialogEditChatnodeComponent implements OnInit {
     }
   }
 
-  getLabelChatbotMediaId(chatbotMediaId: string) : string {
-    let foundMedia: ChatbotMedia | undefined = this.chatbotMediaList.find(media => media.id === chatbotMediaId);
-    if (foundMedia) {
-      return foundMedia.label;
-    }
-    return '';
-  }
+  // getLabelChatbotMediaId(chatbotMediaId: string) : string {
+  //   let foundMedia: ChatbotMedia | undefined = this.chatbotMediaList.find(media => media.id === chatbotMediaId);
+  //   if (foundMedia) {
+  //     return foundMedia.name;
+  //   }
+  //   return '';
+  // }
 
-  getMediaIcon(chatbotMediaId: string) : string {
-    let foundMedia: ChatbotMedia | undefined = this.chatbotMediaList.find(media => media.id === chatbotMediaId);
+  getMediaIcon(chatbotMediaName: string) : string {
+    let foundMedia: ChatbotMedia | undefined = this.chatbotMediaList.find(media => media.name === chatbotMediaName);
     let returnValue = 'image';
     if (foundMedia) {
       switch (foundMedia.mediaType) {
@@ -168,8 +168,8 @@ export class DialogEditChatnodeComponent implements OnInit {
     }
   }
 
-  setMediaOnUtteranceClick(utterance: Utterance, mediaId: string| undefined) {
-    utterance.mediaId = mediaId;
+  setMediaOnUtteranceClick(utterance: Utterance, mediaName: string| undefined) {
+    utterance.mediaName = mediaName;
   }
 
   editAlternateLanguageUtterance(utterance: Utterance, languageKey: string) {

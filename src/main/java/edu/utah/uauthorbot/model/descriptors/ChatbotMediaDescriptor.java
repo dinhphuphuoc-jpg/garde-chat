@@ -8,7 +8,7 @@ import edu.utah.uauthorbot.model.enums.MediaType;
 public class ChatbotMediaDescriptor {
     private String id; //UUID that identifies the media id
     private Long chatbotId;
-    private String label;
+    private String name;
     private MediaType mediaType;
     private MediaContent mediaContent;
 
@@ -18,7 +18,7 @@ public class ChatbotMediaDescriptor {
     public ChatbotMediaDescriptor(ChatbotMedia chatbotMedia) {
         this.id = chatbotMedia.getId();
         this.chatbotId = chatbotMedia.getChatbot().getId();
-        this.label = chatbotMedia.getLabel();
+        this.name = chatbotMedia.getName();
         this.mediaType = chatbotMedia.getMediaType();
         this.mediaContent = chatbotMedia.getMediaContent();
     }
@@ -40,12 +40,12 @@ public class ChatbotMediaDescriptor {
         this.chatbotId = chatbotId;
     }
 
-    public String getLabel() {
-        return label;
+    public String getName() {
+        return name;
     }
 
-    public void setLabel(String label) {
-        this.label = label;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public MediaType getMediaType() {

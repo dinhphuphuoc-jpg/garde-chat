@@ -2,11 +2,13 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
-import edu.utah.uauthorbot.model.MediaContent;
+import edu.utah.uauthorbot.model.AlternateLanguageMediaContent;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotMedia;
+import edu.utah.uauthorbot.model.enums.MediaType;
 import edu.utah.uauthorbot.repository.ChatbotMediaRepository;
+import org.apache.tomcat.util.codec.binary.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,10 +37,16 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
     @Override
     public List<ChatbotMediaDescriptor> getAll(Long chatbotId) throws ChatbotException {
+        return this.getAllMediaByChatbot(chatbotId, true);
+    }
+
+
+    private List<ChatbotMediaDescriptor> getAllMediaByChatbot(Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
         Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null)
             return null;
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
+        if (enforceCustodianshipVerification)
+            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
 
         List<ChatbotMediaDescriptor> chatbotMediaDescriptors = new ArrayList<>();
         chatbotMediaRepository.findAllByChatbot(chatbot).stream().forEach( chatbotMedia -> {
@@ -47,6 +55,8 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
         } );
         return chatbotMediaDescriptors;
     }
+
+
 
 
     @Override
@@ -69,6 +79,49 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
             return null;
 
         return new ChatbotMediaDescriptor(chatbotMedia);
+    }
+
+    @Override
+    public Object getMediaContentByName(String name, Long chatbotId, String language)  {
+        List<ChatbotMediaDescriptor> chatbotMediaList = null;
+        try {
+            chatbotMediaList = this.getAllMediaByChatbot(chatbotId, false);
+        } catch (ChatbotException ex) {
+            //should never get here as we are not enforcing custodianship of the bot.
+        }
+        if (chatbotMediaList == null)
+            return null;
+        Optional<ChatbotMediaDescriptor> chatbotMediaDescriptorOptional = chatbotMediaList.stream().filter(cm -> cm.getName().equals(name)).findFirst();
+        if (!chatbotMediaDescriptorOptional.isPresent())
+            return null;
+
+        ChatbotMediaDescriptor chatbotMediaDescriptor = chatbotMediaDescriptorOptional.get();
+
+        String mediaContent = chatbotMediaDescriptor.getMediaContent().getDefaultContent();
+
+        if (language != null && !language.isEmpty() && !language.isBlank()) {
+            //check if the media has the content on the languange if not return the default content.
+            Optional<AlternateLanguageMediaContent> alternateLanguageMediaContentOptional = chatbotMediaDescriptor.getMediaContent().getAlternateLanguageMediaContentList().stream().filter(md -> md.getLanguage().equals(language)).findFirst();
+            if (alternateLanguageMediaContentOptional.isPresent()) {
+                mediaContent = alternateLanguageMediaContentOptional.get().getContent();
+            }
+        }
+
+
+        if (chatbotMediaDescriptor.getMediaType() == MediaType.IMAGE) {
+            mediaContent = mediaContent.substring( mediaContent.indexOf(",") );
+            return Base64.decodeBase64( mediaContent );
+
+            //String mediaContent = this.chatbotMediaService.getMediaContentByName(mediaName, chatbotId, language);
+            //        mediaContent = mediaContent.replace("data:image/png;base64,", "");
+            //        if (mediaContent == null) {
+            //            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            //        }
+            //        return new ResponseEntity<>(Base64.decodeBase64( mediaContent ), HttpStatus.OK);
+        }
+
+
+        return mediaContent;
     }
 
     @Override
@@ -110,7 +163,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
         mediaToUpdate.setMediaContent( chatbotMediaDescriptor.getMediaContent() );
         mediaToUpdate.setMediaType( chatbotMediaDescriptor.getMediaType() );
-        mediaToUpdate.setLabel( chatbotMediaDescriptor.getLabel() );
+        mediaToUpdate.setName( chatbotMediaDescriptor.getName() );
         mediaToUpdate.setMediaContentJson(this.serialization.serializeMediaContent(mediaToUpdate.getMediaContent()));
 
         chatbotMediaRepository.save(mediaToUpdate);

@@ -14,8 +14,9 @@
     <p></p>
 
     <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>Label</mat-label>
-        <input matInput type="text" [(ngModel)]="chatbotMedia.label">
+        <mat-label>Name</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbotMedia.name" (ngModelChange)="validateMediaName()">
+        <div *ngIf="!isValidMediaName" style="color: red">Invalid media name</div>
     </mat-form-field>
     <p></p>
 
@@ -27,10 +28,10 @@
         <img height="50" width="50" [src]="chatbotMedia.mediaContent.defaultContent" />
     </div>
 
-    <mat-form-field *ngIf="isYoutubeVideo" class="example-form-field" appearance="fill">
-        <mat-label>Youtube Video ID</mat-label>
-        <input matInput type="text" [(ngModel)]="chatbotMedia.mediaContent.defaultContent">
-    </mat-form-field>
+<!--    <mat-form-field *ngIf="isYoutubeVideo" class="example-form-field" appearance="fill">-->
+<!--        <mat-label>Youtube Video ID</mat-label>-->
+<!--        <input matInput type="text" [(ngModel)]="chatbotMedia.mediaContent.defaultContent">-->
+<!--    </mat-form-field>-->
 
 
     <p></p>
@@ -76,26 +77,9 @@
             </tr>
         </table>
 
-
-<!--    -->
-<!--    <mat-form-field class="example-form-field" appearance="fill">-->
-<!--        <mat-label>URL Id</mat-label>-->
-<!--        <input matInput type="text" [(ngModel)]="bot.urlId">-->
-<!--    </mat-form-field>-->
-<!--    <p></p>-->
-
-
-<!--    <mat-form-field class="example-form-field" appearance="fill">-->
-<!--        <mat-label>Bot content (MxGraph XML only)</mat-label>-->
-<!--        <textarea matInput type="text" (change)="setBotContent()" [(ngModel)]="botContent"></textarea>-->
-<!--    </mat-form-field>-->
-<!--    <p></p>-->
-
-
-
 </div>
 
 <div mat-dialog-actions>
     <button mat-button (click)="onNoClick()">Cancel</button>
-    <button mat-button [mat-dialog-close]="chatbotMedia" cdkFocusInitial>Ok</button>
+    <button *ngIf="okButtonEnabled" mat-button [mat-dialog-close]="chatbotMedia" cdkFocusInitial>Ok</button>
 </div>

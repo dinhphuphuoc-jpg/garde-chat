@@ -82,8 +82,8 @@
                     <mat-icon (click)="editUtteranceProfileClick(utterance)">style</mat-icon>
                 </button>
 
-                <button *ngIf="utterance.mediaId" [matTooltip]="getLabelChatbotMediaId(utterance.mediaId)" matChipRemove>
-                    <mat-icon>{{getMediaIcon(utterance.mediaId)}}</mat-icon>
+                <button *ngIf="utterance.mediaName" [matTooltip]="utterance.mediaName" matChipRemove>
+                    <mat-icon>{{getMediaIcon(utterance.mediaName)}}</mat-icon>
                 </button>
 
 
@@ -114,10 +114,10 @@
                 </mat-menu>
 
                 <mat-menu #mediaMenu="matMenu">
-                    <button *ngFor="let chatbotMediaEntry of chatbotMediaList" (click)="setMediaOnUtteranceClick(utterance, chatbotMediaEntry.id)" mat-menu-item>
+                    <button *ngFor="let chatbotMediaEntry of chatbotMediaList" (click)="setMediaOnUtteranceClick(utterance, chatbotMediaEntry.name)" mat-menu-item>
                         <img *ngIf="chatbotMediaEntry.mediaType === 'IMAGE'" [src]="chatbotMediaEntry.mediaContent.defaultContent" height="40px"/>
                         <mat-icon *ngIf="chatbotMediaEntry.mediaType ==='YOUTUBE_VIDEO'">smart_display</mat-icon>
-                        {{chatbotMediaEntry.label}}
+                        {{chatbotMediaEntry.name}}
                     </button>
                     <mat-divider></mat-divider>
                     <button (click)="setMediaOnUtteranceClick(utterance, undefined)" mat-menu-item>

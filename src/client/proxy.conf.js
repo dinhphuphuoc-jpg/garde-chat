@@ -14,6 +14,7 @@ const PROXY_CONFIG = [
             "/greet/admin",
             "/greet/userOrAdmin",
             "/greet/anonymous",
+            "/media",
             "/user",
             "/proxy",
             "/signin",

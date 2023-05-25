@@ -2,23 +2,16 @@ package edu.utah.uauthorbot.model.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import edu.utah.uauthorbot.model.MediaContent;
-import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
-import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
-import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.enums.MediaType;
-import org.hibernate.annotations.TypeDef;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.*;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 
 @Entity
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-@Table(name = "chatbot_media", uniqueConstraints = {@UniqueConstraint(columnNames = {"label", "chatbot_id"})})
+@Table(name = "chatbot_media", uniqueConstraints = {@UniqueConstraint(columnNames = {"name", "chatbot_id"})})
 public class ChatbotMedia {
     @Id
     private String id; //UUID that identifies the media id
@@ -28,8 +21,8 @@ public class ChatbotMedia {
             foreignKey = @ForeignKey(name = "FK_media_chatbot", foreignKeyDefinition=""))
     Chatbot chatbot;
 
-    @Column(name = "label", nullable = false)
-    private String label;
+    @Column(name = "name", nullable = false)
+    private String name;
 
     @Column(name = "type", nullable = false)
     @Enumerated(EnumType.STRING)
@@ -47,7 +40,7 @@ public class ChatbotMedia {
 
     public ChatbotMedia(ChatbotMediaDescriptor chatbotMediaDescriptor) {
         this.id = chatbotMediaDescriptor.getId();
-        this.label = chatbotMediaDescriptor.getLabel();
+        this.name = chatbotMediaDescriptor.getName();
         this.mediaContent = chatbotMediaDescriptor.getMediaContent();
         this.mediaType = chatbotMediaDescriptor.getMediaType();
     }
@@ -69,12 +62,12 @@ public class ChatbotMedia {
         this.chatbot = chatbot;
     }
 
-    public String getLabel() {
-        return label;
+    public String getName() {
+        return name;
     }
 
-    public void setLabel(String label) {
-        this.label = label;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public MediaType getMediaType() {
