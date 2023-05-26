@@ -40,7 +40,7 @@
               <markdown *ngIf="message.messageContent.text" emoji [data]="message.messageContent.text"></markdown>
 
 
-              <img *ngIf="message.messageContent.image" [src]="message.messageContent.image" style="width: 100%"/>
+              <img *ngIf="message.messageContent.image" [src]="environment.apiUrl + message.messageContent.image" style="width: 100%"/>
               <chat-youtube-player *ngIf="videoPlaying && message.messageContent.video" [videoId]="message.messageContent.video.videoId" (videoFinishedEmitter)="videoFinished($event)"></chat-youtube-player>
 
               <div *ngIf="!videoPlaying && message.messageContent.video">

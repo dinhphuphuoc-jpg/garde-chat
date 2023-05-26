@@ -184,6 +184,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
         map.put("botTypingCharactersPerSecond", chatbotSession.getChatbot().getProperties().getBotTypingCharactersPerSecond());
         map.put("label", chatbotSession.getLabel());
+        map.put("language", slotData.containsKey("language") ? slotData.get("language") : "");
 
         if (chatbotSession.getStatus() == ChatbotSessionStatus.IN_PROGRESS) {//here we will resume the chat
             map.put("transcript", chatbotSession.getTranscript());

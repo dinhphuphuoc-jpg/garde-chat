@@ -126,7 +126,7 @@ export class Response {
 
                     if (this.chatbotMedia?.mediaType === "IMAGE") {
                         sb.push("\n");
-                        sb.push("          image: " + "/media/" + this.chatbotMedia.chatbotId + "/" + this.chatbotMedia.name + "?language=" + altLanguage.code);
+                        sb.push("          image: /media/" + this.chatbotMedia.chatbotId + "/" + this.chatbotMedia.name + "?language=" + altLanguage.code);
                     }
 
                     sb.push("\n");
@@ -155,7 +155,7 @@ export class Response {
 
             if (this.chatbotMedia?.mediaType === "IMAGE") {
                 sb.push("\n");
-                sb.push("          image: " + "/media/" + this.chatbotMedia.chatbotId + "/" + this.chatbotMedia.name);
+                sb.push("          image: /media/" + this.chatbotMedia.chatbotId + "/" + this.chatbotMedia.name);
             }
             if (this.buttons.length > 0) {
                 sb.push("\n");
@@ -176,7 +176,7 @@ export class Response {
                     sb.push("        " + altLanguage.value);
                     if (this.chatbotMedia?.mediaType === "IMAGE") {
                         sb.push("\n");
-                        sb.push("      image: " + "/media/" + this.chatbotMedia.chatbotId + "/" + this.chatbotMedia.name + "?language=" + altLanguage.code);
+                        sb.push("      image: /media/" + this.chatbotMedia.chatbotId + "/" + this.chatbotMedia.name + "?language=" + altLanguage.code);
                     }
 
                     sb.push("\n");
@@ -196,7 +196,7 @@ export class Response {
             if (this.chatbotMedia?.mediaType === "IMAGE") {
                 sb.push("\n");
                 // sb.push("      image: " + this.chatbotMedia.mediaContent.defaultContent);
-                sb.push("      image: " + "/media/" + this.chatbotMedia.chatbotId + "/" + this.chatbotMedia.name);
+                sb.push("      image: /media/" + this.chatbotMedia.chatbotId + "/" + this.chatbotMedia.name);
             }
             if (this.buttons.length > 0) {
                 sb.push("\n");

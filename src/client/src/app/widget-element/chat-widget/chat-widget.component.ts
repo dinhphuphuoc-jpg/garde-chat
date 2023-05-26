@@ -61,6 +61,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   public label: string ='';
   public videoPlaying: boolean = false;
   public previousWaitTimeMs: number = 0;
+  public language: string = '';
 
   public botTyping: boolean = false;
 
@@ -132,8 +133,14 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   finishChatSession() {
 
+    let stringMessage: string;
+    if (this.language === 'es')
+      stringMessage = 'Ya está terminado este chat. Puede cerrar la ventana.';
+    else
+      stringMessage = 'This chat session is now finished. You can close this window.';
+
     let message: MessageContent = {
-      text: 'This chat session is now finished. You can close this window.'
+      text: stringMessage
     }
 
     this.addMessage(this.operator, message, true, 'received');
@@ -181,6 +188,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             this.client.name = result.userDisplayName;
             this.botTypingCharactersPerSecond = result.botTypingCharactersPerSecond;
             this.label = result.label;
+            this.language = result.language;
             this.profiles = result.profile ? result.profile.split(",") : [];
 
             this.beginConversation();
@@ -527,4 +535,5 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     }
   }
 
+  protected readonly environment = environment;
 }
