@@ -14,6 +14,7 @@ import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, 
 })
 export class ChatInputComponent implements OnInit {
   @Input() public buttonText = '↩︎'
+  @Input() public language: string = '';
   @Input() public disabled: boolean = false;
   @Input() public operatorOnline: boolean = true;
   @Input() public botTyping: boolean = false;
@@ -36,16 +37,66 @@ export class ChatInputComponent implements OnInit {
 
   public getPlaceHolder(): string {
     if (!this.operatorOnline) {
-      return "Chat session terminated.";
+      return this.getChatSessionTerminatedMessage();
     }
     if (this.botTyping) {
-      return "Wait, bot is typing...";
+      return this.getBotTypingMessage();
     }
     if (this.disabled) {
-      return "Select one of the options";
+      return this.getSelectOneOfTheOptionsMessage();
     }
-    return "Type message..."
+    return this.getTypeMessageMessage();
   }
+
+  getBotTypingMessage(): string {
+    let message: string = "Wait, bot is typing...";
+    switch (this.language) {
+      case 'es':
+        message = 'Chatbot está escribiendo...';
+        break;
+      default:
+        break;
+    }
+    return message;
+  }
+
+  getChatSessionTerminatedMessage(): string {
+    let message: string = "Chat session terminated.";
+    switch (this.language) {
+      case 'es':
+        message = "Sesión de chat finalizada.";
+        break;
+      default:
+        break;
+    }
+    return message;
+  }
+
+  getSelectOneOfTheOptionsMessage(): string {
+    let message: string = "Select one of the options";
+    switch (this.language) {
+      case 'es':
+        message = "Elige una opción";
+        break;
+      default:
+        break;
+    }
+    return message;
+  }
+
+  getTypeMessageMessage(): string {
+    let message: string = "Type message...";
+    switch (this.language) {
+      case 'es':
+        message = "Escriba el mensaje...";
+        break;
+      default:
+        break;
+    }
+    return message;
+  }
+
+
 
   public clearMessage() {
     if (this.message)

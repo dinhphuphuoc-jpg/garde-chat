@@ -72,7 +72,7 @@
       </ng-container>
     </div>
     <div class="chat-box-footer">
-      <chat-input [botTyping]="botTyping" [disabled]="inputDisabled()" [operatorOnline]="operator.status ==='online'" (send)="sendTypedMessage($event)" (dismiss)="toggleChat()" [focus]="focus"></chat-input>
+      <chat-input [botTyping]="botTyping" [disabled]="inputDisabled()" [operatorOnline]="operator.status ==='online'" [language]="language" (send)="sendTypedMessage($event)" (dismiss)="toggleChat()" [focus]="focus"></chat-input>
     </div>
   </div>
   <button *ngIf="isLaunched && !launchInProgress" class="chat-button" (click)="toggleChat()">
