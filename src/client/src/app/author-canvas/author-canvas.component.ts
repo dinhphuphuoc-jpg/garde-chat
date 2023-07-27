@@ -22,6 +22,8 @@ import {AuthoringUtilsService} from "../service/authoring-utils.service";
 import {ChatbotMediaLibraryService} from "../service/chatbot-media-library.service";
 import {MatTableDataSource} from "@angular/material/table";
 import {ChatbotMedia} from "../models/chatbot-media.model";
+import {ChatbotLlm} from "../models/chatbot-llm.model";
+import {ChatbotLlmService} from "../service/chatbot-llm.service";
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;
@@ -63,7 +65,9 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   isSignedin: boolean = false;
   isLoadingMedia: boolean = false;
+  isLoadingLlm: boolean = false;
   chatbotMediaList: ChatbotMedia[] = [];
+  chatbotLlmList: ChatbotLlm[] = [];
   signedinUser: string = '';
   chatbotId: number = -1;
 
@@ -72,6 +76,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
               private clipboard: Clipboard,
               private chatbotService: ChatbotService,
               private mediaService: ChatbotMediaLibraryService,
+              private llmService: ChatbotLlmService,
               private rasaModelBuilder: RasaModelBuilderService,
               private dialog: MatDialog,
               private authService: AuthService,
@@ -96,6 +101,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       ;
 
       this.loadChatbotMedia(this.chatbotId);
+      this.loadChatbotLlm(this.chatbotId);
 
     })
   }
@@ -127,6 +133,24 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
           },
           error: (e: Error) => {
             console.log('Error happened when trying to load media library for the chatbot. ', e);
+          },
+          complete: () => {/*do nothing*/
+          }
+        }
+    );
+  }
+
+
+  loadChatbotLlm(chatbotId: number) {
+    this.isLoadingLlm = true;
+    this.llmService.getChatbotLlm(chatbotId).subscribe(
+        {
+          next: (value: any) => {
+            this.isLoadingLlm = false;
+            this.chatbotLlmList = value;
+          },
+          error: (e: Error) => {
+            console.log('Error happened when trying to load LLM library for the chatbot. ', e);
           },
           complete: () => {/*do nothing*/
           }
@@ -441,6 +465,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       data: {
         chatNode: chatNode,
         chatbotMediaList: this.chatbotMediaList,
+        chatbotLlmList: this.chatbotLlmList,
         currentNode: selectedNode,
         dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
       },
@@ -758,6 +783,10 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   navigateToMediaLibraryComponent() {
     this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/media-library');
+  }
+
+  navigateToLlmComponent() {
+    this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/llm-library');
   }
 
   endChatWithBotClick() {

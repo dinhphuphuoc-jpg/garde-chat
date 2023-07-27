@@ -34,6 +34,9 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_MEDIA_DOES_NOT_EXIST("Chatbot media does not exist."),
     CHATBOT_MEDIA_DUPLICATED_LABEL("Chatbot media label already exist."),
 
+    CHATBOT_LLM_DOES_NOT_EXIST("Chatbot LLM does not exist."),
+    CHATBOT_LLM_DUPLICATED_LABEL("Chatbot LLM name already exist."),
+
     ;
 
 

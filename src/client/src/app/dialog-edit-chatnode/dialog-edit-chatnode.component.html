@@ -11,9 +11,29 @@
         <input matInput type="text" [(ngModel)]="chatNode.label" (keyup)="setIdFromLabel()">
     </mat-form-field>
     <p></p>
-    <mat-checkbox class="example-margin" [(ngModel)]="chatNode.startNode">Start node</mat-checkbox>
+    <fieldset>
+        <legend>Type of the node</legend>
+        <mat-checkbox id="cbxStartNode" class="example-margin" [(ngModel)]="chatNode.startNode" (click)="setNodeType($event)">Start node</mat-checkbox>
+        <p></p>
+        <mat-checkbox id="cbxFinishNode" class="example-margin" [(ngModel)]="chatNode.finishNode" (click)="setNodeType($event)">Finish node</mat-checkbox>
+        <p></p>
+        <mat-checkbox id="cbxLlm" class="example-margin" [(ngModel)]="chatNode.llmNode" (click)="setNodeType($event)">Large Language Model</mat-checkbox>
+
+        <p *ngIf="chatNode.llmNode"></p>
+        <mat-form-field *ngIf="chatNode.llmNode">
+            <mat-label>LLM</mat-label>
+            <mat-select required [(value)]="chatNode.llmId">
+                <mat-option *ngFor="let llm of chatbotLlmList" [value]="llm.id">
+                    {{llm.name}} - ({{llm.llmType}})
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+
+
+    </fieldset>
     <p></p>
-    <mat-checkbox class="example-margin" [(ngModel)]="chatNode.finishNode">Finish node</mat-checkbox>
+
 
     <fieldset>
         <legend>Set data slots</legend>
@@ -26,8 +46,6 @@
                 <span>{{dataSlot}}</span>
             </button>
         </mat-menu>
-
-
         <table *ngIf="chatNode.slotDataEntries && chatNode.slotDataEntries.length > 0">
             <tr>
                 <th>DataSlot</th>

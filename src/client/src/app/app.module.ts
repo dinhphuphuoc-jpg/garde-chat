@@ -37,6 +37,8 @@ import {MatTableModule} from "@angular/material/table";
 import {MatPaginatorModule} from "@angular/material/paginator";
 import {ChatbotMediaLibraryComponent} from "./chatbot-media-library/chatbot-media-library.component";
 import {DialogChatbotMediaItemComponent} from "./dialog-chatbot-media-item/dialog-chatbot-media-item.component";
+import {DialogChatbotLlmComponent} from "./dialog-chatbot-llm/dialog-chatbot-llm.component";
+import {ChatbotLlmLibraryComponent} from "./chatbot-llm-library/chatbot-llm-library.component";
 
 
 @NgModule({
@@ -59,7 +61,9 @@ import {DialogChatbotMediaItemComponent} from "./dialog-chatbot-media-item/dialo
         DialogChatbotPropertiesComponent,
         DialogEditUserBotCustodianship,
         DialogChatbotMediaItemComponent,
+        DialogChatbotLlmComponent,
         ChatbotMediaLibraryComponent,
+        ChatbotLlmLibraryComponent
     ],
 
     imports: [

@@ -40,6 +40,11 @@
       </button>
 
       <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="navigateToLlmComponent()"  [disabled]="!chatbot">
+        LLM
+      </button>
+
+      <mat-divider aria-orientation="horizontal"></mat-divider>
       <button class="side_menu" mat-raised-button (click)="openDialogBotProperties()" [disabled]="!chatbot">
         Bot properties
       </button>

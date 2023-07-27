@@ -1,12 +1,16 @@
 import {UUID} from "angular2-uuid";
 import {Utterance} from "./utterance.model";
 import {SlotDataEntry} from "./slotDataEntry.model";
+import {ChatGptCompletion} from "./chat-gpt-completion.model";
+import {ChatGptCompletionLegacy} from "./chat-gpt-completion-legacy.model";
 
 export class ChatNode {
     id: string;
     label: string;
     startNode: boolean = false;
     finishNode: boolean = false;
+    llmNode: boolean = false;
+    llmId: string | undefined;
     dataSlotPreCondition: string | undefined;
     utterances: Utterance[] = [];
     matchingExamples: string[] = [];

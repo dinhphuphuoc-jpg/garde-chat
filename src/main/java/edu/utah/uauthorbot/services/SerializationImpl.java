@@ -8,6 +8,8 @@ import edu.utah.uauthorbot.model.MediaContent;
 import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.Properties;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
+import edu.utah.uauthorbot.model.llm.ChatGptCompletion;
+import edu.utah.uauthorbot.model.llm.ChatGptCompletionLegacy;
 import org.springframework.stereotype.Service;
 
 import javax.print.attribute.standard.Media;
@@ -46,6 +48,32 @@ public class SerializationImpl implements Serialization {
     public MediaContent deserializeMediaContent(String json) {
         MediaContent mediaContent = getGson().fromJson(json, MediaContent.class);
         return mediaContent;
+    }
+
+
+    @Override
+    public String serializeChatGptCompletion(ChatGptCompletion chatGptCompletion) {
+        String jsonString = getGson().toJson(chatGptCompletion);
+        return jsonString;
+    }
+
+    @Override
+    public ChatGptCompletion deserializeChatGptCompletion(String json) {
+        ChatGptCompletion chatGptCompletion = getGson().fromJson(json, ChatGptCompletion.class);
+        return chatGptCompletion;
+    }
+
+
+    @Override
+    public String serializeChatGptCompletionLegacy(ChatGptCompletionLegacy chatGptCompletionLegacy) {
+        String jsonString = getGson().toJson(chatGptCompletionLegacy);
+        return jsonString;
+    }
+
+    @Override
+    public ChatGptCompletionLegacy deserializeChatGptCompletionLegacy(String json) {
+        ChatGptCompletionLegacy chatGptCompletionLegacy = getGson().fromJson(json, ChatGptCompletionLegacy.class);
+        return chatGptCompletionLegacy;
     }
 
 

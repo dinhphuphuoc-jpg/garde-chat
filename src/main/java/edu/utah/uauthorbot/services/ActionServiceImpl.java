@@ -105,6 +105,11 @@ public class ActionServiceImpl implements ActionService {
         }
         else if (actionRequest.getNextAction().equals("action_custom_fallback"))
             return runActionCustomFallback(actionRequest, ruleSummaryMap);
+//        else if () { here is where we can create an action so can invoke chatgpt for a general
+        //conversation.
+//
+//        }
+
 
         return buildActionResponse();
     }
