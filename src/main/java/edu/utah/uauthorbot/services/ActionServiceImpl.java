@@ -6,6 +6,7 @@ import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.model.actions.ActionRequest;
 import edu.utah.uauthorbot.model.actions.ActionResponse;
+import edu.utah.uauthorbot.model.descriptors.ChatbotLargeLanguageModelDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
@@ -13,6 +14,10 @@ import edu.utah.uauthorbot.model.enums.DataType;
 import edu.utah.uauthorbot.model.events.Event;
 import edu.utah.uauthorbot.model.events.FollowUpEvent;
 import edu.utah.uauthorbot.model.events.SlotEvent;
+import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionChunk;
+import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
+import edu.utah.uauthorbot.model.openai.chatgpt.CompletionMessage;
+import edu.utah.uauthorbot.services.chatgpt.CompletionService;
 import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,8 +44,27 @@ public class ActionServiceImpl implements ActionService {
     @Autowired
     private Serialization serialization;
 
+    @Autowired
+    private CompletionService completionService;
+
+    @Autowired
+    private ChatbotLargeLanguageModelService chatbotLargeLanguageModelService;
+
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    private static ChatbotSession mockedSession;
+
+//    private ChatbotSession getMockedSession() {
+//        try {
+//            if (mockedSession == null)
+//                mockedSession = chatbotSessionService.createAnonymousSession(131L, null, null, false, new HashMap<>());
+//        } catch (ChatbotException ex) {
+//            return null;
+//        }
+//        return mockedSession;
+//
+//    }
 
     /***
      * To run any incoming action we do the following.
@@ -57,6 +81,8 @@ public class ActionServiceImpl implements ActionService {
         ChatbotSession chatbotSession;
 
         chatbotSession = chatbotSessionService.getById(actionRequest.getSenderId());
+//        chatbotSession  = getMockedSession();
+
         if (chatbotSession == null) {
             return this.followUpAction("This chat session does not exist.", ActionsEnum.GOODBYE);
         }
@@ -101,6 +127,10 @@ public class ActionServiceImpl implements ActionService {
             return runActionCustomFlowcheck(actionRequest, ruleSummaryMap);
         else if (actionRequest.getNextAction().startsWith("action_setslot_")) {
             ActionResponse actionResponse = runActionSetSlot(actionRequest, chatbotSession);
+            return actionResponse;
+        }
+        else if (actionRequest.getNextAction().startsWith("action_llm_")) {
+            ActionResponse actionResponse = runActionLlm(actionRequest, chatbotSession, ruleSummaryMap);
             return actionResponse;
         }
         else if (actionRequest.getNextAction().equals("action_custom_fallback"))
@@ -172,6 +202,90 @@ public class ActionServiceImpl implements ActionService {
         }
 
         return  buildActionResponse();
+    }
+
+    private ActionResponse runActionLlm (final ActionRequest actionRequest, ChatbotSession chatbotSession, final RuleSummaryMap ruleSummaryMap) {
+        ActionResponse actionResponse = buildActionResponse();
+        final RuleSummary originRule = findOriginRuleFromLLMAction(actionRequest.getNextAction(), ruleSummaryMap);
+
+        String userInput = (String)actionRequest.getTracker().getSlots().get("openchattext");
+        String llmId = originRule.getIntent().substring(9); //"rule-llm-5454545454"
+
+        ChatbotLargeLanguageModelDescriptor descriptor = chatbotLargeLanguageModelService.getById(llmId, chatbotSession.getChatbot().getId());
+
+
+        //run a call to chatgpt as the parameters say
+        String llmResponse = sendRequestToTheProperLLMSystem( descriptor, userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
+        actionResponse.getResponses().get(0).put("text", llmResponse);
+
+
+        //find in the domain the response, so we can use the same response on this response (minus the text)
+        ArrayList buttonsArray = this.getArrayOfButtonsFromLastUtteranceReference(actionRequest);
+
+        actionResponse.getResponses().get(0).put("buttons", buttonsArray) ;
+
+        return actionResponse;
+    }
+
+    private String sendRequestToTheProperLLMSystem(ChatbotLargeLanguageModelDescriptor descriptor, String userText, ChatbotSession chatbotSession) {
+        String llmResponse = "";
+        try {
+            switch (descriptor.getLlmType()) {
+                case CHATGPT:
+                    ChatCompletionRequest completion = descriptor.getChatGptCompletion();
+                    CompletionMessage cm = new CompletionMessage();
+                    cm.setRole("user");
+                    cm.setContent(userText);
+                    completion.getMessages().add(cm);
+                    completion.setUser(chatbotSession.getId());
+                    ChatCompletionChunk completionChunk = completionService.postCompletion(completion);
+
+                    llmResponse = completionChunk.getChoices().get(0).getMessage().getContent();
+
+                    break;
+                case CHATGPT_LEGACY:
+                    llmResponse = completionService.postCompletionLegacy(descriptor.getChatGptCompletionLegacy());
+                    break;
+                case GOOGLE_BARD:
+                    llmResponse = "GOOGLE BARD NOT YET SUPPORTED";
+                    break;
+                case GOOGLE_PALM:
+                    llmResponse = "GOOGLE PALM NOT YET SUPPORTED";
+                    break;
+                default:
+                    break;
+            }
+        } catch (Exception ex) {
+            logger.error("Error at running the Large Language request for " + descriptor.getLlmType(), ex);
+        }
+        return  llmResponse;
+    }
+
+
+    private ArrayList getArrayOfButtonsFromLastUtteranceReference (ActionRequest actionRequest) {
+        ArrayList finalArrayList = new ArrayList();
+        try {
+            LinkedHashMap domainHashMap = (LinkedHashMap) actionRequest.getDomain();
+            LinkedHashMap responsesHashMap = (LinkedHashMap) domainHashMap.get("responses");
+            ArrayList<LinkedHashMap> utteranceArrayListMap = (ArrayList<LinkedHashMap>) responsesHashMap.get(actionRequest.getTracker().getSlots().get("llm_utterance_reference"));
+            LinkedHashMap linkedHashMap = utteranceArrayListMap.get(0);
+            finalArrayList = (ArrayList) linkedHashMap.get("buttons");
+        } catch (Exception ex) {
+            logger.error("Error at retrieving utterance reference.", ex);
+        }
+        return finalArrayList;
+    }
+
+
+    private RuleSummary findOriginRuleFromLLMAction(final String actionName, final RuleSummaryMap ruleSummaryMap) {
+
+        for (String key : ruleSummaryMap.keySet() ) {
+            RuleSummary ruleSummary = ruleSummaryMap.get(key);
+            if (ruleSummary.getActions().stream().filter( action -> action.equals(actionName) ).findFirst().isPresent() ) {
+                return ruleSummary;
+            }
+        }
+        return null;
     }
 
     private ActionResponse runActionSetSlot(final ActionRequest actionRequest, ChatbotSession chatbotSession) {

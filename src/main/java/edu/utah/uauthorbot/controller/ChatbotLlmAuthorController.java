@@ -23,9 +23,6 @@ public class ChatbotLlmAuthorController {
     @Autowired
     ChatbotSessionService chatbotSessionService;
 
-
-
-
     @GetMapping("/{chatbotId}/llm")
     public ResponseEntity<List<ChatbotLargeLanguageModelDescriptor>> getChatbotLlms(@PathVariable("chatbotId") Long id) {
         try {

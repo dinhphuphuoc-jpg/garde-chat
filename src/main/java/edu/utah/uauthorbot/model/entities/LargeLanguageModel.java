@@ -3,8 +3,8 @@ package edu.utah.uauthorbot.model.entities;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import edu.utah.uauthorbot.model.descriptors.ChatbotLargeLanguageModelDescriptor;
 import edu.utah.uauthorbot.model.enums.LlmType;
-import edu.utah.uauthorbot.model.llm.ChatGptCompletion;
-import edu.utah.uauthorbot.model.llm.ChatGptCompletionLegacy;
+import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
+import edu.utah.uauthorbot.model.openai.chatgpt.ChatGptCompletionLegacy;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -38,7 +38,7 @@ public class LargeLanguageModel {
     private String chatGptCompletionLegacyJson;
 
     @Transient
-    private ChatGptCompletion chatGptCompletion;
+    private ChatCompletionRequest chatCompletionRequest;
 
     @Transient
     private ChatGptCompletionLegacy chatGptCompletionLegacy;
@@ -51,7 +51,7 @@ public class LargeLanguageModel {
         this.id = descriptor.getId();
         this.name = descriptor.getName();
         this.llmType = descriptor.getLlmType();
-        this.chatGptCompletion = descriptor.getChatGptCompletion();
+        this.chatCompletionRequest = descriptor.getChatGptCompletion();
         this.chatGptCompletionLegacy = descriptor.getChatGptCompletionLegacy();
     }
 
@@ -103,12 +103,12 @@ public class LargeLanguageModel {
         this.chatGptCompletionLegacyJson = chatGptCompletionLegacyJson;
     }
 
-    public ChatGptCompletion getChatGptCompletion() {
-        return chatGptCompletion;
+    public ChatCompletionRequest getChatGptCompletion() {
+        return chatCompletionRequest;
     }
 
-    public void setChatGptCompletion(ChatGptCompletion chatGptCompletion) {
-        this.chatGptCompletion = chatGptCompletion;
+    public void setChatGptCompletion(ChatCompletionRequest chatCompletionRequest) {
+        this.chatCompletionRequest = chatCompletionRequest;
     }
 
     public ChatGptCompletionLegacy getChatGptCompletionLegacy() {

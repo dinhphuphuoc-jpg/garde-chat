@@ -104,10 +104,12 @@ export class ChatInputComponent implements OnInit {
   }
 
   onSubmit() {
-    const message = this.getMessage()
+    let message: string = this.getMessage()
     if (message.trim() === '') {
       return
     }
+    //TODO: THIS IS A TEMP SOLUTION SO WE CAN ALLOW USERS TO TYPE DOUBLE QUOTES WITHOUT BREAKING THE CONTENT
+    message = message.replace("\"", "'");
     this.send.emit({ message })
     this.clearMessage()
     this.focusMessage()

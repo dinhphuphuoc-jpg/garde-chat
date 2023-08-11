@@ -17,6 +17,8 @@ import {DomainSlot} from "../rasamodels/domainSlot.model";
 import {YoutubeVideo} from "../rasamodels/youtube-video.model";
 import {AlternateLanguageEntry} from "../models/alternate-language-entry.model";
 import {ChatbotMedia} from "../models/chatbot-media.model";
+import {SlotDataEntry} from "../models/slotDataEntry.model";
+import {Utterance} from "../models/utterance.model";
 
 @Injectable({
   providedIn: 'root'
@@ -35,7 +37,7 @@ export class RasaModelBuilderService {
     let domain: Domain = this.generateDomain(chatNodeMap, nodeTransitionMap, chatBot.properties.dataSlots, chatbotMediaList);
     let nlu: Nlu = this.generateNlu(chatNodeMap);
     let stories: Stories = this.generateStories(chatNodeMap, nodeTransitionMap);
-    let rules: Rules = this.generateRules(chatNodeMap, nodeTransitionMap);
+    let rules: Rules = this.generateRules(chatNodeMap, nodeTransitionMap, domain);
     let config: string = this.generateConfig();
 
     let consolidatedString: string;
@@ -55,7 +57,7 @@ export class RasaModelBuilderService {
   private generateDomain(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>, dataSlots: DataSlot[], chatbotMediaList: ChatbotMedia[]): Domain {
     let domain: Domain = new Domain();
 
-    //we always check if there's a need to add a language slot
+    //we always check if there's a need to add a language slot and LLM slot
     if (!dataSlots) {
       dataSlots = [];
     }
@@ -65,9 +67,30 @@ export class RasaModelBuilderService {
         dataType: "TEXT",
         initialValue: undefined
       };
-
       dataSlots.push(languageDataSlot);
     }
+
+    if (!dataSlots.find( (ds) => ds.name === 'openchattext' )) {
+      let openChatTextDataSlot: DataSlot = {
+        name: 'openchattext',
+        dataType: "TEXT",
+        initialValue: undefined
+      };
+      dataSlots.push(openChatTextDataSlot);
+    }
+
+    if (!dataSlots.find( (ds) => ds.name === 'llm_utterance_reference' )) {
+      let llmUtteranceSlotReferenceTextDataSlot: DataSlot = {
+        name: 'llm_utterance_reference',
+        dataType: "TEXT",
+        initialValue: undefined
+      };
+      dataSlots.push(llmUtteranceSlotReferenceTextDataSlot);
+    }
+
+
+
+
 
     let botChallengeIntent: DomainIntent = new DomainIntent();
     botChallengeIntent.intent = "bot_challenge";
@@ -83,6 +106,11 @@ export class RasaModelBuilderService {
         intent.entities.push(chatNode.dataSlotPreCondition);
       }
       domain.intents.push(intent);
+      if (chatNode.llmNode && chatNode.llmId) {
+        let llmIntent: DomainIntent = new DomainIntent();
+        llmIntent.intent = "rule-llm-" + chatNode.llmId;
+        domain.intents.push(llmIntent);
+      }
     });
 
     //populate entities from slots
@@ -116,6 +144,7 @@ export class RasaModelBuilderService {
 
 
     let slotDataEntryActions: string[] = [];
+    let llmActions: string[] = [];
 
     chatNodeMap.forEach((chatNode, chatNodeId) => {
       chatNode.utterances.forEach(utterance => {
@@ -146,8 +175,10 @@ export class RasaModelBuilderService {
         return Number(a.sequence) < Number(b.sequence) ? -1 : 0 ;
       });
 
-      outboundTransitions.forEach(nodeTransition => {
+      for (let nodeTransition of outboundTransitions) {
+      // outboundTransitions.forEach(nodeTransition => {
         let numberOfResponses: number = domain.responses.length;
+        let numberOfLlmResponse: number = 0;
         if (numberOfResponses > 0) {
           let lastResponse:Response = domain.responses[numberOfResponses-1];
 
@@ -158,7 +189,7 @@ export class RasaModelBuilderService {
               responseButton.title = '"' + dataSlotOption.label + '"';
               responseButton.profile = nodeTransition.profile;
               let targetNode: ChatNode | undefined = chatNodeMap.get(nodeTransition.targetId);
-              responseButton.payload = "/" + targetNode?.id + '{{"' + nodeTransition.dataSlot + '":"' + dataSlotOption.value + '"}}';
+              responseButton.payload = "/" + targetNode?.id + '{"' + nodeTransition.dataSlot + '":"' + dataSlotOption.value + '"}';
               lastResponse.buttons.push(responseButton);
 
               //add response buttons for other languages if any:
@@ -190,18 +221,33 @@ export class RasaModelBuilderService {
               altLanguageResponseButton.payload = responseButton.payload;
               lastResponse.buttons.push(altLanguageResponseButton);
             });
+          }
 
-
+          if (chatNode.llmNode && chatNode.llmId && numberOfLlmResponse === 0) {
+            //check if a response for llm is already there, if not then add.
+            if ( !lastResponse.buttons.find( resp => resp.payload?.startsWith("/rule-llm-") )) {
+              //add a button for the free text for the LLM
+              let llmResponseButton: ResponseButton = new ResponseButton();
+              llmResponseButton.title = 'FREE_TEXT_ENTRY';
+              llmResponseButton.payload = '/rule-llm-' + chatNode.llmId + '{"openchattext":"FREE_TEXT_ENTRY"}';
+              lastResponse.buttons.push(llmResponseButton);
+            }
           }
 
         }
-      });
+      }
+      //);
 
       //fill slotDataEntryActions - add along utterances
       if (chatNode.slotDataEntries && chatNode.slotDataEntries.length > 0) {
         let slotDataEntries: string = JSON.stringify(chatNode.slotDataEntries);
         slotDataEntries = btoa(slotDataEntries);
         slotDataEntryActions.push("action_setslot_" + slotDataEntries);
+      }
+
+      //fill llmActions - add along utterances
+      if (chatNode.llmNode && chatNode.llmId) {
+        llmActions.push("action_llm_" + chatNode.llmId);
       }
 
     });
@@ -229,7 +275,8 @@ export class RasaModelBuilderService {
 
     //add the actions for the slot settings
     slotDataEntryActions.forEach( slotDataEntryAction => domain.actions.push(slotDataEntryAction));
-
+    //add the actions for the llm
+    llmActions.forEach( llmAction => domain.actions.push(llmAction));
 
     domain.responses.forEach( response => {
       if (response.utter)
@@ -298,7 +345,7 @@ export class RasaModelBuilderService {
     return stories;
   }
 
-  private generateRules(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>): Rules {
+  private generateRules(chatNodeMap: Map<string, ChatNode>, nodeTransitionMap: Map<string, NodeTransition>, domain: Domain): Rules {
     let rules: Rules = new Rules();
 
     let ruleChallenge: Rule = new Rule();
@@ -321,9 +368,23 @@ export class RasaModelBuilderService {
     rules.rules.push(ruleGoodbye);
     rules.rules.push(ruleDefaultFallback);
 
+    //this section is to create rules for each LLM node
+    chatNodeMap.forEach(chatNode => {
+      if (!chatNode.llmNode || !chatNode.llmId)
+        return;
+      let llmRule: Rule = new Rule();
+      let llmRuleId: string = "rule-llm-"+chatNode.llmId;
+      llmRule.rule = llmRuleId;
+      llmRule.steps.push( Step.buildIntent(llmRuleId) );
+
+      llmRule.steps.push( Step.buildAction("action_llm_" + chatNode.llmId) );
+      llmRule.steps.push(Step.buildAction("action_story_end"));
+      rules.rules.push(llmRule);
+    });
 
 
-    /**/
+
+      /**/
     let i: number = 0;
     chatNodeMap.forEach(chatNode => {
       let rule: Rule = new Rule();
@@ -342,10 +403,30 @@ export class RasaModelBuilderService {
         rule.steps.push(Step.buildAction("action_setslot_" + slotDataEntries));
       }
 
-      chatNode.utterances.forEach(utterance => {
-        if (utterance.id)
+
+
+      for (let i = 0; i < chatNode.utterances.length; i++) {
+        let utterance: Utterance = chatNode.utterances[i];
+        if (utterance.id) {
+          //check if the last utterance should add an action to set the llm reference slot
+          if (chatNode.llmNode && chatNode.llmId) {//set dataslot to track the utterance id so the action server knows where to get the buttons from
+            let slotDataEntries: SlotDataEntry[] = [];
+            let slotDataEntry: SlotDataEntry = new SlotDataEntry();
+            slotDataEntry.name = "llm_utterance_reference";
+            slotDataEntry.value = utterance.id;
+            slotDataEntries.push(slotDataEntry)
+            let slotDataEntriesStringfy: string = JSON.stringify(slotDataEntries);
+            slotDataEntriesStringfy = btoa(slotDataEntriesStringfy);
+            domain.actions.push("action_setslot_" + slotDataEntriesStringfy);
+            rule.steps.push(Step.buildAction("action_setslot_" + slotDataEntriesStringfy));
+          }
+
           rule.steps.push(Step.buildAction(utterance.id));
-      });
+
+        }
+
+      }
+
       rule.steps.push(Step.buildAction("action_story_end"));
       rules.rules.push(rule);
 

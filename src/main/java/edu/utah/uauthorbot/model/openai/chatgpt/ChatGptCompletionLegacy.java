@@ -1,4 +1,4 @@
-package edu.utah.uauthorbot.model.llm;
+package edu.utah.uauthorbot.model.openai.chatgpt;
 
 public class ChatGptCompletionLegacy {
     private String model;

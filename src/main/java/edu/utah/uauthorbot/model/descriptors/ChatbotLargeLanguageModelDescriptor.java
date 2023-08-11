@@ -3,9 +3,8 @@ package edu.utah.uauthorbot.model.descriptors;
 
 import edu.utah.uauthorbot.model.entities.LargeLanguageModel;
 import edu.utah.uauthorbot.model.enums.LlmType;
-import edu.utah.uauthorbot.model.enums.MediaType;
-import edu.utah.uauthorbot.model.llm.ChatGptCompletion;
-import edu.utah.uauthorbot.model.llm.ChatGptCompletionLegacy;
+import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
+import edu.utah.uauthorbot.model.openai.chatgpt.ChatGptCompletionLegacy;
 
 
 public class ChatbotLargeLanguageModelDescriptor {
@@ -13,7 +12,7 @@ public class ChatbotLargeLanguageModelDescriptor {
     private Long chatbotId;
     private String name;
     private LlmType llmType;
-    private ChatGptCompletion chatGptCompletion;
+    private ChatCompletionRequest chatCompletionRequest;
     private ChatGptCompletionLegacy chatGptCompletionLegacy;
 
 
@@ -25,7 +24,7 @@ public class ChatbotLargeLanguageModelDescriptor {
         this.chatbotId = largeLanguageModel.getChatbot().getId();
         this.name = largeLanguageModel.getName();
         this.llmType = largeLanguageModel.getLlmType();
-        this.chatGptCompletion = largeLanguageModel.getChatGptCompletion();
+        this.chatCompletionRequest = largeLanguageModel.getChatGptCompletion();
         this.chatGptCompletionLegacy = largeLanguageModel.getChatGptCompletionLegacy();
     }
 
@@ -62,12 +61,12 @@ public class ChatbotLargeLanguageModelDescriptor {
         this.llmType = llmType;
     }
 
-    public ChatGptCompletion getChatGptCompletion() {
-        return chatGptCompletion;
+    public ChatCompletionRequest getChatGptCompletion() {
+        return chatCompletionRequest;
     }
 
-    public void setChatGptCompletion(ChatGptCompletion chatGptCompletion) {
-        this.chatGptCompletion = chatGptCompletion;
+    public void setChatGptCompletion(ChatCompletionRequest chatCompletionRequest) {
+        this.chatCompletionRequest = chatCompletionRequest;
     }
 
     public ChatGptCompletionLegacy getChatGptCompletionLegacy() {

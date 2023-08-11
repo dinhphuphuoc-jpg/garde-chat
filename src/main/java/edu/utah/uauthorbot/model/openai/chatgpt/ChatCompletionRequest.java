@@ -1,9 +1,9 @@
-package edu.utah.uauthorbot.model.llm;
+package edu.utah.uauthorbot.model.openai.chatgpt;
 
 import java.util.List;
 import java.util.Map;
 
-public class ChatGptCompletion {
+public class ChatCompletionRequest {
     private String model;
     private List<CompletionMessage> messages;
     private List<CompletionFunction> functions;
@@ -19,7 +19,7 @@ public class ChatGptCompletion {
     private Map<String, Object> logit_bias = null;
     private String user;
 
-    public ChatGptCompletion() {
+    public ChatCompletionRequest() {
     }
 
     public String getModel() {

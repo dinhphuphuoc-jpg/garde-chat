@@ -81,6 +81,12 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
         if (largeLanguageModel.getChatbot().getId() != chatbotId)
             return null;
 
+        if (largeLanguageModel.getChatGptCompletionJson() != null && largeLanguageModel.getChatGptCompletionJson().trim().length() > 0)
+            largeLanguageModel.setChatGptCompletion( this.serialization.deserializeChatGptCompletion(largeLanguageModel.getChatGptCompletionJson()) );
+        if (largeLanguageModel.getChatGptCompletionLegacyJson() != null && largeLanguageModel.getChatGptCompletionLegacyJson().trim().length() > 0)
+            largeLanguageModel.setChatGptCompletionLegacy( this.serialization.deserializeChatGptCompletionLegacy(largeLanguageModel.getChatGptCompletionLegacyJson()) );
+
+
         return new ChatbotLargeLanguageModelDescriptor(largeLanguageModel);
     }
 
