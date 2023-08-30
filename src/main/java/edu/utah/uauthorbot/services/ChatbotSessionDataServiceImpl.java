@@ -1,24 +1,15 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
-import edu.utah.uauthorbot.model.DataSlot;
-import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
-import edu.utah.uauthorbot.model.entities.Chatbot;
-import edu.utah.uauthorbot.model.entities.ChatbotSession;
-import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
-import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
-import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
-import edu.utah.uauthorbot.util.Utils;
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
+import java.util.Map;
 
 
 @Service
@@ -40,8 +31,8 @@ public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService 
 
     @Override
     public List<Map<String, Object>> getChatbotSessionData(Long chatbotId) throws ChatbotException {
-        Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
+        ChatbotDescriptor chatbotDescriptor =   chatbotService.getChatbotById(chatbotId);
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot( chatbotDescriptor);
 
         String selectString =
                 "select\n" +

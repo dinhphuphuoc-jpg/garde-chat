@@ -1,10 +1,10 @@
 package edu.utah.uauthorbot.services.chatgpt;
 
-import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionChunk;
-import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
-import edu.utah.uauthorbot.model.openai.chatgpt.ChatGptCompletionLegacy;
+import edu.utah.uauthorbot.model.openai.chatgpt.*;
 import edu.utah.uauthorbot.services.Serialization;
 import okhttp3.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -12,16 +12,15 @@ import org.springframework.stereotype.Service;
 @Service
 public class CompletionServiceImpl implements CompletionService{
 
-    @Value("${chatgpt.apikey}")
-    String apiKey;
-
     @Autowired
     OkHttpClient client;
     @Autowired
     Serialization serialization;
 
+    private Logger logger = LoggerFactory.getLogger(this.getClass());
+
     @Override
-    public ChatCompletionChunk postCompletion(ChatCompletionRequest chatCompletionRequest) throws Exception {
+    public ChatCompletionChunk postCompletion(ChatCompletionRequest chatCompletionRequest, String apiKey) throws Exception {
 
         // Build the FormBody object
         MediaType mediaType = MediaType.parse("application/json; charset=utf-8");
@@ -35,21 +34,29 @@ public class CompletionServiceImpl implements CompletionService{
                 .addHeader("Authorization", "Bearer " + apiKey)
                 .post(requestBody)
                 .build();
+        try {
 
-        // Execute the request and handle the response
-        Call call = client.newCall(request);
-        Response response = call.execute();
-        String responseBody = response.body().string();
+            // Execute the request and handle the response
+            Call call = client.newCall(request);
+            Response response = call.execute();
+            String responseBody = response.body().string();
 
-        ChatCompletionChunk chatCompletionChunk = this.serialization.deserializeFromJson(responseBody, ChatCompletionChunk.class);
-
-        // Print the response
-        return chatCompletionChunk;
+            ChatCompletionChunk chatCompletionChunk = this.serialization.deserializeFromJson(responseBody, ChatCompletionChunk.class);
+            return chatCompletionChunk;
+        } catch (Exception ex) {
+            ChatCompletionChunk chatCompletionChunk = new ChatCompletionChunk();
+            logger.error("Error calling the ChatGPT api. ", ex);
+            ChatCompletionChoice choice = new ChatCompletionChoice();
+            choice.setMessage( new CompletionMessage() );
+            choice.getMessage().setContent("Something went wrong with the chatgpt api. Try again!");
+            chatCompletionChunk.getChoices().add(choice);
+            return chatCompletionChunk;
+        }
 
     }
 
     @Override
-    public String postCompletionLegacy(ChatGptCompletionLegacy chatGptCompletionLegacy) throws Exception {
+    public String postCompletionLegacy(ChatGptCompletionLegacy chatGptCompletionLegacy, String apiKey) throws Exception {
 
         // Build the FormBody object
         MediaType mediaType = MediaType.parse("application/json; charset=utf-8");

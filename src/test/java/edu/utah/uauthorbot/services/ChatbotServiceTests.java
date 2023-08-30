@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.services;
 
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import org.junit.Before;
 import org.junit.Test;
@@ -16,18 +17,18 @@ import org.springframework.util.Assert;
 public class ChatbotServiceTests {
     @Autowired
     private ChatbotService chatbotService;
-    private Chatbot chatbot;
+    private ChatbotDescriptor chatbotDescriptor;
 
     private final String TEST_TITLE = "TEST_TITLE";
     private final String TEST_CONTENT = "TEST_CONTENT";
 
     @Before
     public void setup() {
-        this.chatbot = new Chatbot();
-        this.chatbot.setTitle(TEST_TITLE);
-        this.chatbot.setContent(TEST_CONTENT);
+        this.chatbotDescriptor = new ChatbotDescriptor();
+        this.chatbotDescriptor.setTitle(TEST_TITLE);
+        this.chatbotDescriptor.setContent(TEST_CONTENT);
         try {
-            this.chatbotService.createChatbot(chatbot);
+            this.chatbotService.createChatbot(chatbotDescriptor);
         } catch (Exception ex) {
 
         }
@@ -35,7 +36,7 @@ public class ChatbotServiceTests {
 
     @Test
     public void createChatbotTest() {
-        Assert.isTrue(this.chatbot.getId() > 0 );
+        Assert.isTrue(this.chatbotDescriptor.getId() > 0 );
     }
 
 

@@ -27,23 +27,11 @@ public class Chatbot {
     private String rasaServerUrl;
     @Column(unique = true, nullable = false)
     private String urlId;
-    @Transient
-    private List<ChatNode> chatNodes;
-    @Transient
-    private List<NodeTransition> nodeTransitions;
+    @Column
+    private String openAiApiKey;
 
-    @JsonIgnore
-//    @Lob
     @Column(columnDefinition="TEXT")
     private String propertiesJson;
-//
-//    @OneToMany(mappedBy = "chatbot", cascade = CascadeType.ALL)
-//    private Set<ChatbotCustodian> chatbotCustodianSet = new HashSet<>();
-//
-
-    @Transient
-    private Properties properties;
-
 
     public Chatbot() {
     }
@@ -88,20 +76,12 @@ public class Chatbot {
         this.urlId = urlId;
     }
 
-    public List<ChatNode> getChatNodes() {
-        return chatNodes;
+    public String getOpenAiApiKey() {
+        return openAiApiKey;
     }
 
-    public void setChatNodes(List<ChatNode> chatNodes) {
-        this.chatNodes = chatNodes;
-    }
-
-    public List<NodeTransition> getNodeTransitions() {
-        return nodeTransitions;
-    }
-
-    public void setNodeTransitions(List<NodeTransition> nodeTransitions) {
-        this.nodeTransitions = nodeTransitions;
+    public void setOpenAiApiKey(String openAiApiKey) {
+        this.openAiApiKey = openAiApiKey;
     }
 
     public String getPropertiesJson() {
@@ -111,20 +91,4 @@ public class Chatbot {
     public void setPropertiesJson(String propertiesJson) {
         this.propertiesJson = propertiesJson;
     }
-
-    public Properties getProperties() {
-        return properties;
-    }
-
-    public void setProperties(Properties properties) {
-        this.properties = properties;
-    }
-
-//    public Set<ChatbotCustodian> getChatbotCustodianSet() {
-//        return chatbotCustodianSet;
-//    }
-//
-//    public void setChatbotCustodianSet(Set<ChatbotCustodian> chatbotCustodianSet) {
-//        this.chatbotCustodianSet = chatbotCustodianSet;
-//    }
 }

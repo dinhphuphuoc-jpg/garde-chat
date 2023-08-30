@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.model.openai.chatgpt;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ChatCompletionChunk {
@@ -64,6 +65,8 @@ public class ChatCompletionChunk {
     }
 
     public List<ChatCompletionChoice> getChoices() {
+        if (choices == null)
+            choices = new ArrayList<>();
         return choices;
     }
 

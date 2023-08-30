@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
@@ -52,6 +53,9 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Autowired
+    private DescriptorService descriptorService;
 
     @Value("${uauthorbot.default-chatbot-display-name}")
     private String defaultChatbotDisplayName;
@@ -124,11 +128,12 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
 
     private Chatbot getChatbotValidatingSecret(Long chatbotId, String chatbotSessionSecret) throws ChatbotException{
-        Chatbot chatbot = this.chatbotService.getChatbotById(chatbotId);
-        if (!chatbot.getProperties().getCreateSessionSecret().equals(chatbotSessionSecret)) {
+        ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(chatbotId);
+
+        if (!chatbotDescriptor.getProperties().getCreateSessionSecret().equals(chatbotSessionSecret)) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECRET_INVALID);
         }
-        return chatbot;
+        return descriptorService.buildChatbot(chatbotDescriptor);
     }
 
 
@@ -178,11 +183,9 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         map.put("userDisplayAvatar", computeUserDisplayAvatar(chatbotSession));
         map.put("profile", chatbotSession.getProfile());
 
-        Chatbot chatbot = chatbotSession.getChatbot();
-        String serializedProperties = chatbot.getPropertiesJson();
-        chatbot.setProperties( serialization.deserializeProperties(serializedProperties) );
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotSession.getChatbot() );
 
-        map.put("botTypingCharactersPerSecond", chatbotSession.getChatbot().getProperties().getBotTypingCharactersPerSecond());
+        map.put("botTypingCharactersPerSecond", chatbotDescriptor.getProperties().getBotTypingCharactersPerSecond());
         map.put("label", chatbotSession.getLabel());
         map.put("language", slotData.containsKey("language") ? slotData.get("language") : "");
 
@@ -304,27 +307,27 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     @Override
     public Map<String, Object> registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException {
         Long chatbotId = this.chatbotService.getChatbotIdByUrlId(registrationDescriptor.getChatbotId());
-        Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
-        if (chatbot == null)
+        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST, "Chatbot url id: " + registrationDescriptor.getChatbotId());
 
         //check if this is a demo chatbot session, so we create only one in the server
         if (registrationDescriptor.getSessionId().startsWith("demo")) {
-            String chatbotSessionId = "demo-"+chatbot.getUrlId();
+            String chatbotSessionId = "demo-"+chatbotDescriptor.getUrlId();
             this.callbackService.deleteCallback(chatbotSessionId);
             this.sftpService.deleteSftp(chatbotSessionId);
             this.chatbotSessionService.deleteSession(chatbotSessionId);
-            registrationDescriptor.setCreateSessionSecret(chatbot.getProperties().getCreateSessionSecret());
-            registrationDescriptor.setLabel(chatbot.getProperties().getInitialSession().getLabel());
+            registrationDescriptor.setCreateSessionSecret(chatbotDescriptor.getProperties().getCreateSessionSecret());
+            registrationDescriptor.setLabel(chatbotDescriptor.getProperties().getInitialSession().getLabel());
             registrationDescriptor.setSessionId(chatbotSessionId);
         }
 
-        if (!chatbot.getProperties().getCreateSessionSecret().equals(registrationDescriptor.getCreateSessionSecret())) {
+        if (!chatbotDescriptor.getProperties().getCreateSessionSecret().equals(registrationDescriptor.getCreateSessionSecret())) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECRET_INVALID);
         }
 
         ChatbotSession chatbotSession = new ChatbotSession();
-        chatbotSession.setChatbot(chatbot);
+        chatbotSession.setChatbot(descriptorService.buildChatbot( chatbotDescriptor));
         chatbotSession.setId(registrationDescriptor.getSessionId());
         chatbotSession.setStartBy(registrationDescriptor.getStartBy());
         chatbotSession.setFinishBy(registrationDescriptor.getFinishBy());

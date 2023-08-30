@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.DataSlot;
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
@@ -30,6 +31,8 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     ChatbotSessionRepository chatbotSessionRepository;
     @Autowired
     Serialization serialization;
+    @Autowired
+    DescriptorService descriptorService;
     @Autowired
     JdbcTemplate jdbcTemplate;
     private Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -77,7 +80,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
     @Override
     public ChatbotSession createAnonymousSession(Long chatbotId, String profile, String initialIntent, boolean sftpPersist, Map<String, String> slotData) throws ChatbotException {
-        Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         }
@@ -96,7 +99,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         }
 
         ChatbotSession chatbotSession = new ChatbotSession();
-        chatbotSession.setChatbot(chatbot);
+        chatbotSession.setChatbot( descriptorService.buildChatbot(chatbot));
         chatbotSession.setId(UUID.randomUUID().toString());
         chatbotSession.setProfile(profile);
         chatbotSession.setAnonymous(true);

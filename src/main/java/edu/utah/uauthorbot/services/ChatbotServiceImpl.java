@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotTrainedModel;
 import edu.utah.uauthorbot.model.entities.User;
@@ -40,41 +41,42 @@ public class ChatbotServiceImpl implements ChatbotService{
     @Autowired
     ChatbotCustodianService chatbotCustodianService;
     @Autowired
+    DescriptorService descriptorService;
+    @Autowired
     JdbcTemplate jdbcTemplate;
 
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Override
-    public Iterable<Chatbot> getChatbots() {
+    public List<ChatbotDescriptor> getChatbots() {
         User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
         if (user == null)
             return null;
         Iterable<Chatbot> bots = chatbotRepository.findAll();
+        List<ChatbotDescriptor> chatbotDescriptors = new ArrayList<>();
 
         //if user is not admin, filter out bots where user is not custodian
         if (!isUserAdmin(user)) {
             Iterator<Chatbot> chatbotIterator = bots.iterator();
             while (chatbotIterator.hasNext()) {
                 Chatbot cb = chatbotIterator.next();
-                if (!chatbotCustodianService.isUserCustodianOfChatbot(user, cb))
+                if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(cb)))
                     chatbotIterator.remove();
             }
         }
 
         bots.forEach( bot -> {
-            if (bot.getPropertiesJson() != null && bot.getPropertiesJson().length() > 0 ) {
-                bot.setProperties( serialization.deserializeProperties(bot.getPropertiesJson()) );
-            }
+            ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( bot );
 
             //when we get the list of bots, we don't send the content, hence setting the following properties to null
-            bot.setContent(null);
-            bot.setChatNodes(null);
-            bot.setNodeTransitions(null);
+            chatbotDescriptor.setContent(null);
+            chatbotDescriptor.setOpenAiApiKey(null);
+            chatbotDescriptors.add(chatbotDescriptor);
         } );
 
 
-        return bots;
+        return chatbotDescriptors;
     }
 
 
@@ -82,7 +84,7 @@ public class ChatbotServiceImpl implements ChatbotService{
         return user.getUserRoles().stream().filter(userRole -> userRole.getRole() == Role.ROLE_ADMIN).findAny().isPresent();
     }
     @Override
-    public Chatbot getChatbotById(Long id) {
+    public ChatbotDescriptor getChatbotById(Long id) {
         if (id == null)
             return null;
         return this.getChatbotFromOptional( chatbotRepository.findById(id) );
@@ -98,33 +100,33 @@ public class ChatbotServiceImpl implements ChatbotService{
         }
     }
 
-    private Chatbot getChatbotFromOptional(Optional<Chatbot> optionalChatbot) {
+    private ChatbotDescriptor getChatbotFromOptional(Optional<Chatbot> optionalChatbot) {
         if (optionalChatbot.isPresent()) {
-            Chatbot bot = optionalChatbot.get();
-            if (bot.getPropertiesJson() != null && bot.getPropertiesJson().length() > 0 ) {
-                bot.setProperties( serialization.deserializeProperties(bot.getPropertiesJson()) );
-            }
-            return bot;
+            ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(optionalChatbot.get());
+            return chatbotDescriptor;
         }
         return null;
     }
 
     //a chatbot can only be created if the user is a admin
     @Override
-    public Long createChatbot(Chatbot bot) throws ChatbotException {
+    public Long createChatbot(ChatbotDescriptor bot) throws ChatbotException {
         User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
         if (!isUserAdmin(user)) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_ADMIN_TO_CREATE_CHATBOT);
         }
-        bot.setPropertiesJson(serialization.serializeProperties(bot.getProperties()));
-        chatbotRepository.save(bot);
-        return bot.getId();
+
+        Chatbot chatbot = descriptorService.buildChatbot(bot);
+
+        chatbotRepository.save(chatbot);
+        return chatbot.getId();
     }
 
     //a bot can only be updated if the user is listed as the custodian of the bot
     @Override
-    public void updateChatbot (Chatbot bot) throws ChatbotException {
-        bot.setPropertiesJson(serialization.serializeProperties(bot.getProperties()));
+    public void updateChatbot (ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
+        Chatbot bot = descriptorService.buildChatbot(chatbotDescriptor);
+//        bot.setPropertiesJson(serialization.serializeProperties(c.getProperties()));
         if (bot.getId() == null) {
             return;
         }
@@ -133,14 +135,19 @@ public class ChatbotServiceImpl implements ChatbotService{
             return;
 
         Chatbot existingBot = optionalChatbot.get();
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(existingBot);
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot( descriptorService.buildChatbotDescriptor(existingBot));
 
 
         existingBot.setTitle(bot.getTitle());
 
         //this prevents to erase the bot content if empty content is passed.
-        if (bot.getContent() != null && !bot.getContent().trim().isEmpty() && !bot.getContent().trim().isBlank()) {
-            existingBot.setContent(bot.getContent());
+        if (bot.getContent() == null || bot.getContent().trim().isEmpty() || bot.getContent().trim().isBlank()) {
+            bot.setContent(existingBot.getContent());
+        }
+
+        //this prevents to erase the bot content if empty content is passed.
+        if (bot.getOpenAiApiKey() == null || bot.getOpenAiApiKey().trim().isEmpty() || bot.getOpenAiApiKey().trim().isBlank()) {
+            bot.setOpenAiApiKey(existingBot.getOpenAiApiKey());
         }
 
         chatbotRepository.save(bot);
@@ -150,10 +157,10 @@ public class ChatbotServiceImpl implements ChatbotService{
     @Override
     public void trainBot(Long chatbotId, String botRasaModel) throws ChatbotException {
         try {
-            Chatbot chatbot = this.getChatbotById(chatbotId);
+            Chatbot chatbot = descriptorService.buildChatbot(  this.getChatbotById(chatbotId) );
             if (chatbot == null) return;
 
-            this.chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
+            this.chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(descriptorService.buildChatbotDescriptor(chatbot));
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.TEXT_PLAIN);

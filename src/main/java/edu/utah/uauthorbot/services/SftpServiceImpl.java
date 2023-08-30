@@ -1,10 +1,9 @@
 package edu.utah.uauthorbot.services;
 
 import com.jcraft.jsch.*;
-import edu.utah.uauthorbot.model.Properties;
 import edu.utah.uauthorbot.model.SftpTarget;
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
-import edu.utah.uauthorbot.model.entities.Callback;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.entities.SftpCall;
@@ -15,13 +14,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.task.TaskExecutor;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -39,14 +34,14 @@ public class SftpServiceImpl implements SftpService {
     private SftpCallRepository sftpCallRepository;
 
     @Autowired
-    private TaskExecutor taskExecutor;
+    private ThreadPoolTaskExecutor taskExecutor;
 
     @Autowired
     private Serialization serialization;
 
 
     @Autowired
-    private RestTemplate restTemplate;
+    private DescriptorService descriptorService;
 
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -67,9 +62,9 @@ public class SftpServiceImpl implements SftpService {
     public void addToSftpQueue(String chatbotSessionId) {
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
         //only add to the queue sessions that have a callback URL.
-        Chatbot chatbot = chatbotSession.getChatbot();
-        chatbot.setProperties(serialization.deserializeProperties(chatbot.getPropertiesJson()) );
-        if (!chatbotSession.isPersistViaSftpWhenClosed() || chatbotSession.getChatbot().getProperties().getSftpTarget() == null)
+        ChatbotDescriptor chatbotDescriptor =  descriptorService.buildChatbotDescriptor(chatbotSession.getChatbot());
+
+        if (!chatbotSession.isPersistViaSftpWhenClosed() || chatbotDescriptor.getProperties().getSftpTarget() == null)
             return;
 
         SftpCall sftpCall = new SftpCall();
@@ -115,11 +110,10 @@ public class SftpServiceImpl implements SftpService {
             return;
         }
 
-        Chatbot chatbot = chatbotSession.getChatbot();
-        chatbot.setProperties(serialization.deserializeProperties(chatbot.getPropertiesJson()));
+        ChatbotDescriptor chatbot = descriptorService.buildChatbotDescriptor( chatbotSession.getChatbot() );
 
         if (chatbot.getProperties().getSftpTarget() == null || !chatbotSession.isPersistViaSftpWhenClosed()) {
-            logger.error("No SFTP target availalbe for session ("+chatbotSessionId+")");
+            logger.error("No SFTP target available for session ("+chatbotSessionId+")");
             return;
         }
 
@@ -131,7 +125,8 @@ public class SftpServiceImpl implements SftpService {
             InputStream sessionDescriptorInputStream = new ByteArrayInputStream(sessionDescriptorString.getBytes());
 
 
-            SftpTarget sftpTarget = chatbotSession.getChatbot().getProperties().getSftpTarget();
+            ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(chatbotSession.getChatbot());
+            SftpTarget sftpTarget = chatbotDescriptor.getProperties().getSftpTarget();
             ChannelSftp channelSftp = setupJsch(sftpTarget);
             channelSftp.connect();
 

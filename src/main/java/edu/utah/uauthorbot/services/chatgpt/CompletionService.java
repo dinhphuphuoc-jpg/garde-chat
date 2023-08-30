@@ -5,6 +5,6 @@ import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
 import edu.utah.uauthorbot.model.openai.chatgpt.ChatGptCompletionLegacy;
 
 public interface CompletionService {
-    ChatCompletionChunk postCompletion(ChatCompletionRequest chatCompletionRequest) throws Exception;
-    String postCompletionLegacy(ChatGptCompletionLegacy chatGptCompletionLegacy) throws Exception;
+    ChatCompletionChunk postCompletion(ChatCompletionRequest chatCompletionRequest, String apiKey) throws Exception;
+    String postCompletionLegacy(ChatGptCompletionLegacy chatGptCompletionLegacy, String apiKey) throws Exception;
 }

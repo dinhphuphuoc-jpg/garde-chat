@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.AlternateLanguageMediaContent;
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotLargeLanguageModelDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotMedia;
@@ -34,6 +35,8 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
     ChatbotCustodianService chatbotCustodianService;
     @Autowired
     ChatbotLargeLanguageModelRepository chatbotLargeLanguageModelRepository;
+    @Autowired
+    DescriptorService descriptorService;
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -45,14 +48,14 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
 
 
     private List<ChatbotLargeLanguageModelDescriptor> getAllLargeLanguageModelByChatbot(Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
-        Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null)
             return null;
         if (enforceCustodianshipVerification)
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
 
         List<ChatbotLargeLanguageModelDescriptor> chatbotLargeLanguageModelDescriptors = new ArrayList<>();
-        chatbotLargeLanguageModelRepository.findAllByChatbot(chatbot).stream().forEach( model -> {
+        chatbotLargeLanguageModelRepository.findAllByChatbot( descriptorService.buildChatbot(chatbot)).stream().forEach( model -> {
             if (model.getChatGptCompletionJson() != null && model.getChatGptCompletionJson().trim().length() > 0)
                 model.setChatGptCompletion( this.serialization.deserializeChatGptCompletion(model.getChatGptCompletionJson()) );
             if (model.getChatGptCompletionLegacyJson() != null && model.getChatGptCompletionLegacyJson().trim().length() > 0)
@@ -70,7 +73,7 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
 
     @Override
     public ChatbotLargeLanguageModelDescriptor getById(String id, Long chatbotId) {
-        Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbot = chatbotService.getChatbotById(chatbotId);
         if (chatbot == null)
             return null;
         Optional<LargeLanguageModel> optionalLlm = this.chatbotLargeLanguageModelRepository.findById(id);
@@ -92,13 +95,13 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
 
     @Override
     public void create(ChatbotLargeLanguageModelDescriptor chatbotLargeLanguageModelDescriptor, Long chatbotId) throws ChatbotException {
-        Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
-        if (chatbot == null)
+        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
         LargeLanguageModel largeLanguageModel = new LargeLanguageModel(chatbotLargeLanguageModelDescriptor);
-        largeLanguageModel.setChatbot(chatbot);
+        largeLanguageModel.setChatbot(descriptorService.buildChatbot(chatbotDescriptor));
         largeLanguageModel.setId(UUID.randomUUID().toString());
         try {
             largeLanguageModel.setChatGptCompletionJson( this.serialization.serializeChatGptCompletion(largeLanguageModel.getChatGptCompletion()) );
@@ -116,10 +119,10 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
 
     @Override
     public void update(ChatbotLargeLanguageModelDescriptor chatbotLargeLanguageModelDescriptor, Long chatbotId) throws ChatbotException {
-        Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
-        if (chatbot == null)
+        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
         //need to make sure the media is present on the current chatbot.
         Optional<LargeLanguageModel> chatbotLlmOptional = chatbotLargeLanguageModelRepository.findById(chatbotLargeLanguageModelDescriptor.getId());
@@ -142,10 +145,10 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
 
     @Override
     public void delete(String id, Long chatbotId) throws ChatbotException {
-        Chatbot chatbot = chatbotService.getChatbotById(chatbotId);
-        if (chatbot == null)
+        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
         chatbotLargeLanguageModelRepository.deleteById(id);
     }
 }

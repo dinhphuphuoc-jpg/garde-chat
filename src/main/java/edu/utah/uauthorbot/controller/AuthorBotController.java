@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.controller;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.Language;
 import edu.utah.uauthorbot.model.UserDescriptor;
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.ChatbotSessionService;
@@ -28,7 +29,7 @@ public class AuthorBotController {
     ChatbotSessionService chatbotSessionService;
 
     @GetMapping("/")
-    public Iterable<Chatbot> getBots() {
+    public List<ChatbotDescriptor> getBots() {
         //if user is admin all bots will be retrieved.
         return chatbotService.getChatbots();
     }
@@ -38,12 +39,15 @@ public class AuthorBotController {
 
 
     @GetMapping("/{id}")
-    public ResponseEntity<Chatbot> getBot(@PathVariable("id") Long id) {
-        return new ResponseEntity<>(this.chatbotService.getChatbotById(id), HttpStatus.OK);
+    public ResponseEntity<ChatbotDescriptor> getBot(@PathVariable("id") Long id) {
+        ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(id);
+        if (chatbotDescriptor != null)
+            chatbotDescriptor.setOpenAiApiKey(null); //we set null so we don't want to disclose the api key to the client.
+        return new ResponseEntity<>(chatbotDescriptor, HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<Long> addBot(@RequestBody Chatbot bot) {
+    public ResponseEntity<Long> addBot(@RequestBody ChatbotDescriptor bot) {
         try {
             //only admin can create new bots
             if (bot.getId() == null) {

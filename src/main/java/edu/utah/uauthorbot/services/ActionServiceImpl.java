@@ -227,24 +227,48 @@ public class ActionServiceImpl implements ActionService {
         return actionResponse;
     }
 
+    private List<CompletionMessage> buildCompletionMessagesFromTranscript(Transcript transcript) {
+        List<CompletionMessage> completionMessages = new ArrayList<>();
+        for (ConversationEntry conversationEntry : transcript.getEntries()) {
+            CompletionMessage completionMessage =  new CompletionMessage();
+            String role = conversationEntry.getSource().getSource();
+            if (role.equals("USER"))
+                role = "user";
+            else if (role.equals("CHATBOT"))
+                role = "assistant";
+            else
+                continue;
+            completionMessage.setRole( role );
+            completionMessage.setContent(conversationEntry.getContent().getText());
+            completionMessages.add(completionMessage);
+        }
+//        transcript.getEntries().get(0)
+        return completionMessages;
+    }
+
+
     private String sendRequestToTheProperLLMSystem(ChatbotLargeLanguageModelDescriptor descriptor, String userText, ChatbotSession chatbotSession) {
         String llmResponse = "";
         try {
             switch (descriptor.getLlmType()) {
                 case CHATGPT:
                     ChatCompletionRequest completion = descriptor.getChatGptCompletion();
+                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
+
                     CompletionMessage cm = new CompletionMessage();
                     cm.setRole("user");
                     cm.setContent(userText);
                     completion.getMessages().add(cm);
                     completion.setUser(chatbotSession.getId());
-                    ChatCompletionChunk completionChunk = completionService.postCompletion(completion);
+
+
+                    ChatCompletionChunk completionChunk = completionService.postCompletion(completion, chatbotSession.getChatbot().getOpenAiApiKey());
 
                     llmResponse = completionChunk.getChoices().get(0).getMessage().getContent();
 
                     break;
                 case CHATGPT_LEGACY:
-                    llmResponse = completionService.postCompletionLegacy(descriptor.getChatGptCompletionLegacy());
+                    llmResponse = completionService.postCompletionLegacy(descriptor.getChatGptCompletionLegacy(), chatbotSession.getChatbot().getOpenAiApiKey());
                     break;
                 case GOOGLE_BARD:
                     llmResponse = "GOOGLE BARD NOT YET SUPPORTED";

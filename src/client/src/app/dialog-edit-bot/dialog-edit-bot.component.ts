@@ -10,6 +10,7 @@ import {Chatbot} from "../models/chatbot.model";
 export class DialogEditBotComponent implements OnInit {
   public bot: Chatbot;
   public botContent:string | null = null;
+  public botOpenAiApiKey:string | null = null;
 
   constructor(
       public dialogRef: MatDialogRef<DialogEditBotComponent>,
@@ -33,6 +34,12 @@ export class DialogEditBotComponent implements OnInit {
   setBotContent() {
     if (this.botContent && this.botContent.length > 0) {
       this.bot.content = this.botContent;
+    }
+  }
+
+  setOpenAiApiKey() {
+    if (this.botOpenAiApiKey && this.botOpenAiApiKey.length > 0) {
+      this.bot.openAiApiKey = this.botOpenAiApiKey;
     }
   }
 }

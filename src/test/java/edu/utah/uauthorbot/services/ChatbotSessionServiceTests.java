@@ -1,7 +1,7 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.model.entities.Chatbot;
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import static org.junit.Assert.*;
 
@@ -23,7 +23,9 @@ public class ChatbotSessionServiceTests {
     private ChatbotService chatbotService;
     @Autowired
     private ChatbotSessionService chatbotSessionService;
-    private Chatbot chatbot;
+    @Autowired
+    private DescriptorService descriptorService;
+    private ChatbotDescriptor chatbotDescriptor;
     private ChatbotSession chatbotSession;
 
     private final String TEST_TITLE = "TEST_TITLE";
@@ -31,10 +33,10 @@ public class ChatbotSessionServiceTests {
 
     @Before
     public void setup() throws Exception{
-        this.chatbot = new Chatbot();
-        this.chatbot.setTitle(TEST_TITLE);
-        this.chatbot.setContent(TEST_CONTENT);
-        this.chatbotService.createChatbot(chatbot);
+        this.chatbotDescriptor = new ChatbotDescriptor();
+        this.chatbotDescriptor.setTitle(TEST_TITLE);
+        this.chatbotDescriptor.setContent(TEST_CONTENT);
+        this.chatbotService.createChatbot(chatbotDescriptor);
         this.chatbotSession = this.chatbotSessionBuilder();
         this.chatbotSessionService.createSession( this.chatbotSession );
 
@@ -122,7 +124,7 @@ public class ChatbotSessionServiceTests {
 
     private ChatbotSession chatbotSessionBuilder() {
         ChatbotSession chatbotSession = new ChatbotSession();
-        chatbotSession.setChatbot(this.chatbot);
+        chatbotSession.setChatbot(descriptorService.buildChatbot( this.chatbotDescriptor));
         return chatbotSession;
     }
 
