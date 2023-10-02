@@ -45,6 +45,11 @@
       </button>
 
       <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="navigateToKnowledgeComponent()"  [disabled]="!chatbot">
+        Knowledge Library
+      </button>
+
+      <mat-divider aria-orientation="horizontal"></mat-divider>
       <button class="side_menu" mat-raised-button (click)="openDialogBotProperties()" [disabled]="!chatbot">
         Bot properties
       </button>

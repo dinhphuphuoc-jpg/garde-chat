@@ -5,6 +5,8 @@ import {ChatbotService} from "../service/chatbot.service";
 import {AuthoringUtilsService} from "../service/authoring-utils.service";
 import {ChatbotLlm, LlmType} from "../models/chatbot-llm.model";
 import {ChatGptCompletionMessage} from "../models/chat-gpt-completion-message.model";
+import {ChatbotKnowledgeService} from "../service/chatbot-knowledge.service";
+import {ChatbotKnowledge} from "../models/chatbot-knowledge.model";
 
 @Component({
   selector: 'dialog-chatbot-llm',
@@ -16,9 +18,10 @@ export class DialogChatbotLlmComponent implements OnInit {
   tempType: string = '';
   tempIndex: number = -1;
   public supportedLanguages: Language[] = [];
+  public knowledgeModels: ChatbotKnowledge[] = [];
   isValidLlmName: boolean = true;
   okButtonEnabled: boolean = false;
-  public llmSupportedTypes: LlmType[] = ["CHATGPT", "CHATGPT_LEGACY"];
+  public llmSupportedTypes: LlmType[] = ["CHATGPT", "CHATGPT_LEGACY", "LOCAL_KNOWLEDGE"];
 
   public chatGptModels: string[] = [
     "gpt-4",
@@ -50,6 +53,7 @@ export class DialogChatbotLlmComponent implements OnInit {
 
   constructor(public dialogRef: MatDialogRef<DialogChatbotLlmComponent>,
               private chatbotService: ChatbotService,
+              private chatbotKnowledgeService: ChatbotKnowledgeService,
               private authoringUtilsService: AuthoringUtilsService,
               @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
@@ -76,6 +80,15 @@ export class DialogChatbotLlmComponent implements OnInit {
       error: (err: any) => {},
       complete: () => {},
     });
+
+    this.chatbotKnowledgeService.getChatbotKnowledge(this.chatbotLlm.chatbotId).subscribe({
+      next: (value: ChatbotKnowledge[]) => {
+        this.knowledgeModels = value;
+      },
+      error: (err: any) => {},
+      complete: () => {},
+    });
+
   }
 
 

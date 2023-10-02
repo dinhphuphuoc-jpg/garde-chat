@@ -27,12 +27,27 @@
             </mat-select>
         </mat-form-field>
 
+        <div *ngIf="chatbotLlm.llmType === 'LOCAL_KNOWLEDGE'">
+            <mat-form-field>
+                <mat-label>Local knowledge content</mat-label>
+                <mat-select required [(value)]="chatbotLlm.localKnowledgeName">
+                    <mat-option *ngFor="let knowledgeModel of knowledgeModels" [value]="knowledgeModel.name">
+                        {{knowledgeModel.name}}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+            <p></p>
+            <mat-checkbox [(ngModel)]="chatbotLlm.restrictToLocalKnowledgeOnly" matTooltip="Restrict the bot to use only the knowledge provided">
+                Restrict to Local knowledge ONLY</mat-checkbox>
+        </div>
+
+
     </fieldset>
     <p></p>
 
     <!--  CHATGPT COMPLETION FIELDSET  -->
-    <fieldset *ngIf="chatbotLlm.llmType === 'CHATGPT' && chatbotLlm.chatGptCompletion">
-        <legend>ChatGPT completion fieldSet</legend>
+    <fieldset *ngIf="(chatbotLlm.llmType === 'CHATGPT' || chatbotLlm.llmType === 'LOCAL_KNOWLEDGE') && chatbotLlm.chatGptCompletion">
+        <legend>ChatGPT completion (Prompt parameters)</legend>
         <h4>Model</h4>
         <mat-form-field>
             <mat-label>Model</mat-label>

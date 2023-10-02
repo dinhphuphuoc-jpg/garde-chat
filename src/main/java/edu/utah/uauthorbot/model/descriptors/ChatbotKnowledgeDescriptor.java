@@ -1,0 +1,58 @@
+package edu.utah.uauthorbot.model.descriptors;
+
+
+import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
+
+
+public class ChatbotKnowledgeDescriptor {
+    private String id; //UUID that identifies the media id
+    private Long chatbotId;
+    private String name;
+    private String knowledgeText;
+
+    public ChatbotKnowledgeDescriptor() {
+    }
+
+    public ChatbotKnowledgeDescriptor(ChatbotKnowledge chatbotKnowledge, boolean addText) {
+        this.id = chatbotKnowledge.getId();
+        this.chatbotId = chatbotKnowledge.getChatbot().getId();
+        this.name = chatbotKnowledge.getName();
+        if (addText)
+            this.knowledgeText = chatbotKnowledge.getKnowledgeText();
+        else
+            this.knowledgeText = "";
+    }
+
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public Long getChatbotId() {
+        return chatbotId;
+    }
+
+    public void setChatbotId(Long chatbotId) {
+        this.chatbotId = chatbotId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getKnowledgeText() {
+        return knowledgeText;
+    }
+
+    public void setKnowledgeText(String knowledgeText) {
+        this.knowledgeText = knowledgeText;
+    }
+}

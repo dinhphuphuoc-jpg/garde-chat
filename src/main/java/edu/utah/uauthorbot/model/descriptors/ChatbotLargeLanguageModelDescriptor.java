@@ -5,6 +5,7 @@ import edu.utah.uauthorbot.model.entities.LargeLanguageModel;
 import edu.utah.uauthorbot.model.enums.LlmType;
 import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
 import edu.utah.uauthorbot.model.openai.chatgpt.ChatGptCompletionLegacy;
+//import edu.utah.uauthorbot.model.openai.langchain.LocalCompletionRequest;
 
 
 public class ChatbotLargeLanguageModelDescriptor {
@@ -14,6 +15,8 @@ public class ChatbotLargeLanguageModelDescriptor {
     private LlmType llmType;
     private ChatCompletionRequest chatCompletionRequest;
     private ChatGptCompletionLegacy chatGptCompletionLegacy;
+    private String localKnowledgeName;
+    private Boolean restrictToLocalKnowledgeOnly;
 
 
     public ChatbotLargeLanguageModelDescriptor() {
@@ -26,6 +29,8 @@ public class ChatbotLargeLanguageModelDescriptor {
         this.llmType = largeLanguageModel.getLlmType();
         this.chatCompletionRequest = largeLanguageModel.getChatGptCompletion();
         this.chatGptCompletionLegacy = largeLanguageModel.getChatGptCompletionLegacy();
+        this.restrictToLocalKnowledgeOnly = largeLanguageModel.isRestrictToLocalKnowledge();
+        this.localKnowledgeName = largeLanguageModel.getLocalKnowledgeName();
     }
 
 
@@ -75,5 +80,29 @@ public class ChatbotLargeLanguageModelDescriptor {
 
     public void setChatGptCompletionLegacy(ChatGptCompletionLegacy chatGptCompletionLegacy) {
         this.chatGptCompletionLegacy = chatGptCompletionLegacy;
+    }
+
+    public ChatCompletionRequest getChatCompletionRequest() {
+        return chatCompletionRequest;
+    }
+
+    public void setChatCompletionRequest(ChatCompletionRequest chatCompletionRequest) {
+        this.chatCompletionRequest = chatCompletionRequest;
+    }
+
+    public String getLocalKnowledgeName() {
+        return localKnowledgeName;
+    }
+
+    public void setLocalKnowledgeName(String localKnowledgeName) {
+        this.localKnowledgeName = localKnowledgeName;
+    }
+
+    public Boolean isRestrictToLocalKnowledgeOnly() {
+        return restrictToLocalKnowledgeOnly;
+    }
+
+    public void setRestrictToLocalKnowledgeOnly(Boolean restrictToLocalKnowledgeOnly) {
+        this.restrictToLocalKnowledgeOnly = restrictToLocalKnowledgeOnly;
     }
 }

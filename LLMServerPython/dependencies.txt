@@ -1,0 +1,7 @@
+pip install flask-restful
+pip install langchain
+pip install openai
+pip install chromadb
+pip install tiktoken
+pip install unstructured
+pip install "unstructured[pdf]"

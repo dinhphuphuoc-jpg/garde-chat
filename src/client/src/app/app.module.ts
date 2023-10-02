@@ -39,6 +39,8 @@ import {ChatbotMediaLibraryComponent} from "./chatbot-media-library/chatbot-medi
 import {DialogChatbotMediaItemComponent} from "./dialog-chatbot-media-item/dialog-chatbot-media-item.component";
 import {DialogChatbotLlmComponent} from "./dialog-chatbot-llm/dialog-chatbot-llm.component";
 import {ChatbotLlmLibraryComponent} from "./chatbot-llm-library/chatbot-llm-library.component";
+import {ChatbotKnowledgeLibraryComponent} from "./chatbot-knowledge-library/chatbot-knowledge-library.component";
+import {DialogChatbotKnowledgeComponent} from "./dialog-chatbot-knowledge/dialog-chatbot-knowledge.component";
 
 
 @NgModule({
@@ -62,8 +64,10 @@ import {ChatbotLlmLibraryComponent} from "./chatbot-llm-library/chatbot-llm-libr
         DialogEditUserBotCustodianship,
         DialogChatbotMediaItemComponent,
         DialogChatbotLlmComponent,
+        DialogChatbotKnowledgeComponent,
         ChatbotMediaLibraryComponent,
-        ChatbotLlmLibraryComponent
+        ChatbotLlmLibraryComponent,
+        ChatbotKnowledgeLibraryComponent
     ],
 
     imports: [

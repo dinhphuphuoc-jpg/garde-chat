@@ -14,6 +14,7 @@ public interface Serialization {
     String serializeChatbotSessionDescriptor(ChatbotSessionDescriptor chatbotSessionDescriptor);
     String serializeMediaContent(MediaContent mediaContent);
     String serializeChatGptCompletion(ChatCompletionRequest chatCompletionRequest);
+    String serializePojo(Object object);
     String serializeChatGptCompletionLegacy(ChatGptCompletionLegacy chatGptCompletionLegacy);
     MediaContent deserializeMediaContent(String json);
     ChatCompletionRequest deserializeChatGptCompletion(String json);

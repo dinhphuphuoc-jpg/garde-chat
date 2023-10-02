@@ -12,6 +12,7 @@ import {ChatWidgetComponent} from "./widget-element";
 import {ChatbotSessionDataReportsComponent} from "./manage-chatbot-reports/chatbot-session-data-reports.component";
 import {ChatbotMediaLibraryComponent} from "./chatbot-media-library/chatbot-media-library.component";
 import {ChatbotLlmLibraryComponent} from "./chatbot-llm-library/chatbot-llm-library.component";
+import {ChatbotKnowledgeLibraryComponent} from "./chatbot-knowledge-library/chatbot-knowledge-library.component";
 
 const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -25,6 +26,7 @@ const routes: Routes = [
   { path: 'authorcanvas/:chatbotId', component: AuthorCanvasComponent },
   { path: 'authorcanvas/:chatbotId/media-library', component: ChatbotMediaLibraryComponent },
   { path: 'authorcanvas/:chatbotId/llm-library', component: ChatbotLlmLibraryComponent },
+  { path: 'authorcanvas/:chatbotId/knowledge-library', component: ChatbotKnowledgeLibraryComponent },
   { path: 'clientreports/:chatbotId', component: ChatbotSessionDataReportsComponent },
   { path: 'chatapp/:sessionId', component: ChatWidgetComponent },
   { path: 'chatapp/:sessionId/profile/:launchProfile', component: ChatWidgetComponent },

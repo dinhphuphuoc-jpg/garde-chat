@@ -63,6 +63,13 @@ public class SerializationImpl implements Serialization {
     }
 
     @Override
+    public String serializePojo(Object object) {
+        String jsonString = getGson().toJson(object);
+        return jsonString;
+    }
+
+
+    @Override
     public ChatCompletionRequest deserializeChatGptCompletion(String json) {
         ChatCompletionRequest chatCompletionRequest = getGson().fromJson(json, ChatCompletionRequest.class);
         return chatCompletionRequest;

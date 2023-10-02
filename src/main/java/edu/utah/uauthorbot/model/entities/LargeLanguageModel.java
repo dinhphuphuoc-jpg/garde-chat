@@ -29,6 +29,12 @@ public class LargeLanguageModel {
     @Enumerated(EnumType.STRING)
     private LlmType llmType;
 
+    @Column(name = "local_knowledge_mame")
+    private String localKnowledgeName;
+
+    @Column(name = "restrict_local_knowledge")
+    private Boolean restrictToLocalKnowledge;
+
     @JsonIgnore
     @Column(columnDefinition="TEXT")
     private String chatGptCompletionJson;
@@ -53,6 +59,8 @@ public class LargeLanguageModel {
         this.llmType = descriptor.getLlmType();
         this.chatCompletionRequest = descriptor.getChatGptCompletion();
         this.chatGptCompletionLegacy = descriptor.getChatGptCompletionLegacy();
+        this.localKnowledgeName = descriptor.getLocalKnowledgeName();
+        this.restrictToLocalKnowledge = descriptor.isRestrictToLocalKnowledgeOnly();
     }
 
     public String getId() {
@@ -85,6 +93,22 @@ public class LargeLanguageModel {
 
     public void setLlmType(LlmType llmType) {
         this.llmType = llmType;
+    }
+
+    public String getLocalKnowledgeName() {
+        return localKnowledgeName;
+    }
+
+    public void setLocalKnowledgeName(String localKnowledgeName) {
+        this.localKnowledgeName = localKnowledgeName;
+    }
+
+    public Boolean isRestrictToLocalKnowledge() {
+        return restrictToLocalKnowledge;
+    }
+
+    public void setRestrictToLocalKnowledge(Boolean restrictToLocalKnowledge) {
+        this.restrictToLocalKnowledge = restrictToLocalKnowledge;
     }
 
     public String getChatGptCompletionJson() {

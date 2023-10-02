@@ -135,6 +135,10 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
         llmToUpdate.setChatGptCompletionLegacy( chatbotLargeLanguageModelDescriptor.getChatGptCompletionLegacy() );
         llmToUpdate.setLlmType( chatbotLargeLanguageModelDescriptor.getLlmType() );
         llmToUpdate.setName( chatbotLargeLanguageModelDescriptor.getName() );
+
+        llmToUpdate.setLocalKnowledgeName(chatbotLargeLanguageModelDescriptor.getLocalKnowledgeName());
+        llmToUpdate.setRestrictToLocalKnowledge(chatbotLargeLanguageModelDescriptor.isRestrictToLocalKnowledgeOnly());
+
         if (llmToUpdate.getChatGptCompletion() != null)
             llmToUpdate.setChatGptCompletionJson(this.serialization.serializeChatGptCompletion(llmToUpdate.getChatGptCompletion()));
         if (llmToUpdate.getChatGptCompletionLegacy() != null)

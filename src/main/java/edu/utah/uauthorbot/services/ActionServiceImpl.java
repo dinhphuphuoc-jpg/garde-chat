@@ -17,7 +17,9 @@ import edu.utah.uauthorbot.model.events.SlotEvent;
 import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionChunk;
 import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
 import edu.utah.uauthorbot.model.openai.chatgpt.CompletionMessage;
+//import edu.utah.uauthorbot.model.openai.langchain.LocalCompletionRequest;
 import edu.utah.uauthorbot.services.chatgpt.CompletionService;
+import edu.utah.uauthorbot.services.langchainserver.LangchainServerService;
 import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,6 +48,8 @@ public class ActionServiceImpl implements ActionService {
 
     @Autowired
     private CompletionService completionService;
+    @Autowired
+    private LangchainServerService langchainServerService;
 
     @Autowired
     private ChatbotLargeLanguageModelService chatbotLargeLanguageModelService;
@@ -250,22 +254,33 @@ public class ActionServiceImpl implements ActionService {
     private String sendRequestToTheProperLLMSystem(ChatbotLargeLanguageModelDescriptor descriptor, String userText, ChatbotSession chatbotSession) {
         String llmResponse = "";
         try {
-            switch (descriptor.getLlmType()) {
-                case CHATGPT:
-                    ChatCompletionRequest completion = descriptor.getChatGptCompletion();
-                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
 
+            switch (descriptor.getLlmType()) {
+                case CHATGPT: {
+                    ChatCompletionRequest completion;
+                    completion = descriptor.getChatGptCompletion();
+                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
+                    CompletionMessage cm = new CompletionMessage();
+                    cm.setRole("user");
+                    cm.setContent(userText);
+                    completion.getMessages().add(cm);
+                    completion.setUser(chatbotSession.getId());
+                    ChatCompletionChunk completionChunk = completionService.postCompletion(completion, chatbotSession.getChatbot().getOpenAiApiKey());
+                    llmResponse = completionChunk.getChoices().get(0).getMessage().getContent();
+                    }
+                    break;
+                case LOCAL_KNOWLEDGE: {
+                    ChatCompletionRequest completion;
+                    completion = descriptor.getChatGptCompletion();
+                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
                     CompletionMessage cm = new CompletionMessage();
                     cm.setRole("user");
                     cm.setContent(userText);
                     completion.getMessages().add(cm);
                     completion.setUser(chatbotSession.getId());
 
-
-                    ChatCompletionChunk completionChunk = completionService.postCompletion(completion, chatbotSession.getChatbot().getOpenAiApiKey());
-
-                    llmResponse = completionChunk.getChoices().get(0).getMessage().getContent();
-
+                    llmResponse = langchainServerService.postCompletion(completion, descriptor.getLocalKnowledgeName(), descriptor.isRestrictToLocalKnowledgeOnly(), chatbotSession.getChatbot().getOpenAiApiKey(), chatbotSession.getChatbot().getId());
+                    }
                     break;
                 case CHATGPT_LEGACY:
                     llmResponse = completionService.postCompletionLegacy(descriptor.getChatGptCompletionLegacy(), chatbotSession.getChatbot().getOpenAiApiKey());

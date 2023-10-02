@@ -42,3 +42,6 @@ build/
 /RasaServer-docker/models/
 /RasaServer-docker/.rasa/
 /logs/
+/LLMServerPython/venv/
+/LLMServerPython/vectorDb/
+/LLMServerPython/data/

@@ -36,6 +36,8 @@ public enum ChatbotExceptionErrorMessagesEnum {
 
     CHATBOT_LLM_DOES_NOT_EXIST("Chatbot LLM does not exist."),
     CHATBOT_LLM_DUPLICATED_LABEL("Chatbot LLM name already exist."),
+    CHATBOT_KNOWLEDGE_DOES_NOT_EXIST("Chatbot knowledge does not exist."),
+    CHATBOT_KNOWLEDGE_DUPLICATED_LABEL("Chatbot knowledge name already exist."),
 
     ;
 
