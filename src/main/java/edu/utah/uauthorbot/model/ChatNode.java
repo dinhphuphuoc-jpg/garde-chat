@@ -4,15 +4,18 @@ import java.util.*;
 
 public class ChatNode {
     private String id;
-    private List<Utterance> utterances;
-    private String dataSlotPreCondition;
-    private List<String> matchingExamples;
+    private String label;
     private boolean startNode;
     private boolean finishNode;
+    private boolean llmNode;
+    private String llmId;
+    private String dataSlotPreCondition;
+    private List<Utterance> utterances;
+    private List<String> matchingExamples;
+    private List<SlotDataEntry> slotDataEntries;
 
 
     public ChatNode() {
-        this.id = UUID.randomUUID().toString();
     }
 
     public String getId() {
@@ -23,42 +26,12 @@ public class ChatNode {
         this.id = id;
     }
 
-
-    public List<Utterance> getUtterances() {
-        if (utterances == null)
-            utterances = new LinkedList<>();
-        return utterances;
+    public String getLabel() {
+        return label;
     }
 
-    public void addText(String text){
-        Utterance utterance = new Utterance("utter_" + UUID.randomUUID(), text);
-        this.getUtterances().add(utterance);
-    }
-
-    public List<String> getMatchingExamples() {
-        if (this.matchingExamples == null)
-            this.matchingExamples = new LinkedList<>();
-        return matchingExamples;
-    }
-
-    public void setUtterances(List<Utterance> utterances) {
-        this.utterances = utterances;
-    }
-
-    public void setMatchingExamples(List<String> matchingExamples) {
-        this.matchingExamples = matchingExamples;
-    }
-
-    public void addExample(String text){
-        this.getMatchingExamples().add(text);
-    }
-
-    public String getDataSlotPreCondition() {
-        return dataSlotPreCondition;
-    }
-
-    public void setDataSlotPreCondition(String dataSlotPreCondition) {
-        this.dataSlotPreCondition = dataSlotPreCondition;
+    public void setLabel(String label) {
+        this.label = label;
     }
 
     public boolean isStartNode() {
@@ -75,5 +48,59 @@ public class ChatNode {
 
     public void setFinishNode(boolean finishNode) {
         this.finishNode = finishNode;
+    }
+
+    public boolean isLlmNode() {
+        return llmNode;
+    }
+
+    public void setLlmNode(boolean llmNode) {
+        this.llmNode = llmNode;
+    }
+
+    public String getLlmId() {
+        return llmId;
+    }
+
+    public void setLlmId(String llmId) {
+        this.llmId = llmId;
+    }
+
+    public String getDataSlotPreCondition() {
+        return dataSlotPreCondition;
+    }
+
+    public void setDataSlotPreCondition(String dataSlotPreCondition) {
+        this.dataSlotPreCondition = dataSlotPreCondition;
+    }
+
+    public List<Utterance> getUtterances() {
+        if (utterances == null)
+            utterances = new LinkedList<>();
+        return utterances;
+    }
+
+    public void setUtterances(List<Utterance> utterances) {
+        this.utterances = utterances;
+    }
+
+    public List<String> getMatchingExamples() {
+        if (matchingExamples == null)
+            matchingExamples = new LinkedList<>();
+        return matchingExamples;
+    }
+
+    public void setMatchingExamples(List<String> matchingExamples) {
+        this.matchingExamples = matchingExamples;
+    }
+
+    public List<SlotDataEntry> getSlotDataEntries() {
+        if (slotDataEntries == null)
+            slotDataEntries = new LinkedList<>();
+        return slotDataEntries;
+    }
+
+    public void setSlotDataEntries(List<SlotDataEntry> slotDataEntries) {
+        this.slotDataEntries = slotDataEntries;
     }
 }

@@ -1,15 +1,16 @@
 package edu.utah.uauthorbot.model;
 
+import java.util.List;
+
 public class Utterance {
     private String id;
     private String utteranceText;
+    private List<AlternateLanguageEntry> alternateLanguageArray;
+    private String mediaName;
+    private String profile;
+
 
     public Utterance() {
-    }
-
-    public Utterance(String id, String utteranceText) {
-        this.id = id;
-        this.utteranceText = utteranceText;
     }
 
     public String getId() {
@@ -26,5 +27,29 @@ public class Utterance {
 
     public void setUtteranceText(String utteranceText) {
         this.utteranceText = utteranceText;
+    }
+
+    public List<AlternateLanguageEntry> getAlternateLanguageArray() {
+        return alternateLanguageArray;
+    }
+
+    public void setAlternateLanguageArray(List<AlternateLanguageEntry> alternateLanguageArray) {
+        this.alternateLanguageArray = alternateLanguageArray;
+    }
+
+    public String getMediaName() {
+        return mediaName;
+    }
+
+    public void setMediaName(String mediaName) {
+        this.mediaName = mediaName;
+    }
+
+    public String getProfile() {
+        return profile;
+    }
+
+    public void setProfile(String profile) {
+        this.profile = profile;
     }
 }

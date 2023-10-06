@@ -61,7 +61,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSession.setFinishTs( null );
         chatbotSession.setStartTs(null);
         chatbotSession.setLastInteractionTs( null );
-        chatbotSession.setDataSlotsJson( this.serialization.serializeDataSlots( chatbotSession.getDataSlots() ) );
+        chatbotSession.setDataSlotsJson( this.serialization.serializePojo( chatbotSession.getDataSlots() ) );
         chatbotSession.setTranscriptJson(null);
         chatbotSession.setStatus(ChatbotSessionStatus.CREATED);
         chatbotSession.setAnonymous(false);
@@ -137,7 +137,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
             }
         }
 
-        chatbotSession.setDataSlotsJson( this.serialization.serializeDataSlots( chatbotSession.getDataSlots() ) );
+        chatbotSession.setDataSlotsJson( this.serialization.serializePojo( chatbotSession.getDataSlots() ) );
 
         //set the avatars for the new session according to the chatbot properties
         chatbotSession.setUserDisplayName(chatbot.getProperties().getInitialSession().getUserDisplayName());
@@ -192,7 +192,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         ChatbotSession chatbotSession = sessionOptional.get();
 
         if (chatbotSession.getTranscriptJson() != null && !chatbotSession.getTranscriptJson().isEmpty() && !chatbotSession.getTranscriptJson().isBlank()) {
-            chatbotSession.setTranscript(serialization.deserializeTranscript(chatbotSession.getTranscriptJson()));
+            chatbotSession.setTranscript(serialization.deserializeFromJson(chatbotSession.getTranscriptJson(), chatbotSession.getTranscript().getClass() ));
         }
         return chatbotSession;
     }
@@ -279,7 +279,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSessionDescriptor.setCreateTsMillis( chatbotSession.getCreateTs().toInstant().toEpochMilli() );
         if (chatbotSession.getFinishTs() != null)
             chatbotSessionDescriptor.setFinishTsMillis( chatbotSession.getFinishTs().toInstant().toEpochMilli() );
-        chatbotSessionDescriptor.setData( serialization.deserializeDataSlots( chatbotSession.getDataSlotsJson()) );
+        chatbotSessionDescriptor.setData( serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), chatbotSessionDescriptor.getData().getClass() ));
 
         String statusReason = "";
         if (chatbotSession.getStatusReason() != null) {

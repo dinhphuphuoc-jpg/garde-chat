@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.AlternateLanguageMediaContent;
+import edu.utah.uauthorbot.model.MediaContent;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
@@ -54,7 +55,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
         List<ChatbotMediaDescriptor> chatbotMediaDescriptors = new ArrayList<>();
         chatbotMediaRepository.findAllByChatbot(chatbot).stream().forEach( chatbotMedia -> {
-            chatbotMedia.setMediaContent(this.serialization.deserializeMediaContent(chatbotMedia.getMediaContentJson()));
+            chatbotMedia.setMediaContent(this.serialization.deserializeFromJson(chatbotMedia.getMediaContentJson(), MediaContent.class));
             chatbotMediaDescriptors.add(new ChatbotMediaDescriptor(chatbotMedia));
         } );
         return chatbotMediaDescriptors;
@@ -142,7 +143,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
         chatbotMedia.setChatbot(chatbot);
         chatbotMedia.setId(UUID.randomUUID().toString());
         try {
-            chatbotMedia.setMediaContentJson( this.serialization.serializeMediaContent(chatbotMedia.getMediaContent()) );
+            chatbotMedia.setMediaContentJson( this.serialization.serializePojo(chatbotMedia.getMediaContent()) );
             chatbotMediaRepository.save(chatbotMedia);
         } catch (DataIntegrityViolationException ex) {
             logger.error("Error creating chatbot media.", ex.getMessage());
@@ -172,7 +173,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
         mediaToUpdate.setMediaContent( chatbotMediaDescriptor.getMediaContent() );
         mediaToUpdate.setMediaType( chatbotMediaDescriptor.getMediaType() );
         mediaToUpdate.setName( chatbotMediaDescriptor.getName() );
-        mediaToUpdate.setMediaContentJson(this.serialization.serializeMediaContent(mediaToUpdate.getMediaContent()));
+        mediaToUpdate.setMediaContentJson(this.serialization.serializePojo(mediaToUpdate.getMediaContent()));
 
         chatbotMediaRepository.save(mediaToUpdate);
     }

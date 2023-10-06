@@ -121,7 +121,7 @@ public class SftpServiceImpl implements SftpService {
         Exception responseException = null;
         try {
             ChatbotSessionDescriptor chatbotSessionDescriptor = this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession);
-            String sessionDescriptorString = this.serialization.serializeChatbotSessionDescriptor(chatbotSessionDescriptor);
+            String sessionDescriptorString = this.serialization.serializePojo(chatbotSessionDescriptor);
             InputStream sessionDescriptorInputStream = new ByteArrayInputStream(sessionDescriptorString.getBytes());
 
 

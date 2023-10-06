@@ -90,7 +90,7 @@ public class ActionServiceImpl implements ActionService {
         if (chatbotSession == null) {
             return this.followUpAction("This chat session does not exist.", ActionsEnum.GOODBYE);
         }
-        chatbotSession.setDataSlots(serialization.deserializeDataSlots(chatbotSession.getDataSlotsJson()));
+        chatbotSession.setDataSlots(serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), chatbotSession.getDataSlots().getClass() ));// .deserializeDataSlots(chatbotSession.getDataSlotsJson()));
         if (actionRequest.getNextAction().equals("action_validate_slot_mappings"))
             return runActionValidateSlotMappings(actionRequest, null); //this is where we convert the slots from string to boolean and numeric if necessary.
         try {
@@ -159,8 +159,8 @@ public class ActionServiceImpl implements ActionService {
 
         Transcript transcript = conversationTranscriptService.generateTranscript(actionRequest);
 
-        String serializedSlots = serialization.serializeDataSlots(actionRequest.getTracker().getSlots());
-        String serializedTranscript = serialization.serializeTranscript(transcript);
+        String serializedSlots = serialization.serializePojo(actionRequest.getTracker().getSlots());
+        String serializedTranscript = serialization.serializePojo(transcript);
         try {
             this.chatbotSessionService.updateSession(actionRequest.getSenderId(), serializedTranscript, serializedSlots);
         } catch (ChatbotException ex) {
@@ -390,7 +390,7 @@ public class ActionServiceImpl implements ActionService {
             }
 
         }
-        this.chatbotSessionService.updateDataSlotsOnly(chatbotSession.getId(), this.serialization.serializeDataSlots(chatbotSession.getDataSlots()));
+        this.chatbotSessionService.updateDataSlotsOnly(chatbotSession.getId(), this.serialization.serializePojo(chatbotSession.getDataSlots()));
 
     }
 

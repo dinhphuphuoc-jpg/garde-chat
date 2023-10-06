@@ -71,7 +71,7 @@ public class TranscriptServiceImpl implements TranscriptService {
                         if (eventText.startsWith("/") && eventText.indexOf("{") >= 0) {
                             try {
                                 String slotSetString = eventText.substring(eventText.indexOf("{"));
-                                Map<String, Object> slots = serialization.deserializeDataSlots(slotSetString);
+                                Map<String, Object> slots = serialization.deserializeFromJson(slotSetString, (new HashMap<String, Object>()).getClass());
                                 if (!slots.isEmpty()) {
                                     Map.Entry<String, Object> entry = slots.entrySet().iterator().next();
                                     freeTextEntered = (String) entry.getValue();

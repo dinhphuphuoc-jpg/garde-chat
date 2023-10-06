@@ -25,7 +25,7 @@ public class CompletionServiceImpl implements CompletionService{
         // Build the FormBody object
         MediaType mediaType = MediaType.parse("application/json; charset=utf-8");
 
-        RequestBody requestBody = RequestBody.create( serialization.serializeChatGptCompletion(chatCompletionRequest), mediaType);
+        RequestBody requestBody = RequestBody.create( serialization.serializePojo(chatCompletionRequest), mediaType);
 
 
         // Create a POST request to the OpenAI API for file upload
@@ -61,7 +61,7 @@ public class CompletionServiceImpl implements CompletionService{
         // Build the FormBody object
         MediaType mediaType = MediaType.parse("application/json; charset=utf-8");
 
-        RequestBody requestBody = RequestBody.create(serialization.serializeChatGptCompletionLegacy(chatGptCompletionLegacy), mediaType);
+        RequestBody requestBody = RequestBody.create(serialization.serializePojo(chatGptCompletionLegacy), mediaType);
 
         // Create a POST request to the OpenAI API for file upload
         Request request = new Request.Builder()

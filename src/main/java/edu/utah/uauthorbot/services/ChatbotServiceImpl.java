@@ -72,6 +72,8 @@ public class ChatbotServiceImpl implements ChatbotService{
             //when we get the list of bots, we don't send the content, hence setting the following properties to null
             chatbotDescriptor.setContent(null);
             chatbotDescriptor.setOpenAiApiKey(null);
+            chatbotDescriptor.setChatNodes(null);
+            chatbotDescriptor.setNodeTransitions(null);
             chatbotDescriptors.add(chatbotDescriptor);
         } );
 

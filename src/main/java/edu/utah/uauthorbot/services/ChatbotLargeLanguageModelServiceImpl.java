@@ -11,6 +11,8 @@ import edu.utah.uauthorbot.model.entities.LargeLanguageModel;
 import edu.utah.uauthorbot.model.enums.LlmType;
 import edu.utah.uauthorbot.model.enums.MediaType;
 
+import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
+import edu.utah.uauthorbot.model.openai.chatgpt.ChatGptCompletionLegacy;
 import edu.utah.uauthorbot.repository.ChatbotLargeLanguageModelRepository;
 import org.apache.tomcat.util.codec.binary.Base64;
 import org.slf4j.Logger;
@@ -57,9 +59,9 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
         List<ChatbotLargeLanguageModelDescriptor> chatbotLargeLanguageModelDescriptors = new ArrayList<>();
         chatbotLargeLanguageModelRepository.findAllByChatbot( descriptorService.buildChatbot(chatbot)).stream().forEach( model -> {
             if (model.getChatGptCompletionJson() != null && model.getChatGptCompletionJson().trim().length() > 0)
-                model.setChatGptCompletion( this.serialization.deserializeChatGptCompletion(model.getChatGptCompletionJson()) );
+                model.setChatGptCompletion( this.serialization.deserializeFromJson(model.getChatGptCompletionJson(), ChatCompletionRequest.class) );
             if (model.getChatGptCompletionLegacyJson() != null && model.getChatGptCompletionLegacyJson().trim().length() > 0)
-                model.setChatGptCompletionLegacy( this.serialization.deserializeChatGptCompletionLegacy(model.getChatGptCompletionLegacyJson()) );
+                model.setChatGptCompletionLegacy( this.serialization.deserializeFromJson(model.getChatGptCompletionLegacyJson(), ChatGptCompletionLegacy.class) );
             chatbotLargeLanguageModelDescriptors.add(new ChatbotLargeLanguageModelDescriptor(model));
         } );
         return chatbotLargeLanguageModelDescriptors;
@@ -85,9 +87,9 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
             return null;
 
         if (largeLanguageModel.getChatGptCompletionJson() != null && largeLanguageModel.getChatGptCompletionJson().trim().length() > 0)
-            largeLanguageModel.setChatGptCompletion( this.serialization.deserializeChatGptCompletion(largeLanguageModel.getChatGptCompletionJson()) );
+            largeLanguageModel.setChatGptCompletion( this.serialization.deserializeFromJson(largeLanguageModel.getChatGptCompletionJson(), ChatCompletionRequest.class) );
         if (largeLanguageModel.getChatGptCompletionLegacyJson() != null && largeLanguageModel.getChatGptCompletionLegacyJson().trim().length() > 0)
-            largeLanguageModel.setChatGptCompletionLegacy( this.serialization.deserializeChatGptCompletionLegacy(largeLanguageModel.getChatGptCompletionLegacyJson()) );
+            largeLanguageModel.setChatGptCompletionLegacy( this.serialization.deserializeFromJson(largeLanguageModel.getChatGptCompletionLegacyJson(), ChatGptCompletionLegacy.class) );
 
 
         return new ChatbotLargeLanguageModelDescriptor(largeLanguageModel);
@@ -104,8 +106,8 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
         largeLanguageModel.setChatbot(descriptorService.buildChatbot(chatbotDescriptor));
         largeLanguageModel.setId(UUID.randomUUID().toString());
         try {
-            largeLanguageModel.setChatGptCompletionJson( this.serialization.serializeChatGptCompletion(largeLanguageModel.getChatGptCompletion()) );
-            largeLanguageModel.setChatGptCompletionLegacyJson( this.serialization.serializeChatGptCompletionLegacy(largeLanguageModel.getChatGptCompletionLegacy()) );
+            largeLanguageModel.setChatGptCompletionJson( this.serialization.serializePojo(largeLanguageModel.getChatGptCompletion()) );
+            largeLanguageModel.setChatGptCompletionLegacyJson( this.serialization.serializePojo(largeLanguageModel.getChatGptCompletionLegacy()) );
             chatbotLargeLanguageModelRepository.save(largeLanguageModel);
         } catch (DataIntegrityViolationException ex) {
             logger.error("Error creating chatbot LLM model.", ex.getMessage());
@@ -140,9 +142,9 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
         llmToUpdate.setRestrictToLocalKnowledge(chatbotLargeLanguageModelDescriptor.isRestrictToLocalKnowledgeOnly());
 
         if (llmToUpdate.getChatGptCompletion() != null)
-            llmToUpdate.setChatGptCompletionJson(this.serialization.serializeChatGptCompletion(llmToUpdate.getChatGptCompletion()));
+            llmToUpdate.setChatGptCompletionJson(this.serialization.serializePojo(llmToUpdate.getChatGptCompletion()));
         if (llmToUpdate.getChatGptCompletionLegacy() != null)
-            llmToUpdate.setChatGptCompletionLegacyJson(this.serialization.serializeChatGptCompletionLegacy(llmToUpdate.getChatGptCompletionLegacy()));
+            llmToUpdate.setChatGptCompletionLegacyJson(this.serialization.serializePojo(llmToUpdate.getChatGptCompletionLegacy()));
 
         chatbotLargeLanguageModelRepository.save(llmToUpdate);
     }
