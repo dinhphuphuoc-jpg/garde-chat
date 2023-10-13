@@ -195,7 +195,9 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         }
         map.put("initialIntent", chatbotSession.getInitialIntent());
 
-        checkAndWaitTillChatbotTrainedModelIsLoadedByRasa(chatbotSession.getChatbot().getId());
+        /*THIS IF STATEMENT WILL LIKELY BE REMOVED WHEN WE COMPLETELY GET RID OF RASA SERVER*/
+        if (chatbotSession.getChatbot().getRasaServerUrl() != null && !chatbotSession.getChatbot().getRasaServerUrl().trim().isEmpty())
+            checkAndWaitTillChatbotTrainedModelIsLoadedByRasa(chatbotSession.getChatbot().getId());
 
         return map;
     }

@@ -1,5 +1,8 @@
 package edu.utah.uauthorbot.config;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import edu.utah.uauthorbot.adapters.LocalDateAdapter;
 import okhttp3.OkHttpClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -10,6 +13,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDate;
 import java.util.concurrent.TimeUnit;
 
 @Configuration
@@ -48,6 +52,16 @@ public class BeanConfiguration {
                 .readTimeout(30, TimeUnit.SECONDS)
                 .build();
         return client;
+    }
+
+
+    @Bean
+    public Gson getGson() {
+        Gson gson = new GsonBuilder()
+//                    .setPrettyPrinting()
+                    .registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
+                    .create();
+        return gson;
     }
 
 }

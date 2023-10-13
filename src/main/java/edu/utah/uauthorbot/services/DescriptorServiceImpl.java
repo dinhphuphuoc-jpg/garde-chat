@@ -1,13 +1,12 @@
 package edu.utah.uauthorbot.services;
 
-import com.google.gson.reflect.TypeToken;
+import edu.utah.uauthorbot.model.ChatNode;
+import edu.utah.uauthorbot.model.NodeTransition;
 import edu.utah.uauthorbot.model.Properties;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.lang.reflect.Type;
 
 @Service
 public class DescriptorServiceImpl implements DescriptorService{
@@ -30,10 +29,10 @@ public class DescriptorServiceImpl implements DescriptorService{
         }
 
         if (chatbot.getChatNodesJson() != null && chatbot.getChatNodesJson().length() > 0 ) {
-            chatbotDescriptor.setChatNodes(serialization.deserializeFromJson(chatbot.getChatNodesJson(), chatbotDescriptor.getChatNodes().getClass()));
+            chatbotDescriptor.setChatNodes(serialization.deserializeListFromJson(chatbot.getChatNodesJson(), ChatNode.class));
         }
         if (chatbot.getNodeTransitionsJson() != null && chatbot.getNodeTransitionsJson().length() > 0 ) {
-            chatbotDescriptor.setNodeTransitions(serialization.deserializeFromJson(chatbot.getNodeTransitionsJson(), chatbotDescriptor.getNodeTransitions().getClass()));
+            chatbotDescriptor.setNodeTransitions(serialization.deserializeListFromJson(chatbot.getNodeTransitionsJson(), NodeTransition.class));
         }
 
 

@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.DataSlot;
+import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
@@ -192,7 +193,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         ChatbotSession chatbotSession = sessionOptional.get();
 
         if (chatbotSession.getTranscriptJson() != null && !chatbotSession.getTranscriptJson().isEmpty() && !chatbotSession.getTranscriptJson().isBlank()) {
-            chatbotSession.setTranscript(serialization.deserializeFromJson(chatbotSession.getTranscriptJson(), chatbotSession.getTranscript().getClass() ));
+            chatbotSession.setTranscript(serialization.deserializeFromJson(chatbotSession.getTranscriptJson(), Transcript.class ));
         }
         return chatbotSession;
     }
