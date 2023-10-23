@@ -90,7 +90,7 @@ public class ActionServiceImpl implements ActionService {
         if (chatbotSession == null) {
             return this.followUpAction("This chat session does not exist.", ActionsEnum.GOODBYE);
         }
-        chatbotSession.setDataSlots(serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), chatbotSession.getDataSlots().getClass() ));// .deserializeDataSlots(chatbotSession.getDataSlotsJson()));
+        chatbotSession.setDataSlots(serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), Map.class ));// .deserializeDataSlots(chatbotSession.getDataSlotsJson()));
         if (actionRequest.getNextAction().equals("action_validate_slot_mappings"))
             return runActionValidateSlotMappings(actionRequest, null); //this is where we convert the slots from string to boolean and numeric if necessary.
         try {

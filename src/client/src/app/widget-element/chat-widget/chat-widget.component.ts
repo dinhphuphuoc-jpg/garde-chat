@@ -341,7 +341,8 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   private sendMessage( message: any, label?: any ) {
     let chatBotData = {
       sender: this.sessionId,
-      message: message
+      message: message,
+      label: label
     }
 
     let messageContent: MessageContent = {

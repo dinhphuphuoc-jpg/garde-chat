@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.controller;
 
+import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.services.ChatbotSessionService;
 import edu.utah.uauthorbot.services.ConversationService;
@@ -26,10 +27,11 @@ public class RasaWebhooksProxyController {
 
     @PostMapping("/webhooks/rest/webhook")
     @ResponseBody
-    public Object mirrorRest(@RequestBody Map<String, Object> body, HttpMethod method, HttpServletRequest request) throws URISyntaxException
+    public Object mirrorRest(@RequestBody Map<String, Object> body, HttpMethod method, HttpServletRequest request) throws URISyntaxException, ChatbotException
     {
         String chatbotSessionId = (String)body.get("sender");
-        String messageInput = (String)body.get("message");
+        String messagePayloadInput = (String)body.get("message");
+        String messageLabel = (String)body.get("label");
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
 
         String rasaServerUrl = chatbotSession.getChatbot().getRasaServerUrl();
@@ -39,7 +41,7 @@ public class RasaWebhooksProxyController {
             return responseEntity.getBody();
         }
 
-        return conversationService.processConversation(messageInput, chatbotSession);
+        return conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession);
     }
 
 }

@@ -280,7 +280,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSessionDescriptor.setCreateTsMillis( chatbotSession.getCreateTs().toInstant().toEpochMilli() );
         if (chatbotSession.getFinishTs() != null)
             chatbotSessionDescriptor.setFinishTsMillis( chatbotSession.getFinishTs().toInstant().toEpochMilli() );
-        chatbotSessionDescriptor.setData( serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), chatbotSessionDescriptor.getData().getClass() ));
+        chatbotSessionDescriptor.setData( serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), Map.class ));
 
         String statusReason = "";
         if (chatbotSession.getStatusReason() != null) {
