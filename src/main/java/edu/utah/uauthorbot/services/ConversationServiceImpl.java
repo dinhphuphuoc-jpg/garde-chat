@@ -4,11 +4,17 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
+import edu.utah.uauthorbot.model.descriptors.ChatbotLargeLanguageModelDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.enums.ConversationSource;
 import edu.utah.uauthorbot.model.enums.InputMessageType;
+import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionChunk;
+import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
+import edu.utah.uauthorbot.model.openai.chatgpt.CompletionMessage;
+import edu.utah.uauthorbot.services.chatgpt.CompletionService;
+import edu.utah.uauthorbot.services.langchainserver.LangchainServerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,29 +44,40 @@ public class ConversationServiceImpl implements ConversationService {
     @Autowired
     TranscriptService transcriptService;
 
+    @Autowired
+    LangchainServerService langchainServerService;
+
+    @Autowired
+    ChatbotLargeLanguageModelService chatbotLargeLanguageModelService;
+
+    @Autowired
+    CompletionService completionService;
+
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
     @Override
     public List<MessageContent> processConversation(String payloadInput, String messageLabel, ChatbotSession chatbotSession) throws ChatbotException{
-
-
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(chatbotSession.getChatbot());
 
         InputMessageType messageType = identifyInputType(payloadInput);
         List<MessageContent> messageContents = new LinkedList<>();
         String targetNodeId = getNodeId(payloadInput);
-        ChatNode chatNode = findChatNodeById(targetNodeId, chatbotDescriptor);
-
-        if (chatNode.isStartNode())
-            this.chatbotSessionService.startSession(chatbotSession.getId());
+        ChatNode targetChatNode = findChatNodeById(targetNodeId, chatbotDescriptor);
 
         if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_ALREADY_FINISHED);
 
+        if (chatbotSession.getStatus() == ChatbotSessionStatus.CREATED)
+            if (targetChatNode.isStartNode())
+                this.chatbotSessionService.startSession(chatbotSession.getId());
+
+
+        ChatNode lastChatNode = findLastChatNode(chatbotDescriptor, chatbotSession);
+
         switch (messageType) {
             case TARGET_NODE: {
-                    messageContents = processTargetNode(chatNode, chatbotDescriptor, chatbotSession);
+                    messageContents = processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession);
                 }
                 break;
             case TARGET_NODE_WITH_SLOT_SETTING: {
@@ -69,9 +86,23 @@ public class ConversationServiceImpl implements ConversationService {
                     List<SlotDataEntry> slotDataList = new ArrayList<>();
                     slotDataList.add( new SlotDataEntry(slotName, slotStringValue) );
                     setDataSlotSession(chatbotSession, chatbotDescriptor, slotDataList);
-                    messageContents = processTargetNode(chatNode, chatbotDescriptor, chatbotSession);
+                    messageContents = processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession);
                 }
                 break;
+            case LLM_FREE_TEXT:{
+                    String slotName = "openchattext";
+                    String slotStringValue = getSlotStringValue(payloadInput);
+                    List<SlotDataEntry> slotDataList = new ArrayList<>();
+                    slotDataList.add( new SlotDataEntry(slotName, slotStringValue) );
+                    setDataSlotSession(chatbotSession, chatbotDescriptor, slotDataList);
+
+                    //send message to LLM processing
+                    System.out.println("should process this input. " + payloadInput);
+
+                    //send message back to last chat node.
+                    messageContents = processTargetLlmNode(lastChatNode, slotStringValue, chatbotSession);
+                }
+
             case FREE_TEXT:
                 break;
             default:
@@ -79,7 +110,7 @@ public class ConversationServiceImpl implements ConversationService {
         }
 
 
-        if (chatNode.isFinishNode()) {
+        if (targetChatNode != null && targetChatNode.isFinishNode()) {
             callbackService.addToCallbackQueue(chatbotSession.getId());
             sftpService.addToSftpQueue(chatbotSession.getId());
             MessageContent messageContent = new MessageContent("/end_chat");
@@ -95,19 +126,31 @@ public class ConversationServiceImpl implements ConversationService {
         return messageContents;
     }
 
+    private ChatNode findLastChatNode (ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession) {
+        if (chatbotSession.getTranscriptJson() == null)
+            return null;
+        chatbotSession.setTranscript( serialization.deserializeFromJson(chatbotSession.getTranscriptJson(), Transcript.class) );
 
-    private List<String> findPayloadHistory(ChatbotSession chatbotSession) {
-        Transcript transcript = serialization.deserializeFromJson(chatbotSession.getTranscriptJson(), Transcript.class);
-        List<String> payloadHistory = new LinkedList<>();
-
-        for (ConversationEntry entry : transcript.getEntries()) {
-            if (entry.getSource() == ConversationSource.CHATBOT)
-                continue;
-            String payload = entry.getContent().getPayload();
-            payloadHistory.add(payload);
+        List<ConversationEntry> conversationEntries = chatbotSession.getTranscript().getEntries();
+        if (conversationEntries.isEmpty()) {
+            return null;
         }
-        return payloadHistory;
+
+        //backwards for to find last node existing entry from the user
+        for (int i = conversationEntries.size() - 1; i >= 0; i--) {
+            ConversationEntry entry = conversationEntries.get(i);
+            if (entry.getSource() != ConversationSource.USER)
+                continue;
+
+            String entryPayload = entry.getContent().getPayload();
+            String presumedNodeId = getNodeId( entryPayload );
+            ChatNode chatNode = findChatNodeById(presumedNodeId, chatbotDescriptor);
+            if (chatNode != null)
+                return chatNode;
+        }
+        return null;
     }
+
 
     private String getSlotName(String conversationInput) {
         int indexOpenCurlyBracket = conversationInput.indexOf("{");
@@ -201,38 +244,186 @@ public class ConversationServiceImpl implements ConversationService {
 
     }
 
+    private List<MessageContent> processTargetLlmNode(ChatNode targetChatNode, String userInput, ChatbotSession chatbotSession) throws ChatbotException {
 
-    private List<MessageContent> processTargetNode(ChatNode chatNode, ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession) throws ChatbotException {
+        ChatbotLargeLanguageModelDescriptor descriptor = chatbotLargeLanguageModelService.getById(targetChatNode.getLlmId(), chatbotSession.getChatbot().getId());
+
+        String llmResponse = sendRequestToTheProperLLMSystem( descriptor, userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
         List<MessageContent> messageContents = new LinkedList<>();
-        chatbotDescriptor.getNodeTransitions().get(0).getSourceId();
+
+        MessageContent messageContent = new MessageContent();
+        messageContent.setText(llmResponse);
+        messageContent.getButtons().add( buildLlmNodeButton( targetChatNode.getLlmId()) );
+        messageContents.add(messageContent);
+        return messageContents;
+    }
+
+
+    private List<MessageContent> processTargetNode(ChatNode targetChatNode, ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession) throws ChatbotException {
+        List<MessageContent> messageContents = new LinkedList<>();
 
         //set the slots that are defined in the target node.
-        this.setDataSlotSession(chatbotSession, chatbotDescriptor, chatNode.getSlotDataEntries());
+        this.setDataSlotSession(chatbotSession, chatbotDescriptor, targetChatNode.getSlotDataEntries());
+        String languageCode = getLanguageCodeFromSession(chatbotSession);
 
-        Iterator<Utterance> iterator = chatNode.getUtterances().stream().iterator();
+        Iterator<Utterance> iterator = targetChatNode.getUtterances().stream().iterator();
         while (iterator.hasNext()) {
             Utterance utterance = iterator.next();
             MessageContent messageContent = new MessageContent();
             if ( hasValue(utterance.getProfile()) ) {
                 ProfileText profileText = new ProfileText();
-                profileText.setText( utterance.getUtteranceText() );
+                profileText.setText( getUtteranceTextBasedOnLanguageSlotSelection(utterance, languageCode) );
                 profileText.setProfile(utterance.getProfile());
                 CustomProfileText customProfileText = new CustomProfileText(profileText);
                 messageContent.setCustom( customProfileText );
             } else {
-                messageContent.setText(utterance.getUtteranceText());
+                messageContent.setText( getUtteranceTextBasedOnLanguageSlotSelection(utterance, languageCode) );
+            }
+
+            //add image if needed
+            if (hasValue( utterance.getMediaName() )) {
+                String languageParam = hasValue(languageCode) ? "?language=" + languageCode : "";
+                messageContent.setImage( "/media/" + chatbotDescriptor.getId() + "/" + utterance.getMediaName() + languageParam );
             }
 
             //if last utterance, we add buttons
             if (!iterator.hasNext()) {
-                messageContent.getButtons().addAll( buildButtonsList(chatNode, chatbotDescriptor) );
+                messageContent.getButtons().addAll( buildButtonsList(targetChatNode, chatbotDescriptor, languageCode) );
             }
+
+            if (targetChatNode.isLlmNode()) {
+                messageContent.getButtons().add( buildLlmNodeButton( targetChatNode.getLlmId()) );
+            }
+
             messageContents.add(messageContent);
         }
         return messageContents;
     }
 
-    private List<MessageButton> buildButtonsList(ChatNode chatNode, ChatbotDescriptor chatbotDescriptor) {
+    private String sendRequestToTheProperLLMSystem(ChatbotLargeLanguageModelDescriptor descriptor, String userText, ChatbotSession chatbotSession) {
+        String llmResponse = "";
+        try {
+
+            switch (descriptor.getLlmType()) {
+                case CHATGPT: {
+                    ChatCompletionRequest completion;
+                    completion = descriptor.getChatGptCompletion();
+                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
+                    CompletionMessage cm = new CompletionMessage();
+                    cm.setRole("user");
+                    cm.setContent(userText);
+                    completion.getMessages().add(cm);
+                    completion.setUser(chatbotSession.getId());
+                    ChatCompletionChunk completionChunk = completionService.postCompletion(completion, chatbotSession.getChatbot().getOpenAiApiKey());
+                    llmResponse = completionChunk.getChoices().get(0).getMessage().getContent();
+                }
+                break;
+                case LOCAL_KNOWLEDGE: {
+                    ChatCompletionRequest completion;
+                    completion = descriptor.getChatGptCompletion();
+                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
+                    CompletionMessage cm = new CompletionMessage();
+                    cm.setRole("user");
+                    cm.setContent(userText);
+                    completion.getMessages().add(cm);
+                    completion.setUser(chatbotSession.getId());
+
+                    llmResponse = langchainServerService.postCompletion(completion, descriptor.getLocalKnowledgeName(), descriptor.isRestrictToLocalKnowledgeOnly(), chatbotSession.getChatbot().getOpenAiApiKey(), chatbotSession.getChatbot().getId());
+                }
+                break;
+                case CHATGPT_LEGACY:
+                    llmResponse = completionService.postCompletionLegacy(descriptor.getChatGptCompletionLegacy(), chatbotSession.getChatbot().getOpenAiApiKey());
+                    break;
+                case GOOGLE_BARD:
+                    llmResponse = "GOOGLE BARD NOT YET SUPPORTED";
+                    break;
+                case GOOGLE_PALM:
+                    llmResponse = "GOOGLE PALM NOT YET SUPPORTED";
+                    break;
+                default:
+                    break;
+            }
+        } catch (Exception ex) {
+            logger.error("Error at running the Large Language request for " + descriptor.getLlmType(), ex);
+        }
+        return  llmResponse;
+    }
+
+    private List<CompletionMessage> buildCompletionMessagesFromTranscript(Transcript transcript) {
+        List<CompletionMessage> completionMessages = new ArrayList<>();
+        for (ConversationEntry conversationEntry : transcript.getEntries()) {
+            CompletionMessage completionMessage =  new CompletionMessage();
+            String role = conversationEntry.getSource().getSource();
+            if (role.equals("USER"))
+                role = "user";
+            else if (role.equals("CHATBOT"))
+                role = "assistant";
+            else
+                continue;
+            if (conversationEntry.getContent() == null || conversationEntry.getContent().getText() == null)
+                continue;
+            completionMessage.setRole( role );
+            completionMessage.setContent(conversationEntry.getContent().getText());
+            completionMessages.add(completionMessage);
+        }
+//        transcript.getEntries().get(0)
+        return completionMessages;
+    }
+
+
+    private MessageButton buildLlmNodeButton(String llmId) {
+        MessageButton button = new MessageButton();
+        button.setTitle("FREE_TEXT_ENTRY");
+        button.setPayload("/rule-llm-" + llmId + "{\"openchattext\":\"FREE_TEXT_ENTRY\"}");
+        return button;
+    }
+
+    private String getLanguageCodeFromSession(ChatbotSession chatbotSession) {
+        Map<String, Object> slotMap = (Map<String, Object>)serialization.deserializeFromJson( chatbotSession.getDataSlotsJson(), Map.class );
+        return (String)slotMap.get("language");
+    }
+
+
+    private String getUtteranceTextBasedOnLanguageSlotSelection(Utterance utterance, String languageCode) {
+        String defaultUtterance = utterance.getUtteranceText();
+        if ( hasValue( languageCode ) ) {
+            for (AlternateLanguageEntry alternateLanguageEntry : utterance.getAlternateLanguageArray()) {
+                if (!languageCode.equals(alternateLanguageEntry.getCode()))
+                    continue;
+                return alternateLanguageEntry.getValue();
+            }
+        }
+        return defaultUtterance;
+    }
+
+    private String getNodeTransitionTextBasedOnLanguageSlotSelection(NodeTransition nodeTransition, String languageCode) {
+        String defaultText = nodeTransition.getText();
+
+        if ( hasValue(languageCode)) {
+            for (AlternateLanguageEntry alternateLanguageEntry : nodeTransition.getAlternateLanguageLabelArray()) {
+                if (!languageCode.equals(alternateLanguageEntry.getCode()))
+                    continue;
+                return alternateLanguageEntry.getValue();
+            }
+        }
+        return defaultText;
+    }
+
+    private String getDataSlotOptionTextBasedOnLanguageSlotSelection(DataSlotOption dataSlotOption, String languageCode) {
+        String defaultText = dataSlotOption.getLabel();
+
+        if ( hasValue( languageCode )) {
+            for (AlternateLanguageEntry alternateLanguageEntry : dataSlotOption.getAlternateLanguageLabelArray()) {
+                if (!languageCode.equals(alternateLanguageEntry.getCode()))
+                    continue;
+                return alternateLanguageEntry.getValue();
+            }
+        }
+        return defaultText;
+    }
+
+
+    private List<MessageButton> buildButtonsList(ChatNode chatNode, ChatbotDescriptor chatbotDescriptor, String languageCode) {
         List<NodeTransition> outboundTransitions = findOutboundTransitions(chatNode, chatbotDescriptor);
         List<MessageButton> messageButtons = new LinkedList<>();
 
@@ -244,7 +435,7 @@ public class ConversationServiceImpl implements ConversationService {
             if (hasValue( nodeTransition.getDataSlot())) {
                 nodeTransition.getDataSlotOptions().forEach( dataSlotOption -> {
                     MessageButton messageButton = new MessageButton();
-                    messageButton.setTitle(dataSlotOption.getLabel());
+                    messageButton.setTitle( getDataSlotOptionTextBasedOnLanguageSlotSelection( dataSlotOption, languageCode) /*dataSlotOption.getLabel()*/);
                     messageButton.setProfile(nodeTransition.getProfile());
                     messageButton.setPayload("/" + nodeTransition.getTargetId() + "{\""+ nodeTransition.getDataSlot() + "\":\""+ dataSlotOption.getValue() +"\"}");
                     messageButtons.add(messageButton);
@@ -252,7 +443,7 @@ public class ConversationServiceImpl implements ConversationService {
 
             } else {
                 MessageButton messageButton = new MessageButton();
-                messageButton.setTitle( nodeTransition.getText() );
+                messageButton.setTitle( getNodeTransitionTextBasedOnLanguageSlotSelection( nodeTransition, languageCode ) );
                 messageButton.setProfile(nodeTransition.getProfile());
                 messageButton.setPayload("/" + nodeTransition.getTargetId());
                 messageButtons.add(messageButton);
@@ -283,7 +474,9 @@ public class ConversationServiceImpl implements ConversationService {
       * @return
      */
     private InputMessageType identifyInputType(String messageInput) {
-        if (messageInput.startsWith("/")) {
+        if (messageInput.startsWith("/rule-llm-")) {
+            return InputMessageType.LLM_FREE_TEXT;
+        } else if (messageInput.startsWith("/")) {
             //for now it is just node target. we will address slot setting later
             if (messageInput.indexOf("{") > 1 && messageInput.indexOf("}") > 1)
                 return InputMessageType.TARGET_NODE_WITH_SLOT_SETTING;
@@ -295,7 +488,12 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
     private ChatNode findChatNodeById(String chatnodeId, ChatbotDescriptor chatbotDescriptor) {
-        Optional<ChatNode> optionalChatNode =  chatbotDescriptor.getChatNodes().stream().filter( chatNode -> chatnodeId.equals(chatNode.getId()) ).findAny();
+        if (chatnodeId == null)
+            return null;
+
+        Optional<ChatNode> optionalChatNode =  chatbotDescriptor.getChatNodes().stream()
+                .filter( chatNode -> chatnodeId.equals(chatNode.getId()) )
+                .findAny();
         if (optionalChatNode.isEmpty())
             return null;
         return optionalChatNode.get();

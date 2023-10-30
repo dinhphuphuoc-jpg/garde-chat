@@ -1,10 +1,5 @@
 import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
-import {Language} from "../models/language.model";
-import {ChatbotService} from "../service/chatbot.service";
-import {AuthoringUtilsService} from "../service/authoring-utils.service";
-import {ChatbotLlm, LlmType} from "../models/chatbot-llm.model";
-import {ChatGptCompletionMessage} from "../models/chat-gpt-completion-message.model";
 import {ChatbotKnowledge} from "../models/chatbot-knowledge.model";
 import {ChatbotKnowledgeService} from "../service/chatbot-knowledge.service";
 
@@ -27,18 +22,21 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
               @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatbotKnowledge = data.chatbotKnowledge;
-    this.loading = true;
-    this.knowledgeService.getChatbotKnowledgeById(data.chatbotKnowledge.chatbotId, data.chatbotKnowledge.id).subscribe( {
-      next: (value: ChatbotKnowledge) => {
-        this.chatbotKnowledge = value;
-        this.loading = false;
-      },
-      error: (err: any) => {
-        console.log(err);
-        this.loading = false;
-      },
-      complete: () => {},
-    } );
+    if (this.chatbotKnowledge.id) {
+      this.loading = true;
+      this.knowledgeService.getChatbotKnowledgeById(data.chatbotKnowledge.chatbotId, data.chatbotKnowledge.id).subscribe({
+        next: (value: ChatbotKnowledge) => {
+          this.chatbotKnowledge = value;
+          this.loading = false;
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.loading = false;
+        },
+        complete: () => {
+        },
+      });
+    }
 
   }
 

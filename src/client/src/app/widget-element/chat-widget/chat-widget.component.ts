@@ -426,6 +426,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
               undefined;
           let receivedMessage: MessageContent = {
             text: result.text,
+            image: result.image ? result.image : null,
             buttons: buttonsToShow
           };
 
@@ -440,10 +441,12 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
           if (this.isProfileAccepted(result.custom.profileText.profile)) {
             let receivedMessage: MessageContent = {
               text: result.custom.profileText.text,
+              image: result.image ? result.image : null,
               buttons: buttonsToShow
             };
             this.postMessage(receivedMessage, i, results.length);
 
+            /*TODO: REMOVE THIS IF WHEN WE ARE REMOVING RASA*/
             if (result.custom.profileText.image) {
               let receivedMessage: MessageContent = {
                 image: result.custom.profileText.image,
@@ -452,7 +455,8 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             }
           }
 
-        } else if (result.image) {
+        }             /*TODO: REMOVE THIS ELSE IF WHEN WE ARE REMOVING RASA*/
+        else if (result.image) {
           let receivedMessage: MessageContent = {
             image: result.image,
           };

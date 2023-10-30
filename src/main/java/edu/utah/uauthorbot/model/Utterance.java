@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Utterance {
@@ -30,6 +31,8 @@ public class Utterance {
     }
 
     public List<AlternateLanguageEntry> getAlternateLanguageArray() {
+        if (this.alternateLanguageArray == null)
+            this.alternateLanguageArray = new ArrayList<>();
         return alternateLanguageArray;
     }
 
