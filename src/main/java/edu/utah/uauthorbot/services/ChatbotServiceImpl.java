@@ -5,19 +5,14 @@ import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
-import edu.utah.uauthorbot.model.entities.ChatbotTrainedModel;
 import edu.utah.uauthorbot.model.entities.User;
 import edu.utah.uauthorbot.model.enums.Role;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
-import edu.utah.uauthorbot.repository.ChatbotTrainedModelRepository;
 import edu.utah.uauthorbot.repository.UserRepository;
-import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -30,8 +25,6 @@ public class ChatbotServiceImpl implements ChatbotService{
     ChatbotRepository chatbotRepository;
     @Autowired
     UserRepository userRepository;
-    @Autowired
-    ChatbotTrainedModelRepository chatbotTrainedModelRepository;
     @Autowired
     Serialization serialization;
     @Autowired
@@ -154,56 +147,5 @@ public class ChatbotServiceImpl implements ChatbotService{
 
         chatbotRepository.save(bot);
 
-    }
-
-    @Override
-    public void trainBot(Long chatbotId, String botRasaModel) throws ChatbotException {
-        try {
-            Chatbot chatbot = descriptorService.buildChatbot(  this.getChatbotById(chatbotId) );
-            if (chatbot == null) return;
-
-            this.chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(descriptorService.buildChatbotDescriptor(chatbot));
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.TEXT_PLAIN);
-            headers.set("Content-Type", "application/x-yml; charset=utf-8");
-            headers.setAccept(Collections.singletonList(MediaType.ALL));
-            headers.add("Accept-Encoding", "gzip, deflate, br");
-            headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
-            String rasaUrl = chatbot.getRasaServerUrl() + "/model/train?save_to_default_model_directory=true&force_training=false&augmentation=50&num_threads=1";
-
-            ResponseEntity<byte[]> responseEntityTrain = restTemplate.exchange(rasaUrl, HttpMethod.POST, new HttpEntity<>(botRasaModel, headers), new ParameterizedTypeReference<byte[]>() {
-            });
-            String filename = responseEntityTrain.getHeaders().get("filename").get(0);
-            //now we save the trained model in the table, so rasa can pick it up
-            byte[] trainedContent = responseEntityTrain.getBody();
-            this.saveTrainedModel(chatbot, filename, trainedContent);
-        } catch (Exception ex) {
-            logger.error("Error during training/loading chatbot.", ex);
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_TRAINING_LOADING_ERROR);
-        }
-    }
-
-    private void saveTrainedModel(Chatbot chatbot, String filename, byte[] trainedModelContent) {
-        //assembling the object
-        ChatbotTrainedModel chatbotTrainedModel = new ChatbotTrainedModel();
-        chatbotTrainedModel.setId(UUID.randomUUID().toString());
-        chatbotTrainedModel.setCurrent(true);
-        chatbotTrainedModel.setChatbot(chatbot);
-        chatbotTrainedModel.setFileName(filename);
-        chatbotTrainedModel.setTrainedContentModel(trainedModelContent);
-        chatbotTrainedModel.setContent(chatbot.getContent());
-        chatbotTrainedModel.setPropertiesJson(chatbot.getPropertiesJson());
-        chatbotTrainedModel.setTrainedTs(Utils.now());
-        chatbotTrainedModel.setTrainedContentHash( Integer.toString(trainedModelContent.hashCode()) );
-
-        //set all previous chatbot trained models current flag to false (if any)
-        jdbcTemplate.update("update chatbot_trained_model set is_current = ? where chatbot_id = ?", false, chatbot.getId());
-
-        //delete the previous models so we save space on the database
-        //jdbcTemplate.update("delete from chatbot_trained_model where chatbot_id = ?", chatbot.getId());
-
-        //save the current chatbot trained model in the database
-        chatbotTrainedModelRepository.save(chatbotTrainedModel);
     }
 }

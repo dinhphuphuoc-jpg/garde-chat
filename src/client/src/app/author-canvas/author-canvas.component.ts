@@ -5,7 +5,6 @@ import {ChatbotService} from "../service/chatbot.service";
 import {Chatbot} from "../models/chatbot.model";
 import {ChatNode} from "../models/chat-node.model";
 import {NodeTransition} from "../models/node-transition.model";
-import {RasaModelBuilderService} from "../service/rasa-model-builder.service";
 import {MatDialog} from "@angular/material/dialog";
 import {DialogEditChatnodeComponent} from "../dialog-edit-chatnode/dialog-edit-chatnode.component";
 import {DataSlot, DataType} from "../models/data-slot.model";
@@ -55,7 +54,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   @ViewChild("toolbarContainer") toolbarElementRef: ElementRef | any;
   graph: any;
   selectedNode: any;
-  isTraining: boolean = false
   chatbot?: Chatbot;
   chatbotModified: boolean = false;
   showFiller: boolean = false;
@@ -77,7 +75,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
               private chatbotService: ChatbotService,
               private mediaService: ChatbotMediaLibraryService,
               private llmService: ChatbotLlmService,
-              private rasaModelBuilder: RasaModelBuilderService,
               private dialog: MatDialog,
               private authService: AuthService,
               private authoringUtilsService: AuthoringUtilsService,
@@ -232,7 +229,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
-  saveBot(bShouldTrainBot: boolean) {
+  saveBot() {
     this.endChatWithBotClick();
     if (!this.chatbot)
       return;
@@ -244,39 +241,16 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     this.populateChatbotNodesAndTransitionsFromGraph();
 
 
-    let rasaModelString: string = this.rasaModelBuilder.buildRasaModel(this.chatbot, this.chatbotMediaList);
-
-    console.log(rasaModelString);
-    if (bShouldTrainBot)
-      this.isTraining = true;
-
     this.chatbotService.addBot(this.chatbot).subscribe({
       next: (data: any) => {
         if (this.chatbot) {
           this.chatbot.id = data;
         }
 
-        if (bShouldTrainBot) {
-          let chatbotId: number;
-          if (this.chatbot?.id)
-            chatbotId = this.chatbot.id;
-          else chatbotId = 1;
 
-          this.chatbotService.trainbot(chatbotId, rasaModelString).subscribe ({
-            next: (result: any) => {
-              this.isTraining = false;
-            },
-            error: (err: any) => {
-              this.isTraining = false;
-              alert('An error occurred when training the bot.');
-            },
-            complete: () => {}
-          });
-        }
       },
       error: (err: any) => {
-        alert('An error occurred when saving and/or training the bot., possibly you do not have custodianship of this chatbot.');
-        this.isTraining = false;
+        alert('An error occurred when saving the bot, possibly you do not have custodianship of this chatbot.');
       },
       complete: () => {
 
@@ -309,14 +283,14 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
     dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
-        // this.initializeRasaDemoChatSession();
+        //nothing yet
       } else {
         console.log('user clicked cancel');
       }
     });
   }
 
-  initializeRasaDemoChatSession() {
+  initializeDemoChatSession() {
     this.endChatWithBotClick();
     if (!this.chatbot)
       return;

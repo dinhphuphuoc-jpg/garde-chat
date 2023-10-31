@@ -19,7 +19,6 @@ public class DescriptorServiceImpl implements DescriptorService{
         chatbotDescriptor.setId( chatbot.getId() );
         chatbotDescriptor.setTitle( chatbot.getTitle() );
         chatbotDescriptor.setContent( chatbot.getContent() );
-        chatbotDescriptor.setRasaServerUrl( chatbot.getRasaServerUrl() );
         chatbotDescriptor.setUrlId(chatbot.getUrlId());
         chatbotDescriptor.setOpenAiApiKey(chatbot.getOpenAiApiKey() ); //this is null so we don't disclose the API to the client
         chatbotDescriptor.setProperties( null );
@@ -35,6 +34,11 @@ public class DescriptorServiceImpl implements DescriptorService{
             chatbotDescriptor.setNodeTransitions(serialization.deserializeListFromJson(chatbot.getNodeTransitionsJson(), NodeTransition.class));
         }
 
+        //sanity check: if we check if the node transitions have a sequence, if a sequence value 1 is assigned to the transition
+        chatbotDescriptor.getNodeTransitions().forEach(nodeTransition -> {
+            if (nodeTransition.getSequence() == null) nodeTransition.setSequence(1);
+        });
+
 
         return  chatbotDescriptor;
     }
@@ -46,7 +50,6 @@ public class DescriptorServiceImpl implements DescriptorService{
         chatbot.setId( chatbotDescriptor.getId() );
         chatbot.setTitle( chatbotDescriptor.getTitle() );
         chatbot.setContent( chatbotDescriptor.getContent() );
-        chatbot.setRasaServerUrl( chatbotDescriptor.getRasaServerUrl() );
         chatbot.setUrlId(chatbotDescriptor.getUrlId());
         chatbot.setOpenAiApiKey(chatbotDescriptor.getOpenAiApiKey() ); //this is null so we don't disclose the API to the client
 

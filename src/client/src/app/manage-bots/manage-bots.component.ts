@@ -16,7 +16,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 export class ManageBotsComponent implements OnInit {
 
     public bots: Chatbot[] = [];
-    displayedColumns: string[] = ['id', 'title', 'rasaServerUrl', 'actions'];
+    displayedColumns: string[] = ['id', 'title', 'actions'];
     loading: boolean = false;
     userAuthorized = false;
 
@@ -60,7 +60,6 @@ export class ManageBotsComponent implements OnInit {
             title: "",
             content: "",
             urlId: "",
-            rasaServerUrl: "",
             chatNodes: [],
             nodeTransitions: [],
             properties: {

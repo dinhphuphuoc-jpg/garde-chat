@@ -4,15 +4,11 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
-import edu.utah.uauthorbot.model.entities.ChatbotTrainedModel;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.CoordinatorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,9 +26,6 @@ public class BotCoordinatorController {
     private CoordinatorService coordinatorService;
     @Autowired
     private ChatbotService chatbotService;
-
-    @Value("${uauthorbot.coordinator-rasa-secret}")
-    private String rasaSecret;
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -86,49 +79,12 @@ public class BotCoordinatorController {
         }
     }
 
-    //not sure if this is the right place for this method
-    @GetMapping("/{rasaSecret}/models/{chatbotUrlId}/current")
-    public ResponseEntity<byte[]> retrieveChatbotTrainedModelForRasa(@PathVariable String rasaSecret, @PathVariable String chatbotUrlId, HttpServletRequest request) {
-
-        if (!this.rasaSecret.equals(rasaSecret)) {
-            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-        }
-
-        String hashModelRequest = request.getHeader("if-none-match");
-        hashModelRequest = hashModelRequest.replace("\"", "");
-        //System.out.println("I got to get the model. Hash is: " + hashModelRequest);
-        Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
-        String currentTrainedHash = this.coordinatorService.getCurrentHashTrainedModel(chatbotId);
-
-        if (hashModelRequest.equals(currentTrainedHash)) {
-            ResponseEntity responseEntity = new ResponseEntity(null, HttpStatus.NOT_MODIFIED);
-            logger.info("No changes on rasa model for chatbot url id: " + chatbotUrlId);
-            return responseEntity;
-        } else if (currentTrainedHash != null){
-            byte[] trainedModelByteArray = this.coordinatorService.getTrainedModel(chatbotId, currentTrainedHash);
-            coordinatorService.markChatbotTrainedModelAsLoadedByRasa(chatbotId, currentTrainedHash);
-            final HttpHeaders responseHeaders = new HttpHeaders();
-            responseHeaders.add("ETag", currentTrainedHash);
-            ResponseEntity responseEntity = new ResponseEntity(trainedModelByteArray, responseHeaders, HttpStatus.OK);
-            logger.info("Changes on rasa model detected for chatbot url id: " + chatbotUrlId + ". Delivering updated model to rasa server.");
-            return responseEntity;
-        }
-        return null;//should never reach this point.
-
-    }
-
     @GetMapping("/chatbot/{chatbotUrlId}/{chatbotSecret}")
-    public ResponseEntity<Map<String, Object>> rasaServerStatus(@PathVariable String chatbotUrlId, @PathVariable String chatbotSecret, HttpServletRequest request) {
-        try {
-            Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
-            return new ResponseEntity<>(this.coordinatorService.getRasaServerStatus(chatbotId, chatbotSecret), HttpStatus.OK );
-        } catch (ChatbotException ex) {
-            if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_RASA_SERVER_NOT_OPERATIONAL) {
-                return ControllerUtils.generateErrorNotFoundResponse(ex);
-            }
-            return ControllerUtils.generateNotAuthorizedResponse(ex);
-        }
-
+    public ResponseEntity<Map<String, Object>> chatbotServerStatus(@PathVariable String chatbotUrlId, @PathVariable String chatbotSecret, HttpServletRequest request) {
+        Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
+        if (chatbotId > 0L)
+            return new ResponseEntity<>(new HashMap<>(), HttpStatus.OK);
+        return ControllerUtils.generateErrorNotFoundResponse(new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST));
     }
 
     @GetMapping("/chatbot/{chatbotUrlId}/{chatbotSecret}/session/{sessionId}")

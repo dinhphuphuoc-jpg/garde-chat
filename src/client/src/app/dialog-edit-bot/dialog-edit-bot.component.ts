@@ -23,7 +23,7 @@ export class DialogEditBotComponent implements OnInit {
   }
 
   canClickOk(): boolean {
-    if (this.bot.title.trim().length === 0 || this.bot.rasaServerUrl.trim().length ===0 || this.bot.urlId.trim().length ===0 ) return false;
+    if (this.bot.title.trim().length === 0 || this.bot.urlId.trim().length ===0 ) return false;
     return true;
   }
 

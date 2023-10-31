@@ -29,8 +29,6 @@ public enum ChatbotExceptionErrorMessagesEnum {
 
     CHATBOT_TRAINING_LOADING_ERROR("Error during training and loading chatbot. Contact system administrator."),
 
-    CHATBOT_RASA_SERVER_NOT_OPERATIONAL("Chatbot Rasa server is not operational."),
-
     CHATBOT_MEDIA_DOES_NOT_EXIST("Chatbot media does not exist."),
     CHATBOT_MEDIA_DUPLICATED_LABEL("Chatbot media label already exist."),
 

@@ -1,8 +1,7 @@
 <button mat-button [matMenuTriggerFor]="aboveMenu">File</button>
 <mat-menu #aboveMenu="matMenu" yPosition="below">
   <button mat-menu-item (click)="copyBot()">Copy bot to clipboard</button>
-  <button mat-menu-item (click)="saveBot(false)">Save</button>
-  <button mat-menu-item (click)="saveBot(true)">Save & Train</button>
+  <button mat-menu-item (click)="saveBot()">Save</button>
 <!--  <button mat-menu-item>Delete</button>-->
   <button mat-menu-item (click)="drawer.toggle()">Show/hide toolbar</button>
 </mat-menu>
@@ -26,7 +25,7 @@
       </button>
 
       <mat-divider aria-orientation="horizontal"></mat-divider>
-      <button class="side_menu" mat-raised-button (click)="saveBot(false)" [disabled]="!chatbot">
+      <button class="side_menu" mat-raised-button (click)="saveBot()" [disabled]="!chatbot">
         Save
       </button>
 
@@ -56,7 +55,7 @@
 
 
       <mat-divider aria-orientation="horizontal"></mat-divider>
-      <button class="side_menu" mat-raised-button (click)="initializeRasaDemoChatSession()" [disabled]="!chatbot">
+      <button class="side_menu" mat-raised-button (click)="initializeDemoChatSession()" [disabled]="!chatbot">
         Start chat with bot
       </button>
 
@@ -65,12 +64,6 @@
         End chat with bot
       </button>
 
-
-      <div *ngIf="isTraining"><mat-spinner></mat-spinner> training in progress</div>
-
-      <button class="side_menu" *ngIf="!isTraining" mat-raised-button (click)="saveBot(true)"  [disabled]="!chatbot">
-        Save, Train and load
-      </button>
 
       <mat-divider></mat-divider>
 

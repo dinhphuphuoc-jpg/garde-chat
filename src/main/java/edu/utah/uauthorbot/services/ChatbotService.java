@@ -11,6 +11,6 @@ public interface ChatbotService {
     Long getChatbotIdByUrlId(String urlId);
     Long createChatbot(ChatbotDescriptor chatbot) throws ChatbotException;
     void updateChatbot(ChatbotDescriptor chatbot) throws ChatbotException;
-    void trainBot(Long chatbotId, String botRasaModel) throws ChatbotException;
+
 }
 

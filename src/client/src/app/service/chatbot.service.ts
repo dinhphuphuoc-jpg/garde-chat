@@ -18,11 +18,6 @@ export class ChatbotService {
     this.baseUrl = `${environment.apiUrl}`;
   }
 
-  trainbot(chatbotId: number, rasaTrainingModel: string): Observable<any> {
-    let treatedUrl = `${this.url}/${chatbotId}/train`.replace("//", "/");
-    return (this.http.post(treatedUrl, rasaTrainingModel) as Observable<number>);
-  }
-
   getBots(): Observable<any> {
     return this.http.get(`${this.url}`);
   }

@@ -6,7 +6,6 @@ import edu.utah.uauthorbot.model.DataSlot;
 import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
-import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
@@ -74,8 +73,6 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
         this.chatbotSessionRepository.save(chatbotSession);
 
-        //delete any event (rasa tracker memory) for this session id
-        this.deleteRasaTracerMemory(chatbotSession.getId());
     }
 
 
@@ -152,14 +149,9 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
         this.chatbotSessionRepository.save(chatbotSession);
 
-        //delete any event (rasa tracker memory) for this session id
-        this.deleteRasaTracerMemory(chatbotSession.getId());
         return chatbotSession;
     }
 
-    private void deleteRasaTracerMemory (String chatbotSessionId) {
-        jdbcTemplate.update("delete from events where sender_id = ?", chatbotSessionId);
-    }
 
     @Override
     public void deleteSession(String sessionId) {

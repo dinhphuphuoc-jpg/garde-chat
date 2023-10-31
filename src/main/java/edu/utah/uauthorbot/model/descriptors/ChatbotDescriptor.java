@@ -12,7 +12,6 @@ public class ChatbotDescriptor {
     private Long id;
     private String title;
     private String content;
-    private String rasaServerUrl;
     private String urlId;
     private String openAiApiKey;
     private Properties properties;
@@ -20,9 +19,7 @@ public class ChatbotDescriptor {
     private List<NodeTransition> nodeTransitions;
 
     public ChatbotDescriptor() {
-
     }
-
 
     public Long getId() {
         return id;
@@ -46,14 +43,6 @@ public class ChatbotDescriptor {
 
     public void setContent(String content) {
         this.content = content;
-    }
-
-    public String getRasaServerUrl() {
-        return rasaServerUrl;
-    }
-
-    public void setRasaServerUrl(String rasaServerUrl) {
-        this.rasaServerUrl = rasaServerUrl;
     }
 
     public String getUrlId() {

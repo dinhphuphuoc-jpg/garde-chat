@@ -20,8 +20,6 @@ public class Chatbot {
 
     @Column(columnDefinition="TEXT")
     private String content;
-    @Column(name = "rasa_server_url", nullable = true)
-    private String rasaServerUrl;
     @Column(unique = true, nullable = false)
     private String urlId;
     @Column
@@ -62,14 +60,6 @@ public class Chatbot {
 
     public void setContent(String content) {
         this.content = content;
-    }
-
-    public String getRasaServerUrl() {
-        return rasaServerUrl;
-    }
-
-    public void setRasaServerUrl(String rasaServerUrl) {
-        this.rasaServerUrl = rasaServerUrl;
     }
 
     public String getUrlId() {

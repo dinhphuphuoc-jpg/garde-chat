@@ -62,17 +62,6 @@ public class AuthorBotController {
         }
     }
 
-    //add proxy controllers to load a bot and to train the bot, so the client does not interface with rasa servers directly
-    @PostMapping("/{id}/train")
-    public ResponseEntity<Map<String, Object>> trainBot(@PathVariable("id") Long id, @RequestBody String rasaModel, Authentication authentication) {
-        //only bot custodian can request to train a bot
-        try {
-            this.chatbotService.trainBot(id, rasaModel);
-            return new ResponseEntity<>( HttpStatus.OK);
-        } catch (ChatbotException ex) {
-            return ControllerUtils.generateErrorResponse(ex);
-        }
-    }
 
     @GetMapping("/supported-languages")
     public List<Language> getSupportedLanguages() {

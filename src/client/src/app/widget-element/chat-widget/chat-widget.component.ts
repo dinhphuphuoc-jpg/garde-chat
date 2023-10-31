@@ -446,23 +446,26 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             };
             this.postMessage(receivedMessage, i, results.length);
 
-            /*TODO: REMOVE THIS IF WHEN WE ARE REMOVING RASA*/
-            if (result.custom.profileText.image) {
-              let receivedMessage: MessageContent = {
-                image: result.custom.profileText.image,
-              };
-              this.postMessage(receivedMessage, i, results.length);
-            }
+            // /*TODO: REMOVE THIS IF WHEN WE ARE REMOVING RASA*/
+            // if (result.custom.profileText.image) {
+            //   let receivedMessage: MessageContent = {
+            //     image: result.custom.profileText.image,
+            //   };
+            //   this.postMessage(receivedMessage, i, results.length);
+            // }
           }
 
-        }             /*TODO: REMOVE THIS ELSE IF WHEN WE ARE REMOVING RASA*/
-        else if (result.image) {
-          let receivedMessage: MessageContent = {
-            image: result.image,
-          };
-          this.postMessage(receivedMessage, i, results.length);
+        }
 
-        } else if (result.custom && result.custom.youtubeVideo) {
+        /*TODO: REMOVE THIS ELSE IF WHEN WE ARE REMOVING RASA*/
+        // else if (result.image) {
+        //   let receivedMessage: MessageContent = {
+        //     image: result.image,
+        //   };
+        //   this.postMessage(receivedMessage, i, results.length);
+        //
+        // }
+        else if (result.custom && result.custom.youtubeVideo) {
           let youtubeVideo: any = result.custom.youtubeVideo;
 
           let receivedMessage: MessageContent = {
