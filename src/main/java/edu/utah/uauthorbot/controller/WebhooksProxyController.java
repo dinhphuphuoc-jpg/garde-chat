@@ -13,14 +13,14 @@ import java.net.URISyntaxException;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/proxy")
+@RequestMapping("/chat")
 public class WebhooksProxyController {
     @Autowired
     private ConversationService conversationService;
     @Autowired
     private ChatbotSessionService chatbotSessionService;
 
-    @PostMapping("/webhooks/rest/webhook")
+    @PostMapping("/message")
     @ResponseBody
     public Object mirrorRest(@RequestBody Map<String, Object> body, HttpMethod method, HttpServletRequest request) throws URISyntaxException, ChatbotException
     {

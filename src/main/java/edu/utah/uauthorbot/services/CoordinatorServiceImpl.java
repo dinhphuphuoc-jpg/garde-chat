@@ -134,6 +134,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile, initialIntent, sftpPersist, slotData);
         } else {
             chatbotSession = chatbotSessionService.getById(chatbotSessionId);
+            chatbotSession.setDataSlots( serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), Map.class) );
         }
 
         Map<String, Object> map = new HashMap<>();

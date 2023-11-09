@@ -21,6 +21,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -297,7 +299,32 @@ public class ConversationServiceImpl implements ConversationService {
 
             messageContents.add(messageContent);
         }
+
+        //now before we send the message back, we replace the utterances in curly brackets by its respective slot value
+        processMessageContentsSlots(messageContents, chatbotSession);
+
         return messageContents;
+    }
+
+    private void processMessageContentsSlots(List<MessageContent> messageContents, ChatbotSession chatbotSession) {
+        chatbotSession.setDataSlots( serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), Map.class ));
+        Pattern pattern = Pattern.compile("\\{([^}]+)}");
+
+        for (MessageContent messageContent : messageContents) {
+            Matcher matcher = pattern.matcher(messageContent.getText());
+            StringBuffer result = new StringBuffer();
+
+            while (matcher.find()) {
+                String placeholder = matcher.group(1);
+                String replacement = (String) chatbotSession.getDataSlots().get(placeholder);
+                if (replacement != null) {
+                    matcher.appendReplacement(result, replacement);
+                }
+            }
+            matcher.appendTail(result);
+
+            messageContent.setText(  result.toString() );
+        }
     }
 
     private String sendRequestToTheProperLLMSystem(ChatbotLargeLanguageModelDescriptor descriptor, String userText, ChatbotSession chatbotSession) {
@@ -439,8 +466,7 @@ public class ConversationServiceImpl implements ConversationService {
                     messageButton.setProfile(nodeTransition.getProfile());
                     messageButton.setPayload("/" + nodeTransition.getTargetId() + "{\""+ nodeTransition.getDataSlot() + "\":\""+ dataSlotOption.getValue() +"\"}");
                     messageButtons.add(messageButton);
-                } );
-
+                });
             } else {
                 MessageButton messageButton = new MessageButton();
                 messageButton.setTitle( getNodeTransitionTextBasedOnLanguageSlotSelection( nodeTransition, languageCode ) );
@@ -448,8 +474,7 @@ public class ConversationServiceImpl implements ConversationService {
                 messageButton.setPayload("/" + nodeTransition.getTargetId());
                 messageButtons.add(messageButton);
             }
-
-        } );
+        });
         return messageButtons;
     }
 

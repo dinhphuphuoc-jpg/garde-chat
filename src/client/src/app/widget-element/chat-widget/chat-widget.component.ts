@@ -409,7 +409,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   private postMessageAndPrintBotResponse (chatBotData: any) {
     let url = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
-    url += `${environment.apiUrl}`+'/proxy/webhooks/rest/webhook';
+    url += `${environment.apiUrl}`+'/chat/message';
     this.previousWaitTimeMs = 0;
     this.chatbotApiService.post(url, chatBotData).subscribe( (results:any) => {
       // let previousWaitTimeMs: number = 0;
@@ -445,26 +445,11 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
               buttons: buttonsToShow
             };
             this.postMessage(receivedMessage, i, results.length);
-
-            // /*TODO: REMOVE THIS IF WHEN WE ARE REMOVING RASA*/
-            // if (result.custom.profileText.image) {
-            //   let receivedMessage: MessageContent = {
-            //     image: result.custom.profileText.image,
-            //   };
-            //   this.postMessage(receivedMessage, i, results.length);
-            // }
           }
 
         }
 
-        /*TODO: REMOVE THIS ELSE IF WHEN WE ARE REMOVING RASA*/
-        // else if (result.image) {
-        //   let receivedMessage: MessageContent = {
-        //     image: result.image,
-        //   };
-        //   this.postMessage(receivedMessage, i, results.length);
-        //
-        // }
+
         else if (result.custom && result.custom.youtubeVideo) {
           let youtubeVideo: any = result.custom.youtubeVideo;
 

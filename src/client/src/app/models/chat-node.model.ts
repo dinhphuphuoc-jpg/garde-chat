@@ -6,6 +6,7 @@ import {ChatGptCompletionLegacy} from "./chat-gpt-completion-legacy.model";
 
 export class ChatNode {
     id: string;
+    uuid: string;
     label: string;
     startNode: boolean = false;
     finishNode: boolean = false;
@@ -17,7 +18,8 @@ export class ChatNode {
     slotDataEntries: SlotDataEntry[] = [];
 
     constructor() {
-        this.id = UUID.UUID();
+        this.id = '';
+        this.uuid = UUID.UUID();
         this.label = 'New chatnode';
     }
 

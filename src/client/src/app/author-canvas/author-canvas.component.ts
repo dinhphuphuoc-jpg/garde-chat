@@ -231,15 +231,13 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
   saveBot() {
     this.endChatWithBotClick();
+    this.createDataSlotsIfNecessary();
     if (!this.chatbot)
       return;
-
-
     // mxUtils.popup(xmlContent, true);
     //this.localStorageService.setItem("graphbot", xmlContent);
 
     this.populateChatbotNodesAndTransitionsFromGraph();
-
 
     this.chatbotService.addBot(this.chatbot).subscribe({
       next: (data: any) => {
@@ -260,13 +258,49 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   openChatbot(cb: Chatbot) {
     this.chatbot = cb;
-
+    this.createDataSlotsIfNecessary();
     this.normalizeChatbotProperties(this.chatbot);
 
     let chatbotContent: string|undefined = this.chatbot?.content;
     if (chatbotContent) {
       this.loadGraphXml(chatbotContent);
     }
+  }
+
+  createDataSlotsIfNecessary() {
+    //we always check if there's a need to add a language slot and LLM slot
+    if (!this.chatbot) return;
+    if (!this.chatbot.properties.dataSlots) {
+      this.chatbot.properties.dataSlots = [];
+    }
+
+    if (!this.chatbot.properties.dataSlots.find( (ds) => ds.name === 'language' )) {
+      let languageDataSlot: DataSlot = {
+        name: 'language',
+        dataType: "TEXT",
+        initialValue: undefined
+      };
+      this.chatbot.properties.dataSlots.push(languageDataSlot);
+    }
+
+    if (!this.chatbot.properties.dataSlots.find( (ds) => ds.name === 'openchattext' )) {
+      let openChatTextDataSlot: DataSlot = {
+        name: 'openchattext',
+        dataType: "TEXT",
+        initialValue: undefined
+      };
+      this.chatbot.properties.dataSlots.push(openChatTextDataSlot);
+    }
+
+    if (!this.chatbot.properties.dataSlots.find( (ds) => ds.name === 'llm_utterance_reference' )) {
+      let llmUtteranceSlotReferenceTextDataSlot: DataSlot = {
+        name: 'llm_utterance_reference',
+        dataType: "TEXT",
+        initialValue: undefined
+      };
+      this.chatbot.properties.dataSlots.push(llmUtteranceSlotReferenceTextDataSlot);
+    }
+
   }
 
 

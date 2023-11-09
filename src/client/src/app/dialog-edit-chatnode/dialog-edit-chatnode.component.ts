@@ -15,6 +15,7 @@ import {AuthoringUtilsService} from "../service/authoring-utils.service";
 import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 import {ChatbotMedia} from "../models/chatbot-media.model";
 import {ChatbotLlm} from "../models/chatbot-llm.model";
+import {UUID} from "angular2-uuid";
 
 @Component({
   selector: 'app-dialog-edit-chatnode',
@@ -41,6 +42,10 @@ export class DialogEditChatnodeComponent implements OnInit {
       @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatNode = data.chatNode;
+    if (!this.chatNode.uuid) {
+      this.chatNode.uuid = UUID.UUID();
+    }
+    this.setIdFromLabel();
     this.chatbotMediaList = data.chatbotMediaList;
     this.chatbotLlmList = data.chatbotLlmList;
     this.currentNode = data.currentNode;
@@ -97,7 +102,8 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   setIdFromLabel() {
-    this.chatNode.id = this.chatNode.label.toLowerCase().replace(/ /g, '-');
+    let prefix: string = this.chatNode.label.trim().length === 0 ? 'node' : this.chatNode.label.trim().toLowerCase().replace(/[^a-zA-Z 0-9]+/g,'').replace(/ /g, '-');
+    this.chatNode.id = prefix + '-' + this.chatNode.uuid;
   }
 
   setNodeType(e: any) {
