@@ -26,6 +26,8 @@
 
 
 <button style="float: right" (click)="generateAndDownloadCSVData()" [style]="tableHasDataToShow() ? 'visibility: unset' : 'visibility: hidden'">Download CSV Data</button>
+<!--<button style="float: right" (click)="generateAndDownloadNewCSVData()" [style]="tableHasDataToShow() ? 'visibility: unset' : 'visibility: hidden'">NEW Download CSV Data</button>-->
+
 <table mat-table [dataSource]="tableObj.dataSource" matSort (matSortChange)="announceSortChange($event)"  class="mat-elevation-z8" [style]="tableHasDataToShow() ? 'visibility: unset' : 'visibility: hidden'">
 
     <!--- Note that these columns can be defined in any order.

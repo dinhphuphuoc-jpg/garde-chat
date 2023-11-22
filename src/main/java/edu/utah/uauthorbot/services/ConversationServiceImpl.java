@@ -55,6 +55,9 @@ public class ConversationServiceImpl implements ConversationService {
     @Autowired
     CompletionService completionService;
 
+    @Autowired
+    Pattern slotPattern;
+
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
@@ -308,23 +311,31 @@ public class ConversationServiceImpl implements ConversationService {
 
     private void processMessageContentsSlots(List<MessageContent> messageContents, ChatbotSession chatbotSession) {
         chatbotSession.setDataSlots( serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), Map.class ));
-        Pattern pattern = Pattern.compile("\\{([^}]+)}");
 
         for (MessageContent messageContent : messageContents) {
-            Matcher matcher = pattern.matcher(messageContent.getText());
-            StringBuffer result = new StringBuffer();
-
-            while (matcher.find()) {
-                String placeholder = matcher.group(1);
-                String replacement = (String) chatbotSession.getDataSlots().get(placeholder);
-                if (replacement != null) {
-                    matcher.appendReplacement(result, replacement);
-                }
+            if (messageContent.getText() != null)
+                messageContent.setText( replaceStringWithSlotValue(messageContent.getText(), chatbotSession) );
+            if (messageContent.getCustom() != null) {
+                String nonSlotTreatedString = messageContent.getCustom().getProfileText().getText();
+                String slotTreatedString = replaceStringWithSlotValue(nonSlotTreatedString, chatbotSession);
+                messageContent.getCustom().getProfileText().setText( slotTreatedString );
             }
-            matcher.appendTail(result);
-
-            messageContent.setText(  result.toString() );
         }
+    }
+
+    private String replaceStringWithSlotValue(String inputString, ChatbotSession chatbotSession) {
+        Matcher matcher = slotPattern.matcher(inputString);
+        StringBuffer result = new StringBuffer();
+
+        while (matcher.find()) {
+            String placeholder = matcher.group(1);
+            String replacement = (String) chatbotSession.getDataSlots().get(placeholder);
+            if (replacement != null) {
+                matcher.appendReplacement(result, replacement);
+            }
+        }
+        matcher.appendTail(result);
+        return result.toString();
     }
 
     private String sendRequestToTheProperLLMSystem(ChatbotLargeLanguageModelDescriptor descriptor, String userText, ChatbotSession chatbotSession) {

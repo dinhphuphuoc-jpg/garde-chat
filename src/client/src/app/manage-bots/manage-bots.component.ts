@@ -7,6 +7,10 @@ import {NodeTransition} from "../models/node-transition.model";
 import {Properties} from "../models/properties.model";
 import {DialogEditBotComponent} from "../dialog-edit-bot/dialog-edit-bot.component";
 import {ActivatedRoute, Router} from "@angular/router";
+import {ChatbotSessionDataService} from "../service/chatbot-session-data.service";
+import {HttpResponse} from "@angular/common/http";
+import {Observer} from "rxjs";
+import { saveAs } from 'file-saver';
 
 @Component({
     selector: 'app-manage-bots',
@@ -22,6 +26,7 @@ export class ManageBotsComponent implements OnInit {
 
     constructor(private chatbotService: ChatbotService,
                 private dialog: MatDialog,
+                public chatbotSessionDataService: ChatbotSessionDataService,
                 private route: ActivatedRoute,
                 public router: Router,
     ) {
@@ -93,6 +98,64 @@ export class ManageBotsComponent implements OnInit {
         this.router.navigateByUrl('/clientreports/' + bot.id);
     }
 
+    dataDownloadClick(bot: Chatbot) {
+        if (bot.id)
+        this.generateAndDownloadNewCSVData(bot.id);
+    }
+
+
+    generateAndDownloadNewCSVData(chatbotId: number) {
+
+        // @ts-ignore
+        this.chatbotSessionDataService.getChatbotSessionDataComboZip(chatbotId).subscribe((response: HttpResponse<Blob>) => {
+            // Extract content disposition header
+            const contentDisposition = response.headers.get('content-disposition');
+
+            // Extract the file name
+            if (contentDisposition !== null) {
+                // @ts-ignore
+                let filename = contentDisposition
+                    .split(';')[1]
+                    .split('filename')[1]
+                    .split('=')[1]
+                    .trim()
+                    .match(/"([^"]+)"/)[1];
+
+                const fileContent = response.body;
+                // @ts-ignore
+                const blob = new Blob([fileContent], { type: 'application/octet-stream' });
+                saveAs(blob, filename);
+
+            }
+
+                    //
+                    // const blob = new Blob([response], {
+                    //     type: 'application/zip',
+                    //
+                    // });
+                    // const url = window.URL.createObjectURL(blob);
+                    // window.open(url);
+
+
+        });
+
+        //
+        // this.chatbotSessionDataService.getChatbotSessionDataComboZip(chatbotId).subscribe({
+        //     next: value => {
+        //         const blob = new Blob([value], {
+        //             type: 'application/zip'
+        //         });
+        //         const url = window.URL.createObjectURL(blob);
+        //         window.open(url);
+        //     },
+        //     error: err => {
+        //         console.log("Got in error", err);
+        //     },
+        //     complete: () => {
+        //         console.log("Got in completed");
+        //     }
+        // });
+    }
 
     private openEditDialog(chatbot: Chatbot) {
         const dialogRef = this.dialog.open(DialogEditBotComponent, {

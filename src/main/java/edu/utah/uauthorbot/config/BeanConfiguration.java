@@ -15,6 +15,8 @@ import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Configuration
 public class BeanConfiguration {
@@ -62,6 +64,11 @@ public class BeanConfiguration {
                     .registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
                     .create();
         return gson;
+    }
+
+    @Bean
+    public Pattern getSlotPattern() {
+        return Pattern.compile("\\{([^}]+)}");
     }
 
 }

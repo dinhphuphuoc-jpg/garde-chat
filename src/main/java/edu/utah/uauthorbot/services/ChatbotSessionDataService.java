@@ -6,4 +6,5 @@ import java.util.Map;
 
 public interface ChatbotSessionDataService {
     List<Map<String, Object>> getChatbotSessionData(Long chatbotId) throws ChatbotException;
+    Map<String, String> getChatbotSessionCsvData(Long chatbotId, String filterId) throws ChatbotException;
 }
