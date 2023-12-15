@@ -50,14 +50,15 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
 
 
     private List<ChatbotLargeLanguageModelDescriptor> getAllLargeLanguageModelByChatbot(Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
-        ChatbotDescriptor chatbot = chatbotService.getChatbotById(chatbotId);
-        if (chatbot == null)
+        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        if (chatbotDescriptor == null)
             return null;
         if (enforceCustodianshipVerification)
-            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbot);
+            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
         List<ChatbotLargeLanguageModelDescriptor> chatbotLargeLanguageModelDescriptors = new ArrayList<>();
-        chatbotLargeLanguageModelRepository.findAllByChatbot( descriptorService.buildChatbot(chatbot)).stream().forEach( model -> {
+        Chatbot chatbot = descriptorService.buildChatbot(chatbotDescriptor);
+        chatbotLargeLanguageModelRepository.findAllByChatbot(chatbot).stream().forEach( model -> {
             if (model.getChatGptCompletionJson() != null && model.getChatGptCompletionJson().trim().length() > 0)
                 model.setChatGptCompletion( this.serialization.deserializeFromJson(model.getChatGptCompletionJson(), ChatCompletionRequest.class) );
             if (model.getChatGptCompletionLegacyJson() != null && model.getChatGptCompletionLegacyJson().trim().length() > 0)
