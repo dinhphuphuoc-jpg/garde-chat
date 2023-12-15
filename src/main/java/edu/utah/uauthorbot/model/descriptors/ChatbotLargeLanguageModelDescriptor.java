@@ -5,7 +5,6 @@ import edu.utah.uauthorbot.model.entities.LargeLanguageModel;
 import edu.utah.uauthorbot.model.enums.LlmType;
 import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
 import edu.utah.uauthorbot.model.openai.chatgpt.ChatGptCompletionLegacy;
-//import edu.utah.uauthorbot.model.openai.langchain.LocalCompletionRequest;
 
 
 public class ChatbotLargeLanguageModelDescriptor {
