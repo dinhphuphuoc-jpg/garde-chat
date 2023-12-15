@@ -10,11 +10,8 @@ import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.enums.ConversationSource;
 import edu.utah.uauthorbot.model.enums.InputMessageType;
-import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionChunk;
-import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
 import edu.utah.uauthorbot.model.openai.chatgpt.CompletionMessage;
-import edu.utah.uauthorbot.services.chatgpt.CompletionService;
-import edu.utah.uauthorbot.services.langchainserver.LangchainServerService;
+import edu.utah.uauthorbot.services.openai.FileService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,13 +44,10 @@ public class ConversationServiceImpl implements ConversationService {
     TranscriptService transcriptService;
 
     @Autowired
-    LangchainServerService langchainServerService;
-
-    @Autowired
     ChatbotLargeLanguageModelService chatbotLargeLanguageModelService;
 
     @Autowired
-    CompletionService completionService;
+    FileService completionService;
 
     @Autowired
     Pattern slotPattern;
@@ -343,41 +337,41 @@ public class ConversationServiceImpl implements ConversationService {
         try {
 
             switch (descriptor.getLlmType()) {
-                case CHATGPT: {
-                    ChatCompletionRequest completion;
-                    completion = descriptor.getChatGptCompletion();
-                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
-                    CompletionMessage cm = new CompletionMessage();
-                    cm.setRole("user");
-                    cm.setContent(userText);
-                    completion.getMessages().add(cm);
-                    completion.setUser(chatbotSession.getId());
-                    ChatCompletionChunk completionChunk = completionService.postCompletion(completion, chatbotSession.getChatbot().getOpenAiApiKey());
-                    llmResponse = completionChunk.getChoices().get(0).getMessage().getContent();
-                }
-                break;
-                case LOCAL_KNOWLEDGE: {
-                    ChatCompletionRequest completion;
-                    completion = descriptor.getChatGptCompletion();
-                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
-                    CompletionMessage cm = new CompletionMessage();
-                    cm.setRole("user");
-                    cm.setContent(userText);
-                    completion.getMessages().add(cm);
-                    completion.setUser(chatbotSession.getId());
-
-                    llmResponse = langchainServerService.postCompletion(completion, descriptor.getLocalKnowledgeName(), descriptor.isRestrictToLocalKnowledgeOnly(), chatbotSession.getChatbot().getOpenAiApiKey(), chatbotSession.getChatbot().getId());
-                }
-                break;
-                case CHATGPT_LEGACY:
-                    llmResponse = completionService.postCompletionLegacy(descriptor.getChatGptCompletionLegacy(), chatbotSession.getChatbot().getOpenAiApiKey());
-                    break;
-                case GOOGLE_BARD:
-                    llmResponse = "GOOGLE BARD NOT YET SUPPORTED";
-                    break;
-                case GOOGLE_PALM:
-                    llmResponse = "GOOGLE PALM NOT YET SUPPORTED";
-                    break;
+//                case CHATGPT: {
+//                    ChatCompletionRequest completion;
+//                    completion = descriptor.getChatGptCompletion();
+//                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
+//                    CompletionMessage cm = new CompletionMessage();
+//                    cm.setRole("user");
+//                    cm.setContent(userText);
+//                    completion.getMessages().add(cm);
+//                    completion.setUser(chatbotSession.getId());
+//                    ChatCompletionChunk completionChunk = completionService.postCompletion(completion, chatbotSession.getChatbot().getOpenAiApiKey());
+//                    llmResponse = completionChunk.getChoices().get(0).getMessage().getContent();
+//                }
+//                break;
+//                case LOCAL_KNOWLEDGE: {
+//                    ChatCompletionRequest completion;
+//                    completion = descriptor.getChatGptCompletion();
+//                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
+//                    CompletionMessage cm = new CompletionMessage();
+//                    cm.setRole("user");
+//                    cm.setContent(userText);
+//                    completion.getMessages().add(cm);
+//                    completion.setUser(chatbotSession.getId());
+//
+//                    llmResponse = langchainServerService.postCompletion(completion, descriptor.getLocalKnowledgeName(), descriptor.isRestrictToLocalKnowledgeOnly(), chatbotSession.getChatbot().getOpenAiApiKey(), chatbotSession.getChatbot().getId());
+//                }
+//                break;
+//                case CHATGPT_LEGACY:
+//                    llmResponse = completionService.postCompletionLegacy(descriptor.getChatGptCompletionLegacy(), chatbotSession.getChatbot().getOpenAiApiKey());
+//                    break;
+//                case GOOGLE_BARD:
+//                    llmResponse = "GOOGLE BARD NOT YET SUPPORTED";
+//                    break;
+//                case GOOGLE_PALM:
+//                    llmResponse = "GOOGLE PALM NOT YET SUPPORTED";
+//                    break;
                 default:
                     break;
             }

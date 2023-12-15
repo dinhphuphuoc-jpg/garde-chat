@@ -40,6 +40,11 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
 
   }
 
+  isReadOnly() {
+    if (this.loading || this.chatbotKnowledge.id) { return true;}
+    return false;
+  }
+
   ngOnInit(): void {
   }
 
@@ -56,4 +61,27 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
   onNoClick(): void {
     this.dialogRef.close();
   }
+
+  onOkClick(): void {
+    let shouldConfirm: boolean = false;
+    if (!this.chatbotKnowledge.id) //if new chatbot knowledge, we send a prompt {
+      shouldConfirm = true;
+
+    if (shouldConfirm) {
+      if (confirm("After clicking okay, you can't change the content of the knowledge!\nEither OK or Cancel.")) {
+        this.dialogRef.close(this.chatbotKnowledge);
+      }
+    }
+    else {
+      this.dialogRef.close(this.chatbotKnowledge);
+    }
+  }
+
+  unixToDate(unix_timestamp?: number): Date|null {
+    if (!unix_timestamp)
+      return null;
+    const date = new Date(unix_timestamp * 1000);
+    return date;
+  }
+
 }

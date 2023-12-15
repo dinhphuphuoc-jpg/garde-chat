@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import edu.utah.uauthorbot.adapters.LocalDateAdapter;
@@ -69,6 +70,11 @@ public class BeanConfiguration {
     @Bean
     public Pattern getSlotPattern() {
         return Pattern.compile("\\{([^}]+)}");
+    }
+
+    @Bean
+    public ObjectMapper objectMapper() {
+        return new ObjectMapper();
     }
 
 }
