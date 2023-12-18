@@ -48,7 +48,13 @@ public class ChatbotLargeLanguageModelServiceImpl implements ChatbotLargeLanguag
         return this.getAllLargeLanguageModelByChatbot(chatbotId, true);
     }
 
-
+    /**
+     * This is a tes
+     * @param chatbotId
+     * @param enforceCustodianshipVerification
+     * @return
+     * @throws ChatbotException
+     */
     private List<ChatbotLargeLanguageModelDescriptor> getAllLargeLanguageModelByChatbot(Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
         if (chatbotDescriptor == null)
