@@ -1,9 +1,8 @@
 package edu.utah.uauthorbot.model.descriptors;
 
 
-import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
-
 import java.util.List;
+import java.util.Map;
 
 public class OpenAiAssistantDescriptor {
     private String id;
@@ -12,27 +11,14 @@ public class OpenAiAssistantDescriptor {
     private String openaiObject;//this should be always set to assistant
     private Long openaiCreatedAt;
     private String openaiName;
+    private String openaiModel;
     private String openaiDescription;
     private String openaiInstructions;
-    private String openaiToolsJson;
+    private List<Map<String, String>> openaiTools;
     private List<String> openaiFileIds;
     private String openaiMetadataJson;
 
     public OpenAiAssistantDescriptor() {
-    }
-
-    private OpenAiAssistantDescriptor (OpenAiAssistant openAiAssistant) {
-        this.id = openAiAssistant.getId();
-        this.chatbotId = openAiAssistant.getChatbot().getId();
-        this.openaiId = openAiAssistant.getOpenaiId();
-        this.openaiObject = openAiAssistant.getOpenaiObject();
-        this.openaiCreatedAt = openAiAssistant.getOpenaiCreatedAt();
-        this.openaiName = openAiAssistant.getOpenaiName();
-        this.openaiDescription = openAiAssistant.getOpenaiDescription();
-        this.openaiInstructions = openAiAssistant.getOpenaiInstructions();
-        this.openaiToolsJson = openAiAssistant.getOpenaiToolsJson();
-        this.openaiFileIds = openAiAssistant.getOpenaiFileIds();
-        this.openaiMetadataJson = openAiAssistant.getOpenaiMetadataJson();
     }
 
     public String getId() {
@@ -83,6 +69,14 @@ public class OpenAiAssistantDescriptor {
         this.openaiName = openaiName;
     }
 
+    public String getOpenaiModel() {
+        return openaiModel;
+    }
+
+    public void setOpenaiModel(String openaiModel) {
+        this.openaiModel = openaiModel;
+    }
+
     public String getOpenaiDescription() {
         return openaiDescription;
     }
@@ -99,12 +93,12 @@ public class OpenAiAssistantDescriptor {
         this.openaiInstructions = openaiInstructions;
     }
 
-    public String getOpenaiToolsJson() {
-        return openaiToolsJson;
+    public List<Map<String, String>> getOpenaiTools() {
+        return openaiTools;
     }
 
-    public void setOpenaiToolsJson(String openaiToolsJson) {
-        this.openaiToolsJson = openaiToolsJson;
+    public void setOpenaiTools(List<Map<String, String>> openaiTools) {
+        this.openaiTools = openaiTools;
     }
 
     public List<String> getOpenaiFileIds() {

@@ -43,7 +43,13 @@
         LLM
       </button>
 
-      <mat-divider aria-orientation="horizontal"></mat-divider>
+        <mat-divider aria-orientation="horizontal"></mat-divider>
+        <button class="side_menu" mat-raised-button (click)="navigateToAiAssistantsComponent()"  [disabled]="!chatbot">
+            AI Assistants
+        </button>
+
+
+        <mat-divider aria-orientation="horizontal"></mat-divider>
       <button class="side_menu" mat-raised-button (click)="navigateToKnowledgeComponent()"  [disabled]="!chatbot">
         Knowledge Library
       </button>

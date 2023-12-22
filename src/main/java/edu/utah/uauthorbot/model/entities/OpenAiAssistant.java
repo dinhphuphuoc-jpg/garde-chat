@@ -1,11 +1,16 @@
 package edu.utah.uauthorbot.model.entities;
 
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.*;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 @Entity
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
@@ -18,8 +23,7 @@ public class OpenAiAssistant {
     @JoinColumn(name="chatbot_id", foreignKey = @ForeignKey(name = "FK_assistant_chatbot", foreignKeyDefinition=""))
     Chatbot chatbot;
 
-
-    @Column
+    @Column(name = "openai_id")
     private String openaiId;
 
     @Column
@@ -32,22 +36,24 @@ public class OpenAiAssistant {
     private String openaiName;
 
     @Column
+    private String openaiModel;
+
+    @Column
     private String openaiDescription;
 
     @Column(columnDefinition="TEXT", length = 32768)
     private String openaiInstructions;
 
     @Column(columnDefinition="TEXT")
-    private String openaiToolsJson;
+    private String openaiTools;
 
-
-    @Column
-    @ElementCollection
-    private List<String> openaiFileIds;
+    @Column(columnDefinition="TEXT")
+    private String openaiFileIds;
 
 
     @Column(columnDefinition = "TEXT")
-    private String openaiMetadataJson;
+    private String openaiMetadata;
+
 
     public OpenAiAssistant() {
     }
@@ -100,6 +106,14 @@ public class OpenAiAssistant {
         this.openaiName = openaiName;
     }
 
+    public String getOpenaiModel() {
+        return openaiModel;
+    }
+
+    public void setOpenaiModel(String openaiModel) {
+        this.openaiModel = openaiModel;
+    }
+
     public String getOpenaiDescription() {
         return openaiDescription;
     }
@@ -116,27 +130,57 @@ public class OpenAiAssistant {
         this.openaiInstructions = openaiInstructions;
     }
 
-    public String getOpenaiToolsJson() {
-        return openaiToolsJson;
+    public List<Map<String, String>> getOpenaiTools() {
+        if (this.openaiTools == null || this.openaiTools.isBlank() )
+            return null;
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            return objectMapper.readValue(this.openaiTools, new TypeReference<List<Map<String, String>>>() {});
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
     }
 
-    public void setOpenaiToolsJson(String openaiToolsJson) {
-        this.openaiToolsJson = openaiToolsJson;
+    public void setOpenaiTools(List<Map<String, String>> openaiTools) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            this.openaiTools = objectMapper.writeValueAsString(openaiTools);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
     }
 
     public List<String> getOpenaiFileIds() {
-        return openaiFileIds;
+        if (this.openaiFileIds == null || this.openaiFileIds.isEmpty() || this.openaiFileIds.isBlank())
+            return null;
+        return Arrays.asList(this.openaiFileIds.split(","));
     }
 
     public void setOpenaiFileIds(List<String> openaiFileIds) {
-        this.openaiFileIds = openaiFileIds;
+        if (openaiFileIds == null || openaiFileIds.isEmpty()) {
+            this.openaiFileIds = null;
+            return;
+        }
+        this.openaiFileIds = String.join(",", openaiFileIds);
     }
 
-    public String getOpenaiMetadataJson() {
-        return openaiMetadataJson;
+    public Object getOpenaiMetadata() {
+        if (this.openaiMetadata == null || this.openaiMetadata.isBlank() )
+            return null;
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            return objectMapper.readValue(this.openaiMetadata, new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
     }
 
-    public void setOpenaiMetadataJson(String openaiMetadataJson) {
-        this.openaiMetadataJson = openaiMetadataJson;
+    public void setOpenaiMetadata(Object openaiMetadata) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            this.openaiMetadata = objectMapper.writeValueAsString(openaiMetadata);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
     }
 }

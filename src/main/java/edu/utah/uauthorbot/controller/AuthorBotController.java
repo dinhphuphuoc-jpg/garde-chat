@@ -2,18 +2,13 @@ package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.Language;
-import edu.utah.uauthorbot.model.UserDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
-import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.ChatbotSessionService;
-import edu.utah.uauthorbot.services.UserService;
-import net.bytebuddy.asm.Advice;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;

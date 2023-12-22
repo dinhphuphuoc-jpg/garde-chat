@@ -82,9 +82,7 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
 
     isColumnSelected(columnName: string): boolean {
         return !!this.tableObj.displayedColumns.find(c => c ===columnName);
-
     }
-
 
     tableHasDataToShow(): boolean {
         if (this.sessionData.length > 0 && this.tableObj.displayedColumns.length > 0 )
@@ -95,7 +93,6 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
     generateAndDownloadCSVData() {
         this.chatbotSessionDataService.downloadFile(this.sessionData, this.tableObj.displayedColumns, 'chatbotData');
     }
-
 
     getChatbotSessionData() {
         this.chatbotSessionDataService.getChatbotSessionData(this.chatbotId).subscribe({

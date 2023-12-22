@@ -11,7 +11,7 @@ import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.enums.ConversationSource;
 import edu.utah.uauthorbot.model.enums.InputMessageType;
 import edu.utah.uauthorbot.model.openai.chatgpt.CompletionMessage;
-import edu.utah.uauthorbot.services.openai.FileService;
+import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +47,7 @@ public class ConversationServiceImpl implements ConversationService {
     ChatbotLargeLanguageModelService chatbotLargeLanguageModelService;
 
     @Autowired
-    FileService completionService;
+    OpenAiService completionService;
 
     @Autowired
     Pattern slotPattern;

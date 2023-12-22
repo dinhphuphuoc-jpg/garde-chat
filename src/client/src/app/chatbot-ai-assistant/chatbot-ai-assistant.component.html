@@ -1,0 +1,35 @@
+<h1 mat-dialog-title><a (click)="navigateBack()" href="#">Canvas</a> > AI Assistants</h1>
+
+<div *ngIf="isLoading">
+    <mat-spinner></mat-spinner> Loading....
+</div>
+
+<div *ngIf="!isLoading" mat-dialog-content>
+    <button mat-mini-fab color="primary" aria-label="Example icon-button with a menu" (click)="addAssistant()">
+        <mat-icon>add</mat-icon>
+    </button>
+
+
+    <table *ngIf="!isLoading" mat-table [dataSource]="tableObj.dataSource" class="mat-elevation-z8" style="width: 100%">
+        <ng-container [matColumnDef]="'openaiName'">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let row">{{row.openaiName}}</td>
+        </ng-container>
+        <ng-container [matColumnDef]="'llmType'">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let row">{{row.llmType}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef> Actions </th>
+            <td mat-cell *matCellDef="let row">
+                <button class="rowButton" mat-icon-button (click)="editAssistant(row.id)" matTooltip="View"><mat-icon>visibility</mat-icon></button>
+                <button class="rowButton" mat-icon-button (click)="deleteAssistant(row.name)" matTooltip="Delete"><mat-icon>remove</mat-icon></button>
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="tableObj.displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: tableObj.displayedColumns;"></tr>
+    </table>
+</div>
+

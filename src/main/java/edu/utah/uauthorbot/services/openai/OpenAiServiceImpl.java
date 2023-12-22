@@ -2,8 +2,9 @@ package edu.utah.uauthorbot.services.openai;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
-import edu.utah.uauthorbot.model.enums.OpenaiFilePurpose;
+import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
 import edu.utah.uauthorbot.model.openai.chatgpt.*;
+import edu.utah.uauthorbot.services.DescriptorService;
 import edu.utah.uauthorbot.services.Serialization;
 import okhttp3.*;
 import org.slf4j.Logger;
@@ -11,18 +12,26 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
-public class FileServiceImpl implements FileService {
+public class OpenAiServiceImpl implements OpenAiService {
 
     @Autowired
-    OkHttpClient client;
+    OkHttpClient httpClient;
     @Autowired
     Serialization serialization;
     @Autowired
     ObjectMapper objectMapper;
+
+    @Autowired
+    DescriptorService descriptorService;
+
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -44,7 +53,7 @@ public class FileServiceImpl implements FileService {
         try {
 
             // Execute the request and handle the response
-            Call call = client.newCall(request);
+            Call call = httpClient.newCall(request);
             Response response = call.execute();
             String responseBody = response.body().string();
 
@@ -78,7 +87,7 @@ public class FileServiceImpl implements FileService {
                 .build();
 
         // Execute the request and handle the response
-        Call call = client.newCall(request);
+        Call call = httpClient.newCall(request);
         Response response = call.execute();
         String responseBody = response.body().string();
 
@@ -125,15 +134,15 @@ public class FileServiceImpl implements FileService {
                 .build();
 
         // Execute the request and handle the response
-        Call call = client.newCall(request);
+        Call call = httpClient.newCall(request);
         Response response = call.execute();
         String responseBody = response.body().string();
         Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
 
         chatbotKnowledge.setOpenaiFileId((String)responseMap.get("id"));
         chatbotKnowledge.setOpenaiFileName((String)responseMap.get("filename"));
-        chatbotKnowledge.setOpenaiBytes( new Long(  (Integer)responseMap.get("bytes")) );
-        chatbotKnowledge.setOpenaiCreatedAt( new Long((Integer)responseMap.get("created_at")) );
+        chatbotKnowledge.setOpenaiBytes( Long.valueOf((Integer)responseMap.get("bytes")) );
+        chatbotKnowledge.setOpenaiCreatedAt( Long.valueOf((Integer)responseMap.get("created_at")) );
         chatbotKnowledge.setSynchronizedWithOpenai(true);
 
         return true;
@@ -149,12 +158,65 @@ public class FileServiceImpl implements FileService {
                 .build();
 
         // Execute the request and handle the response
-        Call call = client.newCall(request);
+        Call call = httpClient.newCall(request);
         Response response = call.execute();
         String responseBody = response.body().string();
         Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
 
         boolean result = responseMap.containsKey("deleted") ? (boolean)responseMap.get("deleted") : false;
         return result;
+    }
+
+
+
+
+    /*ASSISTANTS*/
+    @Override
+    public boolean createAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws Exception {
+        // construct RequestBody to send as POST data
+        Map<String, Object> parametersMap = new HashMap<>();
+        parametersMap.put("model", openAiAssistant.getOpenaiModel());
+        parametersMap.put("name", openAiAssistant.getOpenaiName());
+        parametersMap.put("description", openAiAssistant.getOpenaiDescription());
+        parametersMap.put("instructions", openAiAssistant.getOpenaiInstructions());
+
+        parametersMap.put("tools", openAiAssistant.getOpenaiTools());
+        if (openAiAssistant.getOpenaiFileIds() != null) {
+            parametersMap.put("file_ids", openAiAssistant.getOpenaiFileIds());
+        }
+        if (openAiAssistant.getOpenaiMetadata() != null) {
+            parametersMap.put("metadata", openAiAssistant.getOpenaiMetadata());
+        }
+
+        String jsonString = objectMapper.writeValueAsString(parametersMap);
+
+        // Now use jsonString
+        RequestBody requestBody = RequestBody.create(
+                MediaType.parse("application/json; charset=utf-8"),
+                jsonString
+        );
+
+        Request request = new Request.Builder()
+                .url("https://api.openai.com/v1/assistants")
+                .post(requestBody)
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Authorization", "Bearer " +openAiAssistant.getChatbot().getOpenAiApiKey())
+                .addHeader("OpenAI-Beta", "assistants=v1")
+                .build();
+
+        try (Response response = httpClient.newCall(request).execute()) {
+            if (!response.isSuccessful()) {
+                throw new IOException("Unexpected code " + response);
+            }
+
+            // Get response body
+            String responseBody = response.body().string();
+            Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+
+            openAiAssistant.setOpenaiId((String)responseMap.get("id"));
+            openAiAssistant.setOpenaiCreatedAt(Long.valueOf( (Integer)responseMap.get("created_at") ));
+
+        }
+        return true;
     }
 }

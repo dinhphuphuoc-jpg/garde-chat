@@ -1,0 +1,74 @@
+<h1 mat-dialog-title>AI Assistant</h1>
+<mat-spinner *ngIf="loading">Loading...</mat-spinner>
+<div *ngIf="!loading" mat-dialog-content>
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Id</mat-label>
+        <input matInput type="text" placeholder="Automatically generated" [(ngModel)]="chatbotAiAssistant.id" readonly>
+    </mat-form-field>
+    <p></p>
+
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Name</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbotAiAssistant.openaiName" (ngModelChange)="validateAiAssistantName()">
+        <div *ngIf="!isValidAiAssistantName" style="color: red">Invalid name</div>
+    </mat-form-field>
+    <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Description</mat-label>
+        <input matInput type="text" [(ngModel)]="chatbotAiAssistant.openaiDescription">
+    </mat-form-field>
+    <p></p>
+
+    <mat-form-field>
+        <mat-label>Model</mat-label>
+        <mat-select required [(value)]="chatbotAiAssistant.openaiModel">
+            <mat-option *ngFor="let modelEntry of supportedModelsMap | keyvalue" [value]="modelEntry.key">
+                {{modelEntry.value}}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+    <p></p>
+
+    <fieldset *ngIf = "chatbotAiAssistant.openaiId">
+        <legend>OpenAi Generated properties (read only)</legend>
+        <table>
+            <tr>
+                <td>OpenAI Id</td>
+                <td>{{chatbotAiAssistant.openaiId}}</td>
+            </tr>
+            <tr>
+                <td>File Name</td>
+                <td>{{chatbotAiAssistant.openaiObject}}</td>
+            </tr>
+            <tr>
+                <td>Created at</td>
+                <td>{{unixToDate(chatbotAiAssistant.openaiCreatedAt)}}</td>
+            </tr>
+        </table>
+    </fieldset>
+    <p></p>
+
+    <fieldset *ngIf="knowledgeFiles">
+        <legend>Select knowledge to be used with this assistant</legend>
+        <mat-chip-list>
+            <mat-chip *ngFor="let knowledgeFile of knowledgeFiles" mat-raised-button (click)="toggleSelectedColumn(knowledgeFile.openaiFileId)">
+                <mat-icon *ngIf="isKnowledgeFileSelected(knowledgeFile.openaiFileId)">done</mat-icon>
+                <label for="colname{{knowledgeFile.openaiFileId}}">{{knowledgeFile.name}}</label>
+            </mat-chip>
+        </mat-chip-list>
+    </fieldset>
+
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Ai Assistant Instructions</mat-label>
+        <textarea [readonly]="isReadOnly()" matInput type="text" [(ngModel)]="chatbotAiAssistant.openaiInstructions"></textarea>
+    </mat-form-field>
+    <p></p>
+</div>
+
+<div mat-dialog-actions>
+    <button mat-button (click)="onNoClick()">Cancel</button>
+    <button *ngIf="okButtonEnabled" mat-button (click)="onOkClick()" cdkFocusInitial>Ok</button>
+</div>

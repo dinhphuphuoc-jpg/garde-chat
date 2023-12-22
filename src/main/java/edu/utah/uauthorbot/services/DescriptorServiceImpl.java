@@ -4,7 +4,10 @@ import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.NodeTransition;
 import edu.utah.uauthorbot.model.Properties;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
+import edu.utah.uauthorbot.model.descriptors.OpenAiAssistantDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
+import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
+import edu.utah.uauthorbot.repository.ChatbotRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +15,8 @@ import org.springframework.stereotype.Service;
 public class DescriptorServiceImpl implements DescriptorService{
     @Autowired
     Serialization serialization;
+    @Autowired
+    ChatbotRepository chatbotRepository;
 
     @Override
     public ChatbotDescriptor buildChatbotDescriptor(Chatbot chatbot) {
@@ -59,5 +64,42 @@ public class DescriptorServiceImpl implements DescriptorService{
         chatbot.setNodeTransitionsJson(serialization.serializePojo(chatbotDescriptor.getNodeTransitions()));
 
         return chatbot;
+    }
+
+    @Override
+    public OpenAiAssistantDescriptor buildOpenAiAssistantDescriptor(OpenAiAssistant openAiAssistant) {
+        OpenAiAssistantDescriptor descriptor = new OpenAiAssistantDescriptor();
+
+        descriptor.setId( openAiAssistant.getId() );
+        descriptor.setChatbotId(openAiAssistant.getChatbot().getId());
+        descriptor.setOpenaiId(openAiAssistant.getOpenaiId());
+        descriptor.setOpenaiName(openAiAssistant.getOpenaiName());
+        descriptor.setOpenaiModel(openAiAssistant.getOpenaiModel());
+        descriptor.setOpenaiDescription(openAiAssistant.getOpenaiDescription());
+        descriptor.setOpenaiObject(openAiAssistant.getOpenaiObject());
+        descriptor.setOpenaiCreatedAt(openAiAssistant.getOpenaiCreatedAt());
+        descriptor.setOpenaiInstructions(openAiAssistant.getOpenaiInstructions());
+        descriptor.setOpenaiTools(openAiAssistant.getOpenaiTools());
+        descriptor.setOpenaiFileIds(openAiAssistant.getOpenaiFileIds());
+        descriptor.setOpenaiMetadataJson(openAiAssistant.getOpenaiMetadataJson());
+        return descriptor;
+    }
+
+    @Override
+    public OpenAiAssistant buildOpenAiAssistant(OpenAiAssistantDescriptor descriptor) {
+        OpenAiAssistant openAiAssistant = new OpenAiAssistant();
+        openAiAssistant.setId(descriptor.getId() );
+        openAiAssistant.setChatbot( chatbotRepository.findById(descriptor.getChatbotId()).get() );
+        openAiAssistant.setOpenaiId(descriptor.getOpenaiId());
+        openAiAssistant.setOpenaiName(descriptor.getOpenaiName());
+        openAiAssistant.setOpenaiModel(descriptor.getOpenaiModel());
+        openAiAssistant.setOpenaiDescription(descriptor.getOpenaiDescription());
+        openAiAssistant.setOpenaiObject(descriptor.getOpenaiObject());
+        openAiAssistant.setOpenaiCreatedAt(descriptor.getOpenaiCreatedAt());
+        openAiAssistant.setOpenaiInstructions(descriptor.getOpenaiInstructions());
+        openAiAssistant.setOpenaiTools(descriptor.getOpenaiTools());
+        openAiAssistant.setOpenaiFileIds(descriptor.getOpenaiFileIds());
+        openAiAssistant.setOpenaiMetadataJson(descriptor.getOpenaiMetadataJson());
+        return openAiAssistant;
     }
 }

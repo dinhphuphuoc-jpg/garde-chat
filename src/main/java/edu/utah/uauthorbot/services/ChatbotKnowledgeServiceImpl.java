@@ -7,7 +7,7 @@ import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
 import edu.utah.uauthorbot.model.enums.OpenaiFilePurpose;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
-import edu.utah.uauthorbot.services.openai.FileService;
+import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +34,7 @@ public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
     @Autowired
     ChatbotKnowledgeRepository chatbotKnowledgeRepository;
     @Autowired
-    FileService fileService;
+    OpenAiService openAiService;
 
     @Autowired
     DescriptorService descriptorService;
@@ -137,7 +137,7 @@ public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
     private void persistAsOpenaiFile(ChatbotKnowledge chatbotKnowledge) {
         chatbotKnowledge.setOpenaiPurpose(OpenaiFilePurpose.assistants); //here we hardcode for type assistants, we may want to change this in the future.
         try {
-            if ( this.fileService.createFileWithOpenAi(chatbotKnowledge) ) {
+            if ( this.openAiService.createFileWithOpenAi(chatbotKnowledge) ) {
                 //now that is persisted with openai, we want to save in persisted in our database too
                 chatbotKnowledgeRepository.save(chatbotKnowledge);
             }
@@ -161,7 +161,7 @@ public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
         if (chatbotKnowledge.getOpenaiFileId() != null && !chatbotKnowledge.getOpenaiFileId().isEmpty()) {
             //delete file from openai
             try {
-                fileService.deleteFileWithOpenAi(chatbotKnowledge.getOpenaiFileId(), chatbotKnowledge.getChatbot().getOpenAiApiKey());
+                openAiService.deleteFileWithOpenAi(chatbotKnowledge.getOpenaiFileId(), chatbotKnowledge.getChatbot().getOpenAiApiKey());
             } catch (Exception e) {
                 logger.error("Error deleting file  with open ai", e);
             }

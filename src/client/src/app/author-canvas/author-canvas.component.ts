@@ -797,6 +797,10 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/llm-library');
   }
 
+  navigateToAiAssistantsComponent() {
+    this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/ai-assistant');
+  }
+
   navigateToKnowledgeComponent() {
     this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/knowledge-library');
   }

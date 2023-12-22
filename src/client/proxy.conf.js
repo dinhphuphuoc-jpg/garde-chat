@@ -22,7 +22,7 @@ const PROXY_CONFIG = [
             "/refreshToken",
             "/changePassword",
         ],
-        target: "http://emersonu.xgubo.com:8080/ubot/",
+        target: "http://localhost:8080/ubot/",
         secure: false
     }
 ];
