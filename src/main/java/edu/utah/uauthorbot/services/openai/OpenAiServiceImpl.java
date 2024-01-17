@@ -173,6 +173,48 @@ public class OpenAiServiceImpl implements OpenAiService {
     /*ASSISTANTS*/
     @Override
     public boolean createAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws Exception {
+        return createOrUpdateAssistantWithOpenAi(openAiAssistant, false);
+    }
+
+    @Override
+    public boolean updateAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws Exception {
+        return createOrUpdateAssistantWithOpenAi(openAiAssistant, true);
+    }
+
+
+    @Override
+    public boolean deleteAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws Exception {
+        // construct RequestBody to send as POST data
+
+        String openAiAssistantUrl = "https://api.openai.com/v1/assistants/" + openAiAssistant.getOpenaiId();
+
+        Request request = new Request.Builder()
+                .url(openAiAssistantUrl)
+                .delete()
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Authorization", "Bearer " +openAiAssistant.getChatbot().getOpenAiApiKey())
+                .addHeader("OpenAI-Beta", "assistants=v1")
+                .build();
+
+        try (Response response = httpClient.newCall(request).execute()) {
+            if (!response.isSuccessful()) {
+                if (response.code() == 404)
+                    return true;
+                throw new IOException("Unexpected code " + response);
+            }
+
+            // Get response body
+            String responseBody = response.body().string();
+            Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+
+            String deletedIdResponse = (String)responseMap.get("id");
+            boolean deleteResponse = (Boolean) responseMap.get("deleted");
+            return deletedIdResponse.equals(openAiAssistant.getOpenaiId()) && deleteResponse;
+        }
+    }
+
+
+    private boolean createOrUpdateAssistantWithOpenAi(OpenAiAssistant openAiAssistant, boolean isUpdate) throws Exception {
         // construct RequestBody to send as POST data
         Map<String, Object> parametersMap = new HashMap<>();
         parametersMap.put("model", openAiAssistant.getOpenaiModel());
@@ -196,8 +238,14 @@ public class OpenAiServiceImpl implements OpenAiService {
                 jsonString
         );
 
+        String openAiAssistantUrl = "https://api.openai.com/v1/assistants";
+        String requestUrl = openAiAssistantUrl;
+        if (isUpdate) {
+            requestUrl += "/" + openAiAssistant.getOpenaiId();
+        }
+
         Request request = new Request.Builder()
-                .url("https://api.openai.com/v1/assistants")
+                .url(requestUrl)
                 .post(requestBody)
                 .addHeader("Content-Type", "application/json")
                 .addHeader("Authorization", "Bearer " +openAiAssistant.getChatbot().getOpenAiApiKey())
@@ -219,4 +267,6 @@ public class OpenAiServiceImpl implements OpenAiService {
         }
         return true;
     }
+
+
 }

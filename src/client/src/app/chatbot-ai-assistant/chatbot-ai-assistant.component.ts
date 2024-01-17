@@ -67,24 +67,24 @@ export class ChatbotAiAssistantComponent implements OnInit {
 
 
     editAssistant(assistantId: string) {
-        // let chatbotAiAssistant = this.chatbotAiAssistantList.find( (aiAssistant: ChatbotAiAssistant) => aiAssistant.id === aiAssistant);
-        // if (!chatbotAiAssistant)
-        //     return;
-        // this.runAiAssistantDialog(chatbotAiAssistant);
+        let chatbotAiAssistant = this.chatbotAiAssistantList.find( (aiAssistant: ChatbotAiAssistant) => aiAssistant.id === assistantId);
+        if (!chatbotAiAssistant)
+            return;
+        this.runAiAssistantDialog(chatbotAiAssistant);
     }
 
-    deleteAssistant(assistantName: string) {
-        // let assistantToDelete = this.chatbotAiAssistantList.find(assistantName => assistantName.name === assistantName);
-        // if (!assistantToDelete)
-        //     return;
-        //
-        // //TODO: Here we check if the Knowledge is being currently in use, if so, prevent the deletion
-        //
-        // if (confirm("Are sure you want to delete? This can't be undone.") === true) {
-        //     this.assistantService.deleteAiAssistant(this.chatbotId, assistantToDelete).subscribe(v=> {
-        //         this.loadChatbotAiAssistants(this.chatbotId);
-        //     }) ;
-        // }
+    deleteAssistant(assistantId: string) {
+        let assistantToDelete = this.chatbotAiAssistantList.find(assistant => assistant.id === assistantId);
+        if (!assistantToDelete)
+            return;
+
+        //TODO: Here we check if the assistant being currently in use, if so, prevent the deletion
+
+        if (confirm("Are sure you want to delete? This can't be undone.") === true) {
+            this.assistantService.deleteAiAssistant(this.chatbotId, assistantToDelete).subscribe(v=> {
+                this.loadChatbotAiAssistants(this.chatbotId);
+            }) ;
+        }
     }
 
     navigateBack() {

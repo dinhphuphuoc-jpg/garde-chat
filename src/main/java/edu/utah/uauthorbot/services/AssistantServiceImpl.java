@@ -13,10 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class AssistantServiceImpl implements AssistantService {
@@ -47,8 +44,6 @@ public class AssistantServiceImpl implements AssistantService {
         openAiAssistant.setId(UUID.randomUUID().toString());
 
 
-        openAiAssistant.setOpenaiFileIds(Arrays.asList("file1","file22", "file333") );
-
         try {
             openAiAssistantRepository.save(openAiAssistant);
             this.persistAsOpenaiAssistant(openAiAssistant);
@@ -64,12 +59,45 @@ public class AssistantServiceImpl implements AssistantService {
 
     @Override
     public boolean delete(String assistantId, Long chatbotId) throws ChatbotException {
+        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        if (chatbotDescriptor == null)
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+
+        //check if the assistant belongs to the chatbot
+        //verify if the assistant we are updating exists and belongs to the chatbot
+        Optional<OpenAiAssistant> optionalOpenAiAssistant = openAiAssistantRepository.findById(assistantId);
+        if (optionalOpenAiAssistant.isEmpty())
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
+        OpenAiAssistant openAiAssistant = optionalOpenAiAssistant.get();
+        if (!openAiAssistant.getChatbot().getId().equals(chatbotDescriptor.getId()))
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
+
+        //delete assistant from openAi
+        try {
+            if (openAiService.deleteAssistantWithOpenAi(openAiAssistant))
+                openAiAssistantRepository.delete(openAiAssistant);
+        } catch (Exception ex) {
+            logger.error("Error at deleting assistant with OpenAi", ex);
+        }
+
         return false;
     }
 
     @Override
     public OpenAiAssistantDescriptor getById(String assistantId, Long chatbotId) throws ChatbotException {
-        return null;
+        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        if (chatbotDescriptor == null)
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+
+
+        Optional<OpenAiAssistant> openAiAssistantOptional = openAiAssistantRepository.findById(assistantId);
+        if (!openAiAssistantOptional.isPresent())
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
+
+        OpenAiAssistant openAiAssistant = openAiAssistantOptional.get();
+        return descriptorService.buildOpenAiAssistantDescriptor(openAiAssistant);
     }
 
     @Override
@@ -90,13 +118,51 @@ public class AssistantServiceImpl implements AssistantService {
 
     @Override
     public void update(OpenAiAssistantDescriptor openAiAssistantDescriptor, Long chatbotId) throws ChatbotException {
+        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(openAiAssistantDescriptor.getChatbotId());
+        if (chatbotDescriptor == null)
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
+        openAiAssistantDescriptor.setOpenaiObject("assistant"); //it is always assistant
+
+        //verify if the assistant we are updating exists and belongs to the chatbot
+        Optional<OpenAiAssistant> optionalOpenAiAssistant = openAiAssistantRepository.findById(openAiAssistantDescriptor.getId());
+        if (optionalOpenAiAssistant.isEmpty())
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
+        OpenAiAssistant openAiAssistant = optionalOpenAiAssistant.get();
+        if (openAiAssistant.getChatbot().getId() != openAiAssistantDescriptor.getChatbotId())
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
+
+
+        openAiAssistant.setOpenaiFileIds(openAiAssistantDescriptor.getOpenaiFileIds());
+        openAiAssistant.setOpenaiName(openAiAssistantDescriptor.getOpenaiName());
+        openAiAssistant.setOpenaiObject(openAiAssistantDescriptor.getOpenaiObject());
+        openAiAssistant.setOpenaiInstructions(openAiAssistantDescriptor.getOpenaiInstructions());
+        openAiAssistant.setOpenaiModel(openAiAssistantDescriptor.getOpenaiModel());
+        openAiAssistant.setOpenaiDescription(openAiAssistantDescriptor.getOpenaiDescription());
+
+        try {
+            openAiAssistantRepository.save(openAiAssistant);
+            this.persistAsOpenaiAssistant(openAiAssistant);
+        } catch (DataIntegrityViolationException ex) {
+            logger.error("Error updating assistant.", ex.getMessage());
+        } catch (Exception ex) {
+            logger.error("Error updating assistant.", ex.getMessage());
+
+        }
     }
 
 
     private void persistAsOpenaiAssistant(OpenAiAssistant openAiAssistant) {
         try {
-            if ( this.openAiService.createAssistantWithOpenAi(openAiAssistant) ) {
+
+            boolean createOrUpdateResult = false;
+            if (openAiAssistant.getOpenaiId().isBlank() || openAiAssistant.getOpenaiId().isEmpty())
+                createOrUpdateResult = openAiService.createAssistantWithOpenAi(openAiAssistant);
+            else
+                createOrUpdateResult = openAiService.updateAssistantWithOpenAi(openAiAssistant);
+
+            if ( createOrUpdateResult ) {
                 //now that is persisted with openai, we want to save in persisted in our database too
                 openAiAssistantRepository.save(openAiAssistant);
             }
@@ -104,5 +170,4 @@ public class AssistantServiceImpl implements AssistantService {
             logger.error("Unable to persist the chatbot assistant with open ai", e);
         }
     }
-
 }

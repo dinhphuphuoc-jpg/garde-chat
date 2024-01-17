@@ -16,5 +16,7 @@ public interface OpenAiService {
 
     /*ASSISTANTS*/
     boolean createAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws Exception;
+    boolean updateAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws Exception;
+    boolean deleteAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws Exception;
 
 }

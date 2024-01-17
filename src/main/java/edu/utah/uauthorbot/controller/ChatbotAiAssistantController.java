@@ -72,9 +72,9 @@ public class ChatbotAiAssistantController {
     }
 
     @DeleteMapping("/{chatbotId}/ai-assistant/{id}")
-    public ResponseEntity<String> deleteAiAssistant( @PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String mediaId) {
+    public ResponseEntity<String> deleteAiAssistant( @PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String assistantId) {
         try {
-            assistantService.delete(mediaId, chatbotId);
+            assistantService.delete(assistantId, chatbotId);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (ChatbotException ex) {
             if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN)

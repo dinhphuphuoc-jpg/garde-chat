@@ -81,7 +81,7 @@ public class DescriptorServiceImpl implements DescriptorService{
         descriptor.setOpenaiInstructions(openAiAssistant.getOpenaiInstructions());
         descriptor.setOpenaiTools(openAiAssistant.getOpenaiTools());
         descriptor.setOpenaiFileIds(openAiAssistant.getOpenaiFileIds());
-        descriptor.setOpenaiMetadataJson(openAiAssistant.getOpenaiMetadataJson());
+        descriptor.setOpenaiMetadata(openAiAssistant.getOpenaiMetadata());
         return descriptor;
     }
 
@@ -99,7 +99,7 @@ public class DescriptorServiceImpl implements DescriptorService{
         openAiAssistant.setOpenaiInstructions(descriptor.getOpenaiInstructions());
         openAiAssistant.setOpenaiTools(descriptor.getOpenaiTools());
         openAiAssistant.setOpenaiFileIds(descriptor.getOpenaiFileIds());
-        openAiAssistant.setOpenaiMetadataJson(descriptor.getOpenaiMetadataJson());
+        openAiAssistant.setOpenaiMetadata(descriptor.getOpenaiMetadata());
         return openAiAssistant;
     }
 }

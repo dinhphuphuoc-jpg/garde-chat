@@ -15,7 +15,7 @@ export class DialogChatbotAiAssistantComponent implements OnInit {
   tempType: string = '';
   tempIndex: number = -1;
   isValidAiAssistantName: boolean = true;
-  okButtonEnabled: boolean = false;
+  isNameProvided: boolean = false;
   loading: boolean = false;
   supportedModelsMap: Map<string, string> = new Map();
   public knowledgeFiles: ChatbotKnowledge[] = [];
@@ -90,7 +90,7 @@ export class DialogChatbotAiAssistantComponent implements OnInit {
 
 
   isReadOnly(): boolean {
-    if (this.loading || this.chatbotAiAssistant.id) { return true;}
+    if (this.loading) { return true;}
     return false;
   }
 
@@ -100,11 +100,17 @@ export class DialogChatbotAiAssistantComponent implements OnInit {
   validateAiAssistantName(): void {
     if (this.chatbotAiAssistant.openaiName === undefined || this.chatbotAiAssistant.openaiName.length === 0) {
       this.isValidAiAssistantName = true;
-      this.okButtonEnabled = false;
+      this.isNameProvided = false;
     } else {
       this.isValidAiAssistantName = /^[a-zA-Z_$][a-zA-Z_$0-9]*$/.test(this.chatbotAiAssistant.openaiName);
-      this.okButtonEnabled = this.isValidAiAssistantName;
+      this.isNameProvided = this.isValidAiAssistantName;
     }
+  }
+
+  showOkButton(): boolean {
+    if (this.isValidAiAssistantName && this.isNameProvided)
+      return true;
+    return false;
   }
 
   onNoClick(): void {

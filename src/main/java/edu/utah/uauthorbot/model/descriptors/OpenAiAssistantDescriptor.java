@@ -16,7 +16,7 @@ public class OpenAiAssistantDescriptor {
     private String openaiInstructions;
     private List<Map<String, String>> openaiTools;
     private List<String> openaiFileIds;
-    private String openaiMetadataJson;
+    private Object openaiMetadata;
 
     public OpenAiAssistantDescriptor() {
     }
@@ -109,11 +109,11 @@ public class OpenAiAssistantDescriptor {
         this.openaiFileIds = openaiFileIds;
     }
 
-    public String getOpenaiMetadataJson() {
-        return openaiMetadataJson;
+    public Object getOpenaiMetadata() {
+        return openaiMetadata;
     }
 
-    public void setOpenaiMetadataJson(String openaiMetadataJson) {
-        this.openaiMetadataJson = openaiMetadataJson;
+    public void setOpenaiMetadata(Object openaiMetadata) {
+        this.openaiMetadata = openaiMetadata;
     }
 }

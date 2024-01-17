@@ -39,8 +39,8 @@
                 <td>{{chatbotAiAssistant.openaiId}}</td>
             </tr>
             <tr>
-                <td>File Name</td>
-                <td>{{chatbotAiAssistant.openaiObject}}</td>
+                <td>OpenAi Name</td>
+                <td>{{chatbotAiAssistant.openaiName}}</td>
             </tr>
             <tr>
                 <td>Created at</td>
@@ -70,5 +70,5 @@
 
 <div mat-dialog-actions>
     <button mat-button (click)="onNoClick()">Cancel</button>
-    <button *ngIf="okButtonEnabled" mat-button (click)="onOkClick()" cdkFocusInitial>Ok</button>
+    <button *ngIf="showOkButton()" mat-button (click)="onOkClick()" cdkFocusInitial>Ok</button>
 </div>
