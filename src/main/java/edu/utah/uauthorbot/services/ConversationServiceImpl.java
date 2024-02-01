@@ -128,9 +128,8 @@ public class ConversationServiceImpl implements ConversationService {
 
 
     private ChatNode findLastChatNode (ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession) {
-        if (chatbotSession.getTranscriptJson() == null)
+        if (chatbotSession.getTranscript() == null)
             return null;
-        chatbotSession.setTranscript( serialization.deserializeFromJson(chatbotSession.getTranscriptJson(), Transcript.class) );
 
         List<ConversationEntry> conversationEntries = chatbotSession.getTranscript().getEntries();
         if (conversationEntries.isEmpty()) {

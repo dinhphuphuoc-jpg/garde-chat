@@ -185,7 +185,7 @@ public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService 
             StringBuilder sbCsvRow = new StringBuilder();
             sbCsvRow.append(session.getId());
             for (String slot : slotSet) {
-                if (session.getDataSlots().containsKey(slot))
+                if (session.getDataSlots().containsKey(slot) && session.getDataSlots().get(slot) != null)
                     sbCsvRow.append(","+ cleanStringForCSV( session.getDataSlots().get(slot).toString() ) );
                 else
                     sbCsvRow.append(",");
@@ -202,9 +202,6 @@ public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService 
 
         //to identify the headers of the dataslots, we need to parse through all sessions and create a set of for the columns
         Set<String> slotSet = new LinkedHashSet<>();
-        sessions.forEach( session -> {
-            session.setTranscript( serialization.deserializeFromJson(session.getTranscriptJson(), Transcript.class) );
-        } );
 
         // Write CSV header
         String csvHeader = "sessionId,source,timestamp,text,payload,buttons,mediaId\n";

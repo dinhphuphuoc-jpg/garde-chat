@@ -84,11 +84,7 @@ public class ChatbotSession {
 
     //@Lob
     @Column(name = "transcript_json", columnDefinition="TEXT")
-    private String transcriptJson;
-
-    @Transient
-    private Transcript transcript;
-
+    private String transcript;
 
     public ChatbotSession() {
     }
@@ -253,14 +249,25 @@ public class ChatbotSession {
         this.chatbotDisplayAvatar = chatbotDisplayAvatar;
     }
 
-    public String getTranscriptJson() {
-        return transcriptJson;
+    public Transcript getTranscript() {
+        if (this.transcript == null )
+            return null;
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            return objectMapper.readValue(this.transcript, Transcript.class);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
     }
 
-    public void setTranscriptJson(String transcriptJson) {
-        this.transcriptJson = transcriptJson;
+    public void setTranscript(Transcript transcript) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            this.transcript = objectMapper.writeValueAsString(transcript);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
     }
-
 
     public Map<String, Object> getDataSlots() {
         if (this.dataSlots == null || this.dataSlots.isBlank() )
@@ -282,11 +289,4 @@ public class ChatbotSession {
         }
     }
 
-    public Transcript getTranscript() {
-        return transcript;
-    }
-
-    public void setTranscript(Transcript transcript) {
-        this.transcript = transcript;
-    }
 }

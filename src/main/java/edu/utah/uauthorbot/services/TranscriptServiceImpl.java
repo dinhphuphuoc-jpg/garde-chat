@@ -29,7 +29,6 @@ public class TranscriptServiceImpl implements TranscriptService {
 
     @Override
     public void appendConversationToTranscript(ChatbotSession chatbotSession, String userInput, String messageLabel, List<MessageContent> chatbotGeneratedMessages) {
-        chatbotSession.setTranscript(serialization.deserializeFromJson(chatbotSession.getTranscriptJson(), Transcript.class ));
         long currentTimeMilis = Instant.now().toEpochMilli();
         Transcript transcript = chatbotSession.getTranscript();
         if (transcript == null) {
@@ -55,10 +54,8 @@ public class TranscriptServiceImpl implements TranscriptService {
             transcript.getEntries().add(botConversationEntry);
         }
 
-        String serializedTranscript = serialization.serializePojo(transcript);
-
         try {
-            this.chatbotSessionService.updateSessionTranscript(chatbotSession.getId(), serializedTranscript);
+            this.chatbotSessionService.updateSessionTranscript(chatbotSession.getId(), transcript);
         } catch (ChatbotException ex) {
             logger.error("Error at saving session data for updating chatbot transcript", ex);
         }

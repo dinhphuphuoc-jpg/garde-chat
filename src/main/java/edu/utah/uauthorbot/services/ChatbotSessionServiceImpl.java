@@ -62,7 +62,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSession.setStartTs(null);
         chatbotSession.setLastInteractionTs( null );
         chatbotSession.setDataSlots( chatbotSession.getDataSlots() );
-        chatbotSession.setTranscriptJson(null);
+
         chatbotSession.setStatus(ChatbotSessionStatus.CREATED);
         chatbotSession.setAnonymous(false);
 
@@ -119,7 +119,6 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSession.setFinishTs( null );
         chatbotSession.setStartTs(null);
         chatbotSession.setLastInteractionTs( null );
-        chatbotSession.setTranscriptJson(null);
         chatbotSession.setStatus(ChatbotSessionStatus.CREATED);
         chatbotSession.setPersistViaSftpWhenClosed(sftpPersist);
 
@@ -179,12 +178,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         if (!sessionOptional.isPresent()) {
             return null;
         }
-
         ChatbotSession chatbotSession = sessionOptional.get();
-
-        if (chatbotSession.getTranscriptJson() != null && !chatbotSession.getTranscriptJson().isEmpty() && !chatbotSession.getTranscriptJson().isBlank()) {
-            chatbotSession.setTranscript(serialization.deserializeFromJson(chatbotSession.getTranscriptJson(), Transcript.class ));
-        }
         return chatbotSession;
     }
 
@@ -195,7 +189,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     }
 
     @Override
-    public void updateSessionTranscript(String sessionId, String transcriptJson) throws ChatbotException {
+    public void updateSessionTranscript(String sessionId, Transcript transcript) throws ChatbotException {
         ChatbotSession chatbotSession = this.getById(sessionId);
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
@@ -205,7 +199,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         }
 
         chatbotSession.setLastInteractionTs( Utils.now() );
-        chatbotSession.setTranscriptJson(transcriptJson);
+        chatbotSession.setTranscript(transcript);
 
         chatbotSessionRepository.save(chatbotSession);
     }
