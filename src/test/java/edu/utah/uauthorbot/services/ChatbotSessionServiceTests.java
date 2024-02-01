@@ -99,7 +99,7 @@ public class ChatbotSessionServiceTests {
     {
         assertEquals(ChatbotSessionStatus.CREATED,  this.chatbotSession.getStatus());
         this.chatbotSessionService.startSession(this.chatbotSession.getId());
-        this.chatbotSessionService.updateSession(this.chatbotSession.getId(), "{}", "{}");
+        this.chatbotSessionService.updateSessionTranscript(this.chatbotSession.getId(), "{}", "{}");
 
         this.chatbotSession = this.chatbotSessionService.getById(this.chatbotSession.getId());
         assertEquals(ChatbotSessionStatus.IN_PROGRESS,  this.chatbotSession.getStatus());
@@ -114,7 +114,7 @@ public class ChatbotSessionServiceTests {
         ChatbotException chatbotException = null;
         try {
             assertEquals(ChatbotSessionStatus.CREATED, this.chatbotSession.getStatus());
-            this.chatbotSessionService.updateSession(this.chatbotSession.getId(), "{}", "{}");
+            this.chatbotSessionService.updateSessionTranscript(this.chatbotSession.getId(), "{}", "{}");
         } catch (ChatbotException ex) {
             chatbotException = ex;
         }

@@ -1,6 +1,9 @@
 package edu.utah.uauthorbot.model.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
@@ -75,17 +78,13 @@ public class ChatbotSession {
 
 
 
-    @JsonIgnore
-    //@Lob
     @Column(name = "data_slots_json", columnDefinition="TEXT")
-    private String dataSlotsJson;
+    private String dataSlots;
     @JsonIgnore
+
     //@Lob
     @Column(name = "transcript_json", columnDefinition="TEXT")
     private String transcriptJson;
-
-    @Transient
-    private Map<String, Object> dataSlots;
 
     @Transient
     private Transcript transcript;
@@ -254,14 +253,6 @@ public class ChatbotSession {
         this.chatbotDisplayAvatar = chatbotDisplayAvatar;
     }
 
-    public String getDataSlotsJson() {
-        return dataSlotsJson;
-    }
-
-    public void setDataSlotsJson(String dataSlotsJson) {
-        this.dataSlotsJson = dataSlotsJson;
-    }
-
     public String getTranscriptJson() {
         return transcriptJson;
     }
@@ -272,14 +263,23 @@ public class ChatbotSession {
 
 
     public Map<String, Object> getDataSlots() {
-        if (this.dataSlots == null) {
-            this.dataSlots = new HashMap<>();
+        if (this.dataSlots == null || this.dataSlots.isBlank() )
+            return null;
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            return objectMapper.readValue(this.dataSlots, new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
         }
-        return dataSlots;
     }
 
     public void setDataSlots(Map<String, Object> dataSlots) {
-        this.dataSlots = dataSlots;
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            this.dataSlots = objectMapper.writeValueAsString(dataSlots);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
     }
 
     public Transcript getTranscript() {

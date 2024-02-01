@@ -118,18 +118,7 @@ export class DialogChatbotAiAssistantComponent implements OnInit {
   }
 
   onOkClick(): void {
-    let shouldConfirm: boolean = false;
-    if (!this.chatbotAiAssistant.id) //if new chatbot aiAssistant, we send a prompt {
-      shouldConfirm = true;
-
-    if (shouldConfirm) {
-      if (confirm("After clicking okay, you can't change the content of the aiAssistant!\nEither OK or Cancel.")) {
-        this.dialogRef.close(this.chatbotAiAssistant);
-      }
-    }
-    else {
-      this.dialogRef.close(this.chatbotAiAssistant);
-    }
+    this.dialogRef.close(this.chatbotAiAssistant);
   }
 
   unixToDate(unix_timestamp?: number): Date|null {

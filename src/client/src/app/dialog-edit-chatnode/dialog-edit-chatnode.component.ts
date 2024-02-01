@@ -14,8 +14,8 @@ import {NodeTransition} from "../models/node-transition.model";
 import {AuthoringUtilsService} from "../service/authoring-utils.service";
 import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 import {ChatbotMedia} from "../models/chatbot-media.model";
-import {ChatbotLlm} from "../models/chatbot-llm.model";
 import {UUID} from "angular2-uuid";
+import {ChatbotAiAssistant} from "../models/chatbot-ai-assistant.model";
 
 @Component({
   selector: 'app-dialog-edit-chatnode',
@@ -29,7 +29,7 @@ export class DialogEditChatnodeComponent implements OnInit {
   dataSlots: DataSlot[];
   dataSlotsOptionsArray: string[];
   chatbotMediaList: ChatbotMedia [] = [];
-  chatbotLlmList: ChatbotLlm [] = [];
+  chatbotAiAssistantList: ChatbotAiAssistant [] = [];
   public supportedLanguages: Language[] = [];
   public currentNode: any;
   public outboundTransitions: any[] = [];
@@ -47,7 +47,7 @@ export class DialogEditChatnodeComponent implements OnInit {
     }
     this.setIdFromLabel();
     this.chatbotMediaList = data.chatbotMediaList;
-    this.chatbotLlmList = data.chatbotLlmList;
+    this.chatbotAiAssistantList = data.chatbotAiAssistantList;
     this.currentNode = data.currentNode;
     if (this.currentNode.edges) {
       this.outboundTransitions = this.currentNode.edges.filter((edge: any) => edge.source.mxObjectId === this.currentNode.mxObjectId);
@@ -107,9 +107,10 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   setNodeType(e: any) {
+    console.log(e);
     if (e.currentTarget.id !== "cbxStartNode") this.chatNode.startNode = false;
     if (e.currentTarget.id !== "cbxFinishNode") this.chatNode.finishNode = false;
-    if (e.currentTarget.id !== "cbxLlm") this.chatNode.llmNode = false;
+    if (e.currentTarget.id !== "cbxAiAssistantNode") this.chatNode.aiAssistantNode = false;
   }
 
   addExample(event: MatChipInputEvent): void {

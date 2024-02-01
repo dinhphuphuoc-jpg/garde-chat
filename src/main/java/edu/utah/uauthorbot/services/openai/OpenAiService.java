@@ -1,22 +1,27 @@
 package edu.utah.uauthorbot.services.openai;
 
+import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
 import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
-import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionChunk;
-import edu.utah.uauthorbot.model.openai.chatgpt.ChatCompletionRequest;
-import edu.utah.uauthorbot.model.openai.chatgpt.ChatGptCompletionLegacy;
+import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiMessage;
+import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiThread;
 
 public interface OpenAiService {
-    ChatCompletionChunk postCompletion(ChatCompletionRequest chatCompletionRequest, String apiKey) throws Exception;
-    String postCompletionLegacy(ChatGptCompletionLegacy chatGptCompletionLegacy, String apiKey) throws Exception;
 
     /*Files*/
-    boolean createFileWithOpenAi(ChatbotKnowledge chatbotKnowledge) throws Exception;
-    boolean deleteFileWithOpenAi(String fileId, String apiKey) throws Exception;
+    boolean createFileWithOpenAi(ChatbotKnowledge chatbotKnowledge) throws ChatbotException;
+    boolean deleteFileWithOpenAi(String fileId, String apiKey) throws ChatbotException;
 
     /*ASSISTANTS*/
-    boolean createAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws Exception;
-    boolean updateAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws Exception;
-    boolean deleteAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws Exception;
+    boolean createAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws ChatbotException;
+    boolean updateAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws ChatbotException;
+    boolean deleteAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws ChatbotException;
+
+    OpenAiThread createOpenAiThread(String apiKey);
+    OpenAiThread getOpenAiThread(String apiKey, String threadId);
+    boolean deleteOpenAiThread(String openAiThreadId, String apiKey);
+
+    OpenAiMessage appendOpenAiMessageToThread(String userText, String threadId, String apiKey) throws ChatbotException;
+    String runThread(String threadId, String assistantId, String apiKey) throws ChatbotException;
 
 }

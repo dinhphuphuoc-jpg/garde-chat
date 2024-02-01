@@ -42,7 +42,10 @@ public class AuthorBotController {
     }
 
     @PostMapping("/")
-    public ResponseEntity<Long> addBot(@RequestBody ChatbotDescriptor bot) {
+//    public ResponseEntity<Long> addBot(@RequestBody Map<String, Object> bot) {
+        public ResponseEntity<Long> addBot(@RequestBody ChatbotDescriptor bot) {
+//        System.out.println(bot);
+//        return new ResponseEntity<>(25L, HttpStatus.CREATED);
         try {
             //only admin can create new bots
             if (bot.getId() == null) {

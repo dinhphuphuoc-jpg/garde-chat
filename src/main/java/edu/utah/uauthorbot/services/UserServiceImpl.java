@@ -2,7 +2,7 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
-import edu.utah.uauthorbot.model.UserDescriptor;
+import edu.utah.uauthorbot.model.descriptors.UserDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotCustodian;
 import edu.utah.uauthorbot.model.entities.User;

@@ -157,7 +157,7 @@ public class AssistantServiceImpl implements AssistantService {
         try {
 
             boolean createOrUpdateResult = false;
-            if (openAiAssistant.getOpenaiId().isBlank() || openAiAssistant.getOpenaiId().isEmpty())
+            if (openAiAssistant.getOpenaiId() == null ||openAiAssistant.getOpenaiId().isBlank() || openAiAssistant.getOpenaiId().isEmpty())
                 createOrUpdateResult = openAiService.createAssistantWithOpenAi(openAiAssistant);
             else
                 createOrUpdateResult = openAiService.updateAssistantWithOpenAi(openAiAssistant);

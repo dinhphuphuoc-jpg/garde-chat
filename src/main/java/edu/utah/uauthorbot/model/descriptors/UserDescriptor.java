@@ -1,4 +1,4 @@
-package edu.utah.uauthorbot.model;
+package edu.utah.uauthorbot.model.descriptors;
 
 import java.util.HashSet;
 import java.util.Set;

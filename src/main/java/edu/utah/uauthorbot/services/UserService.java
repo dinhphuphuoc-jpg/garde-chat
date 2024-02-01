@@ -1,7 +1,7 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.model.UserDescriptor;
+import edu.utah.uauthorbot.model.descriptors.UserDescriptor;
 import edu.utah.uauthorbot.model.entities.User;
 
 import java.util.List;

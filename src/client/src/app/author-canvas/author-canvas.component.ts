@@ -21,8 +21,8 @@ import {AuthoringUtilsService} from "../service/authoring-utils.service";
 import {ChatbotMediaLibraryService} from "../service/chatbot-media-library.service";
 import {MatTableDataSource} from "@angular/material/table";
 import {ChatbotMedia} from "../models/chatbot-media.model";
-import {ChatbotLlm} from "../models/chatbot-llm.model";
-import {ChatbotLlmService} from "../service/chatbot-llm.service";
+import {ChatbotAiAssistant} from "../models/chatbot-ai-assistant.model";
+import {ChatbotAiAssistantService} from "../service/chatbot-ai-assistant.service";
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;
@@ -63,9 +63,9 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   isSignedin: boolean = false;
   isLoadingMedia: boolean = false;
-  isLoadingLlm: boolean = false;
+  isLoadingAiAssistants: boolean = false;
   chatbotMediaList: ChatbotMedia[] = [];
-  chatbotLlmList: ChatbotLlm[] = [];
+  chatbotAiAssistantList: ChatbotAiAssistant[] = [];
   signedinUser: string = '';
   chatbotId: number = -1;
 
@@ -74,9 +74,9 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
               private clipboard: Clipboard,
               private chatbotService: ChatbotService,
               private mediaService: ChatbotMediaLibraryService,
-              private llmService: ChatbotLlmService,
               private dialog: MatDialog,
               private authService: AuthService,
+              private aiAssistantService: ChatbotAiAssistantService,
               private authoringUtilsService: AuthoringUtilsService,
               private route: ActivatedRoute, private router: Router) {
   }
@@ -98,7 +98,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       ;
 
       this.loadChatbotMedia(this.chatbotId);
-      this.loadChatbotLlm(this.chatbotId);
+      this.loadChatbotAiAssistants(this.chatbotId);
 
     })
   }
@@ -138,13 +138,13 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
 
-  loadChatbotLlm(chatbotId: number) {
-    this.isLoadingLlm = true;
-    this.llmService.getChatbotLlm(chatbotId).subscribe(
+  loadChatbotAiAssistants(chatbotId: number) {
+    this.isLoadingAiAssistants = true;
+    this.aiAssistantService.getChatbotAiAssistant(chatbotId).subscribe(
         {
           next: (value: any) => {
-            this.isLoadingLlm = false;
-            this.chatbotLlmList = value;
+            this.isLoadingAiAssistants = false;
+            this.chatbotAiAssistantList = value;
           },
           error: (e: Error) => {
             console.log('Error happened when trying to load LLM library for the chatbot. ', e);
@@ -291,6 +291,16 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       };
       this.chatbot.properties.dataSlots.push(openChatTextDataSlot);
     }
+
+    if (!this.chatbot.properties.dataSlots.find( (ds) => ds.name === 'openai_thread_id' )) {
+      let openAiThreadIdDataSlot: DataSlot = {
+        name: 'openai_thread_id',
+        dataType: "TEXT",
+        initialValue: undefined
+      };
+      this.chatbot.properties.dataSlots.push(openAiThreadIdDataSlot);
+    }
+
 
     if (!this.chatbot.properties.dataSlots.find( (ds) => ds.name === 'llm_utterance_reference' )) {
       let llmUtteranceSlotReferenceTextDataSlot: DataSlot = {
@@ -473,7 +483,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       data: {
         chatNode: chatNode,
         chatbotMediaList: this.chatbotMediaList,
-        chatbotLlmList: this.chatbotLlmList,
+        chatbotAiAssistantList: this.chatbotAiAssistantList,
         currentNode: selectedNode,
         dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
       },
@@ -791,10 +801,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   navigateToMediaLibraryComponent() {
     this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/media-library');
-  }
-
-  navigateToLlmComponent() {
-    this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/llm-library');
   }
 
   navigateToAiAssistantsComponent() {

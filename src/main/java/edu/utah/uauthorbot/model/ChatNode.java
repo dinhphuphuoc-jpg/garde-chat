@@ -1,14 +1,18 @@
 package edu.utah.uauthorbot.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import java.util.*;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ChatNode {
     private String id;
+    private String uuid;
     private String label;
     private boolean startNode;
     private boolean finishNode;
-    private boolean llmNode;
-    private String llmId;
+    private boolean aiAssistantNode;
+    private String aiAssistantId;
     private String dataSlotPreCondition;
     private List<Utterance> utterances;
     private List<String> matchingExamples;
@@ -24,6 +28,14 @@ public class ChatNode {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public String getUuid() {
+        return uuid;
+    }
+
+    public void setUuid(String uuid) {
+        this.uuid = uuid;
     }
 
     public String getLabel() {
@@ -50,20 +62,20 @@ public class ChatNode {
         this.finishNode = finishNode;
     }
 
-    public boolean isLlmNode() {
-        return llmNode;
+    public boolean isAiAssistantNode() {
+        return aiAssistantNode;
     }
 
-    public void setLlmNode(boolean llmNode) {
-        this.llmNode = llmNode;
+    public void setAiAssistantNode(boolean aiAssistantNode) {
+        this.aiAssistantNode = aiAssistantNode;
     }
 
-    public String getLlmId() {
-        return llmId;
+    public String getAiAssistantId() {
+        return aiAssistantId;
     }
 
-    public void setLlmId(String llmId) {
-        this.llmId = llmId;
+    public void setAiAssistantId(String aiAssistantId) {
+        this.aiAssistantId = aiAssistantId;
     }
 
     public String getDataSlotPreCondition() {

@@ -2,7 +2,6 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.*;
-import edu.utah.uauthorbot.model.actions.ActionRequest;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ConversationSource;
 import org.slf4j.Logger;
@@ -12,7 +11,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.*;
-import java.util.regex.Pattern;
 
 
 /**
@@ -60,7 +58,7 @@ public class TranscriptServiceImpl implements TranscriptService {
         String serializedTranscript = serialization.serializePojo(transcript);
 
         try {
-            this.chatbotSessionService.updateSession(chatbotSession.getId(), serializedTranscript, chatbotSession.getDataSlotsJson());
+            this.chatbotSessionService.updateSessionTranscript(chatbotSession.getId(), serializedTranscript);
         } catch (ChatbotException ex) {
             logger.error("Error at saving session data for updating chatbot transcript", ex);
         }

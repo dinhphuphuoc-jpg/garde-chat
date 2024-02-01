@@ -50,7 +50,6 @@ public class OpenAiAssistant {
     @Column(columnDefinition="TEXT")
     private String openaiFileIds;
 
-
     @Column(columnDefinition = "TEXT")
     private String openaiMetadata;
 

@@ -170,7 +170,7 @@ public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService 
         //to identify the headers of the dataslots, we need to parse through all sessions and create a set of for the columns
         Set<String> slotSet = new LinkedHashSet<>();
         sessions.forEach( session -> {
-            session.setDataSlots( serialization.deserializeFromJson(session.getDataSlotsJson(), Map.class) );
+
             session.getDataSlots().forEach( (k, v) -> {
                 slotSet.add( k );
             } );

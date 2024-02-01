@@ -17,14 +17,14 @@
         <p></p>
         <mat-checkbox id="cbxFinishNode" class="example-margin" [(ngModel)]="chatNode.finishNode" (click)="setNodeType($event)">Finish node</mat-checkbox>
         <p></p>
-        <mat-checkbox id="cbxLlm" class="example-margin" [(ngModel)]="chatNode.llmNode" (click)="setNodeType($event)">Large Language Model</mat-checkbox>
+        <mat-checkbox id="cbxAiAssistantNode" class="example-margin" [(ngModel)]="chatNode.aiAssistantNode" (click)="setNodeType($event)">AI assistant node</mat-checkbox>
 
-        <p *ngIf="chatNode.llmNode"></p>
-        <mat-form-field *ngIf="chatNode.llmNode">
-            <mat-label>LLM</mat-label>
-            <mat-select required [(value)]="chatNode.llmId">
-                <mat-option *ngFor="let llm of chatbotLlmList" [value]="llm.id">
-                    {{llm.name}} - ({{llm.llmType}})
+        <p *ngIf="chatNode.aiAssistantNode"></p>
+        <mat-form-field *ngIf="chatNode.aiAssistantNode">
+            <mat-label>AI Assistants</mat-label>
+            <mat-select required [(value)]="chatNode.aiAssistantId">
+                <mat-option *ngFor="let aiAssistant of chatbotAiAssistantList" [value]="aiAssistant.id">
+                    {{aiAssistant.openaiName}}
                 </mat-option>
             </mat-select>
         </mat-form-field>

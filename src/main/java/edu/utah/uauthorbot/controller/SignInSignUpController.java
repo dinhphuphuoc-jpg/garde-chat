@@ -3,7 +3,7 @@ package edu.utah.uauthorbot.controller;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.security.DisabledUserException;
 import edu.utah.uauthorbot.exceptions.security.InvalidUserCredentialsException;
-import edu.utah.uauthorbot.model.UserDescriptor;
+import edu.utah.uauthorbot.model.descriptors.UserDescriptor;
 import edu.utah.uauthorbot.model.Response;
 import edu.utah.uauthorbot.services.UserService;
 import edu.utah.uauthorbot.util.JwtUtil;

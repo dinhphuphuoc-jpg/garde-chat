@@ -39,6 +39,7 @@ public enum ChatbotExceptionErrorMessagesEnum {
 
 
     CHATBOT_ASSISTANT_DOES_NOT_EXIST("Chatbot assistant does not exist."),
+    CHATBOT_ASSISTANT_EXECUTION_ERROR("Chatbot assistant execution error."),
 
     ;
 

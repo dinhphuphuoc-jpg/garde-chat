@@ -61,7 +61,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSession.setFinishTs( null );
         chatbotSession.setStartTs(null);
         chatbotSession.setLastInteractionTs( null );
-        chatbotSession.setDataSlotsJson( this.serialization.serializePojo( chatbotSession.getDataSlots() ) );
+        chatbotSession.setDataSlots( chatbotSession.getDataSlots() );
         chatbotSession.setTranscriptJson(null);
         chatbotSession.setStatus(ChatbotSessionStatus.CREATED);
         chatbotSession.setAnonymous(false);
@@ -135,8 +135,6 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
             }
         }
 
-        chatbotSession.setDataSlotsJson( this.serialization.serializePojo( chatbotSession.getDataSlots() ) );
-
         //set the avatars for the new session according to the chatbot properties
         chatbotSession.setUserDisplayName(chatbot.getProperties().getInitialSession().getUserDisplayName());
         chatbotSession.setUserDisplayAvatar(chatbot.getProperties().getInitialSession().getUserDisplayAvatar());
@@ -197,7 +195,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     }
 
     @Override
-    public void updateSession(String sessionId, String transcriptJson, String dataSlotsJson) throws ChatbotException {
+    public void updateSessionTranscript(String sessionId, String transcriptJson) throws ChatbotException {
         ChatbotSession chatbotSession = this.getById(sessionId);
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
@@ -208,13 +206,13 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
         chatbotSession.setLastInteractionTs( Utils.now() );
         chatbotSession.setTranscriptJson(transcriptJson);
-        chatbotSession.setDataSlotsJson(dataSlotsJson);
+
         chatbotSessionRepository.save(chatbotSession);
     }
 
 
     @Override
-    public void updateDataSlotsOnly(String sessionId, String dataSlotsJson) throws ChatbotException {
+    public void updateDataSlotsOnly(String sessionId, Map<String, Object> dataSlots) throws ChatbotException {
         ChatbotSession chatbotSession = this.getById(sessionId);
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
@@ -222,7 +220,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         if (chatbotSession.getStatus() != ChatbotSessionStatus.IN_PROGRESS) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED);
         }
-        chatbotSession.setDataSlotsJson(dataSlotsJson);
+        chatbotSession.setDataSlots(dataSlots);
         chatbotSessionRepository.save(chatbotSession);
     }
 
@@ -272,7 +270,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         chatbotSessionDescriptor.setCreateTsMillis( chatbotSession.getCreateTs().toInstant().toEpochMilli() );
         if (chatbotSession.getFinishTs() != null)
             chatbotSessionDescriptor.setFinishTsMillis( chatbotSession.getFinishTs().toInstant().toEpochMilli() );
-        chatbotSessionDescriptor.setData( serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), Map.class ));
+        chatbotSessionDescriptor.setData( chatbotSession.getDataSlots());
 
         String statusReason = "";
         if (chatbotSession.getStatusReason() != null) {

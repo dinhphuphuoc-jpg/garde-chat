@@ -4,13 +4,13 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
-import edu.utah.uauthorbot.model.descriptors.ChatbotLargeLanguageModelDescriptor;
+import edu.utah.uauthorbot.model.descriptors.OpenAiAssistantDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.enums.ConversationSource;
 import edu.utah.uauthorbot.model.enums.InputMessageType;
-import edu.utah.uauthorbot.model.openai.chatgpt.CompletionMessage;
+import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiThread;
 import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,10 +44,10 @@ public class ConversationServiceImpl implements ConversationService {
     TranscriptService transcriptService;
 
     @Autowired
-    ChatbotLargeLanguageModelService chatbotLargeLanguageModelService;
+    AssistantService assistantService;
 
     @Autowired
-    OpenAiService completionService;
+    OpenAiService openAiService;
 
     @Autowired
     Pattern slotPattern;
@@ -71,8 +71,12 @@ public class ConversationServiceImpl implements ConversationService {
             if (targetChatNode.isStartNode())
                 this.chatbotSessionService.startSession(chatbotSession.getId());
 
-
         ChatNode lastChatNode = findLastChatNode(chatbotDescriptor, chatbotSession);
+
+        //clean threadId if necessary
+        if (!targetNodeId.startsWith("rule-llm"))
+            setValueForOpenAiThreadId(null, chatbotSession, chatbotDescriptor);
+
 
         switch (messageType) {
             case TARGET_NODE: {
@@ -88,19 +92,16 @@ public class ConversationServiceImpl implements ConversationService {
                     messageContents = processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession);
                 }
                 break;
-            case LLM_FREE_TEXT:{
+            case AI_ASSISTANT_FREE_TEXT:{
                     String slotName = "openchattext";
                     String slotStringValue = getSlotStringValue(payloadInput);
                     List<SlotDataEntry> slotDataList = new ArrayList<>();
                     slotDataList.add( new SlotDataEntry(slotName, slotStringValue) );
                     setDataSlotSession(chatbotSession, chatbotDescriptor, slotDataList);
 
-                    //send message to LLM processing
-                    System.out.println("should process this input. " + payloadInput);
-
                     //send message back to last chat node.
-                    messageContents = processTargetLlmNode(lastChatNode, slotStringValue, chatbotSession);
-                }
+                    messageContents = processTargetAiAssistantNode(lastChatNode, chatbotDescriptor, slotStringValue, chatbotSession);
+            }
 
             case FREE_TEXT:
                 break;
@@ -124,6 +125,7 @@ public class ConversationServiceImpl implements ConversationService {
 
         return messageContents;
     }
+
 
     private ChatNode findLastChatNode (ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession) {
         if (chatbotSession.getTranscriptJson() == null)
@@ -206,7 +208,7 @@ public class ConversationServiceImpl implements ConversationService {
      * @param chatbotDescriptor
      */
     private void setDataSlotSession(ChatbotSession chatbotSession, ChatbotDescriptor chatbotDescriptor, List<SlotDataEntry> slotDataEntries) throws ChatbotException {
-        Map<String, Object> slotMap = (Map<String, Object>)serialization.deserializeFromJson( chatbotSession.getDataSlotsJson(), Map.class );
+        Map<String, Object> slotMap = chatbotSession.getDataSlots();
         boolean slotsUpdated = false;
         for(SlotDataEntry slotDataEntry : slotDataEntries) {
             String slotName = slotDataEntry.getName();
@@ -225,34 +227,46 @@ public class ConversationServiceImpl implements ConversationService {
 
             switch (dataSlot.getDataType()) {
                 case BOOLEAN:
-                    chatbotSession.getDataSlots().put(slotName, Boolean.valueOf(slotStringValue));
+                    slotMap.put(slotName, Boolean.valueOf(slotStringValue));
                     break;
                 case NUMERIC:
-                    chatbotSession.getDataSlots().put(slotName, Double.valueOf(slotStringValue));
+                    slotMap.put(slotName, Double.valueOf(slotStringValue));
                     break;
                 default:
-                    chatbotSession.getDataSlots().put(slotName, slotStringValue);
+                    slotMap.put(slotName, slotStringValue);
                     break;
             }
             slotsUpdated = true;
         };
 
         if (slotsUpdated) {
-            this.chatbotSessionService.updateDataSlotsOnly(chatbotSession.getId(), this.serialization.serializePojo(chatbotSession.getDataSlots()));
+            this.chatbotSessionService.updateDataSlotsOnly(chatbotSession.getId(), slotMap);
         }
 
     }
 
-    private List<MessageContent> processTargetLlmNode(ChatNode targetChatNode, String userInput, ChatbotSession chatbotSession) throws ChatbotException {
+    private List<MessageContent> processTargetAiAssistantNode(ChatNode targetChatNode, ChatbotDescriptor chatbotDescriptor, String userInput, ChatbotSession chatbotSession) throws ChatbotException {
 
-        ChatbotLargeLanguageModelDescriptor descriptor = chatbotLargeLanguageModelService.getById(targetChatNode.getLlmId(), chatbotSession.getChatbot().getId());
+        OpenAiAssistantDescriptor descriptor = assistantService.getById(targetChatNode.getAiAssistantId(), chatbotSession.getChatbot().getId());
 
-        String llmResponse = sendRequestToTheProperLLMSystem( descriptor, userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
+        OpenAiAssistantDescriptor aiAssistantDescriptor =  assistantService.getById(targetChatNode.getAiAssistantId(), chatbotDescriptor.getId());
+
+        String llmResponse = sendRequestToTheProperLLMSystem(chatbotDescriptor, aiAssistantDescriptor.getOpenaiId(), userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
+
         List<MessageContent> messageContents = new LinkedList<>();
 
         MessageContent messageContent = new MessageContent();
         messageContent.setText(llmResponse);
-        messageContent.getButtons().add( buildLlmNodeButton( targetChatNode.getLlmId()) );
+
+        //here we also need to add the buttons for the next transition. so users can resume the bot conversation
+        String languageCode = getLanguageCodeFromSession(chatbotSession);
+        List<NodeTransition> outboundTransitions = findOutboundTransitions(targetChatNode, chatbotDescriptor);
+        messageContent.getButtons().addAll(buildButtonsList(targetChatNode, chatbotDescriptor, languageCode));
+
+        if (targetChatNode.getAiAssistantId() != null) {
+            messageContent.getButtons().add(buildAiAssistantNodeButton(targetChatNode.getAiAssistantId()));
+        }
+
         messageContents.add(messageContent);
         return messageContents;
     }
@@ -290,8 +304,8 @@ public class ConversationServiceImpl implements ConversationService {
                 messageContent.getButtons().addAll( buildButtonsList(targetChatNode, chatbotDescriptor, languageCode) );
             }
 
-            if (targetChatNode.isLlmNode()) {
-                messageContent.getButtons().add( buildLlmNodeButton( targetChatNode.getLlmId()) );
+            if (targetChatNode.isAiAssistantNode()) {
+                messageContent.getButtons().add( buildAiAssistantNodeButton( targetChatNode.getAiAssistantId()) );
             }
 
             messageContents.add(messageContent);
@@ -304,7 +318,6 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
     private void processMessageContentsSlots(List<MessageContent> messageContents, ChatbotSession chatbotSession) {
-        chatbotSession.setDataSlots( serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), Map.class ));
 
         for (MessageContent messageContent : messageContents) {
             if (messageContent.getText() != null)
@@ -332,78 +345,93 @@ public class ConversationServiceImpl implements ConversationService {
         return result.toString();
     }
 
-    private String sendRequestToTheProperLLMSystem(ChatbotLargeLanguageModelDescriptor descriptor, String userText, ChatbotSession chatbotSession) {
+    private String buildConversationHistoryText(Transcript transcript) {
+        StringBuilder sbMessageHistory = new StringBuilder();
+        transcript.getEntries().forEach( conversationEntry -> {
+            String source = conversationEntry.getSource() == ConversationSource.CHATBOT ? "ASSISTANT: ":"USER: ";
+            sbMessageHistory.append(source);
+            if (conversationEntry.getContent().getText() != null)
+                sbMessageHistory.append(conversationEntry.getContent().getText());
+            if (conversationEntry.getContent().getCustom()!= null && conversationEntry.getContent().getCustom().getProfileText()!=null)
+                sbMessageHistory.append(conversationEntry.getContent().getCustom().getProfileText().getText());
+            sbMessageHistory.append("\n");
+        });
+        return sbMessageHistory.toString();
+    }
+
+    private String sendRequestToTheProperLLMSystem(ChatbotDescriptor descriptor, String assistantId, String userText, ChatbotSession chatbotSession) {
         String llmResponse = "";
+
+        String openAiApiKey = chatbotSession.getChatbot().getOpenAiApiKey();
+
+        //create a thread for the messages
+        OpenAiThread openAiThread = getExistingOrCreateIfNeededOpenAiThread(chatbotSession);
+
+        String conversationHistoryContext = buildConversationHistoryText(chatbotSession.getTranscript());
+
         try {
+            //create a message for the thread
+            openAiService.appendOpenAiMessageToThread(userText, openAiThread.getId(), openAiApiKey);
+            llmResponse = openAiService.runThread(openAiThread.getId(), assistantId, openAiApiKey);
+        } catch (Exception e) {
+            logger.error("Error when running request to LLM processor", e);
+            throw new RuntimeException(e);
+        }
 
-            switch (descriptor.getLlmType()) {
-//                case CHATGPT: {
-//                    ChatCompletionRequest completion;
-//                    completion = descriptor.getChatGptCompletion();
-//                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
-//                    CompletionMessage cm = new CompletionMessage();
-//                    cm.setRole("user");
-//                    cm.setContent(userText);
-//                    completion.getMessages().add(cm);
-//                    completion.setUser(chatbotSession.getId());
-//                    ChatCompletionChunk completionChunk = completionService.postCompletion(completion, chatbotSession.getChatbot().getOpenAiApiKey());
-//                    llmResponse = completionChunk.getChoices().get(0).getMessage().getContent();
-//                }
-//                break;
-//                case LOCAL_KNOWLEDGE: {
-//                    ChatCompletionRequest completion;
-//                    completion = descriptor.getChatGptCompletion();
-//                    completion.getMessages().addAll(buildCompletionMessagesFromTranscript(chatbotSession.getTranscript()));
-//                    CompletionMessage cm = new CompletionMessage();
-//                    cm.setRole("user");
-//                    cm.setContent(userText);
-//                    completion.getMessages().add(cm);
-//                    completion.setUser(chatbotSession.getId());
-//
-//                    llmResponse = langchainServerService.postCompletion(completion, descriptor.getLocalKnowledgeName(), descriptor.isRestrictToLocalKnowledgeOnly(), chatbotSession.getChatbot().getOpenAiApiKey(), chatbotSession.getChatbot().getId());
-//                }
-//                break;
-//                case CHATGPT_LEGACY:
-//                    llmResponse = completionService.postCompletionLegacy(descriptor.getChatGptCompletionLegacy(), chatbotSession.getChatbot().getOpenAiApiKey());
-//                    break;
-//                case GOOGLE_BARD:
-//                    llmResponse = "GOOGLE BARD NOT YET SUPPORTED";
-//                    break;
-//                case GOOGLE_PALM:
-//                    llmResponse = "GOOGLE PALM NOT YET SUPPORTED";
-//                    break;
-                default:
-                    break;
+//        openAiService.deleteOpenAiThread(openAiThread.getId(), openAiApiKey);
+
+        setValueForOpenAiThreadId(openAiThread.getId(), chatbotSession, descriptor);
+
+        return llmResponse;
+    }
+
+    private void setValueForOpenAiThreadId(String value, ChatbotSession chatbotSession, ChatbotDescriptor descriptor) {
+        String slotName = "openai_thread_id";
+        String slotStringValue = value;
+        String currentThreadId = (String)chatbotSession.getDataSlots().get(slotName);
+        if (currentThreadId != null && value==null) {
+            openAiService.deleteOpenAiThread(currentThreadId, descriptor.getOpenAiApiKey());
+        }
+        List<SlotDataEntry> slotDataList = new ArrayList<>();
+        slotDataList.add( new SlotDataEntry(slotName, slotStringValue) );
+        try {
+            setDataSlotSession(chatbotSession, descriptor, slotDataList);
+        } catch (ChatbotException e) {
+            logger.error("error when setting the data slot with open ai thread id.", e);
+            throw new RuntimeException(e);
+        }
+    }
+
+
+    /**
+     * This method checks if an existing OpenAiThread exists based on the provided chatbotSession.
+     * If an OpenAiThread does not exist, it creates a new one.
+     *
+     * @param chatbotSession The chatbot session object.
+     * @return The existing or newly created OpenAiThread.
+     */
+    private OpenAiThread getExistingOrCreateIfNeededOpenAiThread(ChatbotSession chatbotSession) {
+        //we check if a thread already exist, if not we create one.
+
+        //try to find an existing threadId, if one does not exist
+        String apiKey = chatbotSession.getChatbot().getOpenAiApiKey();
+        String threadId = (String)chatbotSession.getDataSlots().get("openai_thread_id");
+        OpenAiThread openAiThread;
+        if (threadId == null || threadId.isBlank()) {
+            openAiThread = openAiService.createOpenAiThread(apiKey);
+        } else {
+            openAiThread = openAiService.getOpenAiThread(apiKey, threadId);
+            if (openAiThread == null) {
+                openAiThread = openAiService.createOpenAiThread(apiKey);
             }
-        } catch (Exception ex) {
-            logger.error("Error at running the Large Language request for " + descriptor.getLlmType(), ex);
         }
-        return  llmResponse;
-    }
+        chatbotSession.getDataSlots().put("openai_thread_id", openAiThread.getId());
 
-    private List<CompletionMessage> buildCompletionMessagesFromTranscript(Transcript transcript) {
-        List<CompletionMessage> completionMessages = new ArrayList<>();
-        for (ConversationEntry conversationEntry : transcript.getEntries()) {
-            CompletionMessage completionMessage =  new CompletionMessage();
-            String role = conversationEntry.getSource().getSource();
-            if (role.equals("USER"))
-                role = "user";
-            else if (role.equals("CHATBOT"))
-                role = "assistant";
-            else
-                continue;
-            if (conversationEntry.getContent() == null || conversationEntry.getContent().getText() == null)
-                continue;
-            completionMessage.setRole( role );
-            completionMessage.setContent(conversationEntry.getContent().getText());
-            completionMessages.add(completionMessage);
-        }
-//        transcript.getEntries().get(0)
-        return completionMessages;
+        return openAiThread;
     }
 
 
-    private MessageButton buildLlmNodeButton(String llmId) {
+    private MessageButton buildAiAssistantNodeButton(String llmId) {
         MessageButton button = new MessageButton();
         button.setTitle("FREE_TEXT_ENTRY");
         button.setPayload("/rule-llm-" + llmId + "{\"openchattext\":\"FREE_TEXT_ENTRY\"}");
@@ -411,7 +439,7 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
     private String getLanguageCodeFromSession(ChatbotSession chatbotSession) {
-        Map<String, Object> slotMap = (Map<String, Object>)serialization.deserializeFromJson( chatbotSession.getDataSlotsJson(), Map.class );
+        Map<String, Object> slotMap = chatbotSession.getDataSlots();
         return (String)slotMap.get("language");
     }
 
@@ -505,7 +533,7 @@ public class ConversationServiceImpl implements ConversationService {
      */
     private InputMessageType identifyInputType(String messageInput) {
         if (messageInput.startsWith("/rule-llm-")) {
-            return InputMessageType.LLM_FREE_TEXT;
+            return InputMessageType.AI_ASSISTANT_FREE_TEXT;
         } else if (messageInput.startsWith("/")) {
             //for now it is just node target. we will address slot setting later
             if (messageInput.indexOf("{") > 1 && messageInput.indexOf("}") > 1)
