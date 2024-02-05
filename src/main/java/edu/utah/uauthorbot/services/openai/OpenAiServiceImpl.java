@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
 import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
 import edu.utah.uauthorbot.model.openai.chatgpt.*;
@@ -164,13 +165,19 @@ public class OpenAiServiceImpl implements OpenAiService {
     }
 
     @Override
-    public String runThread(String threadId, String assistantId, String apiKey) throws ChatbotException {
+    public String runThread(String threadId, String chatNodeId, String additionalInstructions, String assistantId, String apiKey) throws ChatbotException {
+
         //create a run
-        OpenAiRun openAiRun = createOpenAiRun(threadId, assistantId, apiKey);
+        OpenAiRun openAiRun = createOpenAiRun(threadId, assistantId, additionalInstructions, apiKey);
+
+        //log openairun
+        String runId = openAiRun.getId();
 
         //monitor the run until is done
         while (true) {
-            openAiRun = retrieveRun(openAiRun.getThread_id(), openAiRun.getId(), apiKey);
+            openAiRun = retrieveRun(threadId, runId, apiKey);
+            //log openairun
+
             if (openAiRun.getStatus() != RunStatus.queued && openAiRun.getStatus() != RunStatus.in_progress)
                 break;
 
@@ -244,9 +251,11 @@ public class OpenAiServiceImpl implements OpenAiService {
     }
 
 
-    private OpenAiRun createOpenAiRun(String threadId, String assistantId, String apiKey) throws ChatbotException {
+    private OpenAiRun createOpenAiRun(String threadId, String assistantId, String additionalInstructions, String apiKey) throws ChatbotException {
         Map<String, Object> parametersMap = new HashMap<>();
         parametersMap.put("assistant_id", assistantId);
+        if (additionalInstructions != null && !additionalInstructions.isBlank())
+            parametersMap.put("additional_instructions", additionalInstructions);
 
         String jsonString = null;
         try {

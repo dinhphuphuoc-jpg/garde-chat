@@ -16,6 +16,7 @@ export class ChatNode {
     utterances: Utterance[] = [];
     matchingExamples: string[] = [];
     slotDataEntries: SlotDataEntry[] = [];
+    additionalInstructions: string | undefined;
 
     constructor() {
         this.id = '';

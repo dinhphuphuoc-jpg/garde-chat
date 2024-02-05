@@ -250,7 +250,7 @@ public class ConversationServiceImpl implements ConversationService {
 
         OpenAiAssistantDescriptor aiAssistantDescriptor =  assistantService.getById(targetChatNode.getAiAssistantId(), chatbotDescriptor.getId());
 
-        String llmResponse = sendRequestToTheProperLLMSystem(chatbotDescriptor, aiAssistantDescriptor.getOpenaiId(), userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
+        String llmResponse = sendRequestToTheProperLLMSystem(targetChatNode, chatbotDescriptor, aiAssistantDescriptor.getOpenaiId(), userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
 
         List<MessageContent> messageContents = new LinkedList<>();
 
@@ -358,7 +358,7 @@ public class ConversationServiceImpl implements ConversationService {
         return sbMessageHistory.toString();
     }
 
-    private String sendRequestToTheProperLLMSystem(ChatbotDescriptor descriptor, String assistantId, String userText, ChatbotSession chatbotSession) {
+    private String sendRequestToTheProperLLMSystem(ChatNode chatNode, ChatbotDescriptor descriptor, String assistantId, String userText, ChatbotSession chatbotSession) {
         String llmResponse = "";
 
         String openAiApiKey = chatbotSession.getChatbot().getOpenAiApiKey();
@@ -366,18 +366,17 @@ public class ConversationServiceImpl implements ConversationService {
         //create a thread for the messages
         OpenAiThread openAiThread = getExistingOrCreateIfNeededOpenAiThread(chatbotSession);
 
-        String conversationHistoryContext = buildConversationHistoryText(chatbotSession.getTranscript());
+        // TODO: check if this will bring any benefit. String conversationHistoryContext = buildConversationHistoryText(chatbotSession.getTranscript());
 
         try {
             //create a message for the thread
             openAiService.appendOpenAiMessageToThread(userText, openAiThread.getId(), openAiApiKey);
-            llmResponse = openAiService.runThread(openAiThread.getId(), assistantId, openAiApiKey);
+            String additionalInstructions = replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
+            llmResponse = openAiService.runThread(openAiThread.getId(), chatNode.getId(), additionalInstructions, assistantId, openAiApiKey);
         } catch (Exception e) {
             logger.error("Error when running request to LLM processor", e);
             throw new RuntimeException(e);
         }
-
-//        openAiService.deleteOpenAiThread(openAiThread.getId(), openAiApiKey);
 
         setValueForOpenAiThreadId(openAiThread.getId(), chatbotSession, descriptor);
 
@@ -388,7 +387,7 @@ public class ConversationServiceImpl implements ConversationService {
         String slotName = "openai_thread_id";
         String slotStringValue = value;
         String currentThreadId = (String)chatbotSession.getDataSlots().get(slotName);
-        if (currentThreadId != null && value==null) {
+        if (currentThreadId != null && slotStringValue==null) {
             openAiService.deleteOpenAiThread(currentThreadId, descriptor.getOpenAiApiKey());
         }
         List<SlotDataEntry> slotDataList = new ArrayList<>();

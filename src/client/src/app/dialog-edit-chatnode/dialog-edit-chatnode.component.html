@@ -28,9 +28,11 @@
                 </mat-option>
             </mat-select>
         </mat-form-field>
-
-
-
+        <p *ngIf="chatNode.aiAssistantNode"></p>
+        <mat-form-field *ngIf="chatNode.aiAssistantNode">
+            <mat-label>AI Additional Instructions</mat-label>
+            <input matInput type="text" [(ngModel)]="chatNode.additionalInstructions">
+        </mat-form-field>
     </fieldset>
     <p></p>
 

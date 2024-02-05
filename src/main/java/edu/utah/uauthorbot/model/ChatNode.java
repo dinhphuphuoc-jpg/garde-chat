@@ -17,6 +17,7 @@ public class ChatNode {
     private List<Utterance> utterances;
     private List<String> matchingExamples;
     private List<SlotDataEntry> slotDataEntries;
+    private String additionalInstructions;
 
 
     public ChatNode() {
@@ -114,5 +115,13 @@ public class ChatNode {
 
     public void setSlotDataEntries(List<SlotDataEntry> slotDataEntries) {
         this.slotDataEntries = slotDataEntries;
+    }
+
+    public String getAdditionalInstructions() {
+        return additionalInstructions;
+    }
+
+    public void setAdditionalInstructions(String additionalInstructions) {
+        this.additionalInstructions = additionalInstructions;
     }
 }
