@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.model.enums.OpenAiThreadLogStatus;
+import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiThread;
 
 import javax.persistence.*;
 import java.util.Date;
@@ -14,11 +15,8 @@ import java.util.Date;
 public class OpenAiThreadLog {
     @Id
     private String openAiId; //UUID that identifies the callback attempt session id
-
-    @ManyToOne(optional = false)
-    @JoinColumn(name="chatbot_session_id", unique = true,
-            foreignKey = @ForeignKey(name = "FK_openai_threadlog_session", foreignKeyDefinition=""))
-    ChatbotSession chatbotSession;
+    @Column
+    private String chatbotSessionId;
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
     private OpenAiThreadLogStatus status;
@@ -40,6 +38,13 @@ public class OpenAiThreadLog {
     public OpenAiThreadLog() {
     }
 
+    public OpenAiThreadLog(OpenAiThread openAiThread) {
+        this.openAiId = openAiThread.getId();
+        this.status = OpenAiThreadLogStatus.ACTIVE;
+        this.createTs = new Date(openAiThread.getCreated_at());
+        this.lastUsedTs = new Date(openAiThread.getCreated_at());
+    }
+
     public String getOpenAiId() {
         return openAiId;
     }
@@ -48,12 +53,16 @@ public class OpenAiThreadLog {
         this.openAiId = openAiId;
     }
 
-    public ChatbotSession getChatbotSession() {
-        return chatbotSession;
+    public String getChatbotSessionId() {
+        return chatbotSessionId;
     }
 
-    public void setChatbotSession(ChatbotSession chatbotSession) {
-        this.chatbotSession = chatbotSession;
+    public void setChatbotSessionId(String chatbotSessionId) {
+        this.chatbotSessionId = chatbotSessionId;
+    }
+
+    public void setOpenaiThreadContent(String openaiThreadContent) {
+        this.openaiThreadContent = openaiThreadContent;
     }
 
     public OpenAiThreadLogStatus getStatus() {

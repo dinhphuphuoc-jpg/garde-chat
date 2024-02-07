@@ -4,24 +4,29 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
-import edu.utah.uauthorbot.model.ChatNode;
-import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
-import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
+import edu.utah.uauthorbot.model.entities.*;
+import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
+import edu.utah.uauthorbot.model.enums.OpenAiThreadLogStatus;
 import edu.utah.uauthorbot.model.openai.chatgpt.*;
 import edu.utah.uauthorbot.model.openai.chatgpt.enums.RunStatus;
+import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
+import edu.utah.uauthorbot.repository.OpenAiThreadLogRepository;
 import edu.utah.uauthorbot.services.DescriptorService;
 import edu.utah.uauthorbot.services.Serialization;
 import okhttp3.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalUnit;
+import java.util.*;
 
 @Service
 public class OpenAiServiceImpl implements OpenAiService {
@@ -34,7 +39,17 @@ public class OpenAiServiceImpl implements OpenAiService {
     ObjectMapper objectMapper;
 
     @Autowired
+    OpenAiThreadLogRepository openAiThreadLogRepository;
+
+    @Autowired
     DescriptorService descriptorService;
+
+    @Autowired
+    ChatbotSessionRepository chatbotSessionRepository;
+
+
+    @Value("${maxAgeInMinutesOfOpenAiThreads}")
+    private int maxAgeInMinutesOfOpenAiThreads;
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -165,18 +180,26 @@ public class OpenAiServiceImpl implements OpenAiService {
     }
 
     @Override
-    public String runThread(String threadId, String chatNodeId, String additionalInstructions, String assistantId, String apiKey) throws ChatbotException {
+    public void deleteOpenAiThreadLogBySessionId(String chatbotSessionId) {
+        OpenAiThreadLog openAiThreadLog = openAiThreadLogRepository.findOpenAiThreadLogByChatbotSessionId(chatbotSessionId);
+        if (openAiThreadLog == null)
+            return;
+        openAiThreadLogRepository.deleteById(openAiThreadLog.getOpenAiId());
+    }
+
+
+    @Override
+    public String runThread(ChatbotSession chatbotSession, OpenAiThread openAiThread, String chatNodeId, String additionalInstructions, String assistantId, String apiKey) throws ChatbotException {
 
         //create a run
-        OpenAiRun openAiRun = createOpenAiRun(threadId, assistantId, additionalInstructions, apiKey);
+        OpenAiRun openAiRun = createOpenAiRun(openAiThread.getId(), assistantId, additionalInstructions, apiKey);
+        createOrUpdateOpenAiThreadLogEntry(openAiRun, openAiThread, chatNodeId, chatbotSession, null );
 
-        //log openairun
         String runId = openAiRun.getId();
 
         //monitor the run until is done
         while (true) {
-            openAiRun = retrieveRun(threadId, runId, apiKey);
-            //log openairun
+            openAiRun = retrieveRun(openAiThread.getId(), runId, apiKey);
 
             if (openAiRun.getStatus() != RunStatus.queued && openAiRun.getStatus() != RunStatus.in_progress)
                 break;
@@ -192,17 +215,79 @@ public class OpenAiServiceImpl implements OpenAiService {
 
         //get the message from the thread for the run
         if (openAiRun.getStatus() == RunStatus.completed) {
-            List<OpenAiMessage> messages = retrieveMessages(openAiRun.getThread_id(), apiKey);
-//            return messages.get(0).getContent().toString();
-            String resultString = messages.get(0).getContent().get(0).getText().getValue();
+            OpenAiMessagesListResult messagesListResult = retrieveMessages(openAiRun.getThread_id(), apiKey);
+            //log the results
+            createOrUpdateOpenAiThreadLogEntry(openAiRun, openAiThread, chatNodeId, chatbotSession, messagesListResult );
+
+            String resultString = messagesListResult.getData().get(0).getContent().get(0).getText().getValue();
 
             return resultString.replaceAll("\\【.*?\\】", "");
         }
         throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_EXECUTION_ERROR);
     }
 
+    private void createOrUpdateOpenAiThreadLogEntry(OpenAiRun openAiRun, OpenAiThread openAiThread, String chatNodeId, ChatbotSession chatbotSession, OpenAiMessagesListResult messagesListResult) {
+        Optional<OpenAiThreadLog> optionalOpenAiThreadLog = openAiThreadLogRepository.findById(openAiThread.getId());
+        OpenAiThreadLog openAiThreadLog = optionalOpenAiThreadLog.isPresent() ? optionalOpenAiThreadLog.get() : new OpenAiThreadLog(openAiThread);
+
+        if (openAiThreadLog.getStatus() == OpenAiThreadLogStatus.DELETED) {
+            logger.error("Error when persisting OpenAiThreaLog Data");
+        }
+        openAiThreadLog.setOpenaiThreadContent(messagesListResult);
+        openAiThreadLog.setChatbotNodeId(chatNodeId);
+        openAiThreadLog.setChatbotSessionId(chatbotSession.getId());
+        if (openAiRun.getUsage()!=null) {
+            LinkedHashMap<String, Integer> usage = (LinkedHashMap<String, Integer>) openAiRun.getUsage();
+            Integer completionTokens = usage.get("completion_tokens") != null ? usage.get("completion_tokens") : -1;
+            Integer promptTokens = usage.get("prompt_tokens") != null ? usage.get("completion_tokens") : -1;
+            openAiThreadLog.setTokensCompletion(completionTokens);
+            openAiThreadLog.setTokensPrompt(promptTokens);
+        }
+        openAiThreadLog.setLastUsedTs(new Date());
+        openAiThreadLogRepository.save(openAiThreadLog);
+    }
+
+    /***
+     * This method will:
+     * 1. delete all threads that are older than 1 hour
+     * 2. if the chatbotsessionId starts with demo- deletes from the database as well
+     *
+     */
+    @Scheduled(cron = "${deleteOpenAiThreadsCron}")
+    @Transactional
+    public void scheduledCloseInactiveChatbotSessions() {
+        logger.info("--BEGINNING OF CLEANING OLD OPEN AI THREAD LOGS --");
+        List<OpenAiThreadLog> activeThreads = openAiThreadLogRepository.findOpenAiThreadLogByStatus(OpenAiThreadLogStatus.ACTIVE);
+        for (OpenAiThreadLog openAiThreadLog : activeThreads) {
+            //check if it is older than what is defined.
+            Instant expirationTime = openAiThreadLog.getLastUsedTs().toInstant().plus(maxAgeInMinutesOfOpenAiThreads, ChronoUnit.MINUTES);
+            if (Instant.now().isAfter(expirationTime)) {
+                ChatbotSession chatbotSession = chatbotSessionRepository.findById(openAiThreadLog.getChatbotSessionId()).get();
+                String apiKey = chatbotSession.getChatbot().getOpenAiApiKey();
+                if (deleteOpenAiThread(openAiThreadLog.getOpenAiId(), apiKey)) {
+                    //if session id starts with demo-, delete the log else we update the log as deleted and tag the deleted timestamp
+                    if (openAiThreadLog.getChatbotSessionId().startsWith("demo-")) {
+                        openAiThreadLogRepository.deleteByOpenAiId(openAiThreadLog.getOpenAiId());
+                        logger.info("Deleted demo openai thread log id: " + openAiThreadLog.getOpenAiId());
+                    } else {
+                        if (deleteOpenAiThread(openAiThreadLog.getOpenAiId(), apiKey)) {
+                            openAiThreadLog.setStatus(OpenAiThreadLogStatus.DELETED);
+                            openAiThreadLog.setDeletedTs(new Date());
+                            openAiThreadLogRepository.save(openAiThreadLog);
+                            logger.info("Deleted openai thread id from open ai, thread stored in thread logs: " + openAiThreadLog.getOpenAiId());
+                        }
+                    }
+                }
+                openAiThreadLogRepository.delete(openAiThreadLog);
+            }
+
+        }
+        logger.info("--FINISHED CLEANING OLD OPEN AI THREAD LOGS --");
+    }
+
+
     private OpenAiRun retrieveRun(String threadId, String runId, String apiKey) {
-        RequestBody body = RequestBody.create("", MediaType.parse("application/json"));
+//        RequestBody body = RequestBody.create("", MediaType.parse("application/json"));
         OpenAiRun openAiRun = null;
 
         // Build the request
@@ -226,7 +311,7 @@ public class OpenAiServiceImpl implements OpenAiService {
         return openAiRun;
     }
 
-    private List<OpenAiMessage> retrieveMessages(String threadId, String apiKey) {
+    private OpenAiMessagesListResult retrieveMessages(String threadId, String apiKey) {
         OpenAiMessagesListResult openAiMessages = null;
 
         // Build the request
@@ -247,7 +332,7 @@ public class OpenAiServiceImpl implements OpenAiService {
         } catch (Exception ex) {
             logger.error("Unable to create thread with OpenAI.", ex);
         }
-        return openAiMessages.getData();
+        return openAiMessages;
     }
 
 

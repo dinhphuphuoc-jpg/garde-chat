@@ -344,19 +344,19 @@ public class ConversationServiceImpl implements ConversationService {
         return result.toString();
     }
 
-    private String buildConversationHistoryText(Transcript transcript) {
-        StringBuilder sbMessageHistory = new StringBuilder();
-        transcript.getEntries().forEach( conversationEntry -> {
-            String source = conversationEntry.getSource() == ConversationSource.CHATBOT ? "ASSISTANT: ":"USER: ";
-            sbMessageHistory.append(source);
-            if (conversationEntry.getContent().getText() != null)
-                sbMessageHistory.append(conversationEntry.getContent().getText());
-            if (conversationEntry.getContent().getCustom()!= null && conversationEntry.getContent().getCustom().getProfileText()!=null)
-                sbMessageHistory.append(conversationEntry.getContent().getCustom().getProfileText().getText());
-            sbMessageHistory.append("\n");
-        });
-        return sbMessageHistory.toString();
-    }
+//    private String buildConversationHistoryText(Transcript transcript) {
+//        StringBuilder sbMessageHistory = new StringBuilder();
+//        transcript.getEntries().forEach( conversationEntry -> {
+//            String source = conversationEntry.getSource() == ConversationSource.CHATBOT ? "ASSISTANT: ":"USER: ";
+//            sbMessageHistory.append(source);
+//            if (conversationEntry.getContent().getText() != null)
+//                sbMessageHistory.append(conversationEntry.getContent().getText());
+//            if (conversationEntry.getContent().getCustom()!= null && conversationEntry.getContent().getCustom().getProfileText()!=null)
+//                sbMessageHistory.append(conversationEntry.getContent().getCustom().getProfileText().getText());
+//            sbMessageHistory.append("\n");
+//        });
+//        return sbMessageHistory.toString();
+//    }
 
     private String sendRequestToTheProperLLMSystem(ChatNode chatNode, ChatbotDescriptor descriptor, String assistantId, String userText, ChatbotSession chatbotSession) {
         String llmResponse = "";
@@ -372,7 +372,7 @@ public class ConversationServiceImpl implements ConversationService {
             //create a message for the thread
             openAiService.appendOpenAiMessageToThread(userText, openAiThread.getId(), openAiApiKey);
             String additionalInstructions = replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
-            llmResponse = openAiService.runThread(openAiThread.getId(), chatNode.getId(), additionalInstructions, assistantId, openAiApiKey);
+            llmResponse = openAiService.runThread(chatbotSession, openAiThread, chatNode.getId(), additionalInstructions, assistantId, openAiApiKey);
         } catch (Exception e) {
             logger.error("Error when running request to LLM processor", e);
             throw new RuntimeException(e);
