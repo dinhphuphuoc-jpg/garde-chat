@@ -108,9 +108,17 @@ public class OpenAiServiceImpl implements OpenAiService {
         try {
             Response response = call.execute();
             String responseBody = response.body().string();
-            openAiThread = objectMapper.readValue(responseBody, OpenAiThread.class);
+            if (response.code() == 404) {
+                return null;
+            } else if (response.code() == 200) {
+
+                openAiThread = objectMapper.readValue(responseBody, OpenAiThread.class);
+                logger.info("Thread retrieved from open ai.", openAiThread.getId());
+            } else {
+                logger.error("Error at retrieving OpenAi Thread id=" + threadId + " http response code="+ response.code()+" :", responseBody);
+            }
         } catch (Exception ex) {
-            logger.error("Unable to create thread with OpenAI.", ex);
+            logger.error("Unable to retrieve thread from OpenAI, possibly no longer existing. " + ex.getMessage());
         }
         return openAiThread;
     }
@@ -121,7 +129,6 @@ public class OpenAiServiceImpl implements OpenAiService {
     public boolean deleteOpenAiThread(String openAiThreadId, String apiKey) {
         if (openAiThreadId == null || openAiThreadId.isBlank())
             return true;
-        OpenAiThread openAiThread = null;
         RequestBody body = RequestBody.create("", MediaType.parse("application/json"));
 
         // Build the request
@@ -139,9 +146,13 @@ public class OpenAiServiceImpl implements OpenAiService {
             Response response = call.execute();
             String responseBody = response.body().string();
             Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+            if (response.code() == 200) {
+                return (Boolean) responseMap.get("deleted");
+            } else {
+                logger.info("Unable to delete thread with OpenAI. Thread id=" + openAiThreadId + " http response code="+ response.code()+" :", responseBody);
+                return false;
+            }
 
-            boolean deletedStatus = (Boolean)responseMap.get("deleted");
-            return deletedStatus;
         } catch (Exception ex) {
             logger.error("Unable to delete thread with OpenAI.", ex);
         }
@@ -170,7 +181,11 @@ public class OpenAiServiceImpl implements OpenAiService {
         try {
             Response response = call.execute();
             String responseBody = response.body().string();
-            openAiMessage = objectMapper.readValue(responseBody, OpenAiMessage.class);
+            if (response.code() == 200) {
+                openAiMessage = objectMapper.readValue(responseBody, OpenAiMessage.class);
+            } else {
+                logger.error("Unable to append message to thread. http request code:" + response.code(), responseBody);
+            }
 
         } catch (Exception ex) {
             logger.error("Unable to create thread with OpenAI.", ex);
@@ -287,7 +302,6 @@ public class OpenAiServiceImpl implements OpenAiService {
 
 
     private OpenAiRun retrieveRun(String threadId, String runId, String apiKey) {
-//        RequestBody body = RequestBody.create("", MediaType.parse("application/json"));
         OpenAiRun openAiRun = null;
 
         // Build the request
@@ -303,7 +317,12 @@ public class OpenAiServiceImpl implements OpenAiService {
         try {
             Response response = call.execute();
             String responseBody = response.body().string();
-            openAiRun = objectMapper.readValue(responseBody, OpenAiRun.class);
+
+            if (response.code() == 200) {
+                openAiRun = objectMapper.readValue(responseBody, OpenAiRun.class);
+            } else {
+                logger.error("Error retrieving openai run. RunId=" + runId + " http response code=" + response.code(), responseBody);
+            }
 
         } catch (Exception ex) {
             logger.error("Unable to create thread with OpenAI.", ex);
@@ -327,10 +346,14 @@ public class OpenAiServiceImpl implements OpenAiService {
         try {
             Response response = call.execute();
             String responseBody = response.body().string();
-            openAiMessages = objectMapper.readValue(responseBody, OpenAiMessagesListResult.class);
+            if (response.code() == 200) {
+                openAiMessages = objectMapper.readValue(responseBody, OpenAiMessagesListResult.class);
+            } else {
+                logger.error("Unable to retrieve messages from OpenAI thread. Thread id:" + threadId + " http response code: " + response.code(), responseBody);
+            }
 
         } catch (Exception ex) {
-            logger.error("Unable to create thread with OpenAI.", ex);
+            logger.error("Unable to retrieve messages from OpenAI thread. Thread id:" + threadId, ex);
         }
         return openAiMessages;
     }
@@ -367,10 +390,15 @@ public class OpenAiServiceImpl implements OpenAiService {
         try {
             Response response = call.execute();
             String responseBody = response.body().string();
-            openAiRun = objectMapper.readValue(responseBody, OpenAiRun.class);
+            if (response.code() == 200) {
+                openAiRun = objectMapper.readValue(responseBody, OpenAiRun.class);
+                logger.info("Created OpenAiRun for threadId="+threadId);
+            } else {
+                logger.error("Error at creating OpenAiRun for threadId=" +threadId +" http response code=" + response.code(), responseBody);
+            }
 
         } catch (Exception ex) {
-            logger.error("Unable to create thread with OpenAI.", ex);
+            logger.error("Unable to create OpenAiRun with OpenAI for threadId="+threadId, ex);
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_EXECUTION_ERROR, ex.getMessage());
         }
         return openAiRun;
@@ -419,20 +447,24 @@ public class OpenAiServiceImpl implements OpenAiService {
             Call call = httpClient.newCall(request);
             Response response = call.execute();
             String responseBody = response.body().string();
-            Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
 
-
-            chatbotKnowledge.setOpenaiFileId((String) responseMap.get("id"));
-            chatbotKnowledge.setOpenaiFileName((String) responseMap.get("filename"));
-            chatbotKnowledge.setOpenaiBytes(Long.valueOf((Integer) responseMap.get("bytes")));
-            chatbotKnowledge.setOpenaiCreatedAt(Long.valueOf((Integer) responseMap.get("created_at")));
-            chatbotKnowledge.setSynchronizedWithOpenai(true);
-            return true;
+            if (response.code() == 200) {
+                Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+                chatbotKnowledge.setOpenaiFileId((String) responseMap.get("id"));
+                chatbotKnowledge.setOpenaiFileName((String) responseMap.get("filename"));
+                chatbotKnowledge.setOpenaiBytes(Long.valueOf((Integer) responseMap.get("bytes")));
+                chatbotKnowledge.setOpenaiCreatedAt(Long.valueOf((Integer) responseMap.get("created_at")));
+                chatbotKnowledge.setSynchronizedWithOpenai(true);
+                logger.info("File successfully created with OpenAi.");
+                return true;
+            } else {
+                logger.error("Error creating file with OpenAi for chatbotKnoledgeId="+chatbotKnowledge.getId()+" http response code="+response.code(), responseBody);
+                return false;
+            }
         } catch (IOException e) {
             logger.error("Error creating file with OpenAi", e);
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_EXECUTION_ERROR, e.getMessage());
         }
-
     }
 
     @Override
@@ -449,18 +481,19 @@ public class OpenAiServiceImpl implements OpenAiService {
             Call call = httpClient.newCall(request);
             Response response = call.execute();
             String responseBody = response.body().string();
-            Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
-
-            boolean result = responseMap.containsKey("deleted") ? (boolean) responseMap.get("deleted") : false;
-            return result;
+            if (response.code() == 200) {
+                Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+                boolean result = responseMap.containsKey("deleted") ? (boolean) responseMap.get("deleted") : false;
+                return result;
+            } else {
+                logger.error("Error deleting file with Open ai. File id: " + fileId +" http response code="+response.code(), responseBody);
+                return false;
+            }
         } catch (Exception ex) {
             logger.error("Error at deleting file with Open AI. ", ex);
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_EXECUTION_ERROR, ex.getMessage());
         }
     }
-
-
-
 
     /*ASSISTANTS*/
     @Override
@@ -493,15 +526,19 @@ public class OpenAiServiceImpl implements OpenAiService {
                 if (response.code() == 404)
                     return true;
                 throw new IOException("Unexpected code " + response);
+            } else if (response.code() == 200) {
+
+                // Get response body
+                String responseBody = response.body().string();
+                Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+
+                String deletedIdResponse = (String) responseMap.get("id");
+                boolean deleteResponse = (Boolean) responseMap.get("deleted");
+                return deletedIdResponse.equals(openAiAssistant.getOpenaiId()) && deleteResponse;
+            } else {
+                logger.error("Error at deleting assistant with OpenAi. AssistantID:" + openAiAssistant.getOpenaiId() +" http response code=" + response.code(), response.body().string());
+                return false;
             }
-
-            // Get response body
-            String responseBody = response.body().string();
-            Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
-
-            String deletedIdResponse = (String)responseMap.get("id");
-            boolean deleteResponse = (Boolean) responseMap.get("deleted");
-            return deletedIdResponse.equals(openAiAssistant.getOpenaiId()) && deleteResponse;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -554,17 +591,16 @@ public class OpenAiServiceImpl implements OpenAiService {
                 .build();
 
         try (Response response = httpClient.newCall(request).execute()) {
-            if (!response.isSuccessful()) {
-                throw new IOException("Unexpected code " + response);
+            if (response.code() == 200) {
+                // Get response body
+                String responseBody = response.body().string();
+                Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+                openAiAssistant.setOpenaiId((String) responseMap.get("id"));
+                openAiAssistant.setOpenaiCreatedAt(Long.valueOf((Integer) responseMap.get("created_at")));
+            } else {
+                logger.error("Error at creating or updating Assistant with OpenAi. Http Response Code="+response.code(), response.body().string() );
+                return false;
             }
-
-            // Get response body
-            String responseBody = response.body().string();
-            Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
-
-            openAiAssistant.setOpenaiId((String)responseMap.get("id"));
-            openAiAssistant.setOpenaiCreatedAt(Long.valueOf( (Integer)responseMap.get("created_at") ));
-
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
