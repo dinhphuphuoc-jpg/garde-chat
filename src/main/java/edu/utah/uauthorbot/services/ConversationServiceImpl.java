@@ -245,10 +245,7 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
     private List<MessageContent> processTargetAiAssistantNode(ChatNode targetChatNode, ChatbotDescriptor chatbotDescriptor, String userInput, ChatbotSession chatbotSession) throws ChatbotException {
-
-        OpenAiAssistantDescriptor descriptor = assistantService.getById(targetChatNode.getAiAssistantId(), chatbotSession.getChatbot().getId());
-
-        OpenAiAssistantDescriptor aiAssistantDescriptor =  assistantService.getById(targetChatNode.getAiAssistantId(), chatbotDescriptor.getId());
+        OpenAiAssistantDescriptor aiAssistantDescriptor =  assistantService.getById(targetChatNode.getAiAssistantId(), chatbotDescriptor.getId(), false);
 
         String llmResponse = sendRequestToTheProperLLMSystem(targetChatNode, chatbotDescriptor, aiAssistantDescriptor.getOpenaiId(), userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
 

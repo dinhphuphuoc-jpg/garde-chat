@@ -36,7 +36,7 @@ public class ChatbotAiAssistantController {
     @GetMapping("/{chatbotId}/ai-assistant/{id}")
     public ResponseEntity<OpenAiAssistantDescriptor> getBot(@PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
         try {
-            return new ResponseEntity<>(assistantService.getById(id, chatbotId), HttpStatus.OK);
+            return new ResponseEntity<>(assistantService.getById(id, chatbotId, true), HttpStatus.OK);
         } catch (ChatbotException ex) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }

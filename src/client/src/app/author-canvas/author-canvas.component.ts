@@ -610,17 +610,14 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     });
 
 
-
-
-
     new mxKeyHandler(graph);
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rectangle.gif', 100, 40, '');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rounded.gif', 100, 40, 'shape=rounded');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/ellipse.gif', 40, 40, 'shape=ellipse');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rhombus.gif', 40, 40, 'shape=rhombus');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/triangle.gif', 40, 40, 'shape=triangle');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/cylinder.gif', 40, 40, 'shape=cylinder');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/actor.gif', 30, 40, 'shape=actor');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rectangle.gif', 100, 40, '');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rounded.gif', 100, 40, 'shape=rounded');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/ellipse.gif', 40, 40, 'shape=ellipse');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rhombus.gif', 40, 40, 'shape=rhombus');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/triangle.gif', 40, 40, 'shape=triangle');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/cylinder.gif', 40, 40, 'shape=cylinder');
+//    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/actor.gif', 30, 40, 'shape=actor');
 
 
     // Gets the default parent for inserting new cells. This

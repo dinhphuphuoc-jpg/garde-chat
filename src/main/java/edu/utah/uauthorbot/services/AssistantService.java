@@ -9,7 +9,7 @@ import java.util.List;
 public interface AssistantService {
     boolean create(OpenAiAssistantDescriptor openAiAssistantDescriptor, Long chatbotId) throws ChatbotException;
     boolean delete(String assistantId, Long chatbotId) throws ChatbotException;
-    OpenAiAssistantDescriptor getById(String assistantId, Long chatbotId) throws ChatbotException;
+    OpenAiAssistantDescriptor getById(String assistantId, Long chatbotId, boolean enforceCustodianShipVerification) throws ChatbotException;
     List<OpenAiAssistantDescriptor> getAll(Long chatbotId) throws ChatbotException;
     void update(OpenAiAssistantDescriptor openAiAssistantDescriptor, Long chatbotId) throws ChatbotException;
 }

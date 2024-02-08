@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.*;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.enums.OpenAiThreadLogStatus;
@@ -254,50 +255,65 @@ public class OpenAiServiceImpl implements OpenAiService {
         if (openAiRun.getUsage()!=null) {
             LinkedHashMap<String, Integer> usage = (LinkedHashMap<String, Integer>) openAiRun.getUsage();
             Integer completionTokens = usage.get("completion_tokens") != null ? usage.get("completion_tokens") : -1;
-            Integer promptTokens = usage.get("prompt_tokens") != null ? usage.get("completion_tokens") : -1;
-            openAiThreadLog.setTokensCompletion(completionTokens);
-            openAiThreadLog.setTokensPrompt(promptTokens);
+            Integer promptTokens = usage.get("prompt_tokens") != null ? usage.get("prompt_tokens") : -1;
+
+            if (openAiThreadLog.getTokensCompletion() == null) {
+                openAiThreadLog.setTokensCompletion(completionTokens);
+            } else {
+                openAiThreadLog.setTokensCompletion( openAiThreadLog.getTokensCompletion() + completionTokens);
+            }
+
+            if (openAiThreadLog.getTokensPrompt() == null) {
+                openAiThreadLog.setTokensPrompt(promptTokens);
+            } else {
+                openAiThreadLog.setTokensPrompt( openAiThreadLog.getTokensPrompt() + promptTokens);
+            }
         }
         openAiThreadLog.setLastUsedTs(new Date());
         openAiThreadLogRepository.save(openAiThreadLog);
     }
 
-    /***
-     * This method will:
-     * 1. delete all threads that are older than 1 hour
-     * 2. if the chatbotsessionId starts with demo- deletes from the database as well
-     *
+    /**
+     * This method is scheduled to run based on the specified cron expression. It is responsible for closing inactive chatbot sessions by deleting the corresponding open AI thread
+     * logs.
      */
     @Scheduled(cron = "${deleteOpenAiThreadsCron}")
     @Transactional
     public void scheduledCloseInactiveChatbotSessions() {
         logger.info("--BEGINNING OF CLEANING OLD OPEN AI THREAD LOGS --");
-        List<OpenAiThreadLog> activeThreads = openAiThreadLogRepository.findOpenAiThreadLogByStatus(OpenAiThreadLogStatus.ACTIVE);
-        for (OpenAiThreadLog openAiThreadLog : activeThreads) {
-            //check if it is older than what is defined.
-            Instant expirationTime = openAiThreadLog.getLastUsedTs().toInstant().plus(maxAgeInMinutesOfOpenAiThreads, ChronoUnit.MINUTES);
-            if (Instant.now().isAfter(expirationTime)) {
-                ChatbotSession chatbotSession = chatbotSessionRepository.findById(openAiThreadLog.getChatbotSessionId()).get();
-                String apiKey = chatbotSession.getChatbot().getOpenAiApiKey();
-                if (deleteOpenAiThread(openAiThreadLog.getOpenAiId(), apiKey)) {
-                    //if session id starts with demo-, delete the log else we update the log as deleted and tag the deleted timestamp
-                    if (openAiThreadLog.getChatbotSessionId().startsWith("demo-")) {
-                        openAiThreadLogRepository.deleteByOpenAiId(openAiThreadLog.getOpenAiId());
-                        logger.info("Deleted demo openai thread log id: " + openAiThreadLog.getOpenAiId());
-                    } else {
-                        if (deleteOpenAiThread(openAiThreadLog.getOpenAiId(), apiKey)) {
-                            openAiThreadLog.setStatus(OpenAiThreadLogStatus.DELETED);
-                            openAiThreadLog.setDeletedTs(new Date());
-                            openAiThreadLogRepository.save(openAiThreadLog);
-                            logger.info("Deleted openai thread id from open ai, thread stored in thread logs: " + openAiThreadLog.getOpenAiId());
-                        }
-                    }
-                }
-                openAiThreadLogRepository.delete(openAiThreadLog);
-            }
 
-        }
+        openAiThreadLogRepository.findOpenAiThreadLogByStatus(OpenAiThreadLogStatus.ACTIVE)
+                .stream()
+                .filter(this::hasThreadExpired)
+                .forEach(this::handleExpiredThread);
+
         logger.info("--FINISHED CLEANING OLD OPEN AI THREAD LOGS --");
+    }
+
+    private boolean hasThreadExpired(OpenAiThreadLog openAiThreadLog) {
+        Instant expirationTime = openAiThreadLog.getLastUsedTs().toInstant().plus(maxAgeInMinutesOfOpenAiThreads, ChronoUnit.MINUTES);
+        return Instant.now().isAfter(expirationTime);
+    }
+
+    private void handleExpiredThread(OpenAiThreadLog openAiThreadLog) {
+        chatbotSessionRepository.findById(openAiThreadLog.getChatbotSessionId())
+                .map(ChatbotSession::getChatbot)
+                .map(Chatbot::getOpenAiApiKey)
+                .filter(apiKey -> deleteOpenAiThread(openAiThreadLog.getOpenAiId(), apiKey))
+                .ifPresent(apiKey -> updateOrDeleteThreadLog(openAiThreadLog));
+    }
+
+    private void updateOrDeleteThreadLog(OpenAiThreadLog openAiThreadLog) {
+        if (openAiThreadLog.getChatbotSessionId().startsWith("demo-")) {
+            openAiThreadLogRepository.deleteByOpenAiId(openAiThreadLog.getOpenAiId());
+            openAiThreadLogRepository.delete(openAiThreadLog);
+            logger.info("Deleted demo openai thread log id: " + openAiThreadLog.getOpenAiId());
+        } else {
+            openAiThreadLog.setStatus(OpenAiThreadLogStatus.DELETED);
+            openAiThreadLog.setDeletedTs(new Date());
+            openAiThreadLogRepository.save(openAiThreadLog);
+            logger.info("Deleted openai thread id from open ai, thread stored in thread logs: " + openAiThreadLog.getOpenAiId());
+        }
     }
 
 

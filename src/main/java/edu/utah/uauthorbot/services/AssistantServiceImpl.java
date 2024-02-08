@@ -85,11 +85,12 @@ public class AssistantServiceImpl implements AssistantService {
     }
 
     @Override
-    public OpenAiAssistantDescriptor getById(String assistantId, Long chatbotId) throws ChatbotException {
+    public OpenAiAssistantDescriptor getById(String assistantId, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        if (enforceCustodianshipVerification)
+            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
 
         Optional<OpenAiAssistant> openAiAssistantOptional = openAiAssistantRepository.findById(assistantId);
