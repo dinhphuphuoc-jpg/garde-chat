@@ -46,10 +46,10 @@ public class CallbackServiceImpl implements CallbackService {
 
     @Override
     public void deleteCallback(String chatbotSessionId) {
-        Callback callback = callbackRepository.findCallbackByChatbotSessionId(chatbotSessionId);
-        if (callback == null)
-            return;
-        callbackRepository.deleteById(callback.getId());
+        List<Callback> callbacks = callbackRepository.findCallbackByChatbotSessionId(chatbotSessionId);
+        for (Callback callback : callbacks) {
+            callbackRepository.deleteById(callback.getId());
+        }
     }
 
     @Override
@@ -111,20 +111,23 @@ public class CallbackServiceImpl implements CallbackService {
             responseException = ex;
             logger.error("Error at executing callback. "+ ex.getMessage() );
         }
-        Callback callback = callbackRepository.findCallbackByChatbotSessionId(chatbotSessionId);
-        callback.setAttempts( callback.getAttempts() + 1 );
-        callback.setLastAttemptTs( Utils.now() );
+        List<Callback> callbacks = callbackRepository.findCallbackByChatbotSessionId(chatbotSessionId);
 
-        if (responseException != null) {
-            callback.setStatus(CallStatus.ERROR);
-            callback.setLastAttemptErrorMsg(responseException.getMessage());
-        } else if (voidResponseEntity != null && voidResponseEntity.getStatusCodeValue() == 200) {
-            callback.setStatus(CallStatus.SUCCESS);
-        } else {
-            callback.setStatus(CallStatus.ERROR);
-            callback.setLastAttemptErrorMsg("Error at executing callback");
+        for (Callback callback : callbacks) {
+            callback.setAttempts(callback.getAttempts() + 1);
+            callback.setLastAttemptTs(Utils.now());
+
+            if (responseException != null) {
+                callback.setStatus(CallStatus.ERROR);
+                callback.setLastAttemptErrorMsg(responseException.getMessage());
+            } else if (voidResponseEntity != null && voidResponseEntity.getStatusCodeValue() == 200) {
+                callback.setStatus(CallStatus.SUCCESS);
+            } else {
+                callback.setStatus(CallStatus.ERROR);
+                callback.setLastAttemptErrorMsg("Error at executing callback");
+            }
+            callbackRepository.save(callback);
         }
-        callbackRepository.save(callback);
     }
 
 }

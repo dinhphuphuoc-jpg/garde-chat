@@ -23,41 +23,9 @@ export class HomeComponent implements OnInit {
   ngOnInit() {
     this.isSignedin = this.authService.isUserSignedin();
     this.signedinUser = this.authService.getSignedinUser();
-
-    // if (!this.authService.isUserSignedin()) {
-    //   this.router.navigateByUrl('clientsignin');
-    // }
-    //
-    // if (this.isSignedin) {
-    //   try {
-    //     this.greetingService.getByUserRole().subscribe((result: string) => this.greeting.push(result));
-    //   } catch (e) {
-    //     console.log('/user - You are not authorized');
-    //   }
-    //
-    //   try {
-    //     this.greetingService.getByAdminRole().subscribe((result: string) => this.greeting.push(result));
-    //   } catch (e) {
-    //     console.log('/admin - You are not authorized');
-    //   }
-    //
-    //   try {
-    //     this.greetingService.getByUserOrAdminRole().subscribe((result: string) => this.greeting.push(result));
-    //   } catch (e) {
-    //     console.log('/userOrAdmin - You are not authorized');
-    //   }
-    //
-    //   try {
-    //     this.greetingService.getByAnonymousRole().subscribe((result: string) => this.greeting.push(result));
-    //   } catch (e) {
-    //     console.log('/anonymous - You are not authorized');
-    //   }
-    //
-    // }
   }
 
   doSignout() {
     this.authService.signout();
   }
-
 }

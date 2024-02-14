@@ -9,6 +9,7 @@ public class ChatNode {
     private String id;
     private String uuid;
     private String label;
+    private boolean callbackTriggerNode;
     private boolean startNode;
     private boolean finishNode;
     private boolean aiAssistantNode;
@@ -45,6 +46,14 @@ public class ChatNode {
 
     public void setLabel(String label) {
         this.label = label;
+    }
+
+    public boolean isCallbackTriggerNode() {
+        return callbackTriggerNode;
+    }
+
+    public void setCallbackTriggerNode(boolean callbackTriggerNode) {
+        this.callbackTriggerNode = callbackTriggerNode;
     }
 
     public boolean isStartNode() {

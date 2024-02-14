@@ -11,6 +11,10 @@
         <input matInput type="text" [(ngModel)]="chatNode.label" (keyup)="setIdFromLabel()">
     </mat-form-field>
     <p></p>
+
+    <mat-checkbox class="example-margin" [(ngModel)]="chatNode.callbackTriggerNode" (click)="setNodeType($event)">Callback Trigger Node</mat-checkbox>
+    <p></p>
+
     <fieldset>
         <legend>Type of the node</legend>
         <mat-checkbox id="cbxStartNode" class="example-margin" [(ngModel)]="chatNode.startNode" (click)="setNodeType($event)">Start node</mat-checkbox>

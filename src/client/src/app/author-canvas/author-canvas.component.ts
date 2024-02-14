@@ -366,7 +366,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       chatbotDisplayName: this.chatbot.properties.initialSession.chatbotDisplayName,
       userDisplayName: this.chatbot.properties.initialSession.userDisplayName,
       profile: this.chatbot.properties.initialSession.profile,
-      callbackUrl: 'http://emersonu.xgubo.com:8080/callback/test'
+      callbackUrl: 'http://localhost:8080/ubot/callback/test'
     }
 
     try {

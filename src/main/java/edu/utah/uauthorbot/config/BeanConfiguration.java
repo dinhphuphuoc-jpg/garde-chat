@@ -72,9 +72,10 @@ public class BeanConfiguration {
         return Pattern.compile("\\{([^}]+)}");
     }
 
-    @Bean
-    public ObjectMapper objectMapper() {
-        return new ObjectMapper();
-    }
+    //   {"build":{"artifact":"uauthorbot","name":"uauthorbot","time":"2024-02-13T21:32:43.161Z","version":"1.0-SNAPSHOT","group":"edu.utah"}}
+//    @Bean
+//    public ObjectMapper objectMapper() {
+//        return new ObjectMapper();
+//    }
 
 }

@@ -8,33 +8,39 @@ import {environment} from "../../environments/environment";
   providedIn: 'root'
 })
 export class GreetingService {
-
-  private baseUrl: string = '';
+  serviceEndPoint: string = ''
+  url: string = ''
+  baseUrl: string = ''
 
   constructor(private http: HttpClient) {
+    this.url = `${environment.apiUrl}` + this.serviceEndPoint;
     this.baseUrl = `${environment.apiUrl}`;
   }
 
-  getByUserRole(): Observable<string>{
-    return this.http.get<string>(this.baseUrl + '/greet/user');
+  getAppBuildInfo(): Observable<any> {
+    return this.http.get(`${this.url}/info` );
   }
 
-  getByAdminRole(): Observable<any>{
-    return this.http.get<any>(this.baseUrl + '/greet/admin', {responseType: 'text' as 'json'}).pipe(map((resp) => {
-      return resp;
-    }));
-  }
-
-  getByUserOrAdminRole(): Observable<any>{
-    return this.http.get<any>(this.baseUrl + '/greet/userOrAdmin', {responseType: 'text' as 'json'}).pipe(map((resp) => {
-      return resp;
-    }));
-  }
-
-  getByAnonymousRole(): Observable<any>{
-    return this.http.get<any>(this.baseUrl + '/greet/anonymous', {responseType: 'text' as 'json'}).pipe(map((resp) => {
-      return resp;
-    }));
-  }
+  // getByUserRole(): Observable<string>{
+  //   return this.http.get<string>(this.baseUrl + '/greet/user');
+  // }
+  //
+  // getByAdminRole(): Observable<any>{
+  //   return this.http.get<any>(this.baseUrl + '/greet/admin', {responseType: 'text' as 'json'}).pipe(map((resp) => {
+  //     return resp;
+  //   }));
+  // }
+  //
+  // getByUserOrAdminRole(): Observable<any>{
+  //   return this.http.get<any>(this.baseUrl + '/greet/userOrAdmin', {responseType: 'text' as 'json'}).pipe(map((resp) => {
+  //     return resp;
+  //   }));
+  // }
+  //
+  // getByAnonymousRole(): Observable<any>{
+  //   return this.http.get<any>(this.baseUrl + '/greet/anonymous', {responseType: 'text' as 'json'}).pipe(map((resp) => {
+  //     return resp;
+  //   }));
+  // }
 
 }

@@ -15,7 +15,7 @@ public class Callback {
     private String id; //UUID that identifies the callback attempt session id
 
     @ManyToOne(optional = false)
-    @JoinColumn(name="chatbot_session_id", unique = true,
+    @JoinColumn(name="chatbot_session_id",
             foreignKey = @ForeignKey(name = "FK_cb_session", foreignKeyDefinition=""))
     ChatbotSession chatbotSession;
 

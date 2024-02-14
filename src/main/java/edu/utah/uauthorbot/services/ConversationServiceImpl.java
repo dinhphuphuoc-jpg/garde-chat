@@ -119,6 +119,11 @@ public class ConversationServiceImpl implements ConversationService {
             transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, messageLabel, messageContents);
             this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
         } else {
+            if (targetChatNode != null && targetChatNode.isCallbackTriggerNode()) {
+                callbackService.addToCallbackQueue(chatbotSession.getId());
+            }
+
+
             //persist to conversation history
             transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, messageLabel, messageContents);
         }
@@ -327,6 +332,8 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
     private String replaceStringWithSlotValue(String inputString, ChatbotSession chatbotSession) {
+        if (inputString == null || inputString.isBlank())
+            return "";
         Matcher matcher = slotPattern.matcher(inputString);
         StringBuffer result = new StringBuffer();
 
@@ -368,7 +375,9 @@ public class ConversationServiceImpl implements ConversationService {
         try {
             //create a message for the thread
             openAiService.appendOpenAiMessageToThread(userText, openAiThread.getId(), openAiApiKey);
-            String additionalInstructions = replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
+            String additionalInstructions="";
+            if (chatNode.getAdditionalInstructions() != null && !chatNode.getAdditionalInstructions().isEmpty())
+                additionalInstructions = replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
             llmResponse = openAiService.runThread(chatbotSession, openAiThread, chatNode.getId(), additionalInstructions, assistantId, openAiApiKey);
         } catch (Exception e) {
             logger.error("Error when running request to LLM processor", e);

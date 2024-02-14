@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface CallbackRepository extends CrudRepository<Callback, String> {
 //    Callback deleteCallbackByChatbotSessionId (String chatbotSessionId);
-    Callback findCallbackByChatbotSessionId(String chatbotSessionId);
+    List<Callback> findCallbackByChatbotSessionId(String chatbotSessionId);
     List<Callback> findAllByStatus(CallStatus status);
     List<Callback> findAllByStatusAndAttemptsIsLessThanEqual(CallStatus status, int maxAttempts);
 }
