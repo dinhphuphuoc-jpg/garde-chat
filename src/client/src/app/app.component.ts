@@ -14,6 +14,7 @@ import {GreetingService} from "./service/greeting.service";
 export class AppComponent implements OnInit, AfterViewInit {
   isChatapp: boolean = true;
   appBuildInfo: string | undefined;
+  appEnvironment: string | undefined;
   constructor(private route: ActivatedRoute, public router: Router, private authService: AuthService, private greetingService: GreetingService,
               private matIconRegistry: MatIconRegistry,
               private domSanitizer: DomSanitizer) {
@@ -27,7 +28,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     // console.log(location);
     if (location.pathname.indexOf("/chatapp") === -1)
-      this.isChatapp = false;
+    this.isChatapp = false;
     this.signInCheck();
     this.getAppInfo();
 
@@ -40,15 +41,18 @@ export class AppComponent implements OnInit, AfterViewInit {
   getAppInfo() {
     this.greetingService.getAppBuildInfo().subscribe({
       next: (value: any) => {
-        this.appBuildInfo = value.build.time;
+        this.appBuildInfo = value.buildTime;
+        this.appEnvironment = value.environment;
       },
       error: (err: any) => {
         this.appBuildInfo = undefined;
+        this.appEnvironment = undefined;
       },
       complete: () => {},
     })
     ;
   }
+
 
   getUsername(): string {
     return this.authService.getSignedinUser()

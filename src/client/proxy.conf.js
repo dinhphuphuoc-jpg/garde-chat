@@ -21,7 +21,7 @@ const PROXY_CONFIG = [
             "/signup",
             "/refreshToken",
             "/changePassword",
-            "/info",
+            "/system",
         ],
         target: "http://localhost:8080/ubot/",
         secure: false

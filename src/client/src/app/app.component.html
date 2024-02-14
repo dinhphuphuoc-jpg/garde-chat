@@ -57,6 +57,7 @@
 
     <mat-toolbar class="mat-footer">
         <span class="copyright-text"> © 2024 University of Utah - Department of Biomedical Informatics. All Rights Reserved. </span>
+        <span *ngIf="appEnvironment" class="copyright-text">{{appEnvironment}}</span>
         <span *ngIf="appBuildInfo" class="version-text"> Last build: {{ appBuildInfo }} </span>
     </mat-toolbar>
 

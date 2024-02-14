@@ -18,8 +18,9 @@ export class GreetingService {
   }
 
   getAppBuildInfo(): Observable<any> {
-    return this.http.get(`${this.url}/info` );
+    return this.http.get(`${this.url}/system/info` );
   }
+
 
   // getByUserRole(): Observable<string>{
   //   return this.http.get<string>(this.baseUrl + '/greet/user');
