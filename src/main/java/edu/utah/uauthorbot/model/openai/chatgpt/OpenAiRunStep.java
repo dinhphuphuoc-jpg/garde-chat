@@ -1,7 +1,5 @@
 package edu.utah.uauthorbot.model.openai.chatgpt;
 
-import org.springframework.data.annotation.LastModifiedBy;
-
 import java.util.Map;
 
 public class OpenAiRunStep {

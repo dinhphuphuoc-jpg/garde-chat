@@ -14,7 +14,7 @@ import java.util.Map;
 
 @Entity
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-@Table(name = "openai_assistant", uniqueConstraints = {@UniqueConstraint(columnNames = {"openai_id"})})
+@Table(name = "openai_assistant", uniqueConstraints = {@UniqueConstraint(columnNames = {"openai_id"}), @UniqueConstraint(columnNames = {"chatbot_id", "openai_name"}) })
 public class OpenAiAssistant {
     @Id
     private String id;
@@ -23,7 +23,7 @@ public class OpenAiAssistant {
     @JoinColumn(name="chatbot_id", foreignKey = @ForeignKey(name = "FK_assistant_chatbot", foreignKeyDefinition=""))
     Chatbot chatbot;
 
-    @Column(name = "openai_id")
+    @Column(name = "openai_id", unique = true)
     private String openaiId;
 
     @Column
@@ -32,7 +32,7 @@ public class OpenAiAssistant {
     @Column
     private Long openaiCreatedAt;
 
-    @Column
+    @Column(name = "openai_name")
     private String openaiName;
 
     @Column

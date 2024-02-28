@@ -41,6 +41,9 @@ import {ChatbotKnowledgeLibraryComponent} from "./chatbot-knowledge-library/chat
 import {DialogChatbotKnowledgeComponent} from "./dialog-chatbot-knowledge/dialog-chatbot-knowledge.component";
 import {ChatbotAiAssistantComponent} from "./chatbot-ai-assistant/chatbot-ai-assistant.component";
 import {DialogChatbotAiAssistantComponent} from "./dialog-chatbot-ai-assistant/dialog-chatbot-ai-assistant.component";
+import {
+    DialogImportExportChatbotComponent
+} from "./dialog-import-export-chatbot/dialog-import-export-chatbot.component";
 
 
 @NgModule({
@@ -65,6 +68,7 @@ import {DialogChatbotAiAssistantComponent} from "./dialog-chatbot-ai-assistant/d
         DialogChatbotMediaItemComponent,
         DialogChatbotKnowledgeComponent,
         DialogChatbotAiAssistantComponent,
+        DialogImportExportChatbotComponent,
         ChatbotMediaLibraryComponent,
         ChatbotKnowledgeLibraryComponent,
         ChatbotAiAssistantComponent,

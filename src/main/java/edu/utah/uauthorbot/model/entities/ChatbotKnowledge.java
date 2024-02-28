@@ -1,7 +1,6 @@
 package edu.utah.uauthorbot.model.entities;
 
 import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
-import edu.utah.uauthorbot.model.enums.MediaType;
 import edu.utah.uauthorbot.model.enums.OpenaiFilePurpose;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;

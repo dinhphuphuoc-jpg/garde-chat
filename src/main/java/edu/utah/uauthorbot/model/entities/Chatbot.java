@@ -1,13 +1,9 @@
 package edu.utah.uauthorbot.model.entities;
 
-import edu.utah.uauthorbot.model.ChatNode;
-import edu.utah.uauthorbot.model.NodeTransition;
-import org.hibernate.annotations.Type;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.*;
-import java.util.List;
 
 @Entity
 @Table(name = "chatbot")

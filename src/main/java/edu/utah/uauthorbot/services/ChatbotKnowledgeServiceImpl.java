@@ -7,6 +7,7 @@ import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
 import edu.utah.uauthorbot.model.enums.OpenaiFilePurpose;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
+import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +27,7 @@ import java.util.UUID;
 public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
 
     @Autowired
-    ChatbotService chatbotService;
+    ChatbotRepository chatbotRepository;
     @Autowired
     Serialization serialization;
     @Autowired
@@ -41,12 +42,12 @@ public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Override
-    public List<ChatbotKnowledgeDescriptor> getAll(Long chatbotId) throws ChatbotException {
-        return this.getAllKnowledgeByChatbot(chatbotId, true);
+    public List<ChatbotKnowledgeDescriptor> getAll(Long chatbotId, boolean includeKnowledgeText) throws ChatbotException {
+        return this.getAllKnowledgeByChatbot(chatbotId, true, includeKnowledgeText);
     }
 
-    private List<ChatbotKnowledgeDescriptor> getAllKnowledgeByChatbot(Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
-        ChatbotDescriptor chatbot = chatbotService.getChatbotById(chatbotId);
+    private List<ChatbotKnowledgeDescriptor> getAllKnowledgeByChatbot(Long chatbotId, boolean enforceCustodianshipVerification, boolean includeKnowledgeText) throws ChatbotException {
+        ChatbotDescriptor chatbot = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbot == null)
             return null;
         if (enforceCustodianshipVerification)
@@ -54,20 +55,20 @@ public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
 
         List<ChatbotKnowledgeDescriptor> chatbotLargeLanguageModelDescriptors = new ArrayList<>();
         chatbotKnowledgeRepository.findAllByChatbot( descriptorService.buildChatbot(chatbot)).stream().forEach(knowledge -> {
-            chatbotLargeLanguageModelDescriptors.add(new ChatbotKnowledgeDescriptor(knowledge, false));
+            chatbotLargeLanguageModelDescriptors.add(new ChatbotKnowledgeDescriptor(knowledge, includeKnowledgeText));
         } );
         return chatbotLargeLanguageModelDescriptors;
     }
 
     @Override
     public ChatbotKnowledgeDescriptor getByUrlId(String id, String chatbotUrlId) {
-        Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
+        Long chatbotId = this.chatbotRepository.findChatbotByUrlId(chatbotUrlId).get().getId();
         return this.getById(id, chatbotId);
     }
 
     @Override
     public ChatbotKnowledgeDescriptor getById(String id, Long chatbotId) {
-        ChatbotDescriptor chatbot = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbot = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null) );
         if (chatbot == null)
             return null;
         Optional<ChatbotKnowledge> optionalKnowledge = this.chatbotKnowledgeRepository.findById(id);
@@ -91,10 +92,11 @@ public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
      * @param chatbotKnowledgeDescriptor The descriptor containing the details of the ChatbotKnowledge
      * @param chatbotId The ID of the chatbot associated with the knowledge
      * @throws ChatbotException If there is an error during the creation process
+     * @return The ID of the knowledge just created.
      */
     @Override
-    public void create(ChatbotKnowledgeDescriptor chatbotKnowledgeDescriptor, Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+    public ChatbotKnowledgeDescriptor create(ChatbotKnowledgeDescriptor chatbotKnowledgeDescriptor, Long chatbotId) throws ChatbotException {
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null) );
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
@@ -112,11 +114,12 @@ public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
         } catch (Exception ex) {
             logger.error("Error creating chatbot LLM.", ex.getMessage());
         }
+        return new ChatbotKnowledgeDescriptor(chatbotKnowledge, false);
     }
 
     @Override
     public void update(ChatbotKnowledgeDescriptor chatbotKnowledgeDescriptor, Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null) );
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
@@ -148,7 +151,8 @@ public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
 
     @Override
     public void delete(String id, Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null) );
+
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);

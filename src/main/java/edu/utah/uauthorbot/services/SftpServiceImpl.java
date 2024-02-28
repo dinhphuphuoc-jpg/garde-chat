@@ -4,7 +4,6 @@ import com.jcraft.jsch.*;
 import edu.utah.uauthorbot.model.SftpTarget;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
-import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.entities.SftpCall;
 import edu.utah.uauthorbot.model.enums.CallStatus;

@@ -1,6 +1,5 @@
 <button mat-button [matMenuTriggerFor]="aboveMenu">File</button>
 <mat-menu #aboveMenu="matMenu" yPosition="below">
-  <button mat-menu-item (click)="copyBot()">Copy bot to clipboard</button>
   <button mat-menu-item (click)="saveBot()">Save</button>
 <!--  <button mat-menu-item>Delete</button>-->
   <button mat-menu-item (click)="drawer.toggle()">Show/hide toolbar</button>
@@ -18,10 +17,6 @@
       <mat-divider aria-orientation="horizontal"></mat-divider>
       <button class="side_menu" mat-raised-button (click)="addNode()" [disabled]="!chatbot">
         Create Node
-      </button>
-      <mat-divider aria-orientation="horizontal"></mat-divider>
-      <button class="side_menu" mat-raised-button (click)="copyBot()" [disabled]="!chatbot">
-        Copy to clipboard
       </button>
 
       <mat-divider aria-orientation="horizontal"></mat-divider>

@@ -24,7 +24,7 @@ public class ChatbotKnowledgeController {
     @GetMapping("/{chatbotId}/knowledge")
     public ResponseEntity<List<ChatbotKnowledgeDescriptor>> getChatbotKnowledges(@PathVariable("chatbotId") Long id) {
         try {
-            return new ResponseEntity<>(chatbotKnowledgeService.getAll(id), HttpStatus.OK);
+            return new ResponseEntity<>(chatbotKnowledgeService.getAll(id, false), HttpStatus.OK);
         } catch (ChatbotException ex) {
             if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN)
                 return new ResponseEntity<>(HttpStatus.FORBIDDEN);

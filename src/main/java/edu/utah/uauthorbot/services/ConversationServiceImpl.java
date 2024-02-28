@@ -250,7 +250,7 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
     private List<MessageContent> processTargetAiAssistantNode(ChatNode targetChatNode, ChatbotDescriptor chatbotDescriptor, String userInput, ChatbotSession chatbotSession) throws ChatbotException {
-        OpenAiAssistantDescriptor aiAssistantDescriptor =  assistantService.getById(targetChatNode.getAiAssistantId(), chatbotDescriptor.getId(), false);
+        OpenAiAssistantDescriptor aiAssistantDescriptor =  assistantService.getByName(targetChatNode.getAiAssistantName(), chatbotDescriptor.getId(), false);
 
         String llmResponse = sendRequestToTheProperLLMSystem(targetChatNode, chatbotDescriptor, aiAssistantDescriptor.getOpenaiId(), userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
 
@@ -261,11 +261,12 @@ public class ConversationServiceImpl implements ConversationService {
 
         //here we also need to add the buttons for the next transition. so users can resume the bot conversation
         String languageCode = getLanguageCodeFromSession(chatbotSession);
-        List<NodeTransition> outboundTransitions = findOutboundTransitions(targetChatNode, chatbotDescriptor);
+        //TODO: DOUBLE CHECK IF THIS LINE WAS REALLY NEEDED. //List<NodeTransition> outboundTransitions = findOutboundTransitions(targetChatNode, chatbotDescriptor);
         messageContent.getButtons().addAll(buildButtonsList(targetChatNode, chatbotDescriptor, languageCode));
 
-        if (targetChatNode.getAiAssistantId() != null) {
-            messageContent.getButtons().add(buildAiAssistantNodeButton(targetChatNode.getAiAssistantId()));
+        if (targetChatNode.getAiAssistantName() != null) {
+            String aiAssistantOpenaiId = aiAssistantDescriptor.getOpenaiId();
+            messageContent.getButtons().add(buildAiAssistantNodeButton(aiAssistantOpenaiId));
         }
 
         messageContents.add(messageContent);
@@ -306,7 +307,8 @@ public class ConversationServiceImpl implements ConversationService {
             }
 
             if (targetChatNode.isAiAssistantNode()) {
-                messageContent.getButtons().add( buildAiAssistantNodeButton( targetChatNode.getAiAssistantId()) );
+                OpenAiAssistantDescriptor openAiAssistantDescriptor = assistantService.getByName(targetChatNode.getAiAssistantName(), chatbotDescriptor.getId(), false);
+                messageContent.getButtons().add( buildAiAssistantNodeButton( openAiAssistantDescriptor.getOpenaiId()) );
             }
 
             messageContents.add(messageContent);

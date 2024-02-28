@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot.model.descriptors;
 
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -102,6 +103,8 @@ public class OpenAiAssistantDescriptor {
     }
 
     public List<String> getOpenaiFileIds() {
+        if (this.openaiFileIds == null)
+            this.openaiFileIds = new ArrayList<>();
         return openaiFileIds;
     }
 

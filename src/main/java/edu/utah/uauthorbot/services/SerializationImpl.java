@@ -1,7 +1,6 @@
 package edu.utah.uauthorbot.services;
 
 import com.google.gson.Gson;
-
 import com.google.gson.reflect.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

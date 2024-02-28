@@ -10,7 +10,7 @@ export class ChatNode {
     startNode: boolean = false;
     finishNode: boolean = false;
     aiAssistantNode: boolean = false;
-    aiAssistantId: string | undefined;
+    aiAssistantName: string | undefined;
     dataSlotPreCondition: string | undefined;
     utterances: Utterance[] = [];
     matchingExamples: string[] = [];

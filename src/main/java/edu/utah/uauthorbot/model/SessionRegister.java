@@ -1,9 +1,5 @@
 package edu.utah.uauthorbot.model;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
 public class SessionRegister {
     private String initialIntent;
     private String label;

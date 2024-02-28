@@ -1,7 +1,6 @@
 package edu.utah.uauthorbot.services.openai;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
@@ -18,6 +17,7 @@ public interface OpenAiService {
     boolean createAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws ChatbotException;
     boolean updateAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws ChatbotException;
     boolean deleteAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws ChatbotException;
+    boolean deleteAssistantWithOpenAi(String openaiId, String apiKey) throws ChatbotException;
 
     OpenAiThread createOpenAiThread(String apiKey);
     OpenAiThread getOpenAiThread(String apiKey, String threadId);

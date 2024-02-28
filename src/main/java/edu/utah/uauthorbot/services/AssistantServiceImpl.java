@@ -4,7 +4,9 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.OpenAiAssistantDescriptor;
+import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
+import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.OpenAiAssistantRepository;
 import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
@@ -13,13 +15,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class AssistantServiceImpl implements AssistantService {
 
     @Autowired
-    ChatbotService chatbotService;
+    ChatbotRepository chatbotRepository;
     @Autowired
     ChatbotCustodianService chatbotCustodianService;
     @Autowired
@@ -33,7 +38,7 @@ public class AssistantServiceImpl implements AssistantService {
 
     @Override
     public boolean create(OpenAiAssistantDescriptor openAiAssistantDescriptor, Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(openAiAssistantDescriptor.getChatbotId());
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(openAiAssistantDescriptor.getChatbotId()).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
@@ -59,7 +64,8 @@ public class AssistantServiceImpl implements AssistantService {
 
     @Override
     public boolean delete(String assistantId, Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
+
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
@@ -86,24 +92,37 @@ public class AssistantServiceImpl implements AssistantService {
 
     @Override
     public OpenAiAssistantDescriptor getById(String assistantId, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         if (enforceCustodianshipVerification)
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
 
-        Optional<OpenAiAssistant> openAiAssistantOptional = openAiAssistantRepository.findById(assistantId);
-        if (!openAiAssistantOptional.isPresent())
+        OpenAiAssistant openAiAssistant = openAiAssistantRepository.findById(assistantId).orElse(null);
+        if (openAiAssistant == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
+        return descriptorService.buildOpenAiAssistantDescriptor(openAiAssistant);
+    }
 
-        OpenAiAssistant openAiAssistant = openAiAssistantOptional.get();
+    @Override
+    public OpenAiAssistantDescriptor getByName(String assistantName, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
+        Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbot );
+        if (chatbotDescriptor == null)
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        if (enforceCustodianshipVerification)
+            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+
+        OpenAiAssistant openAiAssistant = openAiAssistantRepository.findByChatbotAndAndOpenaiName(chatbot, assistantName).orElse(null);
+        if (openAiAssistant == null)
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
         return descriptorService.buildOpenAiAssistantDescriptor(openAiAssistant);
     }
 
     @Override
     public List<OpenAiAssistantDescriptor> getAll(Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
@@ -119,7 +138,7 @@ public class AssistantServiceImpl implements AssistantService {
 
     @Override
     public void update(OpenAiAssistantDescriptor openAiAssistantDescriptor, Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(openAiAssistantDescriptor.getChatbotId());
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);

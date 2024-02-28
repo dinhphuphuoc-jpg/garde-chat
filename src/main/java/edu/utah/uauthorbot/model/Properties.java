@@ -1,9 +1,6 @@
 package edu.utah.uauthorbot.model;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class Properties {
     private List<DataSlot> dataSlots;

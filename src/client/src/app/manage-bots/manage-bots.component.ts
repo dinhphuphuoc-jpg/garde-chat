@@ -6,11 +6,14 @@ import {ChatNode} from "../models/chat-node.model";
 import {NodeTransition} from "../models/node-transition.model";
 import {Properties} from "../models/properties.model";
 import {DialogEditBotComponent} from "../dialog-edit-bot/dialog-edit-bot.component";
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Event, Router} from "@angular/router";
 import {ChatbotSessionDataService} from "../service/chatbot-session-data.service";
 import {HttpResponse} from "@angular/common/http";
 import {Observer} from "rxjs";
 import { saveAs } from 'file-saver';
+import {
+    DialogImportExportChatbotComponent
+} from "../dialog-import-export-chatbot/dialog-import-export-chatbot.component";
 
 @Component({
     selector: 'app-manage-bots',
@@ -56,7 +59,8 @@ export class ManageBotsComponent implements OnInit {
         );
     }
 
-    authorCanvasClick(bot: Chatbot) {
+    authorCanvasClick(event: MouseEvent, bot: Chatbot) {
+        event.stopPropagation();
         this.router.navigateByUrl('/authorcanvas/' + bot.id);
     }
 
@@ -88,74 +92,76 @@ export class ManageBotsComponent implements OnInit {
         this.openEditDialog(newBot);
     }
 
-    editClick(bot: Chatbot) {
+    editClick(event: MouseEvent, bot: Chatbot) {
         if (!bot)
             return
         this.openEditDialog(bot);
+        event.stopPropagation();
     }
 
-    dataReportsClick(bot: Chatbot) {
+    dataReportsClick(event: MouseEvent, bot: Chatbot) {
         this.router.navigateByUrl('/clientreports/' + bot.id);
+        event.stopPropagation();
     }
 
-    dataDownloadClick(bot: Chatbot) {
+    dataDownloadClick(event: MouseEvent, bot: Chatbot) {
         if (bot.id)
         this.generateAndDownloadNewCSVData(bot.id);
+        event.stopPropagation();
     }
+
+    importExportBotClick(event: MouseEvent, bot: Chatbot) {
+        this.openImportExportDialog(bot);
+        // if (bot.id)
+        //     this.saveBotExport(bot.id);
+        event.stopPropagation();
+    }
+
 
 
     generateAndDownloadNewCSVData(chatbotId: number) {
-
         // @ts-ignore
         this.chatbotSessionDataService.getChatbotSessionDataComboZip(chatbotId).subscribe((response: HttpResponse<Blob>) => {
-            // Extract content disposition header
-            const contentDisposition = response.headers.get('content-disposition');
-
-            // Extract the file name
-            if (contentDisposition !== null) {
-                // @ts-ignore
-                let filename = contentDisposition
-                    .split(';')[1]
-                    .split('filename')[1]
-                    .split('=')[1]
-                    .trim()
-                    .match(/"([^"]+)"/)[1];
-
-                const fileContent = response.body;
-                // @ts-ignore
-                const blob = new Blob([fileContent], { type: 'application/octet-stream' });
-                saveAs(blob, filename);
-
-            }
-
-                    //
-                    // const blob = new Blob([response], {
-                    //     type: 'application/zip',
-                    //
-                    // });
-                    // const url = window.URL.createObjectURL(blob);
-                    // window.open(url);
+            this.saveContentFromResponse(response);
+        });
+    }
 
 
+    saveContentFromResponse(response:HttpResponse<Blob>) {
+        // Extract content disposition header
+        const contentDisposition = response.headers.get('content-disposition');
+
+        // Extract the file name
+        if (contentDisposition !== null) {
+            // @ts-ignore
+            let filename = contentDisposition
+                .split(';')[1]
+                .split('filename')[1]
+                .split('=')[1]
+                .trim()
+                .match(/"([^"]+)"/)[1];
+
+            const fileContent = response.body;
+            // @ts-ignore
+            const blob = new Blob([fileContent], { type: 'application/octet-stream' });
+            saveAs(blob, filename);
+        }
+    }
+
+
+    private openImportExportDialog(chatbot: Chatbot) {
+        const dialogRef = this.dialog.open(DialogImportExportChatbotComponent, {
+            data: chatbot,
+            width: '80%',
         });
 
-        //
-        // this.chatbotSessionDataService.getChatbotSessionDataComboZip(chatbotId).subscribe({
-        //     next: value => {
-        //         const blob = new Blob([value], {
-        //             type: 'application/zip'
-        //         });
-        //         const url = window.URL.createObjectURL(blob);
-        //         window.open(url);
-        //     },
-        //     error: err => {
-        //         console.log("Got in error", err);
-        //     },
-        //     complete: () => {
-        //         console.log("Got in completed");
-        //     }
-        // });
+        dialogRef.afterClosed().subscribe((result: Chatbot) => {
+            this.loadBots();
+        });
     }
+
+
+
 
     private openEditDialog(chatbot: Chatbot) {
         const dialogRef = this.dialog.open(DialogEditBotComponent, {

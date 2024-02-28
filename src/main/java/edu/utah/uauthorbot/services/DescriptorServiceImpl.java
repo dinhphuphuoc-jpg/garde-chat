@@ -20,6 +20,8 @@ public class DescriptorServiceImpl implements DescriptorService{
 
     @Override
     public ChatbotDescriptor buildChatbotDescriptor(Chatbot chatbot) {
+        if (chatbot == null)
+            return  null;
         ChatbotDescriptor chatbotDescriptor = new ChatbotDescriptor();
         chatbotDescriptor.setId( chatbot.getId() );
         chatbotDescriptor.setTitle( chatbot.getTitle() );

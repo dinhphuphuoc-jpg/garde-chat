@@ -1,8 +1,8 @@
 package edu.utah.uauthorbot.services;
 
+import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.entities.Callback;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
-import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.enums.CallStatus;
 import edu.utah.uauthorbot.repository.CallbackRepository;
 import edu.utah.uauthorbot.util.Utils;

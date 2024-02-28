@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
+import edu.utah.uauthorbot.model.entities.Chatbot;
 
 import java.util.List;
 
@@ -14,4 +15,5 @@ public interface ChatbotMediaService {
     void create(ChatbotMediaDescriptor chatbotMedia, Long chatbotId) throws ChatbotException;
     void update(ChatbotMediaDescriptor chatbotMedia, Long chatbotId) throws ChatbotException;
     void delete(String id, Long chatbotId) throws ChatbotException;
+    void deleteAll(Chatbot chatbot) throws ChatbotException;
 }

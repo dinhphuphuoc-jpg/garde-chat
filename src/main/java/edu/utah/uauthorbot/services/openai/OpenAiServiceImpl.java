@@ -4,13 +4,16 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
-import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.*;
-import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
+import edu.utah.uauthorbot.model.enums.OpenAiAssetType;
 import edu.utah.uauthorbot.model.enums.OpenAiThreadLogStatus;
-import edu.utah.uauthorbot.model.openai.chatgpt.*;
+import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiMessage;
+import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiMessagesListResult;
+import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiRun;
+import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiThread;
 import edu.utah.uauthorbot.model.openai.chatgpt.enums.RunStatus;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
+import edu.utah.uauthorbot.repository.OpenAiAssetRepository;
 import edu.utah.uauthorbot.repository.OpenAiThreadLogRepository;
 import edu.utah.uauthorbot.services.DescriptorService;
 import edu.utah.uauthorbot.services.Serialization;
@@ -26,7 +29,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.TemporalUnit;
 import java.util.*;
 
 @Service
@@ -47,6 +49,9 @@ public class OpenAiServiceImpl implements OpenAiService {
 
     @Autowired
     ChatbotSessionRepository chatbotSessionRepository;
+
+    @Autowired
+    OpenAiAssetRepository openAiAssetRepository;
 
 
     @Value("${maxAgeInMinutesOfOpenAiThreads}")
@@ -123,7 +128,6 @@ public class OpenAiServiceImpl implements OpenAiService {
         }
         return openAiThread;
     }
-
 
 
     @Override
@@ -471,6 +475,7 @@ public class OpenAiServiceImpl implements OpenAiService {
                 chatbotKnowledge.setOpenaiBytes(Long.valueOf((Integer) responseMap.get("bytes")));
                 chatbotKnowledge.setOpenaiCreatedAt(Long.valueOf((Integer) responseMap.get("created_at")));
                 chatbotKnowledge.setSynchronizedWithOpenai(true);
+                saveOpenAiAsset(chatbotKnowledge);
                 logger.info("File successfully created with OpenAi.");
                 return true;
             } else {
@@ -525,15 +530,20 @@ public class OpenAiServiceImpl implements OpenAiService {
 
     @Override
     public boolean deleteAssistantWithOpenAi(OpenAiAssistant openAiAssistant) throws ChatbotException {
+        return deleteAssistantWithOpenAi(openAiAssistant.getOpenaiId(), openAiAssistant.getChatbot().getOpenAiApiKey());
+    }
+
+    @Override
+    public boolean deleteAssistantWithOpenAi(String openaiId, String apiKey) throws ChatbotException {
         // construct RequestBody to send as POST data
 
-        String openAiAssistantUrl = "https://api.openai.com/v1/assistants/" + openAiAssistant.getOpenaiId();
+        String openAiAssistantUrl = "https://api.openai.com/v1/assistants/" + openaiId;
 
         Request request = new Request.Builder()
                 .url(openAiAssistantUrl)
                 .delete()
                 .addHeader("Content-Type", "application/json")
-                .addHeader("Authorization", "Bearer " +openAiAssistant.getChatbot().getOpenAiApiKey())
+                .addHeader("Authorization", "Bearer " + apiKey)
                 .addHeader("OpenAI-Beta", "assistants=v1")
                 .build();
 
@@ -550,15 +560,16 @@ public class OpenAiServiceImpl implements OpenAiService {
 
                 String deletedIdResponse = (String) responseMap.get("id");
                 boolean deleteResponse = (Boolean) responseMap.get("deleted");
-                return deletedIdResponse.equals(openAiAssistant.getOpenaiId()) && deleteResponse;
+                return deletedIdResponse.equals(openaiId) && deleteResponse;
             } else {
-                logger.error("Error at deleting assistant with OpenAi. AssistantID:" + openAiAssistant.getOpenaiId() +" http response code=" + response.code(), response.body().string());
+                logger.error("Error at deleting assistant with OpenAi. AssistantID:" + openaiId +" http response code=" + response.code(), response.body().string());
                 return false;
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
+
 
 
     private boolean createOrUpdateAssistantWithOpenAi(OpenAiAssistant openAiAssistant, boolean isUpdate) throws ChatbotException {
@@ -613,6 +624,7 @@ public class OpenAiServiceImpl implements OpenAiService {
                 Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
                 openAiAssistant.setOpenaiId((String) responseMap.get("id"));
                 openAiAssistant.setOpenaiCreatedAt(Long.valueOf((Integer) responseMap.get("created_at")));
+                this.saveOpenAiAsset(openAiAssistant);
             } else {
                 logger.error("Error at creating or updating Assistant with OpenAi. Http Response Code="+response.code(), response.body().string() );
                 return false;
@@ -623,5 +635,23 @@ public class OpenAiServiceImpl implements OpenAiService {
         return true;
     }
 
+    private void saveOpenAiAsset (OpenAiAssistant assistant) {
+        OpenAiAsset asset = openAiAssetRepository.findById(assistant.getId()).orElse(null);
+        if (asset == null)
+            asset = new OpenAiAsset();
+        asset.setChatbot(assistant.getChatbot());
+        asset.setOpenAiAssetType(OpenAiAssetType.ASSISTANT);
+        asset.setOpenaiId(assistant.getOpenaiId());
+        openAiAssetRepository.save(asset);
+    }
 
+    private void saveOpenAiAsset (ChatbotKnowledge knowledge) {
+        OpenAiAsset asset = openAiAssetRepository.findById(knowledge.getOpenaiFileId()).orElse(null);
+        if (asset == null)
+            asset = new OpenAiAsset();
+        asset.setOpenAiAssetType(OpenAiAssetType.FILE);
+        asset.setOpenaiId(knowledge.getOpenaiFileId());
+        asset.setChatbot(knowledge.getChatbot());
+        openAiAssetRepository.save(asset);
+    }
 }

@@ -1,10 +1,5 @@
 package edu.utah.uauthorbot.model.openai.chatgpt;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
-import java.util.List;
-
-
 public class OpenAiMessageContent {
     private String type;
 //    private String value;

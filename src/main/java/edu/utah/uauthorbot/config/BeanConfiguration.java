@@ -1,6 +1,5 @@
 package edu.utah.uauthorbot.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import edu.utah.uauthorbot.adapters.LocalDateAdapter;
@@ -16,7 +15,6 @@ import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDate;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Configuration

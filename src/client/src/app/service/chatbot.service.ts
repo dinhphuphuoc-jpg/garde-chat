@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import {HttpClient, HttpHeaders} from "@angular/common/http";
+import {HttpClient, HttpHeaders, HttpResponse} from "@angular/common/http";
 import {environment} from "../../environments/environment";
 import {Chatbot} from "../models/chatbot.model";
 import {Observable} from "rxjs";
@@ -20,6 +20,19 @@ export class ChatbotService {
 
   getBots(): Observable<any> {
     return this.http.get(`${this.url}`);
+  }
+
+  exportChatbotJson(id: number): Observable<HttpResponse<Blob>> {
+    let treatedUrl = `${this.url}/${id}/export`.replace("//", "/");
+    return this.http.get(treatedUrl, {
+      observe: "response",
+      responseType: 'blob',
+    });
+  }
+
+  importChatbot(id: number, fileContentToImport: any): Observable<any> {
+    let treatedUrl = `${this.url}/${id}/import`.replace("//", "/");
+    return this.http.put(treatedUrl, fileContentToImport);
   }
 
   getBotById(id: number): Observable<any> {

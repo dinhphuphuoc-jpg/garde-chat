@@ -2,7 +2,8 @@ package edu.utah.uauthorbot.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-import java.util.*;
+import java.util.LinkedList;
+import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ChatNode {
@@ -13,7 +14,7 @@ public class ChatNode {
     private boolean startNode;
     private boolean finishNode;
     private boolean aiAssistantNode;
-    private String aiAssistantId;
+    private String aiAssistantName;
     private String dataSlotPreCondition;
     private List<Utterance> utterances;
     private List<String> matchingExamples;
@@ -80,12 +81,12 @@ public class ChatNode {
         this.aiAssistantNode = aiAssistantNode;
     }
 
-    public String getAiAssistantId() {
-        return aiAssistantId;
+    public String getAiAssistantName() {
+        return aiAssistantName;
     }
 
-    public void setAiAssistantId(String aiAssistantId) {
-        this.aiAssistantId = aiAssistantId;
+    public void setAiAssistantName(String aiAssistantName) {
+        this.aiAssistantName = aiAssistantName;
     }
 
     public String getDataSlotPreCondition() {

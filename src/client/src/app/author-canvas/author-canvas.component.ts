@@ -1,5 +1,4 @@
 import {AfterViewInit, Component, ElementRef, OnInit, ViewChild} from '@angular/core';
-import {UUID} from 'angular2-uuid';
 import {LocalStorageService} from '../local-storage.service';
 import {ChatbotService} from "../service/chatbot.service";
 import {Chatbot} from "../models/chatbot.model";
@@ -101,11 +100,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       this.loadChatbotAiAssistants(this.chatbotId);
 
     })
-  }
-
-  copyBot() {
-    if (this.chatbot)
-      this.clipboard.copy(this.chatbot.content);
   }
 
   signInCheck() {

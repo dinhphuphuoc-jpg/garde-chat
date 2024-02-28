@@ -1,7 +1,6 @@
 package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.services.ChatbotMediaService;
-import org.apache.tomcat.util.codec.binary.Base64;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -1,7 +1,9 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.model.*;
+import edu.utah.uauthorbot.model.ConversationEntry;
+import edu.utah.uauthorbot.model.MessageContent;
+import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ConversationSource;
 import org.slf4j.Logger;
@@ -10,7 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.*;
+import java.util.List;
 
 
 /**
