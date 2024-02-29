@@ -6,7 +6,6 @@ import java.util.List;
 public class MessageContent {
     private String recipient_id;
     private String text;
-    private CustomProfileText custom;
     private String image;
     private String payload;
     private List<MessageButton> buttons;
@@ -37,14 +36,6 @@ public class MessageContent {
 
     public void setText(String text) {
         this.text = text;
-    }
-
-    public CustomProfileText getCustom() {
-        return custom;
-    }
-
-    public void setCustom(CustomProfileText custom) {
-        this.custom = custom;
     }
 
     public List<MessageButton> getButtons() {

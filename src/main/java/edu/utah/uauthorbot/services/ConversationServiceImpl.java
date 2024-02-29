@@ -262,7 +262,7 @@ public class ConversationServiceImpl implements ConversationService {
         //here we also need to add the buttons for the next transition. so users can resume the bot conversation
         String languageCode = getLanguageCodeFromSession(chatbotSession);
         //TODO: DOUBLE CHECK IF THIS LINE WAS REALLY NEEDED. //List<NodeTransition> outboundTransitions = findOutboundTransitions(targetChatNode, chatbotDescriptor);
-        messageContent.getButtons().addAll(buildButtonsList(targetChatNode, chatbotDescriptor, languageCode));
+        messageContent.getButtons().addAll(buildButtonsList(chatbotSession, targetChatNode, chatbotDescriptor, languageCode));
 
         if (targetChatNode.getAiAssistantName() != null) {
             String aiAssistantOpenaiId = aiAssistantDescriptor.getOpenaiId();
@@ -271,6 +271,23 @@ public class ConversationServiceImpl implements ConversationService {
 
         messageContents.add(messageContent);
         return messageContents;
+    }
+
+    /**
+     * Profiles values should always be separated by commas (,), this function checks if the utterance has any profile values
+     * that maches the profile from the session.
+     * @param profileUtterance the list of profiles separated by commas (,) listed in an utterance
+     * @param profileSession the list of profiles set in the session separated by commas (,)
+     * @return true, if a profile match is found, false otherwise
+     */
+    private boolean profileMatch(String profileUtterance, String profileSession) {
+        if (!hasValue(profileUtterance))
+            return true;
+        if (!hasValue(profileSession))
+            return false;
+        List<String> profileUtteranceList = Arrays.asList(profileUtterance.split(","));
+        List<String> profileSessionList = Arrays.asList(profileSession.split(","));
+        return profileSessionList.stream().anyMatch(profileUtteranceList::contains);
     }
 
 
@@ -285,26 +302,17 @@ public class ConversationServiceImpl implements ConversationService {
         while (iterator.hasNext()) {
             Utterance utterance = iterator.next();
             MessageContent messageContent = new MessageContent();
-            if ( hasValue(utterance.getProfile()) ) {
-                ProfileText profileText = new ProfileText();
-                profileText.setText( getUtteranceTextBasedOnLanguageSlotSelection(utterance, languageCode) );
-                profileText.setProfile(utterance.getProfile());
-                CustomProfileText customProfileText = new CustomProfileText(profileText);
-                messageContent.setCustom( customProfileText );
-            } else {
-                messageContent.setText( getUtteranceTextBasedOnLanguageSlotSelection(utterance, languageCode) );
+            if (!profileMatch(utterance.getProfile(), chatbotSession.getProfile())) {
+                continue;
             }
+            messageContent.setText(getUtteranceTextBasedOnLanguageSlotSelection(utterance, languageCode));
 
             //add image if needed
-            if (hasValue( utterance.getMediaName() )) {
+            if (hasValue(utterance.getMediaName())) {
                 String languageParam = hasValue(languageCode) ? "?language=" + languageCode : "";
-                messageContent.setImage( "/media/" + chatbotDescriptor.getId() + "/" + utterance.getMediaName() + languageParam );
+                messageContent.setImage("/media/" + chatbotDescriptor.getId() + "/" + utterance.getMediaName() + languageParam);
             }
 
-            //if last utterance, we add buttons
-            if (!iterator.hasNext()) {
-                messageContent.getButtons().addAll( buildButtonsList(targetChatNode, chatbotDescriptor, languageCode) );
-            }
 
             if (targetChatNode.isAiAssistantNode()) {
                 OpenAiAssistantDescriptor openAiAssistantDescriptor = assistantService.getByName(targetChatNode.getAiAssistantName(), chatbotDescriptor.getId(), false);
@@ -313,6 +321,10 @@ public class ConversationServiceImpl implements ConversationService {
 
             messageContents.add(messageContent);
         }
+
+        //attach buttons to the last message
+        MessageContent lastMessageContent =messageContents.get(messageContents.size()-1);
+        lastMessageContent.getButtons().addAll( buildButtonsList(chatbotSession, targetChatNode, chatbotDescriptor, languageCode) );
 
         //now before we send the message back, we replace the utterances in curly brackets by its respective slot value
         processMessageContentsSlots(messageContents, chatbotSession);
@@ -325,11 +337,6 @@ public class ConversationServiceImpl implements ConversationService {
         for (MessageContent messageContent : messageContents) {
             if (messageContent.getText() != null)
                 messageContent.setText( replaceStringWithSlotValue(messageContent.getText(), chatbotSession) );
-            if (messageContent.getCustom() != null) {
-                String nonSlotTreatedString = messageContent.getCustom().getProfileText().getText();
-                String slotTreatedString = replaceStringWithSlotValue(nonSlotTreatedString, chatbotSession);
-                messageContent.getCustom().getProfileText().setText( slotTreatedString );
-            }
         }
     }
 
@@ -350,19 +357,6 @@ public class ConversationServiceImpl implements ConversationService {
         return result.toString();
     }
 
-//    private String buildConversationHistoryText(Transcript transcript) {
-//        StringBuilder sbMessageHistory = new StringBuilder();
-//        transcript.getEntries().forEach( conversationEntry -> {
-//            String source = conversationEntry.getSource() == ConversationSource.CHATBOT ? "ASSISTANT: ":"USER: ";
-//            sbMessageHistory.append(source);
-//            if (conversationEntry.getContent().getText() != null)
-//                sbMessageHistory.append(conversationEntry.getContent().getText());
-//            if (conversationEntry.getContent().getCustom()!= null && conversationEntry.getContent().getCustom().getProfileText()!=null)
-//                sbMessageHistory.append(conversationEntry.getContent().getCustom().getProfileText().getText());
-//            sbMessageHistory.append("\n");
-//        });
-//        return sbMessageHistory.toString();
-//    }
 
     private String sendRequestToTheProperLLMSystem(ChatNode chatNode, ChatbotDescriptor descriptor, String assistantId, String userText, ChatbotSession chatbotSession) {
         String llmResponse = "";
@@ -489,27 +483,27 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
 
-    private List<MessageButton> buildButtonsList(ChatNode chatNode, ChatbotDescriptor chatbotDescriptor, String languageCode) {
+    private List<MessageButton> buildButtonsList(ChatbotSession chatbotSession, ChatNode chatNode, ChatbotDescriptor chatbotDescriptor, String languageCode) {
         List<NodeTransition> outboundTransitions = findOutboundTransitions(chatNode, chatbotDescriptor);
         List<MessageButton> messageButtons = new LinkedList<>();
 
         Collections.sort(outboundTransitions, Comparator.comparing(NodeTransition::getSequence));
 
         outboundTransitions.forEach( nodeTransition -> {
+            if (!this.profileMatch(nodeTransition.getProfile(), chatbotSession.getProfile()))
+                return;
 
             //ADD slot value on payload if any
             if (hasValue( nodeTransition.getDataSlot())) {
                 nodeTransition.getDataSlotOptions().forEach( dataSlotOption -> {
                     MessageButton messageButton = new MessageButton();
-                    messageButton.setTitle( getDataSlotOptionTextBasedOnLanguageSlotSelection( dataSlotOption, languageCode) /*dataSlotOption.getLabel()*/);
-                    messageButton.setProfile(nodeTransition.getProfile());
+                    messageButton.setTitle( getDataSlotOptionTextBasedOnLanguageSlotSelection( dataSlotOption, languageCode) );
                     messageButton.setPayload("/" + nodeTransition.getTargetId() + "{\""+ nodeTransition.getDataSlot() + "\":\""+ dataSlotOption.getValue() +"\"}");
                     messageButtons.add(messageButton);
                 });
             } else {
                 MessageButton messageButton = new MessageButton();
                 messageButton.setTitle( getNodeTransitionTextBasedOnLanguageSlotSelection( nodeTransition, languageCode ) );
-                messageButton.setProfile(nodeTransition.getProfile());
                 messageButton.setPayload("/" + nodeTransition.getTargetId());
                 messageButtons.add(messageButton);
             }

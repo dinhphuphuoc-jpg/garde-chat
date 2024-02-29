@@ -4,7 +4,7 @@ import {Chatbot} from "../models/chatbot.model";
 import {HttpResponse} from "@angular/common/http";
 import {ChatbotService} from "../service/chatbot.service";
 import {saveAs} from "file-saver";
-import {Event} from "@angular/router";
+
 
 @Component({
   selector: 'dialog-import-export-chatbot',
@@ -26,7 +26,7 @@ export class DialogImportExportChatbotComponent implements OnInit {
       private chatbotService: ChatbotService,
       @Inject(MAT_DIALOG_DATA) private data: Chatbot,
   ) {
-    this.bot = data;
+    this.bot = this.data;
   }
 
   ngOnInit(): void {

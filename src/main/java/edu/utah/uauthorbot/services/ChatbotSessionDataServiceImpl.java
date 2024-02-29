@@ -219,9 +219,7 @@ public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService 
                 //text content
                 sbCsvRow.append(",");
                 String textContent="";
-                if (entry.getContent().getCustom() != null)
-                    textContent = entry.getContent().getCustom().getProfileText().getText();
-                else if (entry.getContent().getText()!= null && !entry.getContent().getText().isEmpty())
+                if (entry.getContent().getText()!= null && !entry.getContent().getText().isEmpty())
                     textContent = entry.getContent().getText();
                 sbCsvRow.append(cleanStringForCSV(textContent));
                 //payload

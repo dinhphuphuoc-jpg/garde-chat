@@ -392,7 +392,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   private isProfileAccepted (profileString: string) : boolean {
     let profilesAccepted: string[] = profileString.split('|');
     let foundArray: string | undefined = this.profiles?.find( p => {
-      //let profilesAccepted: string[] = result.custom.profileText.profile.split('|');
+
       for (let i = 0; i < profilesAccepted.length; i++) {
         if (profilesAccepted[i] === p)
           return true;
@@ -420,7 +420,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
         if (result.text !== null && result.text !== undefined) {
           let buttonsToShow = result.buttons ?
               result.buttons.filter(
-                  (btn: MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile) //this.profiles?.find(p => p === btn.profile)
+                  (btn: MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile)
               )
               :
               undefined;
@@ -431,26 +431,8 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
           };
 
           this.postMessage(receivedMessage, i, results.length);
-        } else if (result.custom && result.custom.profileText) {
-          let buttonsToShow = result.buttons ?
-              result.buttons.filter(
-                (btn:MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile) //this.profiles?.find(p => p === btn.profile)
-              )
-              :
-              undefined;
-          if (this.isProfileAccepted(result.custom.profileText.profile)) {
-            let receivedMessage: MessageContent = {
-              text: result.custom.profileText.text,
-              image: result.image ? result.image : null,
-              buttons: buttonsToShow
-            };
-            this.postMessage(receivedMessage, i, results.length);
-          }
 
-        }
-
-
-        else if (result.custom && result.custom.youtubeVideo) {
+        } else if (result.custom && result.custom.youtubeVideo) {
           let youtubeVideo: any = result.custom.youtubeVideo;
 
           let receivedMessage: MessageContent = {
