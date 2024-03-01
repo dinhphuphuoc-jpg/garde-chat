@@ -125,13 +125,15 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         Map<String, Object> slotMap = chatbot.getProperties().getDataSlots().stream().collect(Collectors.toMap( DataSlot::getName, DataSlot::getInitialValue));
         chatbotSession.setDataSlots(slotMap);
         //if there's data slots set on the  parameters that they match the dataslots we will use the ones on the parameters
-        Iterator<Map.Entry<String, Object>> iterator = chatbotSession.getDataSlots().entrySet().iterator();
+        Map<String, Object> sessionDataSlots = chatbotSession.getDataSlots();
+        Iterator<Map.Entry<String, Object>> iterator = sessionDataSlots.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<String, Object> entry = iterator.next();
             if (slotData.containsKey(entry.getKey())) {
                 entry.setValue(slotData.get(entry.getKey()));
             }
         }
+        chatbotSession.setDataSlots(sessionDataSlots);
 
         //set the avatars for the new session according to the chatbot properties
         chatbotSession.setUserDisplayName(chatbot.getProperties().getInitialSession().getUserDisplayName());
