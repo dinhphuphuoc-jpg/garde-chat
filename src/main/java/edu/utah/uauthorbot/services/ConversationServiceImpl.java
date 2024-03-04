@@ -285,9 +285,16 @@ public class ConversationServiceImpl implements ConversationService {
             return true;
         if (!hasValue(profileSession))
             return false;
-        List<String> profileUtteranceList = Arrays.asList(profileUtterance.split("|"));
-        List<String> profileSessionList = Arrays.asList(profileSession.split("|"));
-        return profileSessionList.stream().anyMatch(profileUtteranceList::contains);
+        Set<String> profileUtteranceSet = Arrays.stream(profileUtterance.split("\\|"))
+                .collect(Collectors.toSet());
+        String[] profileSessionList = profileSession.split("\\|");
+
+        for (String sessionProfile : profileSessionList) {
+            if (profileUtteranceSet.contains(sessionProfile)) {
+                return true;
+            }
+        }
+        return false;
     }
 
 
