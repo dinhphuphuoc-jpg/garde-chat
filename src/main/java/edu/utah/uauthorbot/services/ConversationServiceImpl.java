@@ -285,8 +285,8 @@ public class ConversationServiceImpl implements ConversationService {
             return true;
         if (!hasValue(profileSession))
             return false;
-        List<String> profileUtteranceList = Arrays.asList(profileUtterance.split(","));
-        List<String> profileSessionList = Arrays.asList(profileSession.split(","));
+        List<String> profileUtteranceList = Arrays.asList(profileUtterance.split("|"));
+        List<String> profileSessionList = Arrays.asList(profileSession.split("|"));
         return profileSessionList.stream().anyMatch(profileUtteranceList::contains);
     }
 
@@ -425,7 +425,9 @@ public class ConversationServiceImpl implements ConversationService {
                 openAiThread = openAiService.createOpenAiThread(apiKey);
             }
         }
-        chatbotSession.getDataSlots().put("openai_thread_id", openAiThread.getId());
+        Map<String, Object> sessionDataSlots = chatbotSession.getDataSlots();
+        sessionDataSlots.put("openai_thread_id", openAiThread.getId());
+        chatbotSession.setDataSlots(sessionDataSlots);
 
         return openAiThread;
     }

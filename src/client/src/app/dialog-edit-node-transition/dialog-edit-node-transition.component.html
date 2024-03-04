@@ -45,7 +45,7 @@
         <p></p>
         <div *ngIf="nodeTransition.profile !== undefined">
             <mat-form-field class="example-form-field" appearance="fill">
-                <mat-label>Profile Name</mat-label>
+                <mat-label>Profile Name (multiple profiles, separate by "|")</mat-label>
                 <mat-icon matSuffix (click)="removeProfile()">remove</mat-icon>
                 <input matInput  placeholder="Profile name" type="text" [(ngModel)]="nodeTransition.profile">
             </mat-form-field>

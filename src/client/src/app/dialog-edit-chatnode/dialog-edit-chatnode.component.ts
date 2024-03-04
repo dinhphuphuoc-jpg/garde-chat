@@ -178,7 +178,7 @@ export class DialogEditChatnodeComponent implements OnInit {
     if (!utterance.profile) {
       utterance.profile = '';
     }
-    let newText = prompt('Profile:', utterance.profile);
+    let newText = prompt('Profile (multiple profiles, separate by "|"): ', utterance.profile);
     if (newText != null) {
       utterance.profile = newText.trim();
     }
