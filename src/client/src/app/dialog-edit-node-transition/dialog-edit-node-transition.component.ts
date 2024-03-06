@@ -100,6 +100,16 @@ export class DialogEditNodeTransitionComponent implements OnInit {
     }
   }
 
+  passThroughCheckBoxClick(event: Event) {
+    event.preventDefault();
+    this.nodeTransition.passThroughTransition = !this.nodeTransition.passThroughTransition;
+    if (this.nodeTransition.passThroughTransition) {
+      this.nodeTransition.text = "PASS THROUGH";
+    } else {
+      this.nodeTransition.text = "Text here";
+    }
+  }
+
 
   removeAlternateLabelLanguage(index: number) {
     this.nodeTransition.alternateLanguageLabelArray?.splice(index, 1);

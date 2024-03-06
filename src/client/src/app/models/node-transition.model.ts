@@ -6,6 +6,7 @@ export class NodeTransition {
     id: string;
     text: string;
     alternateLanguageLabelArray?: AlternateLanguageEntry[];
+    passThroughTransition?: boolean;
     sourceId: string;
     targetId: string;
     sequence: number | undefined;

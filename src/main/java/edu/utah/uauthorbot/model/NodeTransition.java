@@ -9,6 +9,7 @@ public class NodeTransition {
     private List<AlternateLanguageEntry> alternateLanguageLabelArray;
     private String sourceId;
     private String targetId;
+    private boolean passThroughTransition;
     private Integer sequence;
     private String profile;
     private String dataSlot;
@@ -88,6 +89,14 @@ public class NodeTransition {
         if (dataSlotOptions == null)
             dataSlotOptions = new LinkedList<>();
         return dataSlotOptions;
+    }
+
+    public boolean isPassThroughTransition() {
+        return passThroughTransition;
+    }
+
+    public void setPassThroughTransition(boolean passThroughTransition) {
+        this.passThroughTransition = passThroughTransition;
     }
 
     public void setDataSlotOptions(List<DataSlotOption> dataSlotOptions) {

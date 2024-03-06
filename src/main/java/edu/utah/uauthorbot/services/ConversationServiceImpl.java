@@ -329,14 +329,38 @@ public class ConversationServiceImpl implements ConversationService {
             messageContents.add(messageContent);
         }
 
-        //attach buttons to the last message
-        MessageContent lastMessageContent =messageContents.get(messageContents.size()-1);
-        lastMessageContent.getButtons().addAll( buildButtonsList(chatbotSession, targetChatNode, chatbotDescriptor, languageCode) );
+        ChatNode passThroughTargetChatnode = this.findQualiflyingPassThroughOutboundTransition(targetChatNode, chatbotDescriptor);
+        if (passThroughTargetChatnode!=null) {
+            messageContents.addAll( this.processTargetNode(passThroughTargetChatnode, chatbotDescriptor, chatbotSession) );
+        } else {
+            //attach buttons to the last message
+            MessageContent lastMessageContent = messageContents.get(messageContents.size() - 1);
+            lastMessageContent.getButtons().addAll(buildButtonsList(chatbotSession, targetChatNode, chatbotDescriptor, languageCode));
+        }
+
 
         //now before we send the message back, we replace the utterances in curly brackets by its respective slot value
         processMessageContentsSlots(messageContents, chatbotSession);
 
         return messageContents;
+    }
+
+    /**
+     * Finds a qualifying pass-through outbound transition from the given chat node.
+     *
+     * @param chatNode          The chat node to search for pass-through outbound transitions.
+     * @param chatbotDescriptor The chatbot descriptor.
+     * @return The chat node that the qualifying pass-through transition leads to, or null if not found.
+     */
+    private ChatNode findQualiflyingPassThroughOutboundTransition(ChatNode chatNode, ChatbotDescriptor chatbotDescriptor) {
+        List<NodeTransition> outboundTransitions = this.findOutboundTransitions(chatNode, chatbotDescriptor);
+
+        if (outboundTransitions != null &&
+                outboundTransitions.size() == 1 &&
+                outboundTransitions.get(0).isPassThroughTransition()) {
+            return findChatNodeById(outboundTransitions.get(0).getTargetId(), chatbotDescriptor);
+        }
+        return null;
     }
 
     private void processMessageContentsSlots(List<MessageContent> messageContents, ChatbotSession chatbotSession) {
@@ -500,6 +524,10 @@ public class ConversationServiceImpl implements ConversationService {
 
         outboundTransitions.forEach( nodeTransition -> {
             if (!this.profileMatch(nodeTransition.getProfile(), chatbotSession.getProfile()))
+                return;
+
+            //we don't process passThroughTransitionsHere
+            if (nodeTransition.isPassThroughTransition())
                 return;
 
             //ADD slot value on payload if any
