@@ -89,11 +89,26 @@ export class DialogImportExportChatbotComponent implements OnInit {
   saveBotExport(chatbotId: number) {
     this.processing = true;
     // @ts-ignore
-    this.chatbotService.exportChatbotJson(chatbotId).subscribe((response: HttpResponse<Blob>) => {
-      this.saveContentFromResponse(response);
-      this.resultSucceeded = true;
-      this.resultMessage = "Chatbot exported."
-      this.processing = false;
+    this.chatbotService.exportChatbotJson(chatbotId).subscribe({
+      next: (response: any) => {
+        this.saveContentFromResponse(response);
+        this.resultSucceeded = true;
+        this.resultMessage = "Chatbot exported."
+        this.processing = false;
+      },
+      error: (e: any) => {
+        let errorMessage: string |undefined = e.headers.get('Message');
+        if (errorMessage)
+          this.resultMessage = "Chatbot Export Error: " + errorMessage;
+        else
+          this.resultMessage = "Unknown Chatbot Export Error."
+
+        this.resultSucceeded = false;
+        this.processing = false;
+
+      },
+      complete: () => {/*do nothing*/
+      }
     });
   }
 

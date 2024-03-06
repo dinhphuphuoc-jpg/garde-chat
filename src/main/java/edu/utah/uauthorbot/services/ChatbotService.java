@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface ChatbotService {
     List<ChatbotDescriptor> getChatbots();
-    ChatbotDescriptor getChatbotById(Long id);
+    ChatbotDescriptor getChatbotById(Long id) throws ChatbotException;
     Long getChatbotIdByUrlId(String urlId);
     Long createChatbot(ChatbotDescriptor chatbot) throws ChatbotException;
     void updateChatbot(ChatbotDescriptor chatbot) throws ChatbotException;

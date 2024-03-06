@@ -1,7 +1,7 @@
 package edu.utah.uauthorbot.exceptions.enums;
 
 public enum ChatbotExceptionErrorMessagesEnum {
-    CHATBOT_DOES_NOT_EXIST("Chatbot does not exist."),
+    CHATBOT_DOES_NOT_EXIST("Chatbot does not exist or it is not available for the user."),
 
 
     CHATBOT_SESSION_ID_ALREADY_EXIST("Chatbot session id already exists."),

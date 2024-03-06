@@ -244,10 +244,18 @@ public class ChatbotServiceImpl implements ChatbotService{
         return user.getUserRoles().stream().filter(userRole -> userRole.getRole() == Role.ROLE_ADMIN).findAny().isPresent();
     }
     @Override
-    public ChatbotDescriptor getChatbotById(Long id) {
+    public ChatbotDescriptor getChatbotById(Long id) throws ChatbotException{
         if (id == null)
             return null;
-        return this.getChatbotFromOptional( chatbotRepository.findById(id) );
+        Chatbot chatbot = chatbotRepository.findById(id).orElse(null);
+
+        if (chatbot == null) {
+            return null;
+        }
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(chatbot);
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+
+        return chatbotDescriptor;
     }
 
     @Override
@@ -260,13 +268,13 @@ public class ChatbotServiceImpl implements ChatbotService{
         }
     }
 
-    private ChatbotDescriptor getChatbotFromOptional(Optional<Chatbot> optionalChatbot) {
-        if (optionalChatbot.isPresent()) {
-            ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(optionalChatbot.get());
-            return chatbotDescriptor;
-        }
-        return null;
-    }
+//    private ChatbotDescriptor getChatbotFromOptional(Optional<Chatbot> optionalChatbot) {
+//        if (optionalChatbot.isPresent()) {
+//            ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(optionalChatbot.get());
+//            return chatbotDescriptor;
+//        }
+//        return null;
+//    }
 
     //a chatbot can only be created if the user is a admin
     @Override
@@ -279,6 +287,10 @@ public class ChatbotServiceImpl implements ChatbotService{
         Chatbot chatbot = descriptorService.buildChatbot(bot);
 
         chatbotRepository.save(chatbot);
+
+        //now make the user who create the bot with custodian privileges
+//        userService.addUserAsCustodian(Long chatbotId, user) .updateUserCustodianshipSet();
+
         return chatbot.getId();
     }
 

@@ -16,6 +16,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.header.Header;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.ByteArrayOutputStream;
@@ -54,7 +55,14 @@ public class AuthorBotController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ChatbotDescriptor> getBot(@PathVariable("id") Long id) {
-        ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(id);
+        ChatbotDescriptor chatbotDescriptor = null;
+        try {
+            chatbotDescriptor = this.chatbotService.getChatbotById(id);
+        } catch (ChatbotException ex) {
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
+            return new ResponseEntity<>(headers, HttpStatus.NOT_FOUND);
+        }
         if (chatbotDescriptor != null)
             chatbotDescriptor.setOpenAiApiKey(null); //we set null so we don't want to disclose the api key to the client.
         return new ResponseEntity<>(chatbotDescriptor, HttpStatus.OK);
@@ -75,14 +83,17 @@ public class AuthorBotController {
             HttpHeaders headers = new HttpHeaders();
             headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + descriptor.getChatbot().getTitle() + ".json\"");
 
+
             return ResponseEntity.ok()
                     .headers(headers)
                     .body(serializedDescriptor);
         } catch (ChatbotException ex) {
-            return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
+            return new ResponseEntity<>(ex.getMessage(), headers, HttpStatus.NOT_FOUND);
         } catch (Exception ex) {
             logger.error("Error occurred while exporting chatbot", ex);
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
     }
 
@@ -107,20 +118,13 @@ public class AuthorBotController {
 
         try {
             this.chatbotService.importChatbot(id, descriptor);
-        } catch (ChatbotException chatbotException) {
-            return new ResponseEntity<>("Unable import chatbot." + chatbotException.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (ChatbotException ex) {
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
+            return new ResponseEntity<>("Unable import chatbot.", headers, HttpStatus.BAD_REQUEST);
         }
 
         return new ResponseEntity<>(HttpStatus.OK);
-//
-//        try {
-//
-//        } catch (ChatbotException ex) {
-//            return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
-//        } catch (Exception ex) {
-//            logger.error("Error occurred while exporting chatbot", ex);
-//            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-//        }
     }
 
 
@@ -143,7 +147,9 @@ public class AuthorBotController {
 
             return new ResponseEntity<>(bot.getId(), HttpStatus.CREATED);
         } catch (ChatbotException ex) {
-            return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
+            return new ResponseEntity<>(0L, headers, HttpStatus.BAD_REQUEST);
         }
     }
 
