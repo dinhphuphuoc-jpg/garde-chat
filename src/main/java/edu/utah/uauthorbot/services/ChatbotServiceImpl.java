@@ -243,8 +243,9 @@ public class ChatbotServiceImpl implements ChatbotService{
     private boolean isUserAdmin(User user) {
         return user.getUserRoles().stream().filter(userRole -> userRole.getRole() == Role.ROLE_ADMIN).findAny().isPresent();
     }
+
     @Override
-    public ChatbotDescriptor getChatbotById(Long id) throws ChatbotException{
+    public ChatbotDescriptor getChatbotById(Long id, boolean enforceCustodianshipCheck) throws ChatbotException{
         if (id == null)
             return null;
         Chatbot chatbot = chatbotRepository.findById(id).orElse(null);
@@ -253,7 +254,8 @@ public class ChatbotServiceImpl implements ChatbotService{
             return null;
         }
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(chatbot);
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        if (enforceCustodianshipCheck)
+            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
         return chatbotDescriptor;
     }

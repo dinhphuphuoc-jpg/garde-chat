@@ -102,7 +102,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
 
     private Chatbot getChatbotValidatingSecret(Long chatbotId, String chatbotSessionSecret) throws ChatbotException{
-        ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(chatbotId, false);
 
         if (!chatbotDescriptor.getProperties().getCreateSessionSecret().equals(chatbotSessionSecret)) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECRET_INVALID);
@@ -221,7 +221,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     @Override
     public Map<String, Object> registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException {
         Long chatbotId = this.chatbotService.getChatbotIdByUrlId(registrationDescriptor.getChatbotId());
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, false);
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST, "Chatbot url id: " + registrationDescriptor.getChatbotId());
 

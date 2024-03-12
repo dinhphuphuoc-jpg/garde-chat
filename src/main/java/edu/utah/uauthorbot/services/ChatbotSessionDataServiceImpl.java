@@ -42,7 +42,7 @@ public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService 
 
     @Override
     public List<Map<String, Object>> getChatbotSessionData(Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor =   chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor =   chatbotService.getChatbotById(chatbotId, false);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot( chatbotDescriptor);
 
         String selectString =
@@ -86,7 +86,7 @@ public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService 
 
     @Override
     public Map<String, String> getChatbotSessionCsvData(Long chatbotId, String filterId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, true);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
         Chatbot chatbot = chatbotRepository.findById(chatbotId).get();
         List<ChatbotSession> chatbotSessions = chatbotSessionRepository.findAllByChatbot(chatbot);

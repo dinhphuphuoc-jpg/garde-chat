@@ -57,7 +57,7 @@ public class AuthorBotController {
     public ResponseEntity<ChatbotDescriptor> getBot(@PathVariable("id") Long id) {
         ChatbotDescriptor chatbotDescriptor = null;
         try {
-            chatbotDescriptor = this.chatbotService.getChatbotById(id);
+            chatbotDescriptor = this.chatbotService.getChatbotById(id, true);
         } catch (ChatbotException ex) {
             HttpHeaders headers = new HttpHeaders();
             headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());

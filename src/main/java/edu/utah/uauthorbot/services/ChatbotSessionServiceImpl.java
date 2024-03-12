@@ -77,7 +77,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
     @Override
     public ChatbotSession createAnonymousSession(Long chatbotId, String profile, String initialIntent, boolean sftpPersist, Map<String, String> slotData) throws ChatbotException {
-        ChatbotDescriptor chatbot = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbot = chatbotService.getChatbotById(chatbotId, false);
         if (chatbot == null) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         }
