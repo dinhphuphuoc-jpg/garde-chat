@@ -124,7 +124,11 @@
     </fieldset>
 
     <fieldset>
-        <legend>Chatbot name and look</legend>
+        <legend>Chatbot name and look and other session defaults</legend>
+        <mat-checkbox [(ngModel)]="chatbot.properties.initialSession.allowMappedTransitionInput">Allow Mapped Transition Input. If this is set, the bot will always allow the user to type, and if user types 1, the input will be mapped to the first transition button (if any), 2 for the second button, and so on.</mat-checkbox>
+        <p></p>
+        <mat-checkbox [(ngModel)]="chatbot.properties.initialSession.offerMappedTransitionsInputUtterance">Offer Mapped Transition Input Utterance. If this is set, the user will be offered an genrated utterance on the selected language that says the transition options. I.e. "Press 1 for yes, Press 2 for No, Press 3 for not sure."</mat-checkbox>
+        <p></p>
         <mat-select placeholder="Select or enter Chatbot avatar"
                     [(ngModel)]="chatbot.properties.initialSession.chatbotDisplayAvatar" name="avatar">
             <mat-label>Select or enter Chatbot avatar</mat-label>

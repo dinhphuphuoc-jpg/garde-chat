@@ -32,6 +32,16 @@ public class ChatbotSession {
     @Column(name = "status_reason")
     @Enumerated(EnumType.STRING)
     private ChatbotSessionStatusReason statusReason;
+
+    // The mapped transition input means that buttons, if offered,
+    // will be offered in a sequence and the chatbot will accept values, 1 for the first button, 2 for the second and so on.
+    @Column(name="allow_mapped_transition_input")
+    private Boolean allowMappedTransitionInput;
+
+    // If this flag is set, the chatbot will place an extra utterance, on the selected language, to inform the users about the options.
+    @Column(name="offer_mapped_transitions_input_utterance")
+    private Boolean offerMappedTransitionsInputUtterance;
+
     @Column(name = "is_anonymous", nullable = false)
     private boolean anonymous;
     @Column(name = "create_ts", nullable = false)
@@ -78,7 +88,6 @@ public class ChatbotSession {
 
     @Column(name = "data_slots_json", columnDefinition="TEXT")
     private String dataSlots;
-    @JsonIgnore
 
     //@Lob
     @Column(name = "transcript_json", columnDefinition="TEXT")
@@ -117,6 +126,22 @@ public class ChatbotSession {
 
     public void setStatusReason(ChatbotSessionStatusReason statusReason) {
         this.statusReason = statusReason;
+    }
+
+    public Boolean getAllowMappedTransitionInput() {
+        return allowMappedTransitionInput;
+    }
+
+    public void setAllowMappedTransitionInput(Boolean allowMappedTransitionInput) {
+        this.allowMappedTransitionInput = allowMappedTransitionInput;
+    }
+
+    public Boolean getOfferMappedTransitionsInputUtterance() {
+        return offerMappedTransitionsInputUtterance;
+    }
+
+    public void setOfferMappedTransitionsInputUtterance(Boolean offerMappedTransitionsInputUtterance) {
+        this.offerMappedTransitionsInputUtterance = offerMappedTransitionsInputUtterance;
     }
 
     public boolean isAnonymous() {

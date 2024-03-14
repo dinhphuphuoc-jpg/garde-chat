@@ -368,6 +368,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       chatbotDisplayName: this.chatbot.properties.initialSession.chatbotDisplayName,
       userDisplayName: this.chatbot.properties.initialSession.userDisplayName,
       profile: this.chatbot.properties.initialSession.profile,
+      allowMappedTransitionInput: this.chatbot.properties.initialSession.allowMappedTransitionInput,
+      offerMappedTransitionsInputUtterance: this.chatbot.properties.initialSession.offerMappedTransitionsInputUtterance,
       callbackUrl: 'http://localhost:8080/ubot/callback/test'
     }
 

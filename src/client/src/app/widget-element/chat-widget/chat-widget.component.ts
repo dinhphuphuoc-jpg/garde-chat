@@ -332,7 +332,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     let firstMessage = this.messages[0];
     if (firstMessage?.messageContent?.buttons && firstMessage?.messageContent?.buttons.length > 0) {
       let freeTextEntryButton = firstMessage.messageContent.buttons.find((button:any) => button.title === freeTextEntry);
-      if (freeTextEntryButton)
+      if (freeTextEntryButton && freeTextEntryButton.payload)
         return freeTextEntryButton.payload.replace(freeTextEntry, message);
     }
     return message;

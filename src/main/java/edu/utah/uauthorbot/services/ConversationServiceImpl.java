@@ -15,6 +15,7 @@ import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -52,16 +53,49 @@ public class ConversationServiceImpl implements ConversationService {
     @Autowired
     Pattern slotPattern;
 
+    @Value("#{${uauthorbot.default-message-for-mapped-buttons-map}}")
+    private Map<String, String> defaultMessageForMappedButtonsMap;
+
+    @Value("#{${uauthorbot.default-message-for-invalid-option-map}}")
+    private Map<String, String> defaultMessageForInvalidOptionMap;
+
+
+
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
     @Override
-    public List<MessageContent> processConversation(String payloadInput, String messageLabel, ChatbotSession chatbotSession) throws ChatbotException{
+    public List<MessageContent> processConversation(String payloadInput, String messageLabel, ChatbotSession chatbotSession) throws ChatbotException {
+        //PRE-process
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(chatbotSession.getChatbot());
-
+        ChatNode lastChatNode = findLastChatNode(chatbotDescriptor, chatbotSession);
         InputMessageType messageType = identifyInputType(payloadInput);
         List<MessageContent> messageContents = new LinkedList<>();
-        String targetNodeId = getNodeId(payloadInput);
+        String targetNodeId = getNodeIdFromPayload(payloadInput);
+
+        if (messageType == InputMessageType.FREE_TEXT) {
+            if (isStringAnInteger(payloadInput)) {
+                //now we want to assess, what free text is. can the free text be mapped to a target node.
+                //1. get the list of message buttons from the last chatnode.
+                //2. if the payload input is 1, the target node is the node from message button one, 2 the target node is message button 2, and so on.
+                List<MessageButton> messageButtons = buildButtonsList(chatbotSession, lastChatNode, chatbotDescriptor);
+                messageButtons = messageButtons.stream().filter(messageButton -> "FREE_TEXT_ENTRY".equals(messageButton.getTitle())).collect(Collectors.toList());
+                int buttonIndex = Integer.parseInt(payloadInput) - 1;
+                if (buttonIndex >= 0 && buttonIndex < messageButtons.size()) {
+                    MessageButton mappedMessageButton = messageButtons.get(buttonIndex);
+
+                    String buttonPayload = mappedMessageButton.getPayload();
+                    //adjust the message type
+                    messageType = identifyInputType(buttonPayload);
+                    messageLabel = payloadInput;// mappedMessageButton.getTitle();
+                    targetNodeId = getNodeIdFromPayload( buttonPayload );
+                    payloadInput = buttonPayload;
+                }
+            }
+        }
+
+
+        //PROCESS
         ChatNode targetChatNode = findChatNodeById(targetNodeId, chatbotDescriptor);
 
         if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED)
@@ -71,7 +105,12 @@ public class ConversationServiceImpl implements ConversationService {
             if (targetChatNode.isStartNode())
                 this.chatbotSessionService.startSession(chatbotSession.getId());
 
-        ChatNode lastChatNode = findLastChatNode(chatbotDescriptor, chatbotSession);
+        //if target node is null, we need to send tell the user we don't recognize the input and send the buttons again.
+        if (targetChatNode == null) {
+            return  processInvalidTargetNode(payloadInput, lastChatNode, chatbotSession, chatbotDescriptor);
+        }
+
+
 
         //clean threadId if necessary
         if (!targetNodeId.startsWith("rule-llm"))
@@ -131,6 +170,34 @@ public class ConversationServiceImpl implements ConversationService {
         return messageContents;
     }
 
+    private List<MessageContent> processInvalidTargetNode(String payloadInput, ChatNode lastChatNode, ChatbotSession chatbotSession, ChatbotDescriptor chatbotDescriptor) {
+        List<MessageContent> messageContentList =  new ArrayList<>();
+        MessageContent errorMessageContent = new MessageContent();
+        String errorMessage = this.getMessageFromMap(this.defaultMessageForInvalidOptionMap, getLanguageCodeFromSession(chatbotSession));
+        errorMessageContent.setText(errorMessage + "<br>");
+        messageContentList.add(errorMessageContent);
+
+        List<MessageButton> messageButtons = buildButtonsList(chatbotSession, lastChatNode, chatbotDescriptor);
+        this.addOfferOfMappedTransitionsIfNeeded(messageContentList, chatbotSession, lastChatNode, messageButtons);
+        messageContentList.get(messageContentList.size()-1).setButtons(messageButtons);
+
+        transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, payloadInput, messageContentList);
+        return messageContentList;
+    }
+
+
+    /**
+     * Checks if a given string is an integer.
+     *
+     * @param input The string to be checked.
+     * @return true if the string is an integer, false otherwise.
+     */
+    private boolean isStringAnInteger(String input) {
+        Pattern integerPattern = Pattern.compile("\\d+");
+        Matcher integerMatcher = integerPattern.matcher(input);
+        return integerMatcher.matches();
+    }
+
 
     private ChatNode findLastChatNode (ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession) {
         if (chatbotSession.getTranscript() == null)
@@ -148,7 +215,7 @@ public class ConversationServiceImpl implements ConversationService {
                 continue;
 
             String entryPayload = entry.getContent().getPayload();
-            String presumedNodeId = getNodeId( entryPayload );
+            String presumedNodeId = getNodeIdFromPayload( entryPayload );
             ChatNode chatNode = findChatNodeById(presumedNodeId, chatbotDescriptor);
             if (chatNode != null)
                 return chatNode;
@@ -190,7 +257,7 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
 
-    private String getNodeId(String conversationInput) {
+    private String getNodeIdFromPayload(String conversationInput) {
         String nodeId = null;
         if (conversationInput.startsWith("/") && (!conversationInput.contains("{") &&  !conversationInput.contains("}")) ) {
             nodeId = conversationInput.substring(1);
@@ -198,7 +265,7 @@ public class ConversationServiceImpl implements ConversationService {
             int indexOpenCurlyBracket = conversationInput.indexOf("{");
             nodeId =  conversationInput.substring(1, indexOpenCurlyBracket);
         } else {
-            logger.error("Unable to read the target node from conversation index.");
+            logger.info("Unable to read the target node from conversation index.");
         }
         return nodeId;
     }
@@ -259,10 +326,8 @@ public class ConversationServiceImpl implements ConversationService {
         MessageContent messageContent = new MessageContent();
         messageContent.setText(llmResponse);
 
-        //here we also need to add the buttons for the next transition. so users can resume the bot conversation
-        String languageCode = getLanguageCodeFromSession(chatbotSession);
         //TODO: DOUBLE CHECK IF THIS LINE WAS REALLY NEEDED. //List<NodeTransition> outboundTransitions = findOutboundTransitions(targetChatNode, chatbotDescriptor);
-        messageContent.getButtons().addAll(buildButtonsList(chatbotSession, targetChatNode, chatbotDescriptor, languageCode));
+        messageContent.getButtons().addAll(buildButtonsList(chatbotSession, targetChatNode, chatbotDescriptor));
 
         if (targetChatNode.getAiAssistantName() != null) {
             String aiAssistantOpenaiId = aiAssistantDescriptor.getOpenaiId();
@@ -333,9 +398,14 @@ public class ConversationServiceImpl implements ConversationService {
         if (passThroughTargetChatnode!=null) {
             messageContents.addAll( this.processTargetNode(passThroughTargetChatnode, chatbotDescriptor, chatbotSession) );
         } else {
+            List<MessageButton> messageButtons = buildButtonsList(chatbotSession, targetChatNode, chatbotDescriptor);
+
+            //if chatbot session is set to show the mapped options we add them here
+            this.addOfferOfMappedTransitionsIfNeeded(messageContents, chatbotSession, targetChatNode, messageButtons);
+
             //attach buttons to the last message
             MessageContent lastMessageContent = messageContents.get(messageContents.size() - 1);
-            lastMessageContent.getButtons().addAll(buildButtonsList(chatbotSession, targetChatNode, chatbotDescriptor, languageCode));
+            lastMessageContent.getButtons().addAll(messageButtons);
         }
 
 
@@ -343,6 +413,39 @@ public class ConversationServiceImpl implements ConversationService {
         processMessageContentsSlots(messageContents, chatbotSession);
 
         return messageContents;
+    }
+
+    private String getMessageFromMap(Map<String, String> map, String languageCode) {
+        if (languageCode.isEmpty())
+            languageCode = "en";
+
+        return map.get(languageCode) != null ? map.get(languageCode) : map.get("en");
+
+    }
+
+    public void addOfferOfMappedTransitionsIfNeeded(List<MessageContent> messageContents, ChatbotSession chatbotSession, ChatNode chatNode, List<MessageButton> messageButtons) {
+        if (!chatbotSession.getOfferMappedTransitionsInputUtterance() || messageContents == null )
+            return;
+        MessageContent messageContent = new MessageContent();
+        int i=1;
+        StringBuilder sb = new StringBuilder();
+
+        String defaultMessage = this.getMessageFromMap(this.defaultMessageForMappedButtonsMap, getLanguageCodeFromSession(chatbotSession));
+
+        sb.append(defaultMessage);
+        sb.append("<br>");
+        for(MessageButton messageButton : messageButtons) {
+            String optionTitle = messageButton.getTitle();
+            if ("FREE_TEXT_ENTRY".equalsIgnoreCase(optionTitle))
+                continue;
+            sb.append(i);
+            sb.append(" - ");
+            sb.append(messageButton.getTitle());
+            sb.append("<br>");
+            i++;
+        }
+        messageContent.setText(sb.toString());
+        messageContents.add(messageContent);
     }
 
     /**
@@ -516,9 +619,10 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
 
-    private List<MessageButton> buildButtonsList(ChatbotSession chatbotSession, ChatNode chatNode, ChatbotDescriptor chatbotDescriptor, String languageCode) {
+    private List<MessageButton> buildButtonsList(ChatbotSession chatbotSession, ChatNode chatNode, ChatbotDescriptor chatbotDescriptor) {
         List<NodeTransition> outboundTransitions = findOutboundTransitions(chatNode, chatbotDescriptor);
         List<MessageButton> messageButtons = new LinkedList<>();
+        String languageCode = getLanguageCodeFromSession(chatbotSession);
 
         Collections.sort(outboundTransitions, Comparator.comparing(NodeTransition::getSequence));
 
@@ -545,6 +649,14 @@ public class ConversationServiceImpl implements ConversationService {
                 messageButtons.add(messageButton);
             }
         });
+
+        if (chatbotSession.getAllowMappedTransitionInput() != null && chatbotSession.getAllowMappedTransitionInput()) {
+            MessageButton messageButton = new MessageButton();
+            messageButton.setTitle("FREE_TEXT_ENTRY");
+            messageButton.setPayload(null);
+            messageButtons.add(messageButton);
+        }
+
         return messageButtons;
     }
 

@@ -255,6 +255,8 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         chatbotSession.setUserDisplayName(registrationDescriptor.getUserDisplayName());
         chatbotSession.setUserDisplayAvatar(registrationDescriptor.getUserDisplayAvatar());
         chatbotSession.setPersistViaSftpWhenClosed(registrationDescriptor.isPersistViaSftpWhenClosed());
+        chatbotSession.setAllowMappedTransitionInput(registrationDescriptor.getAllowMappedTransitionInput());
+        chatbotSession.setOfferMappedTransitionsInputUtterance(registrationDescriptor.getOfferMappedTransitionsInputUtterance());
 
         this.chatbotSessionService.createSession(chatbotSession);
 

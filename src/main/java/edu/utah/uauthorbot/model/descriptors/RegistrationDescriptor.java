@@ -45,6 +45,16 @@ public class RegistrationDescriptor {
     private boolean persistViaSftpWhenClosed;
 
     /**
+     * Boolean flag indicating whether mapped transition inputs are allowed for this chatbot session. Mapped transitions allow the user to type 1, for button 1, 2 for button 2 and so on..
+     */
+    private Boolean allowMappedTransitionInput;
+
+    /**
+     * Boolean flag indicating whether the offer mapped transitions input utterance is enabled. If set to true, every time the bot answers the user it sends an extra ulterance saying the transition options. For instance "Press 1 for Yes, Press 2 for No
+     */
+    private Boolean offerMappedTransitionsInputUtterance;
+
+    /**
      * Optional. Indicates what is the user display avatar. If not informed a default will be displayed on the
      * chatbot widget. The format can be a base64 encoded image or an image URL.
      */
@@ -149,6 +159,22 @@ public class RegistrationDescriptor {
 
     public String getUserDisplayAvatar() {
         return userDisplayAvatar;
+    }
+
+    public Boolean getAllowMappedTransitionInput() {
+        return allowMappedTransitionInput;
+    }
+
+    public void setAllowMappedTransitionInput(Boolean allowMappedTransitionInput) {
+        this.allowMappedTransitionInput = allowMappedTransitionInput;
+    }
+
+    public Boolean getOfferMappedTransitionsInputUtterance() {
+        return offerMappedTransitionsInputUtterance;
+    }
+
+    public void setOfferMappedTransitionsInputUtterance(Boolean offerMappedTransitionsInputUtterance) {
+        this.offerMappedTransitionsInputUtterance = offerMappedTransitionsInputUtterance;
     }
 
     public void setUserDisplayAvatar(String userDisplayAvatar) {

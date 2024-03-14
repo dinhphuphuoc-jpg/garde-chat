@@ -4,6 +4,8 @@ export interface SessionRegisterModel {
     label: string;
     profile?: string;
     userDisplayAvatar: string;
+    allowMappedTransitionInput?: boolean;
+    offerMappedTransitionsInputUtterance?: boolean;
     chatbotDisplayAvatar: string;
     userDisplayName: string;
     chatbotDisplayName: string;
