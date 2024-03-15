@@ -129,6 +129,8 @@ public class ChatbotSession {
     }
 
     public Boolean getAllowMappedTransitionInput() {
+        if (this.allowMappedTransitionInput == null)
+            return false;
         return allowMappedTransitionInput;
     }
 
@@ -137,6 +139,8 @@ public class ChatbotSession {
     }
 
     public Boolean getOfferMappedTransitionsInputUtterance() {
+        if (this.offerMappedTransitionsInputUtterance == null)
+            return false;
         return offerMappedTransitionsInputUtterance;
     }
 

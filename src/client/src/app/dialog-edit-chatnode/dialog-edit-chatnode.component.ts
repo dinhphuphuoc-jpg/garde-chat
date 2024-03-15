@@ -123,11 +123,11 @@ export class DialogEditChatnodeComponent implements OnInit {
 
   addUtterance(event: MatChipInputEvent): void {
     const value = (event.value || '').trim();
-    if (value && this.chatNode.utterances && this.chatNode.utterances.length >= 7) {
-      alert('No more than 7 utterances (bot responses) are allowed per chat node');
-      event.chipInput!.clear();
-      return;
-    }
+    // if (value && this.chatNode.utterances && this.chatNode.utterances.length >= 7) {
+    //   alert('No more than 7 utterances (bot responses) are allowed per chat node');
+    //   event.chipInput!.clear();
+    //   return;
+    // }
 
     if (value) {
       this.chatNode.addText(value);

@@ -59,8 +59,6 @@ public class ConversationServiceImpl implements ConversationService {
     @Value("#{${uauthorbot.default-message-for-invalid-option-map}}")
     private Map<String, String> defaultMessageForInvalidOptionMap;
 
-
-
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
@@ -79,7 +77,7 @@ public class ConversationServiceImpl implements ConversationService {
                 //1. get the list of message buttons from the last chatnode.
                 //2. if the payload input is 1, the target node is the node from message button one, 2 the target node is message button 2, and so on.
                 List<MessageButton> messageButtons = buildButtonsList(chatbotSession, lastChatNode, chatbotDescriptor);
-                messageButtons = messageButtons.stream().filter(messageButton -> "FREE_TEXT_ENTRY".equals(messageButton.getTitle())).collect(Collectors.toList());
+                messageButtons = messageButtons.stream().filter(messageButton -> !"FREE_TEXT_ENTRY".equals(messageButton.getTitle())).collect(Collectors.toList());
                 int buttonIndex = Integer.parseInt(payloadInput) - 1;
                 if (buttonIndex >= 0 && buttonIndex < messageButtons.size()) {
                     MessageButton mappedMessageButton = messageButtons.get(buttonIndex);
@@ -87,7 +85,7 @@ public class ConversationServiceImpl implements ConversationService {
                     String buttonPayload = mappedMessageButton.getPayload();
                     //adjust the message type
                     messageType = identifyInputType(buttonPayload);
-                    messageLabel = payloadInput;// mappedMessageButton.getTitle();
+                    messageLabel = payloadInput;
                     targetNodeId = getNodeIdFromPayload( buttonPayload );
                     payloadInput = buttonPayload;
                 }
@@ -110,12 +108,9 @@ public class ConversationServiceImpl implements ConversationService {
             return  processInvalidTargetNode(payloadInput, lastChatNode, chatbotSession, chatbotDescriptor);
         }
 
-
-
         //clean threadId if necessary
         if (!targetNodeId.startsWith("rule-llm"))
             setValueForOpenAiThreadId(null, chatbotSession, chatbotDescriptor);
-
 
         switch (messageType) {
             case TARGET_NODE: {
@@ -147,7 +142,6 @@ public class ConversationServiceImpl implements ConversationService {
             default:
                 break;
         }
-
 
         if (targetChatNode != null && targetChatNode.isFinishNode()) {
             callbackService.addToCallbackQueue(chatbotSession.getId());
@@ -258,16 +252,16 @@ public class ConversationServiceImpl implements ConversationService {
 
 
     private String getNodeIdFromPayload(String conversationInput) {
-        String nodeId = null;
+        if (conversationInput == null)
+            return  null;
         if (conversationInput.startsWith("/") && (!conversationInput.contains("{") &&  !conversationInput.contains("}")) ) {
-            nodeId = conversationInput.substring(1);
+            return conversationInput.substring(1);
         } else if (conversationInput.startsWith("/") && (conversationInput.contains("{") &&  conversationInput.contains("}")) ) {
             int indexOpenCurlyBracket = conversationInput.indexOf("{");
-            nodeId =  conversationInput.substring(1, indexOpenCurlyBracket);
-        } else {
-            logger.info("Unable to read the target node from conversation index.");
+            return conversationInput.substring(1, indexOpenCurlyBracket);
         }
-        return nodeId;
+        logger.info("Unable to read the target node from conversation index.");
+        return null;
     }
 
 
@@ -424,7 +418,12 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
     public void addOfferOfMappedTransitionsIfNeeded(List<MessageContent> messageContents, ChatbotSession chatbotSession, ChatNode chatNode, List<MessageButton> messageButtons) {
-        if (!chatbotSession.getOfferMappedTransitionsInputUtterance() || messageContents == null )
+        if (messageContents == null)
+            return;
+
+        if (!chatbotSession.getOfferMappedTransitionsInputUtterance())
+            return;
+        if (chatNode.isFinishNode())
             return;
         MessageContent messageContent = new MessageContent();
         int i=1;
@@ -650,7 +649,7 @@ public class ConversationServiceImpl implements ConversationService {
             }
         });
 
-        if (chatbotSession.getAllowMappedTransitionInput() != null && chatbotSession.getAllowMappedTransitionInput()) {
+        if (chatbotSession.getAllowMappedTransitionInput()) {
             MessageButton messageButton = new MessageButton();
             messageButton.setTitle("FREE_TEXT_ENTRY");
             messageButton.setPayload(null);
@@ -681,6 +680,8 @@ public class ConversationServiceImpl implements ConversationService {
       * @return
      */
     private InputMessageType identifyInputType(String messageInput) {
+        if (messageInput == null)
+            return InputMessageType.FREE_TEXT;
         if (messageInput.startsWith("/rule-llm-")) {
             return InputMessageType.AI_ASSISTANT_FREE_TEXT;
         } else if (messageInput.startsWith("/")) {

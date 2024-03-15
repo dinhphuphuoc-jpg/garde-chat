@@ -29,6 +29,11 @@ public class WebhooksProxyController {
         String messageLabel = (String)body.get("label");
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
 
+        String userAgentHeader = request.getHeader("User-Agent");
+        if (userAgentHeader != null && userAgentHeader.contains("smsMessaging")) {
+            chatbotSession.setAllowMappedTransitionInput(true);
+            chatbotSession.setOfferMappedTransitionsInputUtterance(true);
+        }
         return conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession);
     }
 
