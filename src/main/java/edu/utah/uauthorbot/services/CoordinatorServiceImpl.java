@@ -202,7 +202,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         for (ChatbotSession chatbotSession : sessionsToClose) {
             try {
                 this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.EXPIRED);
-                this.callbackService.addToCallbackQueue(chatbotSession.getId());
+                this.callbackService.addToCallbackQueue(chatbotSession.getId(), 0);
                 this.sftpService.addToSftpQueue(chatbotSession.getId());
                 logger.info("Closed inactive chatbot session due to expired date. Session Id: " + chatbotSession.getId() );
             } catch (ChatbotException e) {

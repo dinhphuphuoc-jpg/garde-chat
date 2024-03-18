@@ -144,7 +144,7 @@ public class ConversationServiceImpl implements ConversationService {
         }
 
         if (targetChatNode != null && targetChatNode.isFinishNode()) {
-            callbackService.addToCallbackQueue(chatbotSession.getId());
+            callbackService.addToCallbackQueue(chatbotSession.getId(), 0);
             sftpService.addToSftpQueue(chatbotSession.getId());
             MessageContent messageContent = new MessageContent("/end_chat");
             messageContents.add(messageContent);
@@ -153,9 +153,8 @@ public class ConversationServiceImpl implements ConversationService {
             this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
         } else {
             if (targetChatNode != null && targetChatNode.isCallbackTriggerNode()) {
-                callbackService.addToCallbackQueue(chatbotSession.getId());
+                callbackService.addToCallbackQueue(chatbotSession.getId(), targetChatNode.getTriggerNodeDelay());
             }
-
 
             //persist to conversation history
             transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, messageLabel, messageContents);
@@ -179,7 +178,6 @@ public class ConversationServiceImpl implements ConversationService {
         return messageContentList;
     }
 
-
     /**
      * Checks if a given string is an integer.
      *
@@ -191,7 +189,6 @@ public class ConversationServiceImpl implements ConversationService {
         Matcher integerMatcher = integerPattern.matcher(input);
         return integerMatcher.matches();
     }
-
 
     private ChatNode findLastChatNode (ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession) {
         if (chatbotSession.getTranscript() == null)

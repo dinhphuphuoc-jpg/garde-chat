@@ -21,6 +21,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class CallbackServiceImpl implements CallbackService {
@@ -53,11 +54,15 @@ public class CallbackServiceImpl implements CallbackService {
     }
 
     @Override
-    public void addToCallbackQueue(String chatbotSessionId) {
+    public void addToCallbackQueue(String chatbotSessionId, Integer delayMinutes) {
+
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
         //only add to the queue sessions that have a callback URL.
         if (chatbotSession.getCallbackUrl() == null || chatbotSession.getCallbackUrl().trim().isEmpty() || chatbotSession.getCallbackUrl().trim().isBlank())
             return;
+
+        //cancel any previous call back for this session that hasn't been exectuted, or it in error
+        cancelUnsucessfullCallbacks(chatbotSession);
 
         Callback callback = new Callback();
         callback.setId( UUID.randomUUID().toString() );
@@ -65,7 +70,19 @@ public class CallbackServiceImpl implements CallbackService {
         callback.setAttempts( 0 );
         callback.setCreateTs( Utils.now() );
         callback.setStatus( CallStatus.NEW );
+        callback.setDelay_minutes(delayMinutes);
+
         callbackRepository.save(callback);
+    }
+
+    private void cancelUnsucessfullCallbacks(ChatbotSession chatbotSession) {
+        List<Callback> callbacks = callbackRepository.findCallbackByChatbotSessionId(chatbotSession.getId());
+        callbacks.forEach(callback -> {
+            if (callback.getStatus() == CallStatus.NEW || callback.getStatus() == CallStatus.ERROR) {
+                callback.setStatus(CallStatus.CANCELED);
+                callbackRepository.save(callback);
+            }
+        });
     }
 
 
@@ -73,6 +90,9 @@ public class CallbackServiceImpl implements CallbackService {
     private void scheduleRunCallbacks() {
         List<Callback> newCallbacks =  callbackRepository.findAllByStatus(CallStatus.NEW);
         List<Callback> failedCallbacks =  callbackRepository.findAllByStatusAndAttemptsIsLessThanEqual(CallStatus.ERROR, callbackMaxAttempts);
+
+        //here we filter the callbaks that must have execution delayed.
+        newCallbacks = newCallbacks.stream().filter( cb -> !isCallbackInDelayTime(cb) ).collect(Collectors.toList());
 
         List<Callback> allCallbacks = new ArrayList<>();
         allCallbacks.addAll(newCallbacks);
@@ -111,7 +131,7 @@ public class CallbackServiceImpl implements CallbackService {
             responseException = ex;
             logger.error("Error at executing callback. "+ ex.getMessage() );
         }
-        List<Callback> callbacks = callbackRepository.findCallbackByChatbotSessionId(chatbotSessionId);
+        List<Callback> callbacks = callbackRepository.findCallbackByChatbotSessionId(chatbotSessionId).stream().filter( cb -> cb.getStatus() != CallStatus.CANCELED ).collect(Collectors.toList());
 
         for (Callback callback : callbacks) {
             callback.setAttempts(callback.getAttempts() + 1);
@@ -128,6 +148,17 @@ public class CallbackServiceImpl implements CallbackService {
             }
             callbackRepository.save(callback);
         }
+    }
+
+    /**
+     * Checks if the provided callback is within the delay time.
+     *
+     * @param callback the callback to check
+     * @return true if the callback is within the delay time, false otherwise
+     */
+    private boolean isCallbackInDelayTime(Callback callback) {
+        if (callback.getDelay_minutes() == 0) return false;
+        return callback.getCreateTs().getTime() + (callback.getDelay_minutes() * 60 * 1000) > Utils.now().getTime();
     }
 
 }

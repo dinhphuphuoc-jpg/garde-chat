@@ -81,6 +81,18 @@ export class DialogEditChatnodeComponent implements OnInit {
     return this.authoringUtilsService.getFlagIconBasedOnLanguage(languageCode);
   }
 
+  numericOnly(event: KeyboardEvent): boolean {
+    const pattern = /[0-9\.\+\-\ ]/;
+    //let inputChar = String.fromCharCode(event.key);
+
+    if (!pattern.test(event.key)) {
+      // non-numeric character was entered, prevent input
+      event.preventDefault();
+      return false;
+    }
+    return true;
+  }
+
   updateDataSlot(event: any) {
     if (event.value === "None") {
       this.chatNode.dataSlotPreCondition = undefined;

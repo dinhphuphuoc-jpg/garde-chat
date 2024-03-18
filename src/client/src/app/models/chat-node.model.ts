@@ -7,6 +7,7 @@ export class ChatNode {
     uuid: string;
     label: string;
     callbackTriggerNode: boolean = false;
+    triggerNodeDelay: number | undefined; //delay of a trigger node in minutes
     startNode: boolean = false;
     finishNode: boolean = false;
     aiAssistantNode: boolean = false;
