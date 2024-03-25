@@ -14,14 +14,11 @@ public class CallbackController {
 
     @PostMapping("/test")
     public void actions(@RequestBody Map<String, Object> payload) throws Exception {
-
         //Creating the ObjectMapper object
         ObjectMapper mapper = new ObjectMapper();
         //Converting the Object to JSONString
         String jsonString = mapper.writeValueAsString(payload);
         System.out.println("Payload Received");
         System.out.println(jsonString);
-
     }
-
 }

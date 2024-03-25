@@ -1,16 +1,21 @@
 package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.services.ChatbotSessionService;
 import edu.utah.uauthorbot.services.ConversationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 import java.net.URISyntaxException;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/chat")
@@ -19,6 +24,8 @@ public class WebhooksProxyController {
     private ConversationService conversationService;
     @Autowired
     private ChatbotSessionService chatbotSessionService;
+
+    private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @PostMapping("/message")
     @ResponseBody
@@ -29,12 +36,38 @@ public class WebhooksProxyController {
         String messageLabel = (String)body.get("label");
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
 
-        String userAgentHeader = request.getHeader("User-Agent");
-        if (userAgentHeader != null && userAgentHeader.contains("smsMessaging")) {
+        String userAgentHeader = request.getHeader("user-agent");
+        boolean isSmsMessaging =  userAgentHeader != null && userAgentHeader.contains("smsMessaging");
+        if (isSmsMessaging) {
             chatbotSession.setAllowMappedTransitionInput(true);
             chatbotSession.setOfferMappedTransitionsInputUtterance(true);
         }
-        return conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession);
+
+        List<MessageContent> processedMessageContent = conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession);
+        if (isSmsMessaging) {
+            processedMessageContent = processMessageForSMSMessaging(processedMessageContent);
+        }
+        return processedMessageContent;
+    }
+
+
+    /**
+     * This methode parses the text of each message content list replaces HTML tags like <br> by %0a and removes all markdown annotations. This way when the phone gets an sms, the text should be clear.
+     * @param messageContentList The list of message contents to process.
+     * @return The processed list of message contents.
+     */
+    private List<MessageContent> processMessageForSMSMessaging(List<MessageContent> messageContentList) {
+        return messageContentList.stream()
+                .map(messageContent -> {
+                    String text = messageContent.getText();
+                    logger.info("Replacing BR message Original text: " + text);
+                    text = text.replaceAll("<br>", "\n");
+                    logger.info("Replacing BR message New text: " + text);
+                    //     text = text.replaceAll("\\[.*?\\]", "");
+                    messageContent.setText(text);
+                    return messageContent;
+                })
+                .collect(Collectors.toList());
     }
 
 }

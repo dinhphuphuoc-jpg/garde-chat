@@ -105,7 +105,7 @@ public class ConversationServiceImpl implements ConversationService {
 
         //if target node is null, we need to send tell the user we don't recognize the input and send the buttons again.
         if (targetChatNode == null) {
-            return  processInvalidTargetNode(payloadInput, lastChatNode, chatbotSession, chatbotDescriptor);
+            return processInvalidTargetNode(payloadInput, lastChatNode, chatbotSession, chatbotDescriptor);
         }
 
         //clean threadId if necessary
@@ -407,7 +407,7 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
     private String getMessageFromMap(Map<String, String> map, String languageCode) {
-        if (languageCode.isEmpty())
+        if (languageCode == null || languageCode.isEmpty())
             languageCode = "en";
 
         return map.get(languageCode) != null ? map.get(languageCode) : map.get("en");
