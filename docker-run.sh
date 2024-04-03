@@ -10,4 +10,4 @@ docker run -p 8080:8080 --name uauthorbot-webapp -d \
         -e "SPRING_PROFILES_ACTIVE=dockerpostgresql" \
         --network=uauthorbotNetwork \
         --network-alias uauthorbotapp \
-        utahbmi/uauthorbot-webapp
+        uauthorbot/uauthorbot-webapp

@@ -9,6 +9,7 @@ import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.http.HttpEntity;
@@ -26,23 +27,31 @@ import java.util.stream.Collectors;
 @Service
 public class CallbackServiceImpl implements CallbackService {
 
-    @Autowired
-    private ChatbotSessionService chatbotSessionService;
-
-    @Autowired
-    private CallbackRepository callbackRepository;
-
-    @Autowired
-    private TaskExecutor taskExecutor;
-
-    @Autowired
-    private RestTemplate restTemplate;
+    private final ChatbotSessionService chatbotSessionService;
+    private final CallbackRepository callbackRepository;
+    private final TaskExecutor taskExecutor;
+    private final RestTemplate restTemplate;
 
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Value("${callbackMaxAttempts}")
     private int callbackMaxAttempts;
+
+
+    public CallbackServiceImpl (
+            ChatbotSessionService chatbotSessionService,
+            CallbackRepository callbackRepository,
+            @Qualifier("taskExecutor")
+            TaskExecutor taskExecutor,
+            RestTemplate restTemplate 
+    ) {
+        this.chatbotSessionService = chatbotSessionService;
+        this.callbackRepository = callbackRepository;
+        this.taskExecutor = taskExecutor;
+        this.restTemplate = restTemplate;
+
+    }
 
 
     @Override

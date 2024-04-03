@@ -29,17 +29,24 @@ import java.util.stream.Collectors;
 @Service
 public class UserServiceImpl implements UserService{
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
+    private final UserRoleRepository userRoleRepository;
+    private final ChatbotRepository chatbotRepository;
+    private final ChatbotCustodianRepository chatbotCustodianRepository;
 
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private UserRoleRepository userRoleRepository;
-    @Autowired
-    private ChatbotRepository chatbotRepository;
-    @Autowired
-    private ChatbotCustodianRepository chatbotCustodianRepository;
+    public UserServiceImpl(
+            PasswordEncoder passwordEncoder,
+            UserRepository userRepository,
+            UserRoleRepository userRoleRepository,
+            ChatbotRepository chatbotRepository,
+            ChatbotCustodianRepository chatbotCustodianRepository) {
+        this.passwordEncoder = passwordEncoder;
+        this.userRepository = userRepository;
+        this.userRoleRepository = userRoleRepository;
+        this.chatbotRepository = chatbotRepository;
+        this.chatbotCustodianRepository = chatbotCustodianRepository;
+    }
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 

@@ -23,17 +23,25 @@ import java.util.UUID;
 @Service
 public class AssistantServiceImpl implements AssistantService {
 
-    @Autowired
-    ChatbotRepository chatbotRepository;
-    @Autowired
-    ChatbotCustodianService chatbotCustodianService;
-    @Autowired
-    DescriptorService descriptorService;
-    @Autowired
-    OpenAiAssistantRepository openAiAssistantRepository;
-    @Autowired
-    OpenAiService openAiService;
+    private final ChatbotRepository chatbotRepository;
+    private final ChatbotCustodianService chatbotCustodianService;
+    private final DescriptorService descriptorService;
+    private final OpenAiAssistantRepository openAiAssistantRepository;
+    private final OpenAiService openAiService;
     private Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    public AssistantServiceImpl(
+            ChatbotRepository chatbotRepository,
+            ChatbotCustodianService chatbotCustodianService,
+            DescriptorService descriptorService,
+            OpenAiAssistantRepository openAiAssistantRepository,
+            OpenAiService openAiService) {
+        this.chatbotRepository = chatbotRepository;
+        this.chatbotCustodianService = chatbotCustodianService;
+        this.descriptorService = descriptorService;
+        this.openAiAssistantRepository = openAiAssistantRepository;
+        this.openAiService = openAiService;
+    }
 
 
     @Override

@@ -21,44 +21,53 @@ import java.util.*;
 
 @Service
 public class ChatbotServiceImpl implements ChatbotService{
-    @Autowired
-    ChatbotRepository chatbotRepository;
-    @Autowired
-    UserRepository userRepository;
-    @Autowired
-    Serialization serialization;
-    @Autowired
-    RestTemplate restTemplate;
-    @Autowired
-    UserService userService;
-    @Autowired
-    ChatbotCustodianService chatbotCustodianService;
-    @Autowired
-    OpenAiAssistantRepository assistantRepository;
-    @Autowired
-    AssistantService assistantService;
-    @Autowired
-    ChatbotKnowledgeService chatbotKnowledgeService;
-    @Autowired
-    ChatbotKnowledgeRepository chatbotKnowledgeRepository;
-    @Autowired
-    OpenAiAssetRepository openAiAssetRepository;
-    @Autowired
-    OpenAiService openAiService;
-
-
-
-    @Autowired
-    ChatbotMediaService chatbotMediaService;
-
-
-    @Autowired
-    DescriptorService descriptorService;
-    @Autowired
-    JdbcTemplate jdbcTemplate;
+    private final ChatbotRepository chatbotRepository;
+    private final Serialization serialization;
+    private final UserService userService;
+    private final ChatbotCustodianService chatbotCustodianService;
+    private final OpenAiAssistantRepository assistantRepository;
+    private final AssistantService assistantService;
+    private final ChatbotKnowledgeService chatbotKnowledgeService;
+    private final ChatbotKnowledgeRepository chatbotKnowledgeRepository;
+    private final OpenAiAssetRepository openAiAssetRepository;
+    private final OpenAiService openAiService;
+    private final ChatbotMediaService chatbotMediaService;
+    private final DescriptorService descriptorService;
+    private final JdbcTemplate jdbcTemplate;
 
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    public ChatbotServiceImpl(
+            ChatbotRepository chatbotRepository,
+            Serialization serialization,
+            UserService userService,
+            ChatbotCustodianService chatbotCustodianService,
+            OpenAiAssistantRepository assistantRepository,
+            AssistantService assistantService,
+            ChatbotKnowledgeService chatbotKnowledgeService,
+            ChatbotKnowledgeRepository chatbotKnowledgeRepository,
+            OpenAiAssetRepository openAiAssetRepository,
+            OpenAiService openAiService,
+            ChatbotMediaService chatbotMediaService,
+            DescriptorService descriptorService,
+            JdbcTemplate jdbcTemplate
+
+    ) {
+        this.chatbotRepository = chatbotRepository;
+        this.serialization = serialization;
+        this.userService = userService;
+        this.chatbotCustodianService = chatbotCustodianService;
+        this.assistantRepository = assistantRepository;
+        this.assistantService = assistantService;
+        this.chatbotKnowledgeService = chatbotKnowledgeService;
+        this.chatbotKnowledgeRepository = chatbotKnowledgeRepository;
+        this.openAiAssetRepository = openAiAssetRepository;
+        this.openAiService = openAiService;
+        this.chatbotMediaService = chatbotMediaService;
+        this.descriptorService = descriptorService;
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
     @Override
     public List<ChatbotDescriptor> getChatbots() {
@@ -269,14 +278,6 @@ public class ChatbotServiceImpl implements ChatbotService{
             return null;
         }
     }
-
-//    private ChatbotDescriptor getChatbotFromOptional(Optional<Chatbot> optionalChatbot) {
-//        if (optionalChatbot.isPresent()) {
-//            ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(optionalChatbot.get());
-//            return chatbotDescriptor;
-//        }
-//        return null;
-//    }
 
     //a chatbot can only be created if the user is a admin
     @Override

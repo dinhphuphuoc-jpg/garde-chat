@@ -9,7 +9,7 @@ docker container stop uauthorbot-webapp
 docker container rm uauthorbot-webapp
 
 # Remove image of the container
-docker image rm utahbmi/uauthorbot-webapp
+docker image rm uauthorbot/uauthorbot-webapp
 
 # Rebuild the image of the container using Dockerfile
-docker build -t utahbmi/uauthorbot-webapp .
+docker build -t uauthorbot/uauthorbot-webapp .

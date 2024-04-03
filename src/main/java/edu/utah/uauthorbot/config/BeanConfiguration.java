@@ -23,7 +23,7 @@ public class BeanConfiguration {
     @Value("${maxThreadsPoolSize}")
     private int maxThreadsPoolSize;
 
-    @Bean
+    @Bean (name="taskExecutor")
     TaskExecutor taskExecutor () {
         ThreadPoolTaskExecutor t = new ThreadPoolTaskExecutor();
         t.setCorePoolSize(1);
