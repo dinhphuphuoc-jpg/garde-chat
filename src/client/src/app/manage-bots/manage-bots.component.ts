@@ -86,7 +86,8 @@ export class ManageBotsComponent implements OnInit {
                 maxHoursDurationAnonymousSession: 0,
                 maxOpenAnonymousSessions: 0,
                 createSessionSecret: '',
-                botTypingCharactersPerSecond: 0
+                botTypingCharactersPerSecond: 0,
+                readDelayCharactersPerSecond: 0,
             }
         }
         this.openEditDialog(newBot);

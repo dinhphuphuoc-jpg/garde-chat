@@ -81,7 +81,23 @@
         <label>Bot typing speed (chars/second) (default 20) - Zero means no typing: </label>
         <label>{{chatbot.properties.botTypingCharactersPerSecond}}</label>
     </div>
+    <p></p>
     <mat-slider [(ngModel)]="chatbot.properties.botTypingCharactersPerSecond" style="width: 100%"
+                thumbLabel
+                tickInterval="10"
+                step="10"
+                min="0"
+                max="50"
+                aria-label="units"></mat-slider>
+    <p></p>
+
+
+    <div>
+        <label>User read delay (chars/second) (default 20): (time added to the typing) </label>
+        <label>{{chatbot.properties.readDelayCharactersPerSecond}}</label>
+    </div>
+    <p></p>
+    <mat-slider [(ngModel)]="chatbot.properties.readDelayCharactersPerSecond" style="width: 100%"
                 thumbLabel
                 tickInterval="10"
                 step="10"

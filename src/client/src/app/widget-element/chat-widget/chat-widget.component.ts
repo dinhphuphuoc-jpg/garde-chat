@@ -58,14 +58,13 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   public launchInProgress: boolean = false;
   public initialIntent?: string;
   private botTypingCharactersPerSecond: number = 0;
+  private readDelayCharactersPerSecond: number = 0;
   public label: string ='';
   public videoPlaying: boolean = false;
-  public previousWaitTimeMs: number = 0;
   public language: string = '';
 
   public botTyping: boolean = false;
 
-  public videoId: string = 'ibVm6HgNTjM';//'-MvEoyhn0i8';
 
   public _visible = false
 
@@ -187,6 +186,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             this.operator.name = result.chatbotDisplayName;
             this.client.name = result.userDisplayName;
             this.botTypingCharactersPerSecond = result.botTypingCharactersPerSecond;
+            this.readDelayCharactersPerSecond = result.readDelayCharactersPerSecond;
             this.label = result.label;
             this.language = result.language;
             this.profiles = result.profile ? result.profile.split(",") : [];
@@ -372,20 +372,14 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     return "inspected";
   }
 
-  private postMessage(receivedMessage: MessageContent, loopCycle: number, resultsLength: number) {
-    let charactersPerSecond: number = this.botTypingCharactersPerSecond;
-    let messageLength: number = 0;
-    if (receivedMessage.text) {
-      messageLength = receivedMessage.text.length;
-    }
-    this.previousWaitTimeMs = charactersPerSecond === 0 ? 0 : this.previousWaitTimeMs + ((messageLength / charactersPerSecond) * 1000);
+  private postMessage(receivedMessage: MessageContent, isLastMessage:boolean, botTypingDelayMillis: number) {
     this.botTyping = true;
     this.changeDetectorRef.detectChanges();
     setTimeout(() => {
       this.addMessage(this.operator, receivedMessage, false, 'received');
-      if (loopCycle === resultsLength - 1)
+      if (isLastMessage)
         this.botTyping = false;
-    }, this.previousWaitTimeMs);
+    }, botTypingDelayMillis);
   }
 
 
@@ -410,12 +404,18 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   private postMessageAndPrintBotResponse (chatBotData: any) {
     let url = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     url += `${environment.apiUrl}`+'/chat/message';
-    this.previousWaitTimeMs = 0;
+
     this.chatbotApiService.post(url, chatBotData).subscribe( (results:any) => {
-      // let previousWaitTimeMs: number = 0;
+      let botTypingDelayMillis: number = 0;
+      let previousMessageReadDelayMillis: number = 0;
+      let accBotTypingDelayMillis: number = 0;
+      let previousReceivedMessage: MessageContent | undefined;
+
       // let charactersPerSecond: number = this.botTypingCharactersPerSecond;
       for (let i: number = 0; i < results.length; i++) {
         let result = results[i];
+        let isLastMessage: boolean = i+1 === results.length;
+
 
         if (result.text !== null && result.text !== undefined) {
           let buttonsToShow = result.buttons ?
@@ -430,7 +430,12 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             buttons: buttonsToShow
           };
 
-          this.postMessage(receivedMessage, i, results.length);
+          botTypingDelayMillis = receivedMessage.text ? this.computeBotTypingDelayMillis(receivedMessage.text.length) : 0;
+          previousMessageReadDelayMillis = previousReceivedMessage && previousReceivedMessage.text ? this.computeReadDelayMillis(previousReceivedMessage.text.length) : 0;
+          accBotTypingDelayMillis += (botTypingDelayMillis + previousMessageReadDelayMillis);
+
+          this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
+          previousReceivedMessage = receivedMessage;
 
         } else if (result.custom && result.custom.youtubeVideo) {
           let youtubeVideo: any = result.custom.youtubeVideo;
@@ -446,11 +451,26 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
           };
           this.videoPlaying = true;
 
-          this.postMessage(receivedMessage, i, results.length);
+          this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
+          previousReceivedMessage = receivedMessage;
         }
+
       }
     });
   }
+
+  computeBotTypingDelayMillis(messageLength: number): number {
+    let charactersPerSecond: number = this.botTypingCharactersPerSecond;
+    let waitDelay: number = charactersPerSecond === 0 ? 0 : ((messageLength / charactersPerSecond) * 1000);
+    return waitDelay;
+  }
+
+  computeReadDelayMillis(messageLength: number): number {
+    let charactersPerSecond: number = this.readDelayCharactersPerSecond;
+    let waitDelay: number = charactersPerSecond === 0 ? 0 : ((messageLength / charactersPerSecond) * 1000);
+    return waitDelay;
+  }
+
 
   inputDisabled(): boolean {
     let firstMessage = this.messages[0];

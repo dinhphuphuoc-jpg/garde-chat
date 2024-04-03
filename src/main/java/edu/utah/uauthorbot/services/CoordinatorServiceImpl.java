@@ -48,6 +48,8 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
     @Value("${uauthorbot.default-chatbot-display-name}")
     private String defaultChatbotDisplayName;
+    @Value("${uauthorbot.default-chatbot-read-delay-characters-per-second}")
+    private Integer defaultReadDelayCharactersPerSecond;
     @Value("${uauthorbot.default-user-display-name}")
     private String defaultUserDisplayName;
     @Value("${uauthorbot.default-chatbot-display-avatar}")
@@ -150,6 +152,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotSession.getChatbot() );
 
         map.put("botTypingCharactersPerSecond", chatbotDescriptor.getProperties().getBotTypingCharactersPerSecond());
+        map.put("readDelayCharactersPerSecond", chatbotDescriptor.getProperties().getReadDelayCharactersPerSecond() != null ? chatbotDescriptor.getProperties().getReadDelayCharactersPerSecond() : defaultReadDelayCharactersPerSecond);
         map.put("label", chatbotSession.getLabel());
         map.put("language", slotData.containsKey("language") ? slotData.get("language") : "");
 

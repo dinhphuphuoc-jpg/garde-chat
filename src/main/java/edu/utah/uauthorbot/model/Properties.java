@@ -8,8 +8,9 @@ public class Properties {
     private String createSessionSecret;
     private boolean allowAnonymousSession;
     private int maxHoursDurationAnonymousSession;
-    private int maxOpenAnonymousSessions;
+    private Integer maxOpenAnonymousSessions;
     private int botTypingCharactersPerSecond;
+    private int readDelayCharactersPerSecond;
     private SftpTarget sftpTarget;
 
 
@@ -70,6 +71,14 @@ public class Properties {
 
     public void setBotTypingCharactersPerSecond(int botTypingCharactersPerSecond) {
         this.botTypingCharactersPerSecond = botTypingCharactersPerSecond;
+    }
+
+    public Integer getReadDelayCharactersPerSecond() {
+        return readDelayCharactersPerSecond;
+    }
+
+    public void setReadDelayCharactersPerSecond(Integer readDelayCharactersPerSecond) {
+        this.readDelayCharactersPerSecond = readDelayCharactersPerSecond;
     }
 
     public SftpTarget getSftpTarget() {

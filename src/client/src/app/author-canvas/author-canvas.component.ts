@@ -427,6 +427,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         maxOpenAnonymousSessions: 0,
         maxHoursDurationAnonymousSession: 0,
         botTypingCharactersPerSecond: 0,
+        readDelayCharactersPerSecond: 0,
         createSessionSecret: ''
       }
       chatbot.properties = properties;
