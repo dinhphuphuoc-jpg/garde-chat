@@ -117,7 +117,7 @@ public class AuthorBotController {
         }
 
         try {
-            this.chatbotService.importChatbot(id, descriptor);
+            this.chatbotService.importChatbot(id, descriptor, true);
         } catch (ChatbotException ex) {
             HttpHeaders headers = new HttpHeaders();
             headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());

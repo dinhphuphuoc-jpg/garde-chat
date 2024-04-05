@@ -50,7 +50,7 @@ public class ChatbotMediaAuthorController {
     @PostMapping("/{chatbotId}/media/")
     public ResponseEntity<String> addMedia(@RequestBody ChatbotMediaDescriptor chatbotMediaDescriptor, @PathVariable("chatbotId") Long chatbotId) {
         try {
-            chatbotMediaService.create(chatbotMediaDescriptor, chatbotId);
+            chatbotMediaService.create(chatbotMediaDescriptor, chatbotId, true);
             return new ResponseEntity<>(chatbotMediaDescriptor.getId(), HttpStatus.CREATED);
         } catch (ChatbotException ex) {
             if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN)

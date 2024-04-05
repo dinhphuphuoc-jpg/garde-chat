@@ -95,11 +95,13 @@ public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
      * @return The ID of the knowledge just created.
      */
     @Override
-    public ChatbotKnowledgeDescriptor create(ChatbotKnowledgeDescriptor chatbotKnowledgeDescriptor, Long chatbotId) throws ChatbotException {
+    public ChatbotKnowledgeDescriptor create(ChatbotKnowledgeDescriptor chatbotKnowledgeDescriptor, Long chatbotId, boolean enforceCustodianshipCheck) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null) );
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        if (enforceCustodianshipCheck) {
+            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        }
 
         ChatbotKnowledge chatbotKnowledge = new ChatbotKnowledge(chatbotKnowledgeDescriptor);
         chatbotKnowledge.setChatbot(descriptorService.buildChatbot(chatbotDescriptor));

@@ -152,16 +152,18 @@ public class ChatbotServiceImpl implements ChatbotService{
      */
     @Transactional
     @Override
-    public void importChatbot(Long chatbotId, ChatbotExportImportDescriptor descriptor) throws ChatbotException {
+    public void importChatbot(Long chatbotId, ChatbotExportImportDescriptor descriptor, boolean enforceCustodianshipCheck) throws ChatbotException {
         //step 1.
         Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
         if (chatbot == null) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         }
 
-        User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
-        if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(chatbot))) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        if (enforceCustodianshipCheck) {
+            User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
+            if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(chatbot))) {
+                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+            }
         }
 
         //Step 2
@@ -174,7 +176,7 @@ public class ChatbotServiceImpl implements ChatbotService{
         }
 
         //Step 3.a - Delete existing media
-        chatbotMediaService.deleteAll(chatbot);
+        chatbotMediaService.deleteAll(chatbot, enforceCustodianshipCheck);
         //Step 3.b - Delete existing AI Assistants
         assistantRepository.deleteAllByChatbot(chatbot);
         //Step 3.c - Delete all knowledge
@@ -185,7 +187,7 @@ public class ChatbotServiceImpl implements ChatbotService{
 
         //Step 4
         for (ChatbotMediaDescriptor mediaDescriptor : descriptor.getMediaList()) {
-            chatbotMediaService.create(mediaDescriptor, chatbotId);
+            chatbotMediaService.create(mediaDescriptor, chatbotId, enforceCustodianshipCheck);
         }
 
         //Step 5
@@ -196,7 +198,7 @@ public class ChatbotServiceImpl implements ChatbotService{
             wasIsKnowledge.put("originalOpenAiFileId", knowledgeDescriptor.getOpenaiFileId() );
 
             knowledgeDescriptor.setOpenaiFileId(null);
-            ChatbotKnowledgeDescriptor newKnowledgeDescriptor = chatbotKnowledgeService.create(knowledgeDescriptor, chatbotId);
+            ChatbotKnowledgeDescriptor newKnowledgeDescriptor = chatbotKnowledgeService.create(knowledgeDescriptor, chatbotId, enforceCustodianshipCheck);
             wasIsKnowledge.put("newKnowledgeId", newKnowledgeDescriptor.getId() );
             wasIsKnowledge.put("newOpenAiFileId", newKnowledgeDescriptor.getOpenaiFileId() );
             wasIsKnowledgeList.add(wasIsKnowledge);

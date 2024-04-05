@@ -12,8 +12,8 @@ public interface ChatbotMediaService {
     ChatbotMediaDescriptor getById(String id, Long chatbotId);
     ChatbotMediaDescriptor getByUrlId(String id, String chatbotUrlId);
     Object getMediaContentByName(String id, Long chatbotId, String language);
-    void create(ChatbotMediaDescriptor chatbotMedia, Long chatbotId) throws ChatbotException;
+    void create(ChatbotMediaDescriptor chatbotMedia, Long chatbotId, boolean enforceCustodianshipCheck) throws ChatbotException;
     void update(ChatbotMediaDescriptor chatbotMedia, Long chatbotId) throws ChatbotException;
     void delete(String id, Long chatbotId) throws ChatbotException;
-    void deleteAll(Chatbot chatbot) throws ChatbotException;
+    void deleteAll(Chatbot chatbot, boolean enforceCustodianshipCheck) throws ChatbotException;
 }

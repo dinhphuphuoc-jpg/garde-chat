@@ -1,7 +1,10 @@
 package edu.utah.uauthorbot.services;
 
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import edu.utah.uauthorbot.model.DataInitializationParameters;
 import edu.utah.uauthorbot.model.Properties;
+import edu.utah.uauthorbot.model.descriptors.ChatbotExportImportDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotCustodian;
 import edu.utah.uauthorbot.model.entities.User;
@@ -17,10 +20,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.io.File;
+import java.util.*;
 
 @Component
 public class DatabaseInitializer implements CommandLineRunner {
@@ -30,20 +31,28 @@ public class DatabaseInitializer implements CommandLineRunner {
     private final ChatbotRepository chatbotRepository;
     private final ChatbotCustodianRepository chatbotCustodianRepository;
     private final Serialization serialization;
+    private final ChatbotService chatbotService;
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
-    public DatabaseInitializer(UserRepository userRepository, ChatbotRepository chatbotRepository, ChatbotCustodianRepository chatbotCustodianRepository, PasswordEncoder passwordEncoder, Serialization serialization) {
+    public DatabaseInitializer(UserRepository userRepository, ChatbotRepository chatbotRepository, ChatbotCustodianRepository chatbotCustodianRepository, PasswordEncoder passwordEncoder, Serialization serialization, ChatbotService chatbotService) {
         this.userRepository = userRepository;
         this.chatbotRepository = chatbotRepository;
         this.chatbotCustodianRepository = chatbotCustodianRepository;
         this.passwordEncoder = passwordEncoder;
         this.serialization = serialization;
+        this.chatbotService = chatbotService;
     }
 
     @Override
     @Transactional
     public void run(String... args) throws Exception {
+
+        DataInitializationParameters dataInitializationParameters = buildDataInitializationFromArguments(args);
+        if (dataInitializationParameters == null) {
+            logger.info("Skipping database initialization. Data Initialization parameters not provided nor correct. Parameters are title, urlid, username, password, openaiapikey, and importfile");
+            return;
+        }
 
         //we check is the user exist, if not we create a user based on the args.
         List<User> userList = userRepository.findAll();
@@ -54,11 +63,94 @@ public class DatabaseInitializer implements CommandLineRunner {
 
         logger.info("Initializing Database.");
         //create new user
-        User adminUser = this.createNewAdminUser("admin", "admin");
-        Chatbot chatbot = this.createChatbot("test", "testbot", null);
+        User adminUser = this.createNewAdminUser(dataInitializationParameters.getUsername(), dataInitializationParameters.getPassword());
+        Chatbot chatbot = this.createChatbot(dataInitializationParameters.getTitle(), dataInitializationParameters.getUrlId(), null);
         this.addChatbotCustodian(chatbot, adminUser);
         userRepository.save(adminUser);
+        chatbotService.importChatbot(chatbot.getId(), dataInitializationParameters.getImportDescriptor(), false);
         logger.info("Database initialization complete.");
+    }
+
+    /**
+     * Builds the data initialization parameters from the command line arguments.
+     *
+     * @param args The command line arguments.
+     * @return The initialized DataInitializationParameters object, or null if the required arguments are not present.
+     */
+    private DataInitializationParameters buildDataInitializationFromArguments(String... args) {
+        DataInitializationParameters initializationParameters = new DataInitializationParameters();
+        if (args == null) {
+            return null;
+        }
+
+        boolean allParamsPresent, urlIdPresent, titlePresent, usernamePresent, passwordPresent, openaiApiKeyPresent, importFilePresent;
+        urlIdPresent=titlePresent=usernamePresent=passwordPresent=openaiApiKeyPresent=importFilePresent = false;
+
+        for (String arg : args) {
+            String[] keyValue = arg.split(":");
+            if (keyValue.length != 2) {
+                logger.info("Invalid initialization parameter: " + arg);
+                continue;
+            }
+            String key = keyValue[0].toLowerCase();
+            String value = keyValue[1];
+            switch (key) {
+                case "urlid":
+                    urlIdPresent = true;
+                    initializationParameters.setUrlId(value);
+                    break;
+                case "title":
+                    initializationParameters.setTitle(value);
+                    titlePresent = true;
+                initializationParameters.setTitle(value);
+                    break;
+                case "username":
+                    initializationParameters.setUsername(value);
+                    usernamePresent = true;
+                    break;
+                case "password":
+                    initializationParameters.setPassword(value);
+                    passwordPresent = true;
+                    break;
+                case "openaiapikey":
+                    initializationParameters.setOpenAiApiKey(value);
+                    openaiApiKeyPresent = true;
+                    break;
+                case "importfile":
+                    ChatbotExportImportDescriptor importDescriptor = buildChatbotExportImportDescriptor(value);
+                    if (importDescriptor != null) {
+                        importFilePresent = true;
+                        initializationParameters.setImportDescriptor(importDescriptor);
+                    }
+                default:
+                    logger.info("Invalid initialization parameter: " + arg);
+                    break;
+            }
+        }
+
+        allParamsPresent = urlIdPresent && titlePresent && usernamePresent && passwordPresent && openaiApiKeyPresent && importFilePresent;
+        if (!allParamsPresent) return null;
+        return initializationParameters;
+    }
+
+    /**
+     * Builds a ChatbotExportImportDescriptor object by deserializing the given value from JSON.
+     *
+     * @param value The JSON string to be deserialized.
+     * @return The deserialized ChatbotExportImportDescriptor object,
+     *         or null if an error occurred during deserialization.
+     */
+    private ChatbotExportImportDescriptor buildChatbotExportImportDescriptor(String value) {
+        try {
+            File jsonFile = new File(value);
+            ObjectMapper mapper = new ObjectMapper();
+            ChatbotExportImportDescriptor chatbotExportImportDescriptor = mapper.readValue(jsonFile, ChatbotExportImportDescriptor.class);
+            logger.info("Deserialized Import File successfully.");
+            return chatbotExportImportDescriptor;
+        } catch (Exception ex) {
+            logger.error("Error at deserializing the import file.", ex);
+            return null;
+        }
     }
 
     private User createNewAdminUser(String username, String password){
@@ -83,10 +175,12 @@ public class DatabaseInitializer implements CommandLineRunner {
     private Chatbot createChatbot(String title, String urlId, String openaiApiKey) {
         Chatbot chatbot = new Chatbot();
         chatbot.setTitle(title);
-        chatbot.setUrlId(urlId);
+        chatbot.setUrlId(urlId);;
         chatbot.setOpenAiApiKey(openaiApiKey);
+        chatbot.setNodeTransitionsJson("[]");
+        chatbot.setChatNodesJson("[]");
         Properties properties = new Properties();
-        properties.setCreateSessionSecret("Secret12345");
+        properties.setCreateSessionSecret("");
         properties.setDataSlots(new ArrayList<>());
         chatbot.setPropertiesJson( serialization.serializePojo(properties) );
         chatbotRepository.save(chatbot);

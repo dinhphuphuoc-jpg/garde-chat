@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Properties {
@@ -15,6 +16,22 @@ public class Properties {
 
 
     public Properties() {
+        this.setDataSlots(new ArrayList<>());
+        this.allowAnonymousSession = false;
+        this.maxOpenAnonymousSessions = 0;
+        this.maxHoursDurationAnonymousSession = 0;
+        this.botTypingCharactersPerSecond = 0;
+        this.readDelayCharactersPerSecond = 0;
+        this.createSessionSecret = "";
+        // dataSlots: [],
+        //        initialSession: initialSessionData,
+        //        allowAnonymousSession: false,
+        //        maxOpenAnonymousSessions: 0,
+        //        maxHoursDurationAnonymousSession: 0,
+        //        botTypingCharactersPerSecond: 0,
+        //        readDelayCharactersPerSecond: 0,
+        //        createSessionSecret: ''
+
     }
 
     public List<DataSlot> getDataSlots() {

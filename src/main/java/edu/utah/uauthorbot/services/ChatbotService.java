@@ -13,6 +13,6 @@ public interface ChatbotService {
     Long createChatbot(ChatbotDescriptor chatbot) throws ChatbotException;
     void updateChatbot(ChatbotDescriptor chatbot) throws ChatbotException;
     ChatbotExportImportDescriptor generateChatbotExport(Long id) throws ChatbotException;
-    void importChatbot(Long chatbotId, ChatbotExportImportDescriptor descriptor) throws ChatbotException;
+    void importChatbot(Long chatbotId, ChatbotExportImportDescriptor descriptor, boolean enforceCustodianshipCheck) throws ChatbotException;
 }
 
