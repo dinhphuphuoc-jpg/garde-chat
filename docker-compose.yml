@@ -1,0 +1,34 @@
+version: '3.8'
+services:
+  # Postgres
+  uauthorbot-db:
+    image: postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=uauthorbot
+      - POSTGRES_USER=uauthorbot
+      - POSTGRES_PASSWORD=uauthorbotChangeme
+    ports:
+      - 5433:5432
+    networks:
+      - uauthorbotNetwork
+
+  uauthorbot-webapp:
+    image: nexus.chpc.utah.edu:8084/uauthorbot/uauthorbot-webapp
+    restart: always
+    depends_on:
+      - uauthorbot-db
+    environment:
+      - SPRING_PROFILES_ACTIVE=dockerpostgresql
+    ports:
+      - 8080:8080
+    networks:
+      - uauthorbotNetwork
+    volumes:
+      - /Users/u0776346/IdeaProjects/uauthorbot-repository/runwithdocker/botImport:/shared/uauthorbot/botImport
+      - /Users/u0776346/IdeaProjects/uauthorbot-repository/runwithdocker/logs:/shared/uauthorbot/logs
+      - /Users/u0776346/IdeaProjects/uauthorbot-repository/runwithdocker/properties:/shared/uauthorbot/properties
+
+networks:
+  uauthorbotNetwork:
+    name: uauthorbotNetwork

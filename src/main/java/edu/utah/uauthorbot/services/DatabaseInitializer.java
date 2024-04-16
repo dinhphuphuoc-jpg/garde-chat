@@ -87,7 +87,7 @@ public class DatabaseInitializer implements CommandLineRunner {
         urlIdPresent=titlePresent=usernamePresent=passwordPresent=openaiApiKeyPresent=importFilePresent = false;
 
         for (String arg : args) {
-            String[] keyValue = arg.split(":");
+            String[] keyValue = arg.split("=");
             if (keyValue.length != 2) {
                 logger.info("Invalid initialization parameter: " + arg);
                 continue;
@@ -122,8 +122,9 @@ public class DatabaseInitializer implements CommandLineRunner {
                         importFilePresent = true;
                         initializationParameters.setImportDescriptor(importDescriptor);
                     }
+                    break;
                 default:
-                    logger.info("Invalid initialization parameter: " + arg);
+                    logger.info("Unrecognized initialization parameter: " + arg);
                     break;
             }
         }
