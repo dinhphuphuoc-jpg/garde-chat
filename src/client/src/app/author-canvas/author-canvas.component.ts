@@ -1,11 +1,9 @@
 import {AfterViewInit, Component, ElementRef, OnInit, ViewChild} from '@angular/core';
-import {UUID} from 'angular2-uuid';
 import {LocalStorageService} from '../local-storage.service';
 import {ChatbotService} from "../service/chatbot.service";
 import {Chatbot} from "../models/chatbot.model";
 import {ChatNode} from "../models/chat-node.model";
 import {NodeTransition} from "../models/node-transition.model";
-import {RasaModelBuilderService} from "../service/rasa-model-builder.service";
 import {MatDialog} from "@angular/material/dialog";
 import {DialogEditChatnodeComponent} from "../dialog-edit-chatnode/dialog-edit-chatnode.component";
 import {DataSlot, DataType} from "../models/data-slot.model";
@@ -22,8 +20,8 @@ import {AuthoringUtilsService} from "../service/authoring-utils.service";
 import {ChatbotMediaLibraryService} from "../service/chatbot-media-library.service";
 import {MatTableDataSource} from "@angular/material/table";
 import {ChatbotMedia} from "../models/chatbot-media.model";
-import {ChatbotLlm} from "../models/chatbot-llm.model";
-import {ChatbotLlmService} from "../service/chatbot-llm.service";
+import {ChatbotAiAssistant} from "../models/chatbot-ai-assistant.model";
+import {ChatbotAiAssistantService} from "../service/chatbot-ai-assistant.service";
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;
@@ -55,7 +53,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   @ViewChild("toolbarContainer") toolbarElementRef: ElementRef | any;
   graph: any;
   selectedNode: any;
-  isTraining: boolean = false
   chatbot?: Chatbot;
   chatbotModified: boolean = false;
   showFiller: boolean = false;
@@ -65,9 +62,9 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   isSignedin: boolean = false;
   isLoadingMedia: boolean = false;
-  isLoadingLlm: boolean = false;
+  isLoadingAiAssistants: boolean = false;
   chatbotMediaList: ChatbotMedia[] = [];
-  chatbotLlmList: ChatbotLlm[] = [];
+  chatbotAiAssistantList: ChatbotAiAssistant[] = [];
   signedinUser: string = '';
   chatbotId: number = -1;
 
@@ -76,10 +73,9 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
               private clipboard: Clipboard,
               private chatbotService: ChatbotService,
               private mediaService: ChatbotMediaLibraryService,
-              private llmService: ChatbotLlmService,
-              private rasaModelBuilder: RasaModelBuilderService,
               private dialog: MatDialog,
               private authService: AuthService,
+              private aiAssistantService: ChatbotAiAssistantService,
               private authoringUtilsService: AuthoringUtilsService,
               private route: ActivatedRoute, private router: Router) {
   }
@@ -95,20 +91,22 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         next: (value: any) => {
           this.openChatbot(value);
         },
-        error: (err: any) => {},
+        error: (err: any) => {
+          let errorMessage: string = 'Error loading the chatbot';
+          if (err.headers.get('chatbot-error-message')) {
+            errorMessage = err.headers.get('chatbot-error-message');
+          }
+          alert(errorMessage);
+          this.router.navigateByUrl("clientManageBots");
+        },
         complete: () => {},
       })
       ;
 
       this.loadChatbotMedia(this.chatbotId);
-      this.loadChatbotLlm(this.chatbotId);
+      this.loadChatbotAiAssistants(this.chatbotId);
 
     })
-  }
-
-  copyBot() {
-    if (this.chatbot)
-      this.clipboard.copy(this.chatbot.content);
   }
 
   signInCheck() {
@@ -141,13 +139,13 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
 
-  loadChatbotLlm(chatbotId: number) {
-    this.isLoadingLlm = true;
-    this.llmService.getChatbotLlm(chatbotId).subscribe(
+  loadChatbotAiAssistants(chatbotId: number) {
+    this.isLoadingAiAssistants = true;
+    this.aiAssistantService.getChatbotAiAssistant(chatbotId).subscribe(
         {
           next: (value: any) => {
-            this.isLoadingLlm = false;
-            this.chatbotLlmList = value;
+            this.isLoadingAiAssistants = false;
+            this.chatbotAiAssistantList = value;
           },
           error: (e: Error) => {
             console.log('Error happened when trying to load LLM library for the chatbot. ', e);
@@ -219,6 +217,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         nodeTransition.sequence = edgeEmbededData.sequence;
         nodeTransition.alternateLanguageLabelArray = edgeEmbededData.alternateLanguageLabelArray;
         nodeTransition.profile = edgeEmbededData.profile;
+        nodeTransition.passThroughTransition = edgeEmbededData.passThroughTransition;
       }
 
       listOfNodeTransitions.push(nodeTransition);
@@ -232,23 +231,15 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
-  saveBot(bShouldTrainBot: boolean) {
+  saveBot() {
     this.endChatWithBotClick();
+    this.createDataSlotsIfNecessary();
     if (!this.chatbot)
       return;
-
-
     // mxUtils.popup(xmlContent, true);
     //this.localStorageService.setItem("graphbot", xmlContent);
 
     this.populateChatbotNodesAndTransitionsFromGraph();
-
-
-    let rasaModelString: string = this.rasaModelBuilder.buildRasaModel(this.chatbot, this.chatbotMediaList);
-
-    console.log(rasaModelString);
-    if (bShouldTrainBot)
-      this.isTraining = true;
 
     this.chatbotService.addBot(this.chatbot).subscribe({
       next: (data: any) => {
@@ -256,27 +247,10 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
           this.chatbot.id = data;
         }
 
-        if (bShouldTrainBot) {
-          let chatbotId: number;
-          if (this.chatbot?.id)
-            chatbotId = this.chatbot.id;
-          else chatbotId = 1;
 
-          this.chatbotService.trainbot(chatbotId, rasaModelString).subscribe ({
-            next: (result: any) => {
-              this.isTraining = false;
-            },
-            error: (err: any) => {
-              this.isTraining = false;
-              alert('An error occurred when training the bot.');
-            },
-            complete: () => {}
-          });
-        }
       },
       error: (err: any) => {
-        alert('An error occurred when saving and/or training the bot., possibly you do not have custodianship of this chatbot.');
-        this.isTraining = false;
+        alert('An error occurred when saving the bot, possibly you do not have custodianship of this chatbot.');
       },
       complete: () => {
 
@@ -286,13 +260,59 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   openChatbot(cb: Chatbot) {
     this.chatbot = cb;
-
+    this.createDataSlotsIfNecessary();
     this.normalizeChatbotProperties(this.chatbot);
 
     let chatbotContent: string|undefined = this.chatbot?.content;
     if (chatbotContent) {
       this.loadGraphXml(chatbotContent);
     }
+  }
+
+  createDataSlotsIfNecessary() {
+    //we always check if there's a need to add a language slot and LLM slot
+    if (!this.chatbot) return;
+    if (!this.chatbot.properties.dataSlots) {
+      this.chatbot.properties.dataSlots = [];
+    }
+
+    if (!this.chatbot.properties.dataSlots.find( (ds) => ds.name === 'language' )) {
+      let languageDataSlot: DataSlot = {
+        name: 'language',
+        dataType: "TEXT",
+        initialValue: undefined
+      };
+      this.chatbot.properties.dataSlots.push(languageDataSlot);
+    }
+
+    if (!this.chatbot.properties.dataSlots.find( (ds) => ds.name === 'openchattext' )) {
+      let openChatTextDataSlot: DataSlot = {
+        name: 'openchattext',
+        dataType: "TEXT",
+        initialValue: undefined
+      };
+      this.chatbot.properties.dataSlots.push(openChatTextDataSlot);
+    }
+
+    if (!this.chatbot.properties.dataSlots.find( (ds) => ds.name === 'openai_thread_id' )) {
+      let openAiThreadIdDataSlot: DataSlot = {
+        name: 'openai_thread_id',
+        dataType: "TEXT",
+        initialValue: undefined
+      };
+      this.chatbot.properties.dataSlots.push(openAiThreadIdDataSlot);
+    }
+
+
+    if (!this.chatbot.properties.dataSlots.find( (ds) => ds.name === 'llm_utterance_reference' )) {
+      let llmUtteranceSlotReferenceTextDataSlot: DataSlot = {
+        name: 'llm_utterance_reference',
+        dataType: "TEXT",
+        initialValue: undefined
+      };
+      this.chatbot.properties.dataSlots.push(llmUtteranceSlotReferenceTextDataSlot);
+    }
+
   }
 
 
@@ -309,14 +329,14 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
     dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
-        // this.initializeRasaDemoChatSession();
+        //nothing yet
       } else {
         console.log('user clicked cancel');
       }
     });
   }
 
-  initializeRasaDemoChatSession() {
+  initializeDemoChatSession() {
     this.endChatWithBotClick();
     if (!this.chatbot)
       return;
@@ -348,7 +368,9 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       chatbotDisplayName: this.chatbot.properties.initialSession.chatbotDisplayName,
       userDisplayName: this.chatbot.properties.initialSession.userDisplayName,
       profile: this.chatbot.properties.initialSession.profile,
-      callbackUrl: 'http://emersonu.xgubo.com:8080/callback/test'
+      allowMappedTransitionInput: this.chatbot.properties.initialSession.allowMappedTransitionInput,
+      offerMappedTransitionsInputUtterance: this.chatbot.properties.initialSession.offerMappedTransitionsInputUtterance,
+      callbackUrl: 'http://localhost:8080/ubot/callback/test'
     }
 
     try {
@@ -405,6 +427,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         maxOpenAnonymousSessions: 0,
         maxHoursDurationAnonymousSession: 0,
         botTypingCharactersPerSecond: 0,
+        readDelayCharactersPerSecond: 0,
         createSessionSecret: ''
       }
       chatbot.properties = properties;
@@ -465,7 +488,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       data: {
         chatNode: chatNode,
         chatbotMediaList: this.chatbotMediaList,
-        chatbotLlmList: this.chatbotLlmList,
+        chatbotAiAssistantList: this.chatbotAiAssistantList,
         currentNode: selectedNode,
         dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
       },
@@ -592,17 +615,14 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     });
 
 
-
-
-
     new mxKeyHandler(graph);
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rectangle.gif', 100, 40, '');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rounded.gif', 100, 40, 'shape=rounded');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/ellipse.gif', 40, 40, 'shape=ellipse');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rhombus.gif', 40, 40, 'shape=rhombus');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/triangle.gif', 40, 40, 'shape=triangle');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/cylinder.gif', 40, 40, 'shape=cylinder');
-    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/actor.gif', 30, 40, 'shape=actor');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rectangle.gif', 100, 40, '');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rounded.gif', 100, 40, 'shape=rounded');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/ellipse.gif', 40, 40, 'shape=ellipse');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rhombus.gif', 40, 40, 'shape=rhombus');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/triangle.gif', 40, 40, 'shape=triangle');
+    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/cylinder.gif', 40, 40, 'shape=cylinder');
+//    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/actor.gif', 30, 40, 'shape=actor');
 
 
     // Gets the default parent for inserting new cells. This
@@ -785,8 +805,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/media-library');
   }
 
-  navigateToLlmComponent() {
-    this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/llm-library');
+  navigateToAiAssistantsComponent() {
+    this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/ai-assistant');
   }
 
   navigateToKnowledgeComponent() {

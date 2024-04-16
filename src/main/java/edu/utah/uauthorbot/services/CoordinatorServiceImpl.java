@@ -4,26 +4,24 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
+import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
-import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
-import edu.utah.uauthorbot.repository.ChatbotTrainedModelRepository;
-import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.*;
-import java.util.concurrent.TimeUnit;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class CoordinatorServiceImpl implements CoordinatorService {
@@ -40,15 +38,6 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     private ChatbotService chatbotService;
 
     @Autowired
-    private Serialization serialization;
-
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
-
-    @Autowired
-    private ChatbotTrainedModelRepository chatbotTrainedModelRepository;
-
-    @Autowired
     private ChatbotRepository chatbotRepository;
 
     @Autowired
@@ -59,6 +48,8 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
     @Value("${uauthorbot.default-chatbot-display-name}")
     private String defaultChatbotDisplayName;
+    @Value("${uauthorbot.default-chatbot-read-delay-characters-per-second}")
+    private Integer defaultReadDelayCharactersPerSecond;
     @Value("${uauthorbot.default-user-display-name}")
     private String defaultUserDisplayName;
     @Value("${uauthorbot.default-chatbot-display-avatar}")
@@ -91,21 +82,6 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         return mapList;
     }
 
-
-    @Override
-    public Map<String, Object> getRasaServerStatus(Long chatbotId, String chatbotSessionSecret) throws ChatbotException {
-        Chatbot chatbot = this.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
-
-        Map<String, Object> resultMap;
-        try {
-            Object result = restTemplate.getForObject(chatbot.getRasaServerUrl() + "/status", Object.class);
-            resultMap = (Map<String, Object>) result;
-        } catch (Exception ex) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_RASA_SERVER_NOT_OPERATIONAL);
-        }
-        return resultMap;
-    }
-
     @Override
     public ChatbotSessionDescriptor getChatbotSessionDescriptor(Long chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
         Chatbot chatbot = this.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
@@ -128,7 +104,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
 
     private Chatbot getChatbotValidatingSecret(Long chatbotId, String chatbotSessionSecret) throws ChatbotException{
-        ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(chatbotId, false);
 
         if (!chatbotDescriptor.getProperties().getCreateSessionSecret().equals(chatbotSessionSecret)) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECRET_INVALID);
@@ -139,14 +115,6 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
 
     /***
-         * Retrieves the Chatbot server URL (Rasa Server) that runs that has that chatbot service loaded
-         * The following steps:
-         * 1. Retrieves the chatbot id for the current chatbot session id
-         * 2. Find the URL of the rasa server running that chatbot instance, if any.
-         *  2.1. If no chatbot server running the instance, a new rasa server will be spawn
-         *       and have the chatbot model loaded to it
-         * 3. Return the URL for that server.
-         *
          * @param chatbotSessionId
          * @param profile: the profile parameter is only necessary when launching an anonymous session, otherwhise not necessary
          * @return
@@ -164,12 +132,10 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile, initialIntent, sftpPersist, slotData);
         } else {
             chatbotSession = chatbotSessionService.getById(chatbotSessionId);
+//            chatbotSession.setDataSlots( serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), Map.class) );
         }
 
-
-
         Map<String, Object> map = new HashMap<>();
-
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
 
@@ -186,6 +152,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotSession.getChatbot() );
 
         map.put("botTypingCharactersPerSecond", chatbotDescriptor.getProperties().getBotTypingCharactersPerSecond());
+        map.put("readDelayCharactersPerSecond", chatbotDescriptor.getProperties().getReadDelayCharactersPerSecond() != null ? chatbotDescriptor.getProperties().getReadDelayCharactersPerSecond() : defaultReadDelayCharactersPerSecond);
         map.put("label", chatbotSession.getLabel());
         map.put("language", slotData.containsKey("language") ? slotData.get("language") : "");
 
@@ -195,58 +162,8 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         }
         map.put("initialIntent", chatbotSession.getInitialIntent());
 
-        checkAndWaitTillChatbotTrainedModelIsLoadedByRasa(chatbotSession.getChatbot().getId());
-
         return map;
     }
-
-    private void checkAndWaitTillChatbotTrainedModelIsLoadedByRasa(long chatbotId) {
-        final int maxNumberOfAttempts = 10;
-        int currentAttempt = 0;
-        try {
-            do {
-                Date rasaLoadDate = jdbcTemplate.queryForObject("select loaded_by_rasa_ts from chatbot_trained_model where chatbot_id = ? and is_current = ?", Date.class, chatbotId, true);
-                if (rasaLoadDate != null)
-                    return;
-                TimeUnit.SECONDS.sleep(3);
-            } while (++currentAttempt < maxNumberOfAttempts);
-        } catch (InterruptedException ex) {
-            logger.error("Problem waiting for trained model to be loaded", ex);
-        }
-
-        logger.error("Max wait time to load trained model exceeded.");
-    }
-
-    /*TODO: EMERSON'S NOTE: Not sure if this should stay in the coordinator or a separate service for it*/
-    @Override
-    public String getCurrentHashTrainedModel(long chatbotId) {
-        //here we are using JDBC template for performance.
-
-        //set all previous chatbot trained models current flag to false (if any)
-        try {
-            String currentHash = jdbcTemplate.queryForObject("select trained_content_hash from chatbot_trained_model where chatbot_id = ? and is_current = ?", String.class, chatbotId, true);
-            return currentHash;
-        } catch (EmptyResultDataAccessException ex) {
-            return null;
-        }
-    }
-
-    @Override
-    public byte[] getTrainedModel(Long chatbotId, String trainedContentHash) {
-        //here we are using JDBC template for performance.
-
-        //set all previous chatbot trained models current flag to false (if any)
-        byte[] trainedModel = jdbcTemplate.queryForObject("select lo_get(trained_content_model) from chatbot_trained_model where chatbot_id = ? and trained_content_hash = ? ", byte[].class, chatbotId, trainedContentHash);
-        return trainedModel;
-    }
-
-
-    @Override
-    public void markChatbotTrainedModelAsLoadedByRasa(Long chatbotId, String trainedContentHash) {
-        String sql = "update chatbot_trained_model set loaded_by_rasa_ts = ? where chatbot_id = ? and trained_content_hash = ?";
-        jdbcTemplate.update(sql, Utils.now(), chatbotId, trainedContentHash);
-    }
-
 
     private String computeChatbotDisplayName(ChatbotSession chatbotSession) {
         String value = chatbotSession.getChatbotDisplayName();
@@ -288,7 +205,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         for (ChatbotSession chatbotSession : sessionsToClose) {
             try {
                 this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.EXPIRED);
-                this.callbackService.addToCallbackQueue(chatbotSession.getId());
+                this.callbackService.addToCallbackQueue(chatbotSession.getId(), 0);
                 this.sftpService.addToSftpQueue(chatbotSession.getId());
                 logger.info("Closed inactive chatbot session due to expired date. Session Id: " + chatbotSession.getId() );
             } catch (ChatbotException e) {
@@ -307,7 +224,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     @Override
     public Map<String, Object> registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException {
         Long chatbotId = this.chatbotService.getChatbotIdByUrlId(registrationDescriptor.getChatbotId());
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, false);
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST, "Chatbot url id: " + registrationDescriptor.getChatbotId());
 
@@ -341,6 +258,8 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         chatbotSession.setUserDisplayName(registrationDescriptor.getUserDisplayName());
         chatbotSession.setUserDisplayAvatar(registrationDescriptor.getUserDisplayAvatar());
         chatbotSession.setPersistViaSftpWhenClosed(registrationDescriptor.isPersistViaSftpWhenClosed());
+        chatbotSession.setAllowMappedTransitionInput(registrationDescriptor.getAllowMappedTransitionInput());
+        chatbotSession.setOfferMappedTransitionsInputUtterance(registrationDescriptor.getOfferMappedTransitionsInputUtterance());
 
         this.chatbotSessionService.createSession(chatbotSession);
 

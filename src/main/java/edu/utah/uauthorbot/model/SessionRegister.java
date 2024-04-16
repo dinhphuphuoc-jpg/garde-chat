@@ -1,9 +1,5 @@
 package edu.utah.uauthorbot.model;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
 public class SessionRegister {
     private String initialIntent;
     private String label;
@@ -14,6 +10,9 @@ public class SessionRegister {
     private String chatbotDisplayName;
     private String callbackUrl;
     private boolean persistViaSftpWhenClosed;
+    private Boolean allowMappedTransitionInput;
+    private Boolean offerMappedTransitionsInputUtterance;
+
 
     public SessionRegister() {
     }
@@ -88,5 +87,21 @@ public class SessionRegister {
 
     public void setPersistViaSftpWhenClosed(boolean persistViaSftpWhenClosed) {
         this.persistViaSftpWhenClosed = persistViaSftpWhenClosed;
+    }
+
+    public Boolean getAllowMappedTransitionInput() {
+        return allowMappedTransitionInput;
+    }
+
+    public void setAllowMappedTransitionInput(Boolean allowMappedTransitionInput) {
+        this.allowMappedTransitionInput = allowMappedTransitionInput;
+    }
+
+    public Boolean getOfferMappedTransitionsInputUtterance() {
+        return offerMappedTransitionsInputUtterance;
+    }
+
+    public void setOfferMappedTransitionsInputUtterance(Boolean offerMappedTransitionsInputUtterance) {
+        this.offerMappedTransitionsInputUtterance = offerMappedTransitionsInputUtterance;
     }
 }

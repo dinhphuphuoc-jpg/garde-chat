@@ -1,5 +1,8 @@
 package edu.utah.uauthorbot.config;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import edu.utah.uauthorbot.adapters.LocalDateAdapter;
 import okhttp3.OkHttpClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -10,7 +13,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDate;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 @Configuration
 public class BeanConfiguration {
@@ -18,7 +23,7 @@ public class BeanConfiguration {
     @Value("${maxThreadsPoolSize}")
     private int maxThreadsPoolSize;
 
-    @Bean
+    @Bean (name="taskExecutor")
     TaskExecutor taskExecutor () {
         ThreadPoolTaskExecutor t = new ThreadPoolTaskExecutor();
         t.setCorePoolSize(1);
@@ -49,5 +54,26 @@ public class BeanConfiguration {
                 .build();
         return client;
     }
+
+
+    @Bean
+    public Gson getGson() {
+        Gson gson = new GsonBuilder()
+//                    .setPrettyPrinting()
+                    .registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
+                    .create();
+        return gson;
+    }
+
+    @Bean
+    public Pattern getSlotPattern() {
+        return Pattern.compile("\\{([^}]+)}");
+    }
+
+    //   {"build":{"artifact":"uauthorbot","name":"uauthorbot","time":"2024-02-13T21:32:43.161Z","version":"1.0-SNAPSHOT","group":"edu.utah"}}
+//    @Bean
+//    public ObjectMapper objectMapper() {
+//        return new ObjectMapper();
+//    }
 
 }

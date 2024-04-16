@@ -11,26 +11,56 @@
         <input matInput type="text" [(ngModel)]="chatNode.label" (keyup)="setIdFromLabel()">
     </mat-form-field>
     <p></p>
+
+
+    <fieldset>
+        <legend>Call back trigger node</legend>
+        <mat-checkbox class="example-margin" [(ngModel)]="chatNode.callbackTriggerNode" (click)="setNodeType($event)">Callback Trigger Node</mat-checkbox>
+        <p></p>
+<!--        <mat-form-field class="example-form-field" appearance="fill">-->
+<!--            <mat-label>Delay in minutes</mat-label>-->
+<!--            <input matInput type="" [(ngModel)]="chatNode.label" (keyup)="setIdFromLabel()">-->
+<!--        </mat-form-field>-->
+
+        <p *ngIf="chatNode.callbackTriggerNode">Delay (in minutes)</p>
+        <mat-slider *ngIf="chatNode.callbackTriggerNode" [(ngModel)]="chatNode.triggerNodeDelay" style="width: 100%"
+                    thumbLabel
+                    tickInterval="5"
+                    step="1"
+                    min="0"
+                    max="240"
+                    aria-label="units"></mat-slider>
+
+        <p></p>
+
+    </fieldset>
+    <p></p>
+
+
+    <p></p>
+
     <fieldset>
         <legend>Type of the node</legend>
         <mat-checkbox id="cbxStartNode" class="example-margin" [(ngModel)]="chatNode.startNode" (click)="setNodeType($event)">Start node</mat-checkbox>
         <p></p>
         <mat-checkbox id="cbxFinishNode" class="example-margin" [(ngModel)]="chatNode.finishNode" (click)="setNodeType($event)">Finish node</mat-checkbox>
         <p></p>
-        <mat-checkbox id="cbxLlm" class="example-margin" [(ngModel)]="chatNode.llmNode" (click)="setNodeType($event)">Large Language Model</mat-checkbox>
+        <mat-checkbox id="cbxAiAssistantNode" class="example-margin" [(ngModel)]="chatNode.aiAssistantNode" (click)="setNodeType($event)">AI assistant node</mat-checkbox>
 
-        <p *ngIf="chatNode.llmNode"></p>
-        <mat-form-field *ngIf="chatNode.llmNode">
-            <mat-label>LLM</mat-label>
-            <mat-select required [(value)]="chatNode.llmId">
-                <mat-option *ngFor="let llm of chatbotLlmList" [value]="llm.id">
-                    {{llm.name}} - ({{llm.llmType}})
+        <p *ngIf="chatNode.aiAssistantNode"></p>
+        <mat-form-field *ngIf="chatNode.aiAssistantNode">
+            <mat-label>AI Assistants</mat-label>
+            <mat-select required [(value)]="chatNode.aiAssistantName">
+                <mat-option *ngFor="let aiAssistant of chatbotAiAssistantList" [value]="aiAssistant.openaiName">
+                    {{aiAssistant.openaiName}}
                 </mat-option>
             </mat-select>
         </mat-form-field>
-
-
-
+        <p *ngIf="chatNode.aiAssistantNode"></p>
+        <mat-form-field style="width: 100%"  *ngIf="chatNode.aiAssistantNode">
+            <mat-label>AI Additional Instructions</mat-label>
+            <input matInput type="text" [(ngModel)]="chatNode.additionalInstructions">
+        </mat-form-field>
     </fieldset>
     <p></p>
 

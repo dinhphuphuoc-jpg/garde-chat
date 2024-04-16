@@ -1,18 +1,29 @@
 package edu.utah.uauthorbot.model;
 
-import java.util.*;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import java.util.LinkedList;
+import java.util.List;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ChatNode {
     private String id;
-    private List<Utterance> utterances;
-    private String dataSlotPreCondition;
-    private List<String> matchingExamples;
+    private String uuid;
+    private String label;
+    private boolean callbackTriggerNode;
+    private Integer triggerNodeDelay;
     private boolean startNode;
     private boolean finishNode;
+    private boolean aiAssistantNode;
+    private String aiAssistantName;
+    private String dataSlotPreCondition;
+    private List<Utterance> utterances;
+    private List<String> matchingExamples;
+    private List<SlotDataEntry> slotDataEntries;
+    private String additionalInstructions;
 
 
     public ChatNode() {
-        this.id = UUID.randomUUID().toString();
     }
 
     public String getId() {
@@ -23,42 +34,36 @@ public class ChatNode {
         this.id = id;
     }
 
-
-    public List<Utterance> getUtterances() {
-        if (utterances == null)
-            utterances = new LinkedList<>();
-        return utterances;
+    public String getUuid() {
+        return uuid;
     }
 
-    public void addText(String text){
-        Utterance utterance = new Utterance("utter_" + UUID.randomUUID(), text);
-        this.getUtterances().add(utterance);
+    public void setUuid(String uuid) {
+        this.uuid = uuid;
     }
 
-    public List<String> getMatchingExamples() {
-        if (this.matchingExamples == null)
-            this.matchingExamples = new LinkedList<>();
-        return matchingExamples;
+    public String getLabel() {
+        return label;
     }
 
-    public void setUtterances(List<Utterance> utterances) {
-        this.utterances = utterances;
+    public void setLabel(String label) {
+        this.label = label;
     }
 
-    public void setMatchingExamples(List<String> matchingExamples) {
-        this.matchingExamples = matchingExamples;
+    public boolean isCallbackTriggerNode() {
+        return callbackTriggerNode;
     }
 
-    public void addExample(String text){
-        this.getMatchingExamples().add(text);
+    public void setCallbackTriggerNode(boolean callbackTriggerNode) {
+        this.callbackTriggerNode = callbackTriggerNode;
     }
 
-    public String getDataSlotPreCondition() {
-        return dataSlotPreCondition;
+    public Integer getTriggerNodeDelay() {
+        return triggerNodeDelay;
     }
 
-    public void setDataSlotPreCondition(String dataSlotPreCondition) {
-        this.dataSlotPreCondition = dataSlotPreCondition;
+    public void setTriggerNodeDelay(Integer triggerNodeDelay) {
+        this.triggerNodeDelay = triggerNodeDelay;
     }
 
     public boolean isStartNode() {
@@ -75,5 +80,67 @@ public class ChatNode {
 
     public void setFinishNode(boolean finishNode) {
         this.finishNode = finishNode;
+    }
+
+    public boolean isAiAssistantNode() {
+        return aiAssistantNode;
+    }
+
+    public void setAiAssistantNode(boolean aiAssistantNode) {
+        this.aiAssistantNode = aiAssistantNode;
+    }
+
+    public String getAiAssistantName() {
+        return aiAssistantName;
+    }
+
+    public void setAiAssistantName(String aiAssistantName) {
+        this.aiAssistantName = aiAssistantName;
+    }
+
+    public String getDataSlotPreCondition() {
+        return dataSlotPreCondition;
+    }
+
+    public void setDataSlotPreCondition(String dataSlotPreCondition) {
+        this.dataSlotPreCondition = dataSlotPreCondition;
+    }
+
+    public List<Utterance> getUtterances() {
+        if (utterances == null)
+            utterances = new LinkedList<>();
+        return utterances;
+    }
+
+    public void setUtterances(List<Utterance> utterances) {
+        this.utterances = utterances;
+    }
+
+    public List<String> getMatchingExamples() {
+        if (matchingExamples == null)
+            matchingExamples = new LinkedList<>();
+        return matchingExamples;
+    }
+
+    public void setMatchingExamples(List<String> matchingExamples) {
+        this.matchingExamples = matchingExamples;
+    }
+
+    public List<SlotDataEntry> getSlotDataEntries() {
+        if (slotDataEntries == null)
+            slotDataEntries = new LinkedList<>();
+        return slotDataEntries;
+    }
+
+    public void setSlotDataEntries(List<SlotDataEntry> slotDataEntries) {
+        this.slotDataEntries = slotDataEntries;
+    }
+
+    public String getAdditionalInstructions() {
+        return additionalInstructions;
+    }
+
+    public void setAdditionalInstructions(String additionalInstructions) {
+        this.additionalInstructions = additionalInstructions;
     }
 }

@@ -7,123 +7,128 @@
     </mat-form-field>
     <p></p>
 
-    <fieldset>
-        <legend>Label</legend>
-        <mat-form-field class="example-form-field" appearance="fill">
-            <mat-label>Label</mat-label>
-            <input matInput type="text" [(ngModel)]="nodeTransition.text">
-        </mat-form-field>
-        <p></p>
-
-        <button [matMenuTriggerFor]="aboveMenu">
-            <mat-icon>translate</mat-icon>
-            Alternate languages label
-        </button>
-        <mat-menu #aboveMenu="matMenu" >
-            <button *ngFor="let supportedLanguage of supportedLanguages" (click)="addAlternateLabelLanguage(supportedLanguage.code)" mat-menu-item>
-            <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(supportedLanguage.code)}}"></mat-icon>
-                {{supportedLanguage.name}}</button>
-        </mat-menu>
-        <p></p>
-
-        <div *ngFor="let altLanguage of nodeTransition.alternateLanguageLabelArray; let i = index">
-        <mat-form-field class="example-form-field" appearance="fill">
-            <mat-label></mat-label>
-            <mat-icon matPrefix svgIcon="{{getFlagIconBasedOnLanguage(altLanguage.code)}}"></mat-icon>
-            <mat-icon matSuffix (click)="removeAlternateLabelLanguage(i)">remove</mat-icon>
-            <input matInput type="text" [(ngModel)]="altLanguage.value">
-        </mat-form-field>
-        <p></p>
-        </div>
-    </fieldset>
+    <mat-checkbox class="example-margin" [checked]="!!nodeTransition.passThroughTransition" (click)="passThroughCheckBoxClick($event)">Pass through transition</mat-checkbox>
+    <div *ngIf="!!nodeTransition.passThroughTransition" style="color: red">Attention: Pass through will only work if the transition is the only transition available.</div>
     <p></p>
-    <fieldset>
-        <legend>Profile</legend>
-        <button color="primary" mat-mini-fab *ngIf="nodeTransition.profile === undefined" (click)="addProfile()">
-            <mat-icon>add</mat-icon>
-        </button>
-        <p></p>
-        <div *ngIf="nodeTransition.profile !== undefined">
+
+
+
+
+    <div *ngIf="!!!nodeTransition.passThroughTransition">
+        <fieldset>
+            <legend>Label</legend>
             <mat-form-field class="example-form-field" appearance="fill">
-                <mat-label>Profile Name</mat-label>
-                <mat-icon matSuffix (click)="removeProfile()">remove</mat-icon>
-                <input matInput  placeholder="Profile name" type="text" [(ngModel)]="nodeTransition.profile">
+                <mat-label>Label</mat-label>
+                <input matInput type="text" [(ngModel)]="nodeTransition.text">
             </mat-form-field>
-        </div>
-    </fieldset>
-    <p></p>
+            <p></p>
+
+            <button [matMenuTriggerFor]="aboveMenu">
+                <mat-icon>translate</mat-icon>
+                Alternate languages label
+            </button>
+            <mat-menu #aboveMenu="matMenu" >
+                <button *ngFor="let supportedLanguage of supportedLanguages" (click)="addAlternateLabelLanguage(supportedLanguage.code)" mat-menu-item>
+                <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(supportedLanguage.code)}}"></mat-icon>
+                    {{supportedLanguage.name}}</button>
+            </mat-menu>
+            <p></p>
+
+            <div *ngFor="let altLanguage of nodeTransition.alternateLanguageLabelArray; let i = index">
+            <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label></mat-label>
+                <mat-icon matPrefix svgIcon="{{getFlagIconBasedOnLanguage(altLanguage.code)}}"></mat-icon>
+                <mat-icon matSuffix (click)="removeAlternateLabelLanguage(i)">remove</mat-icon>
+                <input matInput type="text" [(ngModel)]="altLanguage.value">
+            </mat-form-field>
+            <p></p>
+            </div>
+        </fieldset>
+        <p></p>
+        <fieldset>
+            <legend>Profile</legend>
+            <button color="primary" mat-mini-fab *ngIf="nodeTransition.profile === undefined" (click)="addProfile()">
+                <mat-icon>add</mat-icon>
+            </button>
+            <p></p>
+            <div *ngIf="nodeTransition.profile !== undefined">
+                <mat-form-field class="example-form-field" appearance="fill">
+                    <mat-label>Profile Name (multiple profiles, separate by "|")</mat-label>
+                    <mat-icon matSuffix (click)="removeProfile()">remove</mat-icon>
+                    <input matInput  placeholder="Profile name" type="text" [(ngModel)]="nodeTransition.profile">
+                </mat-form-field>
+            </div>
+        </fieldset>
+        <p></p>
 
 
-    <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>Sequence</mat-label>
-        <input matInput type="text" [(ngModel)]="nodeTransition.sequence">
-    </mat-form-field>
-    <p></p>
+    <!--    <mat-form-field class="example-form-field" appearance="fill">-->
+    <!--        <mat-label>Sequence</mat-label>-->
+    <!--        <input matInput type="text" [(ngModel)]="nodeTransition.sequence">-->
+    <!--    </mat-form-field>-->
+    <!--    <p></p>-->
+
+        <mat-checkbox class="example-margin" [(ngModel)]="useDataSlots" (change)="changeUseDataSlotButton($event)">Populate Data Slot</mat-checkbox>
+        <p></p>
 
 
+        <mat-form-field *ngIf="useDataSlots" class="example-form-field" appearance="fill">
+            <mat-select [(ngModel)]="this.nodeTransition.dataSlot" (selectionChange)="updateDataSlot($event)">
+                <mat-option *ngFor="let dataSlot of dataSlots" value="{{dataSlot.name}}">{{dataSlot.name}} ({{dataSlot.dataType}})</mat-option>
+            </mat-select>
+            <mat-label>Select Data Slot</mat-label>
+        </mat-form-field>
+        <p *ngIf="useDataSlots"></p>
 
-    <mat-checkbox class="example-margin" [(ngModel)]="useDataSlots" (change)="changeUseDataSlotButton($event)">Populate Data Slot</mat-checkbox>
-    <p></p>
-<!--    </mat-form-field>-->
+        <mat-checkbox *ngIf="useDataSlots"
+                      class="example-margin" [(ngModel)]="allowFreeTextEntry">Allow free text entry</mat-checkbox>
+        <p></p>
 
-
-    <mat-form-field *ngIf="useDataSlots" class="example-form-field" appearance="fill">
-        <mat-select [(ngModel)]="this.nodeTransition.dataSlot" (selectionChange)="updateDataSlot($event)">
-            <mat-option *ngFor="let dataSlot of dataSlots" value="{{dataSlot.name}}">{{dataSlot.name}} ({{dataSlot.dataType}})</mat-option>
-        </mat-select>
-        <mat-label>Select Data Slot</mat-label>
-    </mat-form-field>
-    <p *ngIf="useDataSlots"></p>
-
-    <mat-checkbox *ngIf="useDataSlots"
-                  class="example-margin" [(ngModel)]="allowFreeTextEntry">Allow free text entry</mat-checkbox>
-    <p></p>
-
-    <mat-form-field *ngIf="shouldShowOptions" class="example-chip-list" appearance="fill">
-        <mat-label>Data entry options</mat-label>
-        <mat-chip-list #chipListDataEntryOptions aria-label="Data entry options selection">
-            <mat-chip *ngFor="let dataOption of nodeTransition.dataSlotOptions">
-                <span *ngIf="dataOption.value === dataOption.label">
-                    {{dataOption.label}}
-                </span>
-                <span *ngIf="dataOption.value !== dataOption.label">
-                    ({{dataOption.value}}) {{dataOption.label}}
-                </span>
+        <mat-form-field *ngIf="shouldShowOptions" class="example-chip-list" appearance="fill">
+            <mat-label>Data entry options</mat-label>
+            <mat-chip-list #chipListDataEntryOptions aria-label="Data entry options selection">
+                <mat-chip *ngFor="let dataOption of nodeTransition.dataSlotOptions">
+                    <span *ngIf="dataOption.value === dataOption.label">
+                        {{dataOption.label}}
+                    </span>
+                    <span *ngIf="dataOption.value !== dataOption.label">
+                        ({{dataOption.value}}) {{dataOption.label}}
+                    </span>
 
 
-                <button *ngFor="let alternateLanguageEntry of dataOption.alternateLanguageLabelArray" [matTooltip]="alternateLanguageEntry.value" matChipRemove>
-                    <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(alternateLanguageEntry.code)}}" (click)="editAlternateLanguageDataSlotOption(dataOption, alternateLanguageEntry.code)"></mat-icon>
-                </button>
-                <mat-icon [matMenuTriggerFor]="aboveMenu">menu</mat-icon>
-
-
-                <mat-menu #aboveMenu="matMenu" yPosition="above">
-                    <button mat-menu-item [matMenuTriggerFor]="altLanguageMenu" >
-                        <mat-icon>translate</mat-icon>
-                        Alt language
+                    <button *ngFor="let alternateLanguageEntry of dataOption.alternateLanguageLabelArray" [matTooltip]="alternateLanguageEntry.value" matChipRemove>
+                        <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(alternateLanguageEntry.code)}}" (click)="editAlternateLanguageDataSlotOption(dataOption, alternateLanguageEntry.code)"></mat-icon>
                     </button>
+                    <mat-icon [matMenuTriggerFor]="aboveMenu">menu</mat-icon>
 
-                    <button mat-menu-item (click)="editDataOptionEntry(dataOption)"><mat-icon>edit</mat-icon>Edit text</button>
-                </mat-menu>
 
-                <mat-menu #altLanguageMenu="matMenu">
-                    <button *ngFor="let supportedLanguage of supportedLanguages" mat-menu-item (click)="editAlternateLanguageDataSlotOption(dataOption, supportedLanguage.code)">
-                        <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(supportedLanguage.code)}}"></mat-icon>
-                        {{supportedLanguage.name}}</button>
-                </mat-menu>
+                    <mat-menu #aboveMenu="matMenu" yPosition="above">
+                        <button mat-menu-item [matMenuTriggerFor]="altLanguageMenu" >
+                            <mat-icon>translate</mat-icon>
+                            Alt language
+                        </button>
 
-                <button (click)="removeOption(dataOption)" matChipRemove>
-                    <mat-icon>cancel</mat-icon>
-                </button>
-            </mat-chip>
-            <input placeholder="New example..."
-                   [matChipInputFor]="chipListDataEntryOptions"
-                   [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
-                   [matChipInputAddOnBlur]="addOnBlur"
-                   (matChipInputTokenEnd)="addOption($event)">
-        </mat-chip-list>
-    </mat-form-field>
+                        <button mat-menu-item (click)="editDataOptionEntry(dataOption)"><mat-icon>edit</mat-icon>Edit text</button>
+                    </mat-menu>
 
+                    <mat-menu #altLanguageMenu="matMenu">
+                        <button *ngFor="let supportedLanguage of supportedLanguages" mat-menu-item (click)="editAlternateLanguageDataSlotOption(dataOption, supportedLanguage.code)">
+                            <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(supportedLanguage.code)}}"></mat-icon>
+                            {{supportedLanguage.name}}</button>
+                    </mat-menu>
+
+                    <button (click)="removeOption(dataOption)" matChipRemove>
+                        <mat-icon>cancel</mat-icon>
+                    </button>
+                </mat-chip>
+                <input placeholder="New example..."
+                       [matChipInputFor]="chipListDataEntryOptions"
+                       [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                       [matChipInputAddOnBlur]="addOnBlur"
+                       (matChipInputTokenEnd)="addOption($event)">
+            </mat-chip-list>
+        </mat-form-field>
+    </div>
 </div>
 <div mat-dialog-actions>
     <button mat-button (click)="onNoClick()">Cancel</button>

@@ -4,7 +4,6 @@ import com.jcraft.jsch.*;
 import edu.utah.uauthorbot.model.SftpTarget;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
-import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.entities.SftpCall;
 import edu.utah.uauthorbot.model.enums.CallStatus;
@@ -121,7 +120,7 @@ public class SftpServiceImpl implements SftpService {
         Exception responseException = null;
         try {
             ChatbotSessionDescriptor chatbotSessionDescriptor = this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession);
-            String sessionDescriptorString = this.serialization.serializeChatbotSessionDescriptor(chatbotSessionDescriptor);
+            String sessionDescriptorString = this.serialization.serializePojo(chatbotSessionDescriptor);
             InputStream sessionDescriptorInputStream = new ByteArrayInputStream(sessionDescriptorString.getBytes());
 
 

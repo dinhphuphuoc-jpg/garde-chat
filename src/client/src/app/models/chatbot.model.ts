@@ -8,7 +8,6 @@ export interface Chatbot {
     openAiApiKey?: string;
     title: string;
     content: string;
-    rasaServerUrl: string;
     chatNodes: ChatNode[];
     nodeTransitions: NodeTransition[];
     properties: Properties;

@@ -1,11 +1,10 @@
 package edu.utah.uauthorbot.model;
 
-import edu.utah.uauthorbot.model.enums.ConversationSource;
-
 import java.util.LinkedList;
 import java.util.List;
 
 public class MessageContent {
+    private String recipient_id;
     private String text;
     private String image;
     private String payload;
@@ -21,6 +20,14 @@ public class MessageContent {
     public MessageContent(String text, String payload) {
         this.text = text;
         this.payload = payload;
+    }
+
+    public String getRecipient_id() {
+        return recipient_id;
+    }
+
+    public void setRecipient_id(String recipient_id) {
+        this.recipient_id = recipient_id;
     }
 
     public String getText() {

@@ -1,23 +1,26 @@
 import {UUID} from "angular2-uuid";
 import {Utterance} from "./utterance.model";
 import {SlotDataEntry} from "./slotDataEntry.model";
-import {ChatGptCompletion} from "./chat-gpt-completion.model";
-import {ChatGptCompletionLegacy} from "./chat-gpt-completion-legacy.model";
 
 export class ChatNode {
     id: string;
+    uuid: string;
     label: string;
+    callbackTriggerNode: boolean = false;
+    triggerNodeDelay: number | undefined; //delay of a trigger node in minutes
     startNode: boolean = false;
     finishNode: boolean = false;
-    llmNode: boolean = false;
-    llmId: string | undefined;
+    aiAssistantNode: boolean = false;
+    aiAssistantName: string | undefined;
     dataSlotPreCondition: string | undefined;
     utterances: Utterance[] = [];
     matchingExamples: string[] = [];
     slotDataEntries: SlotDataEntry[] = [];
+    additionalInstructions: string | undefined;
 
     constructor() {
-        this.id = UUID.UUID();
+        this.id = '';
+        this.uuid = UUID.UUID();
         this.label = 'New chatnode';
     }
 

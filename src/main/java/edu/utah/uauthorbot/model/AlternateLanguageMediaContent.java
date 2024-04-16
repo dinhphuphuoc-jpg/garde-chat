@@ -1,7 +1,5 @@
 package edu.utah.uauthorbot.model;
 
-import edu.utah.uauthorbot.model.enums.ConversationSource;
-
 public class AlternateLanguageMediaContent {
     private String language;
     private String content;

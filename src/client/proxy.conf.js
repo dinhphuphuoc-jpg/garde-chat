@@ -16,13 +16,14 @@ const PROXY_CONFIG = [
             "/greet/anonymous",
             "/media",
             "/user",
-            "/proxy",
+            "/chat",
             "/signin",
             "/signup",
             "/refreshToken",
             "/changePassword",
+            "/system",
         ],
-        target: "http://emersonu.xgubo.com:8080/ubot/",
+        target: "http://localhost:8080/ubot/",
         secure: false
     }
 ];

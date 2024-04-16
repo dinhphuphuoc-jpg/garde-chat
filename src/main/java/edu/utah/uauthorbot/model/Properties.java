@@ -1,9 +1,7 @@
 package edu.utah.uauthorbot.model;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class Properties {
     private List<DataSlot> dataSlots;
@@ -11,12 +9,29 @@ public class Properties {
     private String createSessionSecret;
     private boolean allowAnonymousSession;
     private int maxHoursDurationAnonymousSession;
-    private int maxOpenAnonymousSessions;
+    private Integer maxOpenAnonymousSessions;
     private int botTypingCharactersPerSecond;
+    private int readDelayCharactersPerSecond;
     private SftpTarget sftpTarget;
 
 
     public Properties() {
+        this.setDataSlots(new ArrayList<>());
+        this.allowAnonymousSession = false;
+        this.maxOpenAnonymousSessions = 0;
+        this.maxHoursDurationAnonymousSession = 0;
+        this.botTypingCharactersPerSecond = 0;
+        this.readDelayCharactersPerSecond = 0;
+        this.createSessionSecret = "";
+        // dataSlots: [],
+        //        initialSession: initialSessionData,
+        //        allowAnonymousSession: false,
+        //        maxOpenAnonymousSessions: 0,
+        //        maxHoursDurationAnonymousSession: 0,
+        //        botTypingCharactersPerSecond: 0,
+        //        readDelayCharactersPerSecond: 0,
+        //        createSessionSecret: ''
+
     }
 
     public List<DataSlot> getDataSlots() {
@@ -73,6 +88,14 @@ public class Properties {
 
     public void setBotTypingCharactersPerSecond(int botTypingCharactersPerSecond) {
         this.botTypingCharactersPerSecond = botTypingCharactersPerSecond;
+    }
+
+    public Integer getReadDelayCharactersPerSecond() {
+        return readDelayCharactersPerSecond;
+    }
+
+    public void setReadDelayCharactersPerSecond(Integer readDelayCharactersPerSecond) {
+        this.readDelayCharactersPerSecond = readDelayCharactersPerSecond;
     }
 
     public SftpTarget getSftpTarget() {

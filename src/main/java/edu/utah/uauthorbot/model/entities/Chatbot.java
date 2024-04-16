@@ -1,16 +1,9 @@
 package edu.utah.uauthorbot.model.entities;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import edu.utah.uauthorbot.model.ChatNode;
-import edu.utah.uauthorbot.model.NodeTransition;
-import edu.utah.uauthorbot.model.Properties;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.*;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 @Entity
 @Table(name = "chatbot")
@@ -20,11 +13,9 @@ public class Chatbot {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String title;
-//    @Lob
+
     @Column(columnDefinition="TEXT")
     private String content;
-    @Column(name = "rasa_server_url", nullable = true)
-    private String rasaServerUrl;
     @Column(unique = true, nullable = false)
     private String urlId;
     @Column
@@ -32,6 +23,13 @@ public class Chatbot {
 
     @Column(columnDefinition="TEXT")
     private String propertiesJson;
+
+    @Column(columnDefinition="TEXT")
+    private String chatNodesJson;
+
+    @Column(columnDefinition="TEXT")
+    private String nodeTransitionsJson;
+
 
     public Chatbot() {
     }
@@ -60,14 +58,6 @@ public class Chatbot {
         this.content = content;
     }
 
-    public String getRasaServerUrl() {
-        return rasaServerUrl;
-    }
-
-    public void setRasaServerUrl(String rasaServerUrl) {
-        this.rasaServerUrl = rasaServerUrl;
-    }
-
     public String getUrlId() {
         return urlId;
     }
@@ -90,5 +80,21 @@ public class Chatbot {
 
     public void setPropertiesJson(String propertiesJson) {
         this.propertiesJson = propertiesJson;
+    }
+
+    public String getChatNodesJson() {
+        return chatNodesJson;
+    }
+
+    public void setChatNodesJson(String chatNodesJson) {
+        this.chatNodesJson = chatNodesJson;
+    }
+
+    public String getNodeTransitionsJson() {
+        return nodeTransitionsJson;
+    }
+
+    public void setNodeTransitionsJson(String nodeTransitionsJson) {
+        this.nodeTransitionsJson = nodeTransitionsJson;
     }
 }

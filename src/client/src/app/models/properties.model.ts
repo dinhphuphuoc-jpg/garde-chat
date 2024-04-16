@@ -10,5 +10,6 @@ export interface Properties {
     maxHoursDurationAnonymousSession: number;
     maxOpenAnonymousSessions: number;
     botTypingCharactersPerSecond: number;
+    readDelayCharactersPerSecond: number;
     sftpTarget?: SftpTarget;
 }

@@ -1,9 +1,0 @@
-[Unit]
-Description=Rasa-Core
-After=multi-user.target
-[Service]
-Type=simple
-WorkingDirectory=/home/chatbot/app/rasa-servers/scaleup2
-ExecStart=/home/chatbot/app/rasa-servers/scaleup2/venv/bin/python3 -m rasa run --enable-api --port 5005 --cors="*" --endpoints /home/chatbot/app/rasa-servers/scaleup2/endpoints.yml
-User=root
-Group=daemon

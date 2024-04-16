@@ -3,12 +3,14 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.AlternateLanguageMediaContent;
+import edu.utah.uauthorbot.model.MediaContent;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotMedia;
 import edu.utah.uauthorbot.model.enums.MediaType;
 import edu.utah.uauthorbot.repository.ChatbotMediaRepository;
+import edu.utah.uauthorbot.repository.ChatbotRepository;
 import org.apache.tomcat.util.codec.binary.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +27,7 @@ import java.util.UUID;
 public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
     @Autowired
-    ChatbotService chatbotService;
+    ChatbotRepository chatbotRepository;
     @Autowired
     Serialization serialization;
     @Autowired
@@ -45,7 +47,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
 
     private List<ChatbotMediaDescriptor> getAllMediaByChatbot(Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         Chatbot chatbot = descriptorService.buildChatbot(chatbotDescriptor);
         if (chatbot == null)
             return null;
@@ -54,7 +56,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
         List<ChatbotMediaDescriptor> chatbotMediaDescriptors = new ArrayList<>();
         chatbotMediaRepository.findAllByChatbot(chatbot).stream().forEach( chatbotMedia -> {
-            chatbotMedia.setMediaContent(this.serialization.deserializeMediaContent(chatbotMedia.getMediaContentJson()));
+            chatbotMedia.setMediaContent(this.serialization.deserializeFromJson(chatbotMedia.getMediaContentJson(), MediaContent.class));
             chatbotMediaDescriptors.add(new ChatbotMediaDescriptor(chatbotMedia));
         } );
         return chatbotMediaDescriptors;
@@ -65,14 +67,14 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
     @Override
     public ChatbotMediaDescriptor getByUrlId(String id, String chatbotUrlId) {
-        Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
+        Long chatbotId = this.chatbotRepository.findChatbotByUrlId(chatbotUrlId).get().getId();
         return this.getById(id, chatbotId);
     }
 
     @Override
     public ChatbotMediaDescriptor getById(String id, Long chatbotId) {
-        ChatbotDescriptor chatbot = chatbotService.getChatbotById(chatbotId);
-        if (chatbot == null)
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
+        if (chatbotDescriptor == null)
             return null;
         Optional<ChatbotMedia> optionalChatbotMedia = this.chatbotMediaRepository.findById(id);
         if (optionalChatbotMedia.isEmpty()) {
@@ -129,20 +131,22 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
     }
 
     @Override
-    public void create(ChatbotMediaDescriptor chatbotMediaDescriptor, Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+    public void create(ChatbotMediaDescriptor chatbotMediaDescriptor, Long chatbotId, boolean enforceCustodianshipCheck) throws ChatbotException {
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
 
         Chatbot chatbot = descriptorService.buildChatbot(chatbotDescriptor);
 
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        if (enforceCustodianshipCheck) {
+            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        }
 
         ChatbotMedia chatbotMedia = new ChatbotMedia(chatbotMediaDescriptor);
         chatbotMedia.setChatbot(chatbot);
         chatbotMedia.setId(UUID.randomUUID().toString());
         try {
-            chatbotMedia.setMediaContentJson( this.serialization.serializeMediaContent(chatbotMedia.getMediaContent()) );
+            chatbotMedia.setMediaContentJson( this.serialization.serializePojo(chatbotMedia.getMediaContent()) );
             chatbotMediaRepository.save(chatbotMedia);
         } catch (DataIntegrityViolationException ex) {
             logger.error("Error creating chatbot media.", ex.getMessage());
@@ -156,7 +160,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
     @Override
     public void update(ChatbotMediaDescriptor chatbotMediaDescriptor, Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
 
@@ -172,18 +176,28 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
         mediaToUpdate.setMediaContent( chatbotMediaDescriptor.getMediaContent() );
         mediaToUpdate.setMediaType( chatbotMediaDescriptor.getMediaType() );
         mediaToUpdate.setName( chatbotMediaDescriptor.getName() );
-        mediaToUpdate.setMediaContentJson(this.serialization.serializeMediaContent(mediaToUpdate.getMediaContent()));
+        mediaToUpdate.setMediaContentJson(this.serialization.serializePojo(mediaToUpdate.getMediaContent()));
 
         chatbotMediaRepository.save(mediaToUpdate);
     }
 
     @Override
     public void delete(String id, Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId);
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
 
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
         chatbotMediaRepository.deleteById(id);
+    }
+
+    @Override
+    public void deleteAll(Chatbot chatbot, boolean enforceCustodianshipCheck) throws ChatbotException {
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(chatbot);
+        if (chatbotDescriptor == null)
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        if (enforceCustodianshipCheck)
+            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        chatbotMediaRepository.deleteAllByChatbot(chatbot);
     }
 }

@@ -1,7 +1,7 @@
 package edu.utah.uauthorbot.exceptions.enums;
 
 public enum ChatbotExceptionErrorMessagesEnum {
-    CHATBOT_DOES_NOT_EXIST("Chatbot does not exist."),
+    CHATBOT_DOES_NOT_EXIST("Chatbot does not exist or it is not available for the user."),
 
 
     CHATBOT_SESSION_ID_ALREADY_EXIST("Chatbot session id already exists."),
@@ -29,8 +29,6 @@ public enum ChatbotExceptionErrorMessagesEnum {
 
     CHATBOT_TRAINING_LOADING_ERROR("Error during training and loading chatbot. Contact system administrator."),
 
-    CHATBOT_RASA_SERVER_NOT_OPERATIONAL("Chatbot Rasa server is not operational."),
-
     CHATBOT_MEDIA_DOES_NOT_EXIST("Chatbot media does not exist."),
     CHATBOT_MEDIA_DUPLICATED_LABEL("Chatbot media label already exist."),
 
@@ -38,6 +36,12 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_LLM_DUPLICATED_LABEL("Chatbot LLM name already exist."),
     CHATBOT_KNOWLEDGE_DOES_NOT_EXIST("Chatbot knowledge does not exist."),
     CHATBOT_KNOWLEDGE_DUPLICATED_LABEL("Chatbot knowledge name already exist."),
+
+
+    CHATBOT_ASSISTANT_DOES_NOT_EXIST("Chatbot assistant does not exist."),
+    CHATBOT_ASSISTANT_EXECUTION_ERROR("Chatbot assistant execution error."),
+
+    CHATBOT_MISSING_OPENAI_API_KEY("Chatbot is missing OpenAi APIKey"),
 
     ;
 

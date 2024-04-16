@@ -16,6 +16,7 @@ import {MatPaginator} from "@angular/material/paginator";
 
 export class ChatbotSessionDataReportsComponent implements OnInit {
     columnsFormControl = new FormControl('');
+    chatbotId: number = -1;
 
     tableObj={
         "displayedColumns":[],
@@ -58,8 +59,8 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
 
     ngOnInit(): void {
         this.route.paramMap.subscribe((params: any) => {
-            let id = params.get('chatbotId');
-            this.getChatbotSessionData(id);
+            this.chatbotId = params.get('chatbotId');
+            this.getChatbotSessionData();
         });
     }
 
@@ -81,9 +82,7 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
 
     isColumnSelected(columnName: string): boolean {
         return !!this.tableObj.displayedColumns.find(c => c ===columnName);
-
     }
-
 
     tableHasDataToShow(): boolean {
         if (this.sessionData.length > 0 && this.tableObj.displayedColumns.length > 0 )
@@ -92,15 +91,13 @@ export class ChatbotSessionDataReportsComponent implements OnInit {
     }
 
     generateAndDownloadCSVData() {
-        this.chatbotSessionDataService.downloadFile(this.sessionData, this.tableObj.displayedColumns, 'chatbotData')
-
+        this.chatbotSessionDataService.downloadFile(this.sessionData, this.tableObj.displayedColumns, 'chatbotData');
     }
 
-    getChatbotSessionData(chatbotId: number) {
-        this.chatbotSessionDataService.getChatbotSessionData(chatbotId).subscribe({
+    getChatbotSessionData() {
+        this.chatbotSessionDataService.getChatbotSessionData(this.chatbotId).subscribe({
             next: value => {
                 this.sessionData = value;
-
 
                 for (let key of Object.keys(this.sessionData[0])) {
                     // @ts-ignore

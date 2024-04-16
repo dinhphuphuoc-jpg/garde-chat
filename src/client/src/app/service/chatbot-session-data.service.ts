@@ -1,9 +1,7 @@
 import {Injectable} from '@angular/core';
-import {HttpClient, HttpHeaders} from "@angular/common/http";
+import {HttpClient, HttpHeaders, HttpResponse} from "@angular/common/http";
 import {environment} from "../../environments/environment";
-import {Chatbot} from "../models/chatbot.model";
 import {Observable} from "rxjs";
-import {Language} from "../models/language.model";
 
 @Injectable({
     providedIn: 'root'
@@ -23,6 +21,17 @@ export class ChatbotSessionDataService {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         return this.http.get(idEdUrl + '/');
     }
+
+    getChatbotSessionDataComboZip(chatbotId: number): Observable<HttpResponse<Blob>> {
+        let dummyFilterId: string = "AAAAA";
+        let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
+        return this.http.get(idEdUrl + '/csv/'+ dummyFilterId, {
+            observe: "response",
+            responseType: 'blob',
+
+        });
+    }
+
 
     downloadFile(data: any, columnArray: any, filename = 'data') {
         let csvData = this.convertToCSV(data, columnArray);

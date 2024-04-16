@@ -2,51 +2,72 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
-
-import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
-import edu.utah.uauthorbot.model.entities.Chatbot;
-import edu.utah.uauthorbot.model.entities.ChatbotTrainedModel;
-import edu.utah.uauthorbot.model.entities.User;
+import edu.utah.uauthorbot.model.descriptors.*;
+import edu.utah.uauthorbot.model.entities.*;
+import edu.utah.uauthorbot.model.enums.OpenAiAssetType;
 import edu.utah.uauthorbot.model.enums.Role;
-import edu.utah.uauthorbot.repository.ChatbotRepository;
-import edu.utah.uauthorbot.repository.ChatbotTrainedModelRepository;
-import edu.utah.uauthorbot.repository.UserRepository;
-import edu.utah.uauthorbot.util.Utils;
+import edu.utah.uauthorbot.repository.*;
+import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
 
 @Service
 public class ChatbotServiceImpl implements ChatbotService{
-    @Autowired
-    ChatbotRepository chatbotRepository;
-    @Autowired
-    UserRepository userRepository;
-    @Autowired
-    ChatbotTrainedModelRepository chatbotTrainedModelRepository;
-    @Autowired
-    Serialization serialization;
-    @Autowired
-    RestTemplate restTemplate;
-    @Autowired
-    UserService userService;
-    @Autowired
-    ChatbotCustodianService chatbotCustodianService;
-    @Autowired
-    DescriptorService descriptorService;
-    @Autowired
-    JdbcTemplate jdbcTemplate;
+    private final ChatbotRepository chatbotRepository;
+    private final Serialization serialization;
+    private final UserService userService;
+    private final ChatbotCustodianService chatbotCustodianService;
+    private final OpenAiAssistantRepository assistantRepository;
+    private final AssistantService assistantService;
+    private final ChatbotKnowledgeService chatbotKnowledgeService;
+    private final ChatbotKnowledgeRepository chatbotKnowledgeRepository;
+    private final OpenAiAssetRepository openAiAssetRepository;
+    private final OpenAiService openAiService;
+    private final ChatbotMediaService chatbotMediaService;
+    private final DescriptorService descriptorService;
+    private final JdbcTemplate jdbcTemplate;
 
 
     private Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    public ChatbotServiceImpl(
+            ChatbotRepository chatbotRepository,
+            Serialization serialization,
+            UserService userService,
+            ChatbotCustodianService chatbotCustodianService,
+            OpenAiAssistantRepository assistantRepository,
+            AssistantService assistantService,
+            ChatbotKnowledgeService chatbotKnowledgeService,
+            ChatbotKnowledgeRepository chatbotKnowledgeRepository,
+            OpenAiAssetRepository openAiAssetRepository,
+            OpenAiService openAiService,
+            ChatbotMediaService chatbotMediaService,
+            DescriptorService descriptorService,
+            JdbcTemplate jdbcTemplate
+
+    ) {
+        this.chatbotRepository = chatbotRepository;
+        this.serialization = serialization;
+        this.userService = userService;
+        this.chatbotCustodianService = chatbotCustodianService;
+        this.assistantRepository = assistantRepository;
+        this.assistantService = assistantService;
+        this.chatbotKnowledgeService = chatbotKnowledgeService;
+        this.chatbotKnowledgeRepository = chatbotKnowledgeRepository;
+        this.openAiAssetRepository = openAiAssetRepository;
+        this.openAiService = openAiService;
+        this.chatbotMediaService = chatbotMediaService;
+        this.descriptorService = descriptorService;
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
     @Override
     public List<ChatbotDescriptor> getChatbots() {
@@ -72,6 +93,8 @@ public class ChatbotServiceImpl implements ChatbotService{
             //when we get the list of bots, we don't send the content, hence setting the following properties to null
             chatbotDescriptor.setContent(null);
             chatbotDescriptor.setOpenAiApiKey(null);
+            chatbotDescriptor.setChatNodes(null);
+            chatbotDescriptor.setNodeTransitions(null);
             chatbotDescriptors.add(chatbotDescriptor);
         } );
 
@@ -79,15 +102,173 @@ public class ChatbotServiceImpl implements ChatbotService{
         return chatbotDescriptors;
     }
 
+    @Override
+    public ChatbotExportImportDescriptor generateChatbotExport(Long chatbotId) throws ChatbotException{
+        Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
+        if (chatbot == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        }
+
+        User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
+        //verify is the user is a custodian of the bot
+        if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(chatbot))) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        }
+
+        ChatbotExportImportDescriptor exportDescriptor = new ChatbotExportImportDescriptor();
+
+        exportDescriptor.setChatbot(descriptorService.buildChatbotDescriptor(chatbot));
+        List<OpenAiAssistant> assistants = assistantRepository.findAllByChatbot(chatbot);
+        for (OpenAiAssistant assistant : assistants) {
+            exportDescriptor.getAiAssistantList().add(descriptorService.buildOpenAiAssistantDescriptor(assistant));
+        }
+
+
+        //set knowlege list (just like we just did with assistants
+        List<ChatbotKnowledge> chatbotKnowledges = chatbotKnowledgeRepository.findAllByChatbot(chatbot);
+        for (ChatbotKnowledge chatbotKnowledge :  chatbotKnowledges) {
+            exportDescriptor.getKnowledgeList().add(new ChatbotKnowledgeDescriptor(chatbotKnowledge, true));
+        }
+
+        //lastly we set the chatbot media
+        List<ChatbotMediaDescriptor> chatbotMedias = chatbotMediaService.getAll(chatbotId);
+        exportDescriptor.setMediaList(chatbotMedias);
+
+        return exportDescriptor;
+    }
+
+    /**
+     * The following steps are performed to import the chatbot.
+     * 1. Check if the user has custodianship privileges on the target chatbot (chatbotId). Throws ChatbotException if not
+     * 2. If the imported chatbot, contains content that must be created in OpenAi, like Assistants, and files, the target chatbot must have an OpenAI API Key. Throws exception if not.
+     * 3. Delete the content from the existing bot. This includes Media Library, Assistants and Knowledge Library items
+     * 4. Create Media Library items based on the descriptor content
+     * 5. Create Knowledge Items and persist them in OpenAI. The new knowledge items will have new IDs, and we need to update the IDs
+     * 6. Same as step 5, but for assistants.
+     * 7. Copy the chatbot content from the Descriptor, except urlid and openai api key, and title
+     * @param chatbotId
+     * @param descriptor
+     * @throws ChatbotException
+     */
+    @Transactional
+    @Override
+    public void importChatbot(Long chatbotId, ChatbotExportImportDescriptor descriptor, boolean enforceCustodianshipCheck) throws ChatbotException {
+        //step 1.
+        Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
+        if (chatbot == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        }
+
+        if (enforceCustodianshipCheck) {
+            User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
+            if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(chatbot))) {
+                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+            }
+        }
+
+        //Step 2
+        if ( (descriptor.getAiAssistantList() != null && !descriptor.getAiAssistantList().isEmpty()) ||
+                (descriptor.getKnowledgeList() != null && !descriptor.getKnowledgeList().isEmpty())
+        ) {
+            if (chatbot.getOpenAiApiKey() == null || chatbot.getOpenAiApiKey().isEmpty()) {
+                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_MISSING_OPENAI_API_KEY);
+            }
+        }
+
+        //Step 3.a - Delete existing media
+        chatbotMediaService.deleteAll(chatbot, enforceCustodianshipCheck);
+        //Step 3.b - Delete existing AI Assistants
+        assistantRepository.deleteAllByChatbot(chatbot);
+        //Step 3.c - Delete all knowledge
+        chatbotKnowledgeRepository.deleteAllByChatbot(chatbot);
+
+        //get list of openaiAssets to delete.
+        List<OpenAiAsset> openAiAssetsToDelete = openAiAssetRepository.findAllByChatbot(chatbot);
+
+        //Step 4
+        for (ChatbotMediaDescriptor mediaDescriptor : descriptor.getMediaList()) {
+            chatbotMediaService.create(mediaDescriptor, chatbotId, enforceCustodianshipCheck);
+        }
+
+        //Step 5
+        List<Map<String, String>> wasIsKnowledgeList = new ArrayList<>();
+        for (ChatbotKnowledgeDescriptor knowledgeDescriptor : descriptor.getKnowledgeList()) {
+            Map<String, String> wasIsKnowledge = new HashMap<>();
+            wasIsKnowledge.put("originalKnowledgeId", knowledgeDescriptor.getId() );
+            wasIsKnowledge.put("originalOpenAiFileId", knowledgeDescriptor.getOpenaiFileId() );
+
+            knowledgeDescriptor.setOpenaiFileId(null);
+            ChatbotKnowledgeDescriptor newKnowledgeDescriptor = chatbotKnowledgeService.create(knowledgeDescriptor, chatbotId, enforceCustodianshipCheck);
+            wasIsKnowledge.put("newKnowledgeId", newKnowledgeDescriptor.getId() );
+            wasIsKnowledge.put("newOpenAiFileId", newKnowledgeDescriptor.getOpenaiFileId() );
+            wasIsKnowledgeList.add(wasIsKnowledge);
+        }
+
+        //Step 6
+        for (OpenAiAssistantDescriptor openAiAssistantDescriptor : descriptor.getAiAssistantList()) {
+            //set the id null so a new assistant is created
+            openAiAssistantDescriptor.setOpenaiId(null);
+
+            //now we need to update the OpenAiFileIds according to the wasis map of the file
+            List<String> originalFileIds = openAiAssistantDescriptor.getOpenaiFileIds();
+            List<String> newFileIds = new ArrayList<>();
+
+            originalFileIds.forEach( originalfileId -> {
+                newFileIds.add(wasIsKnowledgeList.stream()
+                        .filter(wasIsKnowledge -> wasIsKnowledge.get("originalOpenAiFileId").equals(originalfileId))
+                        .findFirst()
+                        .map(wasIsKnowledge -> wasIsKnowledge.get("newOpenAiFileId"))
+                        .orElse(null));
+            } );
+
+            openAiAssistantDescriptor.setOpenaiFileIds(newFileIds);
+            assistantService.create(openAiAssistantDescriptor, chatbotId);
+        }
+
+        //Step 7
+        chatbot.setChatNodesJson(serialization.serializePojo( descriptor.getChatbot().getChatNodes() ));
+        chatbot.setContent(descriptor.getChatbot().getContent());
+        chatbot.setNodeTransitionsJson(serialization.serializePojo( descriptor.getChatbot().getNodeTransitions() ));
+        chatbot.setPropertiesJson(serialization.serializePojo(descriptor.getChatbot().getProperties()));
+        chatbotRepository.save(chatbot);
+
+        //once everything is done. remove the OpenAiAssets from OpenAi
+        openAiAssetsToDelete.forEach( openAiAsset -> {
+            if (openAiAsset.getOpenAiAssetType() == OpenAiAssetType.ASSISTANT) {
+                try {
+                   openAiService.deleteAssistantWithOpenAi(openAiAsset.getOpenaiId(), chatbot.getOpenAiApiKey());
+                } catch (ChatbotException e) {
+                   logger.error("Error deleting assistant from openAi. OpenAi ID: "+  openAiAsset.getOpenaiId(), e);
+                }
+            } else if (openAiAsset.getOpenAiAssetType() == OpenAiAssetType.FILE) {
+                try {
+                    openAiService.deleteFileWithOpenAi(openAiAsset.getOpenaiId(), chatbot.getOpenAiApiKey());
+                } catch (ChatbotException e) {
+                    logger.error("Error deleting file from openAi. File ID: "+  openAiAsset.getOpenaiId(), e);
+                }
+            }
+            openAiAssetRepository.delete(openAiAsset);
+        } );
+    }
 
     private boolean isUserAdmin(User user) {
         return user.getUserRoles().stream().filter(userRole -> userRole.getRole() == Role.ROLE_ADMIN).findAny().isPresent();
     }
+
     @Override
-    public ChatbotDescriptor getChatbotById(Long id) {
+    public ChatbotDescriptor getChatbotById(Long id, boolean enforceCustodianshipCheck) throws ChatbotException{
         if (id == null)
             return null;
-        return this.getChatbotFromOptional( chatbotRepository.findById(id) );
+        Chatbot chatbot = chatbotRepository.findById(id).orElse(null);
+
+        if (chatbot == null) {
+            return null;
+        }
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(chatbot);
+        if (enforceCustodianshipCheck)
+            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+
+        return chatbotDescriptor;
     }
 
     @Override
@@ -98,14 +279,6 @@ public class ChatbotServiceImpl implements ChatbotService{
         } catch (EmptyResultDataAccessException ex) {
             return null;
         }
-    }
-
-    private ChatbotDescriptor getChatbotFromOptional(Optional<Chatbot> optionalChatbot) {
-        if (optionalChatbot.isPresent()) {
-            ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(optionalChatbot.get());
-            return chatbotDescriptor;
-        }
-        return null;
     }
 
     //a chatbot can only be created if the user is a admin
@@ -119,6 +292,10 @@ public class ChatbotServiceImpl implements ChatbotService{
         Chatbot chatbot = descriptorService.buildChatbot(bot);
 
         chatbotRepository.save(chatbot);
+
+        //now make the user who create the bot with custodian privileges
+//        userService.addUserAsCustodian(Long chatbotId, user) .updateUserCustodianshipSet();
+
         return chatbot.getId();
     }
 
@@ -152,56 +329,5 @@ public class ChatbotServiceImpl implements ChatbotService{
 
         chatbotRepository.save(bot);
 
-    }
-
-    @Override
-    public void trainBot(Long chatbotId, String botRasaModel) throws ChatbotException {
-        try {
-            Chatbot chatbot = descriptorService.buildChatbot(  this.getChatbotById(chatbotId) );
-            if (chatbot == null) return;
-
-            this.chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(descriptorService.buildChatbotDescriptor(chatbot));
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.TEXT_PLAIN);
-            headers.set("Content-Type", "application/x-yml; charset=utf-8");
-            headers.setAccept(Collections.singletonList(MediaType.ALL));
-            headers.add("Accept-Encoding", "gzip, deflate, br");
-            headers.setAccept(Collections.singletonList(MediaType.APPLICATION_OCTET_STREAM));
-            String rasaUrl = chatbot.getRasaServerUrl() + "/model/train?save_to_default_model_directory=true&force_training=false&augmentation=50&num_threads=1";
-
-            ResponseEntity<byte[]> responseEntityTrain = restTemplate.exchange(rasaUrl, HttpMethod.POST, new HttpEntity<>(botRasaModel, headers), new ParameterizedTypeReference<byte[]>() {
-            });
-            String filename = responseEntityTrain.getHeaders().get("filename").get(0);
-            //now we save the trained model in the table, so rasa can pick it up
-            byte[] trainedContent = responseEntityTrain.getBody();
-            this.saveTrainedModel(chatbot, filename, trainedContent);
-        } catch (Exception ex) {
-            logger.error("Error during training/loading chatbot.", ex);
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_TRAINING_LOADING_ERROR);
-        }
-    }
-
-    private void saveTrainedModel(Chatbot chatbot, String filename, byte[] trainedModelContent) {
-        //assembling the object
-        ChatbotTrainedModel chatbotTrainedModel = new ChatbotTrainedModel();
-        chatbotTrainedModel.setId(UUID.randomUUID().toString());
-        chatbotTrainedModel.setCurrent(true);
-        chatbotTrainedModel.setChatbot(chatbot);
-        chatbotTrainedModel.setFileName(filename);
-        chatbotTrainedModel.setTrainedContentModel(trainedModelContent);
-        chatbotTrainedModel.setContent(chatbot.getContent());
-        chatbotTrainedModel.setPropertiesJson(chatbot.getPropertiesJson());
-        chatbotTrainedModel.setTrainedTs(Utils.now());
-        chatbotTrainedModel.setTrainedContentHash( Integer.toString(trainedModelContent.hashCode()) );
-
-        //set all previous chatbot trained models current flag to false (if any)
-        jdbcTemplate.update("update chatbot_trained_model set is_current = ? where chatbot_id = ?", false, chatbot.getId());
-
-        //delete the previous models so we save space on the database
-        //jdbcTemplate.update("delete from chatbot_trained_model where chatbot_id = ?", chatbot.getId());
-
-        //save the current chatbot trained model in the database
-        chatbotTrainedModelRepository.save(chatbotTrainedModel);
     }
 }

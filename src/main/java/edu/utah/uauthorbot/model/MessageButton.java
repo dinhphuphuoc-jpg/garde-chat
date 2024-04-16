@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.model;
 public class MessageButton {
     private String title;
     private String payload;
+    private String profile;
 
     public MessageButton() {
     }
@@ -26,5 +27,13 @@ public class MessageButton {
 
     public void setPayload(String payload) {
         this.payload = payload;
+    }
+
+    public String getProfile() {
+        return profile;
+    }
+
+    public void setProfile(String profile) {
+        this.profile = profile;
     }
 }

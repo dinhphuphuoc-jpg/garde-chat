@@ -14,7 +14,8 @@ import {NodeTransition} from "../models/node-transition.model";
 import {AuthoringUtilsService} from "../service/authoring-utils.service";
 import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 import {ChatbotMedia} from "../models/chatbot-media.model";
-import {ChatbotLlm} from "../models/chatbot-llm.model";
+import {UUID} from "angular2-uuid";
+import {ChatbotAiAssistant} from "../models/chatbot-ai-assistant.model";
 
 @Component({
   selector: 'app-dialog-edit-chatnode',
@@ -28,7 +29,7 @@ export class DialogEditChatnodeComponent implements OnInit {
   dataSlots: DataSlot[];
   dataSlotsOptionsArray: string[];
   chatbotMediaList: ChatbotMedia [] = [];
-  chatbotLlmList: ChatbotLlm [] = [];
+  chatbotAiAssistantList: ChatbotAiAssistant [] = [];
   public supportedLanguages: Language[] = [];
   public currentNode: any;
   public outboundTransitions: any[] = [];
@@ -41,8 +42,12 @@ export class DialogEditChatnodeComponent implements OnInit {
       @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatNode = data.chatNode;
+    if (!this.chatNode.uuid) {
+      this.chatNode.uuid = UUID.UUID();
+    }
+    this.setIdFromLabel();
     this.chatbotMediaList = data.chatbotMediaList;
-    this.chatbotLlmList = data.chatbotLlmList;
+    this.chatbotAiAssistantList = data.chatbotAiAssistantList;
     this.currentNode = data.currentNode;
     if (this.currentNode.edges) {
       this.outboundTransitions = this.currentNode.edges.filter((edge: any) => edge.source.mxObjectId === this.currentNode.mxObjectId);
@@ -76,6 +81,18 @@ export class DialogEditChatnodeComponent implements OnInit {
     return this.authoringUtilsService.getFlagIconBasedOnLanguage(languageCode);
   }
 
+  numericOnly(event: KeyboardEvent): boolean {
+    const pattern = /[0-9\.\+\-\ ]/;
+    //let inputChar = String.fromCharCode(event.key);
+
+    if (!pattern.test(event.key)) {
+      // non-numeric character was entered, prevent input
+      event.preventDefault();
+      return false;
+    }
+    return true;
+  }
+
   updateDataSlot(event: any) {
     if (event.value === "None") {
       this.chatNode.dataSlotPreCondition = undefined;
@@ -97,13 +114,15 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   setIdFromLabel() {
-    this.chatNode.id = this.chatNode.label.toLowerCase().replace(/ /g, '-');
+    let prefix: string = this.chatNode.label.trim().length === 0 ? 'node' : this.chatNode.label.trim().toLowerCase().replace(/[^a-zA-Z 0-9]+/g,'').replace(/ /g, '-');
+    this.chatNode.id = prefix + '-' + this.chatNode.uuid;
   }
 
   setNodeType(e: any) {
+    console.log(e);
     if (e.currentTarget.id !== "cbxStartNode") this.chatNode.startNode = false;
     if (e.currentTarget.id !== "cbxFinishNode") this.chatNode.finishNode = false;
-    if (e.currentTarget.id !== "cbxLlm") this.chatNode.llmNode = false;
+    if (e.currentTarget.id !== "cbxAiAssistantNode") this.chatNode.aiAssistantNode = false;
   }
 
   addExample(event: MatChipInputEvent): void {
@@ -116,11 +135,11 @@ export class DialogEditChatnodeComponent implements OnInit {
 
   addUtterance(event: MatChipInputEvent): void {
     const value = (event.value || '').trim();
-    if (value && this.chatNode.utterances && this.chatNode.utterances.length >= 7) {
-      alert('No more than 7 utterances (bot responses) are allowed per chat node');
-      event.chipInput!.clear();
-      return;
-    }
+    // if (value && this.chatNode.utterances && this.chatNode.utterances.length >= 7) {
+    //   alert('No more than 7 utterances (bot responses) are allowed per chat node');
+    //   event.chipInput!.clear();
+    //   return;
+    // }
 
     if (value) {
       this.chatNode.addText(value);
@@ -171,7 +190,7 @@ export class DialogEditChatnodeComponent implements OnInit {
     if (!utterance.profile) {
       utterance.profile = '';
     }
-    let newText = prompt('Profile:', utterance.profile);
+    let newText = prompt('Profile (multiple profiles, separate by "|"): ', utterance.profile);
     if (newText != null) {
       utterance.profile = newText.trim();
     }

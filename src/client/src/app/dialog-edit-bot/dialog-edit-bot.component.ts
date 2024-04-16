@@ -9,7 +9,6 @@ import {Chatbot} from "../models/chatbot.model";
 })
 export class DialogEditBotComponent implements OnInit {
   public bot: Chatbot;
-  public botContent:string | null = null;
   public botOpenAiApiKey:string | null = null;
 
   constructor(
@@ -23,18 +22,12 @@ export class DialogEditBotComponent implements OnInit {
   }
 
   canClickOk(): boolean {
-    if (this.bot.title.trim().length === 0 || this.bot.rasaServerUrl.trim().length ===0 || this.bot.urlId.trim().length ===0 ) return false;
+    if (this.bot.title.trim().length === 0 || this.bot.urlId.trim().length ===0 ) return false;
     return true;
   }
 
   onNoClick(): void {
     this.dialogRef.close();
-  }
-
-  setBotContent() {
-    if (this.botContent && this.botContent.length > 0) {
-      this.bot.content = this.botContent;
-    }
   }
 
   setOpenAiApiKey() {

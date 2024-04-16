@@ -2,8 +2,6 @@ package edu.utah.uauthorbot.model.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.util.Map;
-
 public class ActionRequest {
     @JsonProperty("next_action")
     private String nextAction;

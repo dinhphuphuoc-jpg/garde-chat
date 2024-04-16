@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
@@ -13,8 +14,8 @@ public interface ChatbotSessionService {
     ChatbotSession createAnonymousSession(Long chatbotId, String profile, String initialIntent, boolean sftpPersist, Map<String, String> slotData) throws ChatbotException;
     void deleteSession(String sessionId);
     void startSession(String sessionId) throws ChatbotException;
-    void updateSession(String sessionId, String transcriptJson, String dataSlotsJson) throws ChatbotException;
-    void updateDataSlotsOnly(String sessionId, String dataSlotsJson) throws ChatbotException;
+    void updateSessionTranscript(String sessionId, Transcript transcript) throws ChatbotException;
+    void updateDataSlotsOnly(String sessionId, Map<String, Object> dataSlots) throws ChatbotException;
     void finishSession(String sessionId, ChatbotSessionStatusReason statusReason) throws ChatbotException;
     ChatbotSession getById(String sessionId);
     List<ChatbotSession> getNotFinishedExpiredSessions();

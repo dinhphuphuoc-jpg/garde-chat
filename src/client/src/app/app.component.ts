@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {AuthService} from "./service/auth.service";
 import {MatIconRegistry} from "@angular/material/icon";
 import {DomSanitizer} from "@angular/platform-browser";
+import {GreetingService} from "./service/greeting.service";
 
 
 @Component({
@@ -12,7 +13,9 @@ import {DomSanitizer} from "@angular/platform-browser";
 })
 export class AppComponent implements OnInit, AfterViewInit {
   isChatapp: boolean = true;
-  constructor(private route: ActivatedRoute, public router: Router, private authService: AuthService,
+  appBuildInfo: string | undefined;
+  appEnvironment: string | undefined;
+  constructor(private route: ActivatedRoute, public router: Router, private authService: AuthService, private greetingService: GreetingService,
               private matIconRegistry: MatIconRegistry,
               private domSanitizer: DomSanitizer) {
 
@@ -23,15 +26,33 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    console.log(location);
+    // console.log(location);
     if (location.pathname.indexOf("/chatapp") === -1)
-      this.isChatapp = false;
+    this.isChatapp = false;
     this.signInCheck();
+    this.getAppInfo();
+
 
   }
 
   ngAfterViewInit() {
   }
+
+  getAppInfo() {
+    this.greetingService.getAppBuildInfo().subscribe({
+      next: (value: any) => {
+        this.appBuildInfo = value.buildTime;
+        this.appEnvironment = value.environment;
+      },
+      error: (err: any) => {
+        this.appBuildInfo = undefined;
+        this.appEnvironment = undefined;
+      },
+      complete: () => {},
+    })
+    ;
+  }
+
 
   getUsername(): string {
     return this.authService.getSignedinUser()
@@ -39,7 +60,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   signInCheck() {
     if (this.isChatapp)
-      return
+      return;
     let isSignedin: boolean = this.authService.isUserSignedin();
 
     if (!isSignedin) {
@@ -64,12 +85,10 @@ export class AppComponent implements OnInit, AfterViewInit {
     return true;
   }
 
-
   showToolbar(): boolean {
     let hasUser:boolean = this.getUsername() ? true : false;
     return hasUser;
   }
-
 
   signoutClick() {
     this.authService.signout();

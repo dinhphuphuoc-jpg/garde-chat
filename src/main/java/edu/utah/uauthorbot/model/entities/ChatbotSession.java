@@ -1,8 +1,10 @@
 package edu.utah.uauthorbot.model.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.model.Transcript;
-import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import org.hibernate.envers.Audited;
@@ -10,7 +12,6 @@ import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Map;
 
 @Entity
@@ -31,6 +32,16 @@ public class ChatbotSession {
     @Column(name = "status_reason")
     @Enumerated(EnumType.STRING)
     private ChatbotSessionStatusReason statusReason;
+
+    // The mapped transition input means that buttons, if offered,
+    // will be offered in a sequence and the chatbot will accept values, 1 for the first button, 2 for the second and so on.
+    @Column(name="allow_mapped_transition_input")
+    private Boolean allowMappedTransitionInput;
+
+    // If this flag is set, the chatbot will place an extra utterance, on the selected language, to inform the users about the options.
+    @Column(name="offer_mapped_transitions_input_utterance")
+    private Boolean offerMappedTransitionsInputUtterance;
+
     @Column(name = "is_anonymous", nullable = false)
     private boolean anonymous;
     @Column(name = "create_ts", nullable = false)
@@ -75,21 +86,12 @@ public class ChatbotSession {
 
 
 
-    @JsonIgnore
-    //@Lob
     @Column(name = "data_slots_json", columnDefinition="TEXT")
-    private String dataSlotsJson;
-    @JsonIgnore
+    private String dataSlots;
+
     //@Lob
     @Column(name = "transcript_json", columnDefinition="TEXT")
-    private String transcriptJson;
-
-    @Transient
-    private Map<String, Object> dataSlots;
-
-    @Transient
-    private Transcript transcript;
-
+    private String transcript;
 
     public ChatbotSession() {
     }
@@ -124,6 +126,26 @@ public class ChatbotSession {
 
     public void setStatusReason(ChatbotSessionStatusReason statusReason) {
         this.statusReason = statusReason;
+    }
+
+    public Boolean getAllowMappedTransitionInput() {
+        if (this.allowMappedTransitionInput == null)
+            return false;
+        return allowMappedTransitionInput;
+    }
+
+    public void setAllowMappedTransitionInput(Boolean allowMappedTransitionInput) {
+        this.allowMappedTransitionInput = allowMappedTransitionInput;
+    }
+
+    public Boolean getOfferMappedTransitionsInputUtterance() {
+        if (this.offerMappedTransitionsInputUtterance == null)
+            return false;
+        return offerMappedTransitionsInputUtterance;
+    }
+
+    public void setOfferMappedTransitionsInputUtterance(Boolean offerMappedTransitionsInputUtterance) {
+        this.offerMappedTransitionsInputUtterance = offerMappedTransitionsInputUtterance;
     }
 
     public boolean isAnonymous() {
@@ -254,39 +276,44 @@ public class ChatbotSession {
         this.chatbotDisplayAvatar = chatbotDisplayAvatar;
     }
 
-    public String getDataSlotsJson() {
-        return dataSlotsJson;
-    }
-
-    public void setDataSlotsJson(String dataSlotsJson) {
-        this.dataSlotsJson = dataSlotsJson;
-    }
-
-    public String getTranscriptJson() {
-        return transcriptJson;
-    }
-
-    public void setTranscriptJson(String transcriptJson) {
-        this.transcriptJson = transcriptJson;
-    }
-
-
-    public Map<String, Object> getDataSlots() {
-        if (this.dataSlots == null) {
-            this.dataSlots = new HashMap<>();
-        }
-        return dataSlots;
-    }
-
-    public void setDataSlots(Map<String, Object> dataSlots) {
-        this.dataSlots = dataSlots;
-    }
-
     public Transcript getTranscript() {
-        return transcript;
+        if (this.transcript == null )
+            return null;
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            return objectMapper.readValue(this.transcript, Transcript.class);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
     }
 
     public void setTranscript(Transcript transcript) {
-        this.transcript = transcript;
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            this.transcript = objectMapper.writeValueAsString(transcript);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
     }
+
+    public Map<String, Object> getDataSlots() {
+        if (this.dataSlots == null || this.dataSlots.isBlank() )
+            return null;
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            return objectMapper.readValue(this.dataSlots, new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
+    }
+
+    public void setDataSlots(Map<String, Object> dataSlots) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            this.dataSlots = objectMapper.writeValueAsString(dataSlots);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
+    }
+
 }

@@ -10,6 +10,14 @@ public class ChatbotSessionDescriptor {
     private long finishTsMillis;
     private String status;
     private String statusReason;
+
+    // The mapped transition input means that buttons, if offered,
+    // will be offered in a sequence and the chatbot will accept values, 1 for the first button, 2 for the second and so on.
+    private Boolean allowMappedTransitionInput;
+
+    // If this flag is set, the chatbot will place an extra utterance, on the selected language, to inform the users about the options.
+    private Boolean offerMappedTransitionsInputUtterance;
+
     private String profile;
     private Map<String, Object> data;
     private Transcript transcript;
@@ -57,6 +65,22 @@ public class ChatbotSessionDescriptor {
         this.statusReason = statusReason;
     }
 
+    public Boolean getAllowMappedTransitionInput() {
+        return allowMappedTransitionInput;
+    }
+
+    public void setAllowMappedTransitionInput(Boolean allowMappedTransitionInput) {
+        this.allowMappedTransitionInput = allowMappedTransitionInput;
+    }
+
+    public Boolean getOfferMappedTransitionsInputUtterance() {
+        return offerMappedTransitionsInputUtterance;
+    }
+
+    public void setOfferMappedTransitionsInputUtterance(Boolean offerMappedTransitionsInputUtterance) {
+        this.offerMappedTransitionsInputUtterance = offerMappedTransitionsInputUtterance;
+    }
+
     public String getProfile() {
         return profile;
     }
@@ -73,7 +97,7 @@ public class ChatbotSessionDescriptor {
         this.data = data;
     }
 
-    public Transcript getConversationTranscript() {
+    public Transcript getTranscript() {
         return transcript;
     }
 

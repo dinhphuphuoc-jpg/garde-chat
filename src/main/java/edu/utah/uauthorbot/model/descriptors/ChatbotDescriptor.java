@@ -1,22 +1,24 @@
 package edu.utah.uauthorbot.model.descriptors;
 
+import edu.utah.uauthorbot.model.ChatNode;
+import edu.utah.uauthorbot.model.NodeTransition;
 import edu.utah.uauthorbot.model.Properties;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ChatbotDescriptor {
     private Long id;
     private String title;
     private String content;
-    private String rasaServerUrl;
     private String urlId;
     private String openAiApiKey;
-//    private List<ChatNode> chatNodes;
-//    private List<NodeTransition> nodeTransitions;
     private Properties properties;
+    private List<ChatNode> chatNodes;
+    private List<NodeTransition> nodeTransitions;
 
     public ChatbotDescriptor() {
-
     }
-
 
     public Long getId() {
         return id;
@@ -42,14 +44,6 @@ public class ChatbotDescriptor {
         this.content = content;
     }
 
-    public String getRasaServerUrl() {
-        return rasaServerUrl;
-    }
-
-    public void setRasaServerUrl(String rasaServerUrl) {
-        this.rasaServerUrl = rasaServerUrl;
-    }
-
     public String getUrlId() {
         return urlId;
     }
@@ -66,27 +60,31 @@ public class ChatbotDescriptor {
         this.openAiApiKey = openAiApiKey;
     }
 
-//    public List<ChatNode> getChatNodes() {
-//        return chatNodes;
-//    }
-//
-//    public void setChatNodes(List<ChatNode> chatNodes) {
-//        this.chatNodes = chatNodes;
-//    }
-//
-//    public List<NodeTransition> getNodeTransitions() {
-//        return nodeTransitions;
-//    }
-//
-//    public void setNodeTransitions(List<NodeTransition> nodeTransitions) {
-//        this.nodeTransitions = nodeTransitions;
-//    }
-
     public Properties getProperties() {
         return properties;
     }
 
     public void setProperties(Properties properties) {
         this.properties = properties;
+    }
+
+    public List<ChatNode> getChatNodes() {
+        if (chatNodes == null)
+            chatNodes = new ArrayList<>();
+        return chatNodes;
+    }
+
+    public void setChatNodes(List<ChatNode> chatNodes) {
+        this.chatNodes = chatNodes;
+    }
+
+    public List<NodeTransition> getNodeTransitions() {
+        if (nodeTransitions == null)
+            nodeTransitions = new ArrayList<>();
+        return nodeTransitions;
+    }
+
+    public void setNodeTransitions(List<NodeTransition> nodeTransitions) {
+        this.nodeTransitions = nodeTransitions;
     }
 }

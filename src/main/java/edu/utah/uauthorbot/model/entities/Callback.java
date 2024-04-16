@@ -15,7 +15,7 @@ public class Callback {
     private String id; //UUID that identifies the callback attempt session id
 
     @ManyToOne(optional = false)
-    @JoinColumn(name="chatbot_session_id", unique = true,
+    @JoinColumn(name="chatbot_session_id",
             foreignKey = @ForeignKey(name = "FK_cb_session", foreignKeyDefinition=""))
     ChatbotSession chatbotSession;
 
@@ -28,6 +28,9 @@ public class Callback {
 
     @Column(name = "attempts", nullable = false, columnDefinition = "integer default 0")
     private int attempts;
+
+    @Column(name = "delay_minutes", columnDefinition = "integer default 0")
+    private Integer delay_minutes;
 
     @Column(name = "last_attempt_ts", nullable = true)
     private Date lastAttemptTs;
@@ -84,6 +87,16 @@ public class Callback {
 
     public void setLastAttemptTs(Date lastAttemptTs) {
         this.lastAttemptTs = lastAttemptTs;
+    }
+
+    public Integer getDelay_minutes() {
+        if (this.delay_minutes == null)
+            return 0;
+        return delay_minutes;
+    }
+
+    public void setDelay_minutes(Integer delay_minutes) {
+        this.delay_minutes = delay_minutes;
     }
 
     public String getLastAttemptErrorMsg() {

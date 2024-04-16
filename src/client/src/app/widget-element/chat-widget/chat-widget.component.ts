@@ -58,14 +58,13 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   public launchInProgress: boolean = false;
   public initialIntent?: string;
   private botTypingCharactersPerSecond: number = 0;
+  private readDelayCharactersPerSecond: number = 0;
   public label: string ='';
   public videoPlaying: boolean = false;
-  public previousWaitTimeMs: number = 0;
   public language: string = '';
 
   public botTyping: boolean = false;
 
-  public videoId: string = 'ibVm6HgNTjM';//'-MvEoyhn0i8';
 
   public _visible = false
 
@@ -187,6 +186,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             this.operator.name = result.chatbotDisplayName;
             this.client.name = result.userDisplayName;
             this.botTypingCharactersPerSecond = result.botTypingCharactersPerSecond;
+            this.readDelayCharactersPerSecond = result.readDelayCharactersPerSecond;
             this.label = result.label;
             this.language = result.language;
             this.profiles = result.profile ? result.profile.split(",") : [];
@@ -332,7 +332,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     let firstMessage = this.messages[0];
     if (firstMessage?.messageContent?.buttons && firstMessage?.messageContent?.buttons.length > 0) {
       let freeTextEntryButton = firstMessage.messageContent.buttons.find((button:any) => button.title === freeTextEntry);
-      if (freeTextEntryButton)
+      if (freeTextEntryButton && freeTextEntryButton.payload)
         return freeTextEntryButton.payload.replace(freeTextEntry, message);
     }
     return message;
@@ -341,7 +341,8 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   private sendMessage( message: any, label?: any ) {
     let chatBotData = {
       sender: this.sessionId,
-      message: message
+      message: message,
+      label: label
     }
 
     let messageContent: MessageContent = {
@@ -371,27 +372,21 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     return "inspected";
   }
 
-  private postMessage(receivedMessage: MessageContent, loopCycle: number, resultsLength: number) {
-    let charactersPerSecond: number = this.botTypingCharactersPerSecond;
-    let messageLength: number = 0;
-    if (receivedMessage.text) {
-      messageLength = receivedMessage.text.length;
-    }
-    this.previousWaitTimeMs = charactersPerSecond === 0 ? 0 : this.previousWaitTimeMs + ((messageLength / charactersPerSecond) * 1000);
+  private postMessage(receivedMessage: MessageContent, isLastMessage:boolean, botTypingDelayMillis: number) {
     this.botTyping = true;
     this.changeDetectorRef.detectChanges();
     setTimeout(() => {
       this.addMessage(this.operator, receivedMessage, false, 'received');
-      if (loopCycle === resultsLength - 1)
+      if (isLastMessage)
         this.botTyping = false;
-    }, this.previousWaitTimeMs);
+    }, botTypingDelayMillis);
   }
 
 
   private isProfileAccepted (profileString: string) : boolean {
     let profilesAccepted: string[] = profileString.split('|');
     let foundArray: string | undefined = this.profiles?.find( p => {
-      //let profilesAccepted: string[] = result.custom.profileText.profile.split('|');
+
       for (let i = 0; i < profilesAccepted.length; i++) {
         if (profilesAccepted[i] === p)
           return true;
@@ -408,54 +403,39 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   private postMessageAndPrintBotResponse (chatBotData: any) {
     let url = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
-    url += `${environment.apiUrl}`+'/proxy/webhooks/rest/webhook';
-    this.previousWaitTimeMs = 0;
+    url += `${environment.apiUrl}`+'/chat/message';
+
     this.chatbotApiService.post(url, chatBotData).subscribe( (results:any) => {
-      // let previousWaitTimeMs: number = 0;
+      let botTypingDelayMillis: number = 0;
+      let previousMessageReadDelayMillis: number = 0;
+      let accBotTypingDelayMillis: number = 0;
+      let previousReceivedMessage: MessageContent | undefined;
+
       // let charactersPerSecond: number = this.botTypingCharactersPerSecond;
       for (let i: number = 0; i < results.length; i++) {
         let result = results[i];
+        let isLastMessage: boolean = i+1 === results.length;
+
 
         if (result.text !== null && result.text !== undefined) {
           let buttonsToShow = result.buttons ?
               result.buttons.filter(
-                  (btn: MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile) //this.profiles?.find(p => p === btn.profile)
+                  (btn: MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile)
               )
               :
               undefined;
           let receivedMessage: MessageContent = {
             text: result.text,
+            image: result.image ? result.image : null,
             buttons: buttonsToShow
           };
 
-          this.postMessage(receivedMessage, i, results.length);
-        } else if (result.custom && result.custom.profileText) {
-          let buttonsToShow = result.buttons ?
-              result.buttons.filter(
-                (btn:MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile) //this.profiles?.find(p => p === btn.profile)
-              )
-              :
-              undefined;
-          if (this.isProfileAccepted(result.custom.profileText.profile)) {
-            let receivedMessage: MessageContent = {
-              text: result.custom.profileText.text,
-              buttons: buttonsToShow
-            };
-            this.postMessage(receivedMessage, i, results.length);
+          botTypingDelayMillis = receivedMessage.text ? this.computeBotTypingDelayMillis(receivedMessage.text.length) : 0;
+          previousMessageReadDelayMillis = previousReceivedMessage && previousReceivedMessage.text ? this.computeReadDelayMillis(previousReceivedMessage.text.length) : 0;
+          accBotTypingDelayMillis += (botTypingDelayMillis + previousMessageReadDelayMillis);
 
-            if (result.custom.profileText.image) {
-              let receivedMessage: MessageContent = {
-                image: result.custom.profileText.image,
-              };
-              this.postMessage(receivedMessage, i, results.length);
-            }
-          }
-
-        } else if (result.image) {
-          let receivedMessage: MessageContent = {
-            image: result.image,
-          };
-          this.postMessage(receivedMessage, i, results.length);
+          this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
+          previousReceivedMessage = receivedMessage;
 
         } else if (result.custom && result.custom.youtubeVideo) {
           let youtubeVideo: any = result.custom.youtubeVideo;
@@ -471,11 +451,26 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
           };
           this.videoPlaying = true;
 
-          this.postMessage(receivedMessage, i, results.length);
+          this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
+          previousReceivedMessage = receivedMessage;
         }
+
       }
     });
   }
+
+  computeBotTypingDelayMillis(messageLength: number): number {
+    let charactersPerSecond: number = this.botTypingCharactersPerSecond;
+    let waitDelay: number = charactersPerSecond === 0 ? 0 : ((messageLength / charactersPerSecond) * 1000);
+    return waitDelay;
+  }
+
+  computeReadDelayMillis(messageLength: number): number {
+    let charactersPerSecond: number = this.readDelayCharactersPerSecond;
+    let waitDelay: number = charactersPerSecond === 0 ? 0 : ((messageLength / charactersPerSecond) * 1000);
+    return waitDelay;
+  }
+
 
   inputDisabled(): boolean {
     let firstMessage = this.messages[0];
