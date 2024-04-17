@@ -1,6 +1,9 @@
 package edu.utah.uauthorbot.model.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.model.MediaContent;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.enums.MediaType;
@@ -28,12 +31,8 @@ public class ChatbotMedia {
     @Enumerated(EnumType.STRING)
     private MediaType mediaType;
 
-    @JsonIgnore
-    @Column(columnDefinition="TEXT")
-    private String mediaContentJson;
-
-    @Transient
-    private MediaContent mediaContent;
+    @Column(name= "media_content_json" ,columnDefinition="TEXT")
+    private String mediaContent;
 
     public ChatbotMedia() {
     }
@@ -41,7 +40,7 @@ public class ChatbotMedia {
     public ChatbotMedia(ChatbotMediaDescriptor chatbotMediaDescriptor) {
         this.id = chatbotMediaDescriptor.getId();
         this.name = chatbotMediaDescriptor.getName();
-        this.mediaContent = chatbotMediaDescriptor.getMediaContent();
+        this.setMediaContent(chatbotMediaDescriptor.getMediaContent());
         this.mediaType = chatbotMediaDescriptor.getMediaType();
     }
 
@@ -78,19 +77,23 @@ public class ChatbotMedia {
         this.mediaType = mediaType;
     }
 
-    public String getMediaContentJson() {
-        return mediaContentJson;
-    }
-
-    public void setMediaContentJson(String mediaContentJson) {
-        this.mediaContentJson = mediaContentJson;
-    }
-
     public MediaContent getMediaContent() {
-        return mediaContent;
+        if (this.mediaContent == null || this.mediaContent.isBlank() )
+            return null;
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            return objectMapper.readValue(this.mediaContent, new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
     }
 
     public void setMediaContent(MediaContent mediaContent) {
-        this.mediaContent = mediaContent;
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            this.mediaContent = objectMapper.writeValueAsString(mediaContent);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Error processing JSON", e);
+        }
     }
 }
