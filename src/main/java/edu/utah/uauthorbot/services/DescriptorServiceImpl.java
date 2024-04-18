@@ -1,22 +1,22 @@
 package edu.utah.uauthorbot.services;
 
-import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.NodeTransition;
-import edu.utah.uauthorbot.model.Properties;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.OpenAiAssistantDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class DescriptorServiceImpl implements DescriptorService{
-    @Autowired
-    Serialization serialization;
-    @Autowired
-    ChatbotRepository chatbotRepository;
+    private final ChatbotRepository chatbotRepository;
+
+    public DescriptorServiceImpl(ChatbotRepository chatbotRepository) {
+        this.chatbotRepository = chatbotRepository;
+    }
 
     @Override
     public ChatbotDescriptor buildChatbotDescriptor(Chatbot chatbot) {
@@ -28,24 +28,16 @@ public class DescriptorServiceImpl implements DescriptorService{
         chatbotDescriptor.setContent( chatbot.getContent() );
         chatbotDescriptor.setUrlId(chatbot.getUrlId());
         chatbotDescriptor.setOpenAiApiKey(chatbot.getOpenAiApiKey() ); //this is null so we don't disclose the API to the client
-        chatbotDescriptor.setProperties( null );
+        chatbotDescriptor.setProperties( chatbot.getProperties() );
+        chatbotDescriptor.setChatNodes( chatbot.getChatNodes() );
+        chatbotDescriptor.setProperties( chatbot.getProperties() );
 
-        if (chatbot.getPropertiesJson() != null && chatbot.getPropertiesJson().length() > 0 ) {
-            chatbotDescriptor.setProperties(serialization.deserializeFromJson(chatbot.getPropertiesJson(), Properties.class));
-        }
-
-        if (chatbot.getChatNodesJson() != null && chatbot.getChatNodesJson().length() > 0 ) {
-            chatbotDescriptor.setChatNodes(serialization.deserializeListFromJson(chatbot.getChatNodesJson(), ChatNode.class));
-        }
-        if (chatbot.getNodeTransitionsJson() != null && chatbot.getNodeTransitionsJson().length() > 0 ) {
-            chatbotDescriptor.setNodeTransitions(serialization.deserializeListFromJson(chatbot.getNodeTransitionsJson(), NodeTransition.class));
-        }
-
-        //sanity check: if we check if the node transitions have a sequence, if a sequence value 1 is assigned to the transition
-        chatbotDescriptor.getNodeTransitions().forEach(nodeTransition -> {
+        //sanity check: if we check if the node transitions have a sequence, if not a sequence value 1 is assigned to the transition
+        List<NodeTransition> nodeTransitions = chatbot.getNodeTransitions();
+        nodeTransitions.forEach(nodeTransition -> {
             if (nodeTransition.getSequence() == null) nodeTransition.setSequence(1);
         });
-
+        chatbotDescriptor.setNodeTransitions(nodeTransitions);
 
         return  chatbotDescriptor;
     }
@@ -60,10 +52,10 @@ public class DescriptorServiceImpl implements DescriptorService{
         chatbot.setUrlId(chatbotDescriptor.getUrlId());
         chatbot.setOpenAiApiKey(chatbotDescriptor.getOpenAiApiKey() ); //this is null so we don't disclose the API to the client
 
-        chatbot.setPropertiesJson(serialization.serializePojo(chatbotDescriptor.getProperties()));
+        chatbot.setProperties(chatbotDescriptor.getProperties());
 
-        chatbot.setChatNodesJson(serialization.serializePojo(chatbotDescriptor.getChatNodes()));
-        chatbot.setNodeTransitionsJson(serialization.serializePojo(chatbotDescriptor.getNodeTransitions()));
+        chatbot.setChatNodes(chatbotDescriptor.getChatNodes());
+        chatbot.setNodeTransitions(chatbotDescriptor.getNodeTransitions());
 
         return chatbot;
     }

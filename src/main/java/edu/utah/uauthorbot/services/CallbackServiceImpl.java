@@ -8,7 +8,6 @@ import edu.utah.uauthorbot.repository.CallbackRepository;
 import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.task.TaskExecutor;
@@ -33,7 +32,7 @@ public class CallbackServiceImpl implements CallbackService {
     private final RestTemplate restTemplate;
 
 
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Value("${callbackMaxAttempts}")
     private int callbackMaxAttempts;
@@ -50,7 +49,6 @@ public class CallbackServiceImpl implements CallbackService {
         this.callbackRepository = callbackRepository;
         this.taskExecutor = taskExecutor;
         this.restTemplate = restTemplate;
-
     }
 
 

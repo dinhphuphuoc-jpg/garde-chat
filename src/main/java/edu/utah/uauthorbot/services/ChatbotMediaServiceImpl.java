@@ -3,7 +3,6 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.AlternateLanguageMediaContent;
-import edu.utah.uauthorbot.model.MediaContent;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
@@ -14,7 +13,6 @@ import edu.utah.uauthorbot.repository.ChatbotRepository;
 import org.apache.tomcat.util.codec.binary.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -26,18 +24,23 @@ import java.util.UUID;
 @Service
 public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
-    @Autowired
-    ChatbotRepository chatbotRepository;
-    @Autowired
-    Serialization serialization;
-    @Autowired
-    ChatbotCustodianService chatbotCustodianService;
-    @Autowired
-    ChatbotMediaRepository chatbotMediaRepository;
-    @Autowired
-    DescriptorService descriptorService;
+    private final ChatbotRepository chatbotRepository;
+    private final ChatbotCustodianService chatbotCustodianService;
+    private final ChatbotMediaRepository chatbotMediaRepository;
+    private final DescriptorService descriptorService;
+    
+    public ChatbotMediaServiceImpl(
+            ChatbotRepository chatbotRepository,
+            ChatbotCustodianService chatbotCustodianService,
+            ChatbotMediaRepository chatbotMediaRepository,
+            DescriptorService descriptorService) {
+        this.chatbotRepository = chatbotRepository;
+        this.chatbotCustodianService = chatbotCustodianService;
+        this.chatbotMediaRepository = chatbotMediaRepository;
+        this.descriptorService = descriptorService;
+    }
 
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
     @Override

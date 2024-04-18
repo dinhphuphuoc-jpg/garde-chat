@@ -2,7 +2,6 @@ package edu.utah.uauthorbot.services;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.lang.reflect.Type;
@@ -10,8 +9,11 @@ import java.util.List;
 
 @Service
 public class SerializationImpl implements Serialization {
-    @Autowired
-    private Gson gson;
+    private final Gson gson;
+
+    public SerializationImpl(Gson gson) {
+        this.gson = gson;
+    }
 
     @Override
     public <T> T deserializeFromJson(String json, Class<T> pojoClass) {
@@ -33,8 +35,6 @@ public class SerializationImpl implements Serialization {
 
     @Override
     public <T> List<T> deserializeListFromJson(String json, Class<T> elementType) {
-        Gson gson = new Gson();
-
         // Define the type of the List with the specified class type
         Type listType = TypeToken.getParameterized(List.class, elementType).getType();
 

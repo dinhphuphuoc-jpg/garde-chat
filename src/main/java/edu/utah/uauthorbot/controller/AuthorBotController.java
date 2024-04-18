@@ -6,41 +6,36 @@ import edu.utah.uauthorbot.model.Language;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotExportImportDescriptor;
 import edu.utah.uauthorbot.services.ChatbotService;
-import edu.utah.uauthorbot.services.ChatbotSessionService;
 import edu.utah.uauthorbot.services.Serialization;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.web.header.Header;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 @RestController
 @RequestMapping("/bots")
 public class AuthorBotController {
-    @Autowired
-    ChatbotService chatbotService;
-    @Autowired
-    ChatbotSessionService chatbotSessionService;
-    @Autowired
-    Serialization serialization;
+    private final ChatbotService chatbotService;
+    private final Serialization serialization;
 
-    @Autowired
-    ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper;
 
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    public AuthorBotController(ChatbotService chatbotService, Serialization serialization, ObjectMapper objectMapper) {
+        this.chatbotService = chatbotService;
+        this.serialization = serialization;
+        this.objectMapper = objectMapper;
+    }
+
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
     @GetMapping("/")

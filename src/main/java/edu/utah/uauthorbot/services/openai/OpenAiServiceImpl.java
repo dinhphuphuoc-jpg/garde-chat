@@ -20,7 +20,6 @@ import edu.utah.uauthorbot.services.Serialization;
 import okhttp3.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -34,30 +33,34 @@ import java.util.*;
 @Service
 public class OpenAiServiceImpl implements OpenAiService {
 
-    @Autowired
-    OkHttpClient httpClient;
-    @Autowired
-    Serialization serialization;
-    @Autowired
-    ObjectMapper objectMapper;
-
-    @Autowired
-    OpenAiThreadLogRepository openAiThreadLogRepository;
-
-    @Autowired
-    DescriptorService descriptorService;
-
-    @Autowired
-    ChatbotSessionRepository chatbotSessionRepository;
-
-    @Autowired
-    OpenAiAssetRepository openAiAssetRepository;
-
-
+    private final OkHttpClient httpClient;
+    private final Serialization serialization;
+    private final ObjectMapper objectMapper;
+    private final OpenAiThreadLogRepository openAiThreadLogRepository;
+    private final DescriptorService descriptorService;
+    private final ChatbotSessionRepository chatbotSessionRepository;
+    private final OpenAiAssetRepository openAiAssetRepository;
     @Value("${maxAgeInMinutesOfOpenAiThreads}")
     private int maxAgeInMinutesOfOpenAiThreads;
 
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    public OpenAiServiceImpl(
+            OkHttpClient httpClient,
+            Serialization serialization,
+            ObjectMapper objectMapper,
+            OpenAiThreadLogRepository openAiThreadLogRepository,
+            DescriptorService descriptorService,
+            ChatbotSessionRepository chatbotSessionRepository,
+            OpenAiAssetRepository openAiAssetRepository) {
+        this.httpClient = httpClient;
+        this.serialization = serialization;
+        this.objectMapper = objectMapper;
+        this.openAiThreadLogRepository = openAiThreadLogRepository;
+        this.descriptorService = descriptorService;
+        this.chatbotSessionRepository = chatbotSessionRepository;
+        this.openAiAssetRepository = openAiAssetRepository;
+    }
 
     /**
      * Creates an OpenAiThread.

@@ -4,8 +4,6 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.OpenAiAssistantDescriptor;
 import edu.utah.uauthorbot.services.AssistantService;
-import edu.utah.uauthorbot.services.ChatbotSessionService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,11 +13,11 @@ import java.util.List;
 @RestController
 @RequestMapping("/bots")
 public class ChatbotAiAssistantController {
-    @Autowired
-    AssistantService assistantService;
+    private final AssistantService assistantService;
 
-    @Autowired
-    ChatbotSessionService chatbotSessionService;
+    public ChatbotAiAssistantController(AssistantService assistantService) {
+        this.assistantService = assistantService;
+    }
 
     @GetMapping("/{chatbotId}/ai-assistant")
     public ResponseEntity<List<OpenAiAssistantDescriptor>> getChatbotAiAssistants(@PathVariable("chatbotId") Long id) {

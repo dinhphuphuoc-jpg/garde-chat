@@ -11,7 +11,6 @@ import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -26,20 +25,27 @@ import java.util.UUID;
 @Service
 public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
 
-    @Autowired
-    ChatbotRepository chatbotRepository;
-    @Autowired
-    Serialization serialization;
-    @Autowired
-    ChatbotCustodianService chatbotCustodianService;
-    @Autowired
-    ChatbotKnowledgeRepository chatbotKnowledgeRepository;
-    @Autowired
-    OpenAiService openAiService;
+    private final ChatbotRepository chatbotRepository;
+    private final ChatbotCustodianService chatbotCustodianService;
+    private final ChatbotKnowledgeRepository chatbotKnowledgeRepository;
+    private final OpenAiService openAiService;
+    private final DescriptorService descriptorService;
 
-    @Autowired
-    DescriptorService descriptorService;
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    public ChatbotKnowledgeServiceImpl(
+            ChatbotRepository chatbotRepository,
+            ChatbotCustodianService chatbotCustodianService,
+            ChatbotKnowledgeRepository chatbotKnowledgeRepository,
+            OpenAiService openAiService,
+            DescriptorService descriptorService) {
+        this.chatbotRepository = chatbotRepository;
+        this.chatbotCustodianService = chatbotCustodianService;
+        this.chatbotKnowledgeRepository = chatbotKnowledgeRepository;
+        this.openAiService = openAiService;
+        this.descriptorService = descriptorService;
+    }
+
+
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Override
     public List<ChatbotKnowledgeDescriptor> getAll(Long chatbotId, boolean includeKnowledgeText) throws ChatbotException {

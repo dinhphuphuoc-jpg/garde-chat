@@ -2,7 +2,6 @@ package edu.utah.uauthorbot.filter;
 
 import edu.utah.uauthorbot.services.UserAuthService;
 import edu.utah.uauthorbot.util.JwtUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -20,11 +19,15 @@ import java.io.IOException;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    @Autowired
-    private JwtUtil jwtUtil;
+    private final JwtUtil jwtUtil;
+    private final UserAuthService userAuthService;
 
-    @Autowired
-    private UserAuthService userAuthService;
+    public JwtAuthenticationFilter(
+            JwtUtil jwtUtil,
+            UserAuthService userAuthService){
+        this.jwtUtil = jwtUtil;
+        this.userAuthService = userAuthService;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)

@@ -10,7 +10,6 @@ import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -21,29 +20,32 @@ import java.util.stream.Collectors;
 
 @Service
 public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService {
-    @Autowired
-    Serialization serialization;
-    @Autowired
-    JdbcTemplate jdbcTemplate;
-    @Autowired
-    UserService userService;
-    @Autowired
-    ChatbotService chatbotService;
-    @Autowired
-    ChatbotCustodianService chatbotCustodianService;
-    @Autowired
-    ChatbotSessionRepository chatbotSessionRepository;
-    @Autowired
-    ChatbotRepository chatbotRepository;
+    private final JdbcTemplate jdbcTemplate;
+    private final ChatbotService chatbotService;
+    private final ChatbotCustodianService chatbotCustodianService;
+    private final ChatbotSessionRepository chatbotSessionRepository;
+    private final ChatbotRepository chatbotRepository;
+    
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
-
+    public ChatbotSessionDataServiceImpl(
+            JdbcTemplate jdbcTemplate,
+            ChatbotService chatbotService,
+            ChatbotCustodianService chatbotCustodianService,
+            ChatbotSessionRepository chatbotSessionRepository,
+            ChatbotRepository chatbotRepository) {
+        this.jdbcTemplate = jdbcTemplate;
+        this.chatbotService = chatbotService;
+        this.chatbotCustodianService = chatbotCustodianService;
+        this.chatbotSessionRepository = chatbotSessionRepository;
+        this.chatbotRepository = chatbotRepository;
+    }
 
     @Override
     public List<Map<String, Object>> getChatbotSessionData(Long chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor =   chatbotService.getChatbotById(chatbotId, false);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot( chatbotDescriptor);
+        logger.info("Retrieving session data for chatbot id: " + chatbotId);
 
         String selectString =
                 "select\n" +
@@ -101,10 +103,7 @@ public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService 
 
         return returnMap;
     }
-
-
-
-
+    
 
     private String generateCsvBytesForChatbotSessionsMain(List<ChatbotSession> sessions) {
         StringBuilder sb =  new StringBuilder();

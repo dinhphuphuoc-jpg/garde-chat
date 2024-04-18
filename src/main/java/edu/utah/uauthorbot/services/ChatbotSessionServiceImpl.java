@@ -13,7 +13,6 @@ import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -24,17 +23,24 @@ import java.util.stream.Collectors;
 
 @Service
 public class ChatbotSessionServiceImpl implements ChatbotSessionService {
-    @Autowired
-    ChatbotService chatbotService;
-    @Autowired
-    ChatbotSessionRepository chatbotSessionRepository;
-    @Autowired
-    Serialization serialization;
-    @Autowired
-    DescriptorService descriptorService;
-    @Autowired
-    JdbcTemplate jdbcTemplate;
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final ChatbotService chatbotService;
+    private final ChatbotSessionRepository chatbotSessionRepository;
+    private final DescriptorService descriptorService;
+    private final JdbcTemplate jdbcTemplate;
+
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    public ChatbotSessionServiceImpl(
+            ChatbotService chatbotService,
+            ChatbotSessionRepository chatbotSessionRepository,
+            DescriptorService descriptorService,
+            JdbcTemplate jdbcTemplate) {
+        this.chatbotService = chatbotService;
+        this.chatbotSessionRepository = chatbotSessionRepository;
+        this.descriptorService = descriptorService;
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
 
     @Override
     public void createSession(ChatbotSession chatbotSession) throws ChatbotException {

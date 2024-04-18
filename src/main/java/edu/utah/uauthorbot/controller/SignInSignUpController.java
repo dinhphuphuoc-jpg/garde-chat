@@ -7,7 +7,6 @@ import edu.utah.uauthorbot.model.Response;
 import edu.utah.uauthorbot.model.descriptors.UserDescriptor;
 import edu.utah.uauthorbot.services.UserService;
 import edu.utah.uauthorbot.util.JwtUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -28,14 +27,15 @@ import java.util.stream.Collectors;
 @RestController
 public class SignInSignUpController {
 
-    @Autowired
     private JwtUtil jwtUtil;
-
-    @Autowired
     private UserService userService;
-
-    @Autowired
     private AuthenticationManager authenticationManager;
+
+    public SignInSignUpController(JwtUtil jwtUtil, UserService userService, AuthenticationManager authenticationManager) {
+        this.jwtUtil = jwtUtil;
+        this.userService = userService;
+        this.authenticationManager = authenticationManager;
+    }
 
     @PostMapping("/signin")
     public ResponseEntity<Response> generateJwtToken(@RequestBody UserDescriptor userDescriptor) {

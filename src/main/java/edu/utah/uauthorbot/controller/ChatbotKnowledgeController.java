@@ -4,8 +4,6 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
 import edu.utah.uauthorbot.services.ChatbotKnowledgeService;
-import edu.utah.uauthorbot.services.ChatbotSessionService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,11 +13,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/bots")
 public class ChatbotKnowledgeController {
-    @Autowired
-    ChatbotKnowledgeService chatbotKnowledgeService;
+    private final ChatbotKnowledgeService chatbotKnowledgeService;
 
-    @Autowired
-    ChatbotSessionService chatbotSessionService;
+    public ChatbotKnowledgeController (ChatbotKnowledgeService chatbotKnowledgeService) {
+        this.chatbotKnowledgeService = chatbotKnowledgeService;
+
+    }
 
     @GetMapping("/{chatbotId}/knowledge")
     public ResponseEntity<List<ChatbotKnowledgeDescriptor>> getChatbotKnowledges(@PathVariable("chatbotId") Long id) {

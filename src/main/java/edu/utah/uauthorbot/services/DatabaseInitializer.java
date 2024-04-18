@@ -21,7 +21,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Component
 public class DatabaseInitializer implements CommandLineRunner {
@@ -32,7 +35,7 @@ public class DatabaseInitializer implements CommandLineRunner {
     private final ChatbotCustodianRepository chatbotCustodianRepository;
     private final Serialization serialization;
     private final ChatbotService chatbotService;
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
     public DatabaseInitializer(UserRepository userRepository, ChatbotRepository chatbotRepository, ChatbotCustodianRepository chatbotCustodianRepository, PasswordEncoder passwordEncoder, Serialization serialization, ChatbotService chatbotService) {
@@ -178,12 +181,12 @@ public class DatabaseInitializer implements CommandLineRunner {
         chatbot.setTitle(title);
         chatbot.setUrlId(urlId);;
         chatbot.setOpenAiApiKey(openaiApiKey);
-        chatbot.setNodeTransitionsJson("[]");
-        chatbot.setChatNodesJson("[]");
+        chatbot.setNodeTransitions(new ArrayList<>());
+        chatbot.setChatNodes(new ArrayList<>());
         Properties properties = new Properties();
         properties.setCreateSessionSecret("");
         properties.setDataSlots(new ArrayList<>());
-        chatbot.setPropertiesJson( serialization.serializePojo(properties) );
+        chatbot.setProperties( properties);
         chatbotRepository.save(chatbot);
         return chatbot;
     }

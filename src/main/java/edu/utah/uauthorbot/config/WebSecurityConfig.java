@@ -29,22 +29,26 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter{
     @Value("${settings.cors_origin}")
     String[] corsOriginList;
 
-    @Autowired
-    private UserAuthService userAuthService;
+    private final UserAuthService userAuthService;
+    private final PasswordEncoder passwordEncoder;
+    private final ApiAuthenticationEntryPoint authenticationEntryPoint;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private ApiAuthenticationEntryPoint authenticationEntryPoint;
+    public WebSecurityConfig(
+            UserAuthService userAuthService,
+            PasswordEncoder passwordEncoder,
+            ApiAuthenticationEntryPoint authenticationEntryPoint,
+            JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.userAuthService = userAuthService;
+        this.passwordEncoder = passwordEncoder;
+        this.authenticationEntryPoint = authenticationEntryPoint;
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    }
 
     @Autowired
     public void configure(AuthenticationManagerBuilder auth) throws Exception {
         auth.userDetailsService(userAuthService).passwordEncoder(passwordEncoder);
     }
-
-    @Autowired
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
 
 
     @Override

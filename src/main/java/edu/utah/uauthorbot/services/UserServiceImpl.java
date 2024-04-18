@@ -14,7 +14,6 @@ import edu.utah.uauthorbot.repository.UserRepository;
 import edu.utah.uauthorbot.repository.UserRoleRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -48,7 +47,7 @@ public class UserServiceImpl implements UserService{
         this.chatbotCustodianRepository = chatbotCustodianRepository;
     }
 
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
     @Override

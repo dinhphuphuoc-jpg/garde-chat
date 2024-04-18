@@ -14,7 +14,6 @@ import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiThread;
 import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -25,33 +24,14 @@ import java.util.stream.Collectors;
 
 @Service
 public class ConversationServiceImpl implements ConversationService {
-
-    @Autowired
-    DescriptorService descriptorService;
-
-    @Autowired
-    ChatbotSessionService chatbotSessionService;
-
-    @Autowired
-    Serialization serialization;
-
-    @Autowired
-    CallbackService callbackService;
-
-    @Autowired
-    SftpService sftpService;
-
-    @Autowired
-    TranscriptService transcriptService;
-
-    @Autowired
-    AssistantService assistantService;
-
-    @Autowired
-    OpenAiService openAiService;
-
-    @Autowired
-    Pattern slotPattern;
+    private final DescriptorService descriptorService;
+    private final ChatbotSessionService chatbotSessionService;
+    private final CallbackService callbackService;
+    private final SftpService sftpService;
+    private final TranscriptService transcriptService;
+    private final AssistantService assistantService;
+    private final OpenAiService openAiService;
+    private final Pattern slotPattern;
 
     @Value("#{${uauthorbot.default-message-for-mapped-buttons-map}}")
     private Map<String, String> defaultMessageForMappedButtonsMap;
@@ -59,7 +39,27 @@ public class ConversationServiceImpl implements ConversationService {
     @Value("#{${uauthorbot.default-message-for-invalid-option-map}}")
     private Map<String, String> defaultMessageForInvalidOptionMap;
 
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    public ConversationServiceImpl(
+            DescriptorService descriptorService,
+            ChatbotSessionService chatbotSessionService,
+            CallbackService callbackService,
+            SftpService sftpService,
+            TranscriptService transcriptService,
+            AssistantService assistantService,
+            OpenAiService openAiService,
+            Pattern slotPattern) {
+        this.descriptorService = descriptorService;
+        this.chatbotSessionService = chatbotSessionService;
+        this.callbackService = callbackService;
+        this.sftpService = sftpService;
+        this.transcriptService = transcriptService;
+        this.assistantService = assistantService;
+        this.openAiService = openAiService;
+        this.slotPattern = slotPattern;
+
+    }
 
 
     @Override

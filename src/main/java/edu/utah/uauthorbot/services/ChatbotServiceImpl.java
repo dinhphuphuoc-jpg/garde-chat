@@ -6,16 +6,17 @@ import edu.utah.uauthorbot.model.descriptors.*;
 import edu.utah.uauthorbot.model.entities.*;
 import edu.utah.uauthorbot.model.enums.OpenAiAssetType;
 import edu.utah.uauthorbot.model.enums.Role;
-import edu.utah.uauthorbot.repository.*;
+import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
+import edu.utah.uauthorbot.repository.ChatbotRepository;
+import edu.utah.uauthorbot.repository.OpenAiAssetRepository;
+import edu.utah.uauthorbot.repository.OpenAiAssistantRepository;
 import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
 
@@ -36,7 +37,7 @@ public class ChatbotServiceImpl implements ChatbotService{
     private final JdbcTemplate jdbcTemplate;
 
 
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     public ChatbotServiceImpl(
             ChatbotRepository chatbotRepository,
@@ -226,10 +227,10 @@ public class ChatbotServiceImpl implements ChatbotService{
         }
 
         //Step 7
-        chatbot.setChatNodesJson(serialization.serializePojo( descriptor.getChatbot().getChatNodes() ));
+        chatbot.setChatNodes( descriptor.getChatbot().getChatNodes() );
         chatbot.setContent(descriptor.getChatbot().getContent());
-        chatbot.setNodeTransitionsJson(serialization.serializePojo( descriptor.getChatbot().getNodeTransitions() ));
-        chatbot.setPropertiesJson(serialization.serializePojo(descriptor.getChatbot().getProperties()));
+        chatbot.setNodeTransitions(descriptor.getChatbot().getNodeTransitions() );
+        chatbot.setProperties(descriptor.getChatbot().getProperties());
         chatbotRepository.save(chatbot);
 
         //once everything is done. remove the OpenAiAssets from OpenAi

@@ -12,11 +12,9 @@ import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,26 +23,12 @@ import java.util.Map;
 
 @Service
 public class CoordinatorServiceImpl implements CoordinatorService {
-    @Autowired
-    private ChatbotSessionService chatbotSessionService;
-
-    @Autowired
-    private CallbackService callbackService;
-
-    @Autowired
-    private SftpService sftpService;
-
-    @Autowired
-    private ChatbotService chatbotService;
-
-    @Autowired
-    private ChatbotRepository chatbotRepository;
-
-    @Autowired
-    private RestTemplate restTemplate;
-
-    @Autowired
-    private DescriptorService descriptorService;
+    private final ChatbotSessionService chatbotSessionService;
+    private final CallbackService callbackService;
+    private final SftpService sftpService;
+    private final ChatbotService chatbotService;
+    private final ChatbotRepository chatbotRepository;
+    private final DescriptorService descriptorService;
 
     @Value("${uauthorbot.default-chatbot-display-name}")
     private String defaultChatbotDisplayName;
@@ -58,7 +42,22 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     private String defaultUserDisplayAvatar;
 
 
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
+    
+    public CoordinatorServiceImpl(
+            ChatbotSessionService chatbotSessionService,
+            CallbackService callbackService,
+            SftpService sftpService,
+            ChatbotService chatbotService,
+            ChatbotRepository chatbotRepository,
+            DescriptorService descriptorService) {
+        this.chatbotSessionService = chatbotSessionService;
+        this.callbackService = callbackService;
+        this.sftpService = sftpService;
+        this.chatbotService = chatbotService;
+        this.chatbotRepository = chatbotRepository;
+        this.descriptorService = descriptorService;
+    }
 
 
     /***

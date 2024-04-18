@@ -11,7 +11,6 @@ import edu.utah.uauthorbot.repository.OpenAiAssistantRepository;
 import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -28,7 +27,7 @@ public class AssistantServiceImpl implements AssistantService {
     private final DescriptorService descriptorService;
     private final OpenAiAssistantRepository openAiAssistantRepository;
     private final OpenAiService openAiService;
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     public AssistantServiceImpl(
             ChatbotRepository chatbotRepository,

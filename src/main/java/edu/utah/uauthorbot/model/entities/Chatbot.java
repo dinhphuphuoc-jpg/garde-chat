@@ -1,9 +1,16 @@
 package edu.utah.uauthorbot.model.entities;
 
+import edu.utah.uauthorbot.config.ApplicationContextProvider;
+import edu.utah.uauthorbot.model.ChatNode;
+import edu.utah.uauthorbot.model.NodeTransition;
+import edu.utah.uauthorbot.model.Properties;
+import edu.utah.uauthorbot.services.Serialization;
+import edu.utah.uauthorbot.services.SerializationImpl;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.*;
+import java.util.List;
 
 @Entity
 @Table(name = "chatbot")
@@ -21,14 +28,14 @@ public class Chatbot {
     @Column
     private String openAiApiKey;
 
-    @Column(columnDefinition="TEXT")
-    private String propertiesJson;
+    @Column(name="properties_json", columnDefinition="TEXT")
+    private String properties;
 
-    @Column(columnDefinition="TEXT")
-    private String chatNodesJson;
+    @Column(name="chat_nodes_json", columnDefinition="TEXT")
+    private String chatNodes;
 
-    @Column(columnDefinition="TEXT")
-    private String nodeTransitionsJson;
+    @Column(name="node_transitions_json", columnDefinition="TEXT")
+    private String nodeTransitions;
 
 
     public Chatbot() {
@@ -74,27 +81,33 @@ public class Chatbot {
         this.openAiApiKey = openAiApiKey;
     }
 
-    public String getPropertiesJson() {
-        return propertiesJson;
+    public Properties getProperties() {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        return serialization.deserializeFromJson(this.properties, Properties.class);
     }
 
-    public void setPropertiesJson(String propertiesJson) {
-        this.propertiesJson = propertiesJson;
+    public void setProperties(Properties properties) {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        this.properties = serialization.serializePojo(properties);
     }
 
-    public String getChatNodesJson() {
-        return chatNodesJson;
+    public List<ChatNode> getChatNodes() {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        return serialization.deserializeListFromJson(this.chatNodes, ChatNode.class);
     }
 
-    public void setChatNodesJson(String chatNodesJson) {
-        this.chatNodesJson = chatNodesJson;
+    public void setChatNodes(List<ChatNode> chatNodes) {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        this.chatNodes = serialization.serializePojo(chatNodes);
     }
 
-    public String getNodeTransitionsJson() {
-        return nodeTransitionsJson;
+    public List<NodeTransition> getNodeTransitions() {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        return serialization.deserializeListFromJson(this.nodeTransitions, NodeTransition.class);
     }
 
-    public void setNodeTransitionsJson(String nodeTransitionsJson) {
-        this.nodeTransitionsJson = nodeTransitionsJson;
+    public void setNodeTransitions(List<NodeTransition> nodeTransitions) {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        this.nodeTransitions = serialization.serializePojo(nodeTransitions);
     }
 }

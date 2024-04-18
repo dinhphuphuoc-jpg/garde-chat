@@ -7,7 +7,6 @@ import edu.utah.uauthorbot.services.ChatbotSessionService;
 import edu.utah.uauthorbot.services.ConversationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,12 +19,15 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/chat")
 public class WebhooksProxyController {
-    @Autowired
-    private ConversationService conversationService;
-    @Autowired
-    private ChatbotSessionService chatbotSessionService;
+    private final ConversationService conversationService;
+    private final ChatbotSessionService chatbotSessionService;
 
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    public WebhooksProxyController(ConversationService conversationService, ChatbotSessionService chatbotSessionService){
+        this.conversationService = conversationService;
+        this.chatbotSessionService = chatbotSessionService;
+    }
+
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @PostMapping("/message")
     @ResponseBody

@@ -1,12 +1,11 @@
 package edu.utah.uauthorbot.model.entities;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import edu.utah.uauthorbot.config.ApplicationContextProvider;
 import edu.utah.uauthorbot.model.MediaContent;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.enums.MediaType;
+import edu.utah.uauthorbot.services.Serialization;
+import edu.utah.uauthorbot.services.SerializationImpl;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -80,20 +79,12 @@ public class ChatbotMedia {
     public MediaContent getMediaContent() {
         if (this.mediaContent == null || this.mediaContent.isBlank() )
             return null;
-        ObjectMapper objectMapper = new ObjectMapper();
-        try {
-            return objectMapper.readValue(this.mediaContent, new TypeReference<>() {});
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException("Error processing JSON", e);
-        }
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        return serialization.deserializeFromJson(this.mediaContent, MediaContent.class);
     }
 
     public void setMediaContent(MediaContent mediaContent) {
-        ObjectMapper objectMapper = new ObjectMapper();
-        try {
-            this.mediaContent = objectMapper.writeValueAsString(mediaContent);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException("Error processing JSON", e);
-        }
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        this.mediaContent = serialization.serializePojo(mediaContent);
     }
 }

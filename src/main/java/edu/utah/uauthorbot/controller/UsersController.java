@@ -3,7 +3,6 @@ package edu.utah.uauthorbot.controller;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.descriptors.UserDescriptor;
 import edu.utah.uauthorbot.services.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,9 +13,11 @@ import java.util.Set;
 @RestController
 @RequestMapping("/user")
 public class UsersController {
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
 
+    public UsersController(UserService userService) {
+        this.userService = userService;
+    }
 
     @GetMapping("")
     public ResponseEntity<List<UserDescriptor>> getAll() {

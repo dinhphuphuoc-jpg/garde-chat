@@ -1,9 +1,7 @@
 package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.ChatbotSessionDataService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -23,10 +21,11 @@ import java.util.zip.ZipOutputStream;
 @RestController
 @RequestMapping("/")
 public class SessionDataBotController {
-    @Autowired
-    ChatbotService chatbotService;
-    @Autowired
-    ChatbotSessionDataService chatbotSessionDataService;
+    private final ChatbotSessionDataService chatbotSessionDataService;
+
+    public SessionDataBotController(ChatbotSessionDataService chatbotSessionDataService) {
+        this.chatbotSessionDataService = chatbotSessionDataService;
+    }
 
 
     @GetMapping("/bots/{id}/sessiondata")

@@ -4,26 +4,20 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.services.ChatbotMediaService;
-import edu.utah.uauthorbot.services.ChatbotSessionService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/bots")
 public class ChatbotMediaAuthorController {
-    @Autowired
-    ChatbotMediaService chatbotMediaService;
+    private final ChatbotMediaService chatbotMediaService;
 
-    @Autowired
-    ChatbotSessionService chatbotSessionService;
-
-
+    public ChatbotMediaAuthorController(ChatbotMediaService chatbotMediaService) {
+        this.chatbotMediaService = chatbotMediaService;
+    }
 
 
     @GetMapping("/{chatbotId}/media")
@@ -37,10 +31,6 @@ public class ChatbotMediaAuthorController {
                 return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
     }
-
-    @Value("#{${uauthorbot.supported-languages-map}}")
-    private Map<String, String> supportedLanguagesMap;
-
 
     @GetMapping("/{chatbotId}/media/{id}")
     public ResponseEntity<ChatbotMediaDescriptor> getBot(@PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {

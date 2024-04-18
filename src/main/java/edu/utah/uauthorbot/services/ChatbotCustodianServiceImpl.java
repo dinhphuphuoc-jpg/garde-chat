@@ -6,22 +6,22 @@ import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ChatbotCustodianServiceImpl implements ChatbotCustodianService{
-    @Autowired
-    UserService userService;
+    private final UserService userService;
 
+    public ChatbotCustodianServiceImpl(UserService userService) {
+        this.userService = userService;
+    }
 
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     private boolean isUserCustodianOfChatbot(String username, ChatbotDescriptor chatbotDescriptor) {
         User user = userService.getUserFromUsername(username);
         return isUserCustodianOfChatbot(user, chatbotDescriptor);
     }
-
 
     @Override
     public boolean isUserCustodianOfChatbot(User user, ChatbotDescriptor chatbotDescriptor) {
@@ -31,9 +31,8 @@ public class ChatbotCustodianServiceImpl implements ChatbotCustodianService{
     @Override
     public void verifyLoggedUserIsCustodianOfChatbot(ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
         if (!this.isUserCustodianOfChatbot(userService.getUsernameFromLoggedUser(), chatbotDescriptor)) {
+            logger.info("User not a custodian of chatbot id: " + chatbotDescriptor.getId());
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN);
         }
     }
-
-
 }

@@ -11,7 +11,6 @@ import edu.utah.uauthorbot.repository.SftpCallRepository;
 import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -25,28 +24,29 @@ import java.util.UUID;
 
 @Service
 public class SftpServiceImpl implements SftpService {
-
-    @Autowired
-    private ChatbotSessionService chatbotSessionService;
-
-    @Autowired
-    private SftpCallRepository sftpCallRepository;
-
-    @Autowired
-    private ThreadPoolTaskExecutor taskExecutor;
-
-    @Autowired
-    private Serialization serialization;
-
-
-    @Autowired
-    private DescriptorService descriptorService;
-
-
-    private Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final ChatbotSessionService chatbotSessionService;
+    private final SftpCallRepository sftpCallRepository;
+    private final ThreadPoolTaskExecutor taskExecutor;
+    private final Serialization serialization;
+    private final DescriptorService descriptorService;
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Value("${sftpCallMaxAttempts}")
     private int sftpCallMaxAttempts;
+
+    public SftpServiceImpl (
+            ChatbotSessionService chatbotSessionService,
+            SftpCallRepository sftpCallRepository,
+            ThreadPoolTaskExecutor taskExecutor,
+            Serialization serialization,
+            DescriptorService descriptorService){
+        this.chatbotSessionService = chatbotSessionService;
+        this.sftpCallRepository = sftpCallRepository;
+                this.taskExecutor = taskExecutor;
+                this.serialization = serialization;
+                this.descriptorService = descriptorService;
+
+    }
 
 
     @Override

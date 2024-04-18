@@ -1,6 +1,5 @@
 package edu.utah.uauthorbot.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.http.HttpStatus;
@@ -15,9 +14,11 @@ import java.util.Map;
 @RestController
 @RequestMapping("/system")
 public class SystemController {
+    private final BuildProperties buildProperties;
 
-    @Autowired
-    BuildProperties buildProperties;
+    public SystemController(BuildProperties buildProperties){
+        this.buildProperties = buildProperties;
+    }
 
     @Value("${uauthorbot.environment}")
     private String environment;
