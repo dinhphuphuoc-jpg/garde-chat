@@ -135,6 +135,9 @@ public class ChatbotServiceImpl implements ChatbotService{
         List<ChatbotMediaDescriptor> chatbotMedias = chatbotMediaService.getAll(chatbotId);
         exportDescriptor.setMediaList(chatbotMedias);
 
+        //here we remove the openAiApi key from the descriptor before we return it
+        exportDescriptor.getChatbot().setOpenAiApiKey(null);
+
         return exportDescriptor;
     }
 

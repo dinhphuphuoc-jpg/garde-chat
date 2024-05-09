@@ -50,12 +50,12 @@
     </fieldset>
     <p></p>
 
-    <fieldset *ngIf="knowledgeFiles">
+    <fieldset *ngIf="knowledgeList">
         <legend>Select knowledge to be used with this assistant</legend>
         <mat-chip-list>
-            <mat-chip *ngFor="let knowledgeFile of knowledgeFiles" mat-raised-button (click)="toggleSelectedColumn(knowledgeFile.openaiFileId)">
-                <mat-icon *ngIf="isKnowledgeFileSelected(knowledgeFile.openaiFileId)">done</mat-icon>
-                <label for="colname{{knowledgeFile.openaiFileId}}">{{knowledgeFile.name}}</label>
+            <mat-chip *ngFor="let knowledgeFile of knowledgeList" mat-raised-button (click)="toggleSelectedColumn(knowledgeFile.referenceId)">
+                <mat-icon *ngIf="isKnowledgeFileSelected(knowledgeFile.referenceId)">done</mat-icon>
+                <label for="colname{{knowledgeFile.referenceId}}">{{knowledgeFile.name}}</label>
             </mat-chip>
         </mat-chip-list>
     </fieldset>

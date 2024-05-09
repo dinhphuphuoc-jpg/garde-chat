@@ -228,7 +228,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST, "Chatbot url id: " + registrationDescriptor.getChatbotId());
 
         //check if this is a demo chatbot session, so we create only one in the server
-        if (registrationDescriptor.getSessionId().startsWith("demo")) {
+        if (registrationDescriptor.getSessionId() !=null && registrationDescriptor.getSessionId().startsWith("demo")) {
             String chatbotSessionId = "demo-"+chatbotDescriptor.getUrlId();
             this.callbackService.deleteCallback(chatbotSessionId);
             this.sftpService.deleteSftp(chatbotSessionId);

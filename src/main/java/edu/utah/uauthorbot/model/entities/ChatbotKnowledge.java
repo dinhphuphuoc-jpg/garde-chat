@@ -19,7 +19,10 @@ public class ChatbotKnowledge {
             foreignKey = @ForeignKey(name = "FK_llm_chatbot", foreignKeyDefinition=""))
     Chatbot chatbot;
 
-    @Column(name = "name", nullable = false)
+    @Column
+    private String referenceId;
+
+    @Column(nullable = false)
     private String name;
 
     @Column(columnDefinition="TEXT")
@@ -67,6 +70,14 @@ public class ChatbotKnowledge {
 
     public void setChatbot(Chatbot chatbot) {
         this.chatbot = chatbot;
+    }
+
+    public String getReferenceId() {
+        return referenceId;
+    }
+
+    public void setReferenceId(String referenceId) {
+        this.referenceId = referenceId;
     }
 
     public String getName() {

@@ -12,6 +12,7 @@ import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiMessagesListResult;
 import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiRun;
 import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiThread;
 import edu.utah.uauthorbot.model.openai.chatgpt.enums.RunStatus;
+import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import edu.utah.uauthorbot.repository.OpenAiAssetRepository;
 import edu.utah.uauthorbot.repository.OpenAiThreadLogRepository;
@@ -40,6 +41,7 @@ public class OpenAiServiceImpl implements OpenAiService {
     private final DescriptorService descriptorService;
     private final ChatbotSessionRepository chatbotSessionRepository;
     private final OpenAiAssetRepository openAiAssetRepository;
+    private final ChatbotKnowledgeRepository chatbotKnowledgeRepository;
     @Value("${maxAgeInMinutesOfOpenAiThreads}")
     private int maxAgeInMinutesOfOpenAiThreads;
 
@@ -52,7 +54,7 @@ public class OpenAiServiceImpl implements OpenAiService {
             OpenAiThreadLogRepository openAiThreadLogRepository,
             DescriptorService descriptorService,
             ChatbotSessionRepository chatbotSessionRepository,
-            OpenAiAssetRepository openAiAssetRepository) {
+            OpenAiAssetRepository openAiAssetRepository, ChatbotKnowledgeRepository chatbotKnowledgeRepository) {
         this.httpClient = httpClient;
         this.serialization = serialization;
         this.objectMapper = objectMapper;
@@ -60,6 +62,7 @@ public class OpenAiServiceImpl implements OpenAiService {
         this.descriptorService = descriptorService;
         this.chatbotSessionRepository = chatbotSessionRepository;
         this.openAiAssetRepository = openAiAssetRepository;
+        this.chatbotKnowledgeRepository = chatbotKnowledgeRepository;
     }
 
     /**
@@ -584,9 +587,23 @@ public class OpenAiServiceImpl implements OpenAiService {
         parametersMap.put("instructions", openAiAssistant.getOpenaiInstructions());
 
         parametersMap.put("tools", openAiAssistant.getOpenaiTools());
+
+
+        List<String> knowledgeReferenceIds = openAiAssistant.getKnowledgeReferenceIds();
+        List<String> openAiIds = new ArrayList<>();
+        for (String knowledgeReferenceId : knowledgeReferenceIds) {
+            ChatbotKnowledge chatbotKnowledge = chatbotKnowledgeRepository.findByReferenceIdAndChatbot(knowledgeReferenceId, openAiAssistant.getChatbot()).orElse(null);
+            if (chatbotKnowledge != null && chatbotKnowledge.getReferenceId() != null) {
+                openAiIds.add(chatbotKnowledge.getOpenaiFileId());
+            }
+        }
+        openAiAssistant.setOpenaiFileIds(openAiIds);
+
         if (openAiAssistant.getOpenaiFileIds() != null) {
             parametersMap.put("file_ids", openAiAssistant.getOpenaiFileIds());
         }
+
+
         if (openAiAssistant.getOpenaiMetadata() != null) {
             parametersMap.put("metadata", openAiAssistant.getOpenaiMetadata());
         }
