@@ -1,10 +1,11 @@
 package edu.utah.uauthorbot.services;
 
+import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 
 import java.util.List;
 
 public interface TranscriptService {
-    void appendConversationToTranscript(ChatbotSession chatbotSession, String userInput, String messageLabel, List<MessageContent> chatbotGeneratedMessages);
+    void appendConversationToTranscript(ChatbotSession chatbotSession, String userInput, String messageLabel, List<MessageContent> chatbotGeneratedMessages, ChatNode chatNode);
 }

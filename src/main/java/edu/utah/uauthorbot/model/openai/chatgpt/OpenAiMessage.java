@@ -14,6 +14,7 @@ public class OpenAiMessage {
     private String run_id;
     private List<String> file_ids;
     private Map<String, Object> metadata;
+    private List<String> attachments;
 
 
     public OpenAiMessage() {
@@ -98,5 +99,13 @@ public class OpenAiMessage {
 
     public void setMetadata(Map<String, Object> metadata) {
         this.metadata = metadata;
+    }
+
+    public List<String> getAttachments() {
+        return attachments;
+    }
+
+    public void setAttachments(List<String> attachments) {
+        this.attachments = attachments;
     }
 }

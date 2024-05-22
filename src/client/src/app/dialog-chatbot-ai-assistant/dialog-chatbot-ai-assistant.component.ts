@@ -55,8 +55,8 @@ export class DialogChatbotAiAssistantComponent implements OnInit {
 
   initSupportedModelsMap(){
     this.supportedModelsMap  = new Map([
-      ["gpt-4-1106-preview", "GPT4 Turbo"],
-      ["gpt-3.5-turbo-1106", "GPT3 Turbo"],
+      ["gpt-4o", "GPT-4o"],
+      // ["gpt-3.5-turbo-1106", "GPT3 Turbo"],
     ]);
   }
 

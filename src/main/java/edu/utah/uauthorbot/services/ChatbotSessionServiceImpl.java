@@ -169,14 +169,22 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
 
     @Override
-    public void startSession(String sessionId) throws ChatbotException {
+    public void startSessionIfNeeded(String sessionId) throws ChatbotException {
         ChatbotSession chatbotSession = this.getById(sessionId);
+
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
 
-        chatbotSession.setStatus(ChatbotSessionStatus.IN_PROGRESS);
-        chatbotSession.setStartTs( Utils.now() );
-        chatbotSessionRepository.save(chatbotSession);
+        //check if the chatbot session is already closed
+        if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED)
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_ALREADY_FINISHED);
+
+        //start chatbot session if needed
+        if (chatbotSession.getStatus() == ChatbotSessionStatus.CREATED) {
+            chatbotSession.setStatus(ChatbotSessionStatus.IN_PROGRESS);
+            chatbotSession.setStartTs(Utils.now());
+            chatbotSessionRepository.save(chatbotSession);
+        }
     }
 
     @Override

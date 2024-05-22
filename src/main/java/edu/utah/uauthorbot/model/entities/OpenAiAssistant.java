@@ -51,6 +51,10 @@ public class OpenAiAssistant {
     @Column(columnDefinition="TEXT")
     private String openaiFileIds;
 
+    @Column
+    private String openaiVectorStoreId;
+
+
     /**
      * This represents the list of knowledge IDs that are available for the assistant.
      */
@@ -169,6 +173,15 @@ public class OpenAiAssistant {
             return;
         }
         this.openaiFileIds = String.join(",", openaiFileIds);
+    }
+
+
+    public String getOpenaiVectorStoreId() {
+        return openaiVectorStoreId;
+    }
+
+    public void setOpenaiVectorStoreId(String openaiVectorStoreId) {
+        this.openaiVectorStoreId = openaiVectorStoreId;
     }
 
     public List<String> getKnowledgeReferenceIds() {

@@ -67,7 +67,7 @@ public class DatabaseInitializer implements CommandLineRunner {
         logger.info("Initializing Database.");
         //create new user
         User adminUser = this.createNewAdminUser(dataInitializationParameters.getUsername(), dataInitializationParameters.getPassword());
-        Chatbot chatbot = this.createChatbot(dataInitializationParameters.getTitle(), dataInitializationParameters.getUrlId(), null);
+        Chatbot chatbot = this.createChatbot(dataInitializationParameters.getTitle(), dataInitializationParameters.getUrlId(), dataInitializationParameters.getOpenAiApiKey());
         this.addChatbotCustodian(chatbot, adminUser);
         userRepository.save(adminUser);
         chatbotService.importChatbot(chatbot.getId(), dataInitializationParameters.getImportDescriptor(), false);

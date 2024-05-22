@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.ConversationEntry;
 import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.Transcript;
@@ -27,17 +28,19 @@ public class TranscriptServiceImpl implements TranscriptService {
     }
 
     @Override
-    public void appendConversationToTranscript(ChatbotSession chatbotSession, String userInput, String messageLabel, List<MessageContent> chatbotGeneratedMessages) {
+    public void appendConversationToTranscript(ChatbotSession chatbotSession, String userInput, String messageLabel, List<MessageContent> chatbotGeneratedMessages, ChatNode chatNode) {
         long currentTimeMilis = Instant.now().toEpochMilli();
         Transcript transcript = chatbotSession.getTranscript();
         if (transcript == null) {
             transcript = new Transcript();
         }
+        String chatNodeId = chatNode != null ? chatNode.getId() : null;
 
         /*Put a conversation entry from the user*/
         ConversationEntry userConversationEntry = new ConversationEntry();
         userConversationEntry.setDatetimeMillis(currentTimeMilis);
         userConversationEntry.setSource(ConversationSource.USER);
+        userConversationEntry.setChatNodeId(chatNodeId);
         MessageContent userMessageContent = new MessageContent();
         userMessageContent.setText(messageLabel);
         userMessageContent.setPayload(userInput);
@@ -47,6 +50,7 @@ public class TranscriptServiceImpl implements TranscriptService {
         /*Enter conversation entries from the bot*/
         for (MessageContent botMessageContent : chatbotGeneratedMessages) {
             ConversationEntry botConversationEntry = new ConversationEntry();
+            botConversationEntry.setChatNodeId(chatNode.getId());
             botConversationEntry.setContent(botMessageContent);
             botConversationEntry.setDatetimeMillis(currentTimeMilis);
             botConversationEntry.setSource(ConversationSource.CHATBOT);

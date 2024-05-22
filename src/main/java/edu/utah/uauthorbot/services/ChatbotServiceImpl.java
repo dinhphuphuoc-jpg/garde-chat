@@ -195,17 +195,17 @@ public class ChatbotServiceImpl implements ChatbotService{
         }
 
         //Step 5
-        List<Map<String, String>> wasIsKnowledgeList = new ArrayList<>();
+//        List<Map<String, String>> wasIsKnowledgeList = new ArrayList<>();
         for (ChatbotKnowledgeDescriptor knowledgeDescriptor : descriptor.getKnowledgeList()) {
-            Map<String, String> wasIsKnowledge = new HashMap<>();
-            wasIsKnowledge.put("originalKnowledgeId", knowledgeDescriptor.getId() );
-            wasIsKnowledge.put("originalOpenAiFileId", knowledgeDescriptor.getOpenaiFileId() );
+//            Map<String, String> wasIsKnowledge = new HashMap<>();
+//            wasIsKnowledge.put("originalKnowledgeId", knowledgeDescriptor.getId() );
+//            wasIsKnowledge.put("originalOpenAiFileId", knowledgeDescriptor.getOpenaiFileId() );
 
             knowledgeDescriptor.setOpenaiFileId(null);
             ChatbotKnowledgeDescriptor newKnowledgeDescriptor = chatbotKnowledgeService.create(knowledgeDescriptor, chatbotId, enforceCustodianshipCheck);
-            wasIsKnowledge.put("newKnowledgeId", newKnowledgeDescriptor.getId() );
-            wasIsKnowledge.put("newOpenAiFileId", newKnowledgeDescriptor.getOpenaiFileId() );
-            wasIsKnowledgeList.add(wasIsKnowledge);
+//            wasIsKnowledge.put("newKnowledgeId", newKnowledgeDescriptor.getId() );
+//            wasIsKnowledge.put("newOpenAiFileId", newKnowledgeDescriptor.getOpenaiFileId() );
+//            wasIsKnowledgeList.add(wasIsKnowledge);
         }
 
         //Step 6
@@ -215,18 +215,18 @@ public class ChatbotServiceImpl implements ChatbotService{
 
             //now we need to update the OpenAiFileIds according to the wasis map of the file
             List<String> originalFileIds = openAiAssistantDescriptor.getOpenaiFileIds();
-            List<String> newFileIds = new ArrayList<>();
+//            List<String> newFileIds = new ArrayList<>();
 
-            originalFileIds.forEach( originalfileId -> {
-                newFileIds.add(wasIsKnowledgeList.stream()
-                        .filter(wasIsKnowledge -> wasIsKnowledge.get("originalOpenAiFileId").equals(originalfileId))
-                        .findFirst()
-                        .map(wasIsKnowledge -> wasIsKnowledge.get("newOpenAiFileId"))
-                        .orElse(null));
-            } );
-
-            openAiAssistantDescriptor.setOpenaiFileIds(newFileIds);
-            assistantService.create(openAiAssistantDescriptor, chatbotId);
+//            originalFileIds.forEach( originalfileId -> {
+//                newFileIds.add(wasIsKnowledgeList.stream()
+//                        .filter(wasIsKnowledge -> wasIsKnowledge.get("originalOpenAiFileId").equals(originalfileId))
+//                        .findFirst()
+//                        .map(wasIsKnowledge -> wasIsKnowledge.get("newOpenAiFileId"))
+//                        .orElse(null));
+//            } );
+//
+//            openAiAssistantDescriptor.setOpenaiFileIds(newFileIds);
+            assistantService.create(openAiAssistantDescriptor, chatbotId, false);
         }
 
         //Step 7

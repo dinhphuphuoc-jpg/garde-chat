@@ -54,6 +54,7 @@ public class ChatbotKnowledge {
         this.id = descriptor.getId();
         this.name = descriptor.getName();
         this.knowledgeText = descriptor.getKnowledgeText();
+        this.setReferenceId(descriptor.getReferenceId());
     }
 
     public String getId() {

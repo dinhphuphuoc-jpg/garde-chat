@@ -44,7 +44,7 @@ public class ChatbotAiAssistantController {
     @PostMapping("/{chatbotId}/ai-assistant/")
     public ResponseEntity<String> addAiAssistant(@RequestBody OpenAiAssistantDescriptor chatbotAiAssistantDescriptor, @PathVariable("chatbotId") Long chatbotId) {
         try {
-            assistantService.create(chatbotAiAssistantDescriptor, chatbotId);
+            assistantService.create(chatbotAiAssistantDescriptor, chatbotId, true);
             return new ResponseEntity<>(chatbotAiAssistantDescriptor.getId(), HttpStatus.CREATED);
         } catch (ChatbotException ex) {
             if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN)

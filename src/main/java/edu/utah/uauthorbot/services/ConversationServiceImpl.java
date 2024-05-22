@@ -1,14 +1,11 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.OpenAiAssistantDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
-import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
-import edu.utah.uauthorbot.model.enums.ConversationSource;
 import edu.utah.uauthorbot.model.enums.InputMessageType;
 import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiThread;
 import edu.utah.uauthorbot.services.openai.OpenAiService;
@@ -62,105 +59,253 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
 
+    /**
+     * This method process the conversation by parsing the payload.
+     * 1. If the payload starts with a forward slash "/" the
+     * method will try to find the target node and if the target node is a valid transition, if not the system stays in the
+     * current node and tells the user that input is not valid.
+     * 1.1. If the payload is a transition to a valid node
+     * 1.1.1. The system checks if the target node id is followed by a slot setting, if so, the system sets the slots value
+     * and navigates to the next node.
+     * 2. if the payload does not fit the conditions defined on the item 1, then it will be considered a free text node
+     * and will be treated as followed
+     * 2.1. If input can be converted to a non-zero positive integer and chatbot accepts mapped transitions
+     * 2.1.1. the system finds a transition that corresponds to the mapped input, if so, navigates to the next transition
+     * if not returns invalid option
+     * 2.2. If the input doesn't fit the conditions on 2.1 the input is treated as a free text. Free text will be handled
+     * by an LLM assistant, if present, if not the chatbot will reply invalid option.
+     * 3. if any output is invalid option, the target node is going to be the same as the last navigated node.
+     * 4. the system persists the content in the conversation transcript
+     *
+     * @param payloadInput
+     * @param messageLabel
+     * @param chatbotSession
+     * @return
+     * @throws ChatbotException
+     */
     @Override
     public List<MessageContent> processConversation(String payloadInput, String messageLabel, ChatbotSession chatbotSession) throws ChatbotException {
         //PRE-process
+
+        this.chatbotSessionService.startSessionIfNeeded(chatbotSession.getId());
+
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(chatbotSession.getChatbot());
         ChatNode lastChatNode = findLastChatNode(chatbotDescriptor, chatbotSession);
         InputMessageType messageType = identifyInputType(payloadInput);
-        List<MessageContent> messageContents = new LinkedList<>();
-        String targetNodeId = getNodeIdFromPayload(payloadInput);
+        List<MessageContent> returnMessageContents = new LinkedList<>();
 
-        if (messageType == InputMessageType.FREE_TEXT) {
-            if (isStringAnInteger(payloadInput)) {
-                //now we want to assess, what free text is. can the free text be mapped to a target node.
-                //1. get the list of message buttons from the last chatnode.
-                //2. if the payload input is 1, the target node is the node from message button one, 2 the target node is message button 2, and so on.
-                List<MessageButton> messageButtons = buildButtonsList(chatbotSession, lastChatNode, chatbotDescriptor);
-                messageButtons = messageButtons.stream().filter(messageButton -> !"FREE_TEXT_ENTRY".equals(messageButton.getTitle())).collect(Collectors.toList());
-                int buttonIndex = Integer.parseInt(payloadInput) - 1;
-                if (buttonIndex >= 0 && buttonIndex < messageButtons.size()) {
-                    MessageButton mappedMessageButton = messageButtons.get(buttonIndex);
+        String targetNodeId = null;
+        ChatNode targetChatNode = null;
+        boolean processFreeText = false;
 
-                    String buttonPayload = mappedMessageButton.getPayload();
-                    //adjust the message type
-                    messageType = identifyInputType(buttonPayload);
-                    messageLabel = payloadInput;
-                    targetNodeId = getNodeIdFromPayload( buttonPayload );
-                    payloadInput = buttonPayload;
-                }
+        //checks if target node is an initial node
+        if (lastChatNode == null) {
+            if (!this.isValidInitialNode(getNodeIdFromPayload(payloadInput), chatbotDescriptor, messageType)) {
+                MessageContent messageContent = new MessageContent("/end_chat");
+                messageContent.setText("Initial chatnode (initial intent) not defined.");
+                returnMessageContents.add(messageContent);
+                return returnMessageContents;
             }
         }
-
-
-        //PROCESS
-        ChatNode targetChatNode = findChatNodeById(targetNodeId, chatbotDescriptor);
-
-        if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED)
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_ALREADY_FINISHED);
-
-        if (chatbotSession.getStatus() == ChatbotSessionStatus.CREATED)
-            if (targetChatNode.isStartNode())
-                this.chatbotSessionService.startSession(chatbotSession.getId());
-
-        //if target node is null, we need to send tell the user we don't recognize the input and send the buttons again.
-        if (targetChatNode == null) {
-            return processInvalidTargetNode(payloadInput, lastChatNode, chatbotSession, chatbotDescriptor);
-        }
-
-        //clean threadId if necessary
-        if (!targetNodeId.startsWith("rule-llm"))
-            setValueForOpenAiThreadId(null, chatbotSession, chatbotDescriptor);
 
         switch (messageType) {
-            case TARGET_NODE: {
-                    messageContents = processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession);
-                }
+            case TARGET_NODE:
+                targetNodeId = getNodeIdFromPayload(payloadInput);
+                targetChatNode = findChatNodeById(targetNodeId, chatbotDescriptor);
                 break;
-            case TARGET_NODE_WITH_SLOT_SETTING: {
-                    String slotName = getSlotName(payloadInput);
-                    String slotStringValue = getSlotStringValue(payloadInput);
-                    List<SlotDataEntry> slotDataList = new ArrayList<>();
-                    slotDataList.add( new SlotDataEntry(slotName, slotStringValue) );
-                    setDataSlotSession(chatbotSession, chatbotDescriptor, slotDataList);
-                    messageContents = processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession);
-                }
+            case TARGET_NODE_WITH_SLOT_SETTING:
+                targetNodeId = getNodeIdFromPayload(payloadInput);
+                setDataSlotsFromPayload(payloadInput, chatbotSession, chatbotDescriptor);
+                targetChatNode = findChatNodeById(targetNodeId, chatbotDescriptor);
                 break;
-            case AI_ASSISTANT_FREE_TEXT:{
-                    String slotName = "openchattext";
-                    String slotStringValue = getSlotStringValue(payloadInput);
-                    List<SlotDataEntry> slotDataList = new ArrayList<>();
-                    slotDataList.add( new SlotDataEntry(slotName, slotStringValue) );
-                    setDataSlotSession(chatbotSession, chatbotDescriptor, slotDataList);
-
-                    //send message back to last chat node.
-                    messageContents = processTargetAiAssistantNode(lastChatNode, chatbotDescriptor, slotStringValue, chatbotSession);
-            }
-
             case FREE_TEXT:
+                processFreeText = true;
+                targetChatNode = lastChatNode;
+                break;
+            case RULE_LLM_FREE_TEXT: //this is supposed to be removed soon
+                processFreeText = true;
+                targetChatNode = lastChatNode;
                 break;
             default:
                 break;
         }
 
-        if (targetChatNode != null && targetChatNode.isFinishNode()) {
-            callbackService.addToCallbackQueue(chatbotSession.getId(), 0);
-            sftpService.addToSftpQueue(chatbotSession.getId());
-            MessageContent messageContent = new MessageContent("/end_chat");
-            messageContents.add(messageContent);
-            //persist to conversation history
-            transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, messageLabel, messageContents);
-            this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
+        //now let's process the target node
+        if (processFreeText) {
+            targetChatNode = this.processFreeTextEntry(targetChatNode, payloadInput, chatbotDescriptor, chatbotSession, returnMessageContents);
         } else {
-            if (targetChatNode != null && targetChatNode.isCallbackTriggerNode()) {
-                callbackService.addToCallbackQueue(chatbotSession.getId(), targetChatNode.getTriggerNodeDelay());
-            }
-
-            //persist to conversation history
-            transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, messageLabel, messageContents);
+            returnMessageContents = processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession);
         }
 
-        return messageContents;
+        //persist to conversation history
+        transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, messageLabel, returnMessageContents, targetChatNode);
+
+        if (targetChatNode != null && targetChatNode.isCallbackTriggerNode()) {
+            callbackService.addToCallbackQueue(chatbotSession.getId(), targetChatNode.getTriggerNodeDelay());
+        }
+
+        //check if we need to close the session.
+        this.closeChatbotSessionIfNeeded(chatbotSession, targetChatNode, returnMessageContents);
+
+
+        return returnMessageContents;
+
+
+//        //if the message is to navigate to a node, the payload starts with forward slash "/", otherwise is just a free text
+//         getNodeIdFromPayload(payloadInput);
+//
+//        if (messageType == InputMessageType.FREE_TEXT) {
+//            if (isStringAnInteger(payloadInput)) {
+//                //now we want to assess, what free text is. can the free text be mapped to a target node.
+//                //1. get the list of message buttons from the last chatnode.
+//                //2. if the payload input is 1, the target node is the node from message button one, 2 the target node is message button 2, and so on.
+//                List<MessageButton> messageButtons = buildButtonsList(chatbotSession, lastChatNode, chatbotDescriptor);
+//                messageButtons = messageButtons.stream().filter(messageButton -> !"FREE_TEXT_ENTRY".equals(messageButton.getTitle())).collect(Collectors.toList());
+//                int buttonIndex = Integer.parseInt(payloadInput) - 1;
+//                if (buttonIndex >= 0 && buttonIndex < messageButtons.size()) {
+//                    MessageButton mappedMessageButton = messageButtons.get(buttonIndex);
+//
+//                    String buttonPayload = mappedMessageButton.getPayload();
+//                    //adjust the message type
+//                    messageType = identifyInputType(buttonPayload);
+//                    messageLabel = payloadInput;
+//                    targetNodeId = getNodeIdFromPayload( buttonPayload );
+//                    payloadInput = buttonPayload;
+//                }
+//            }
+//        }
+//
+//
+//        //PROCESS
+//        ChatNode targetChatNode = findChatNodeById(targetNodeId, chatbotDescriptor);
+//
+//        if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED)
+//            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_ALREADY_FINISHED);
+//
+//        if (chatbotSession.getStatus() == ChatbotSessionStatus.CREATED)
+//            if (targetChatNode.isStartNode())
+//                this.chatbotSessionService.startSession(chatbotSession.getId());
+//
+//        //if target node is null, we need to send tell the user we don't recognize the input and send the buttons again.
+//        if (targetChatNode == null) {
+//            return processInvalidTargetNode(payloadInput, lastChatNode, chatbotSession, chatbotDescriptor);
+//        }
+//
+//        //clean threadId if necessary
+//        if (!targetNodeId.startsWith("rule-llm"))
+//            setValueForOpenAiThreadId(null, chatbotSession, chatbotDescriptor);
+//
+//        switch (messageType) {
+//            case TARGET_NODE: {
+//                    messageContents = processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession);
+//                }
+//                break;
+//            case TARGET_NODE_WITH_SLOT_SETTING: {
+//                    String slotName = getSlotName(payloadInput);
+//                    String slotStringValue = getSlotStringValue(payloadInput);
+//                    List<SlotDataEntry> slotDataList = new ArrayList<>();
+//                    slotDataList.add( new SlotDataEntry(slotName, slotStringValue) );
+//                    setDataSlotSession(chatbotSession, chatbotDescriptor, slotDataList);
+//                    messageContents = processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession);
+//                }
+//                break;
+//            case RULE_LLM_FREE_TEXT:{
+//                    String slotName = "openchattext";
+//                    String slotStringValue = getSlotStringValue(payloadInput);
+//                    List<SlotDataEntry> slotDataList = new ArrayList<>();
+//                    slotDataList.add( new SlotDataEntry(slotName, slotStringValue) );
+//                    setDataSlotSession(chatbotSession, chatbotDescriptor, slotDataList);
+//
+//                    //send message back to last chat node.
+//                    messageContents = processTargetAiAssistantNode(lastChatNode, chatbotDescriptor, slotStringValue, chatbotSession);
+//            }
+//
+//            case FREE_TEXT:
+//                break;
+//            default:
+//                break;
+//        }
+//
+//        if (targetChatNode != null && targetChatNode.isFinishNode()) {
+//            callbackService.addToCallbackQueue(chatbotSession.getId(), 0);
+//            sftpService.addToSftpQueue(chatbotSession.getId());
+//            MessageContent messageContent = new MessageContent("/end_chat");
+//            messageContents.add(messageContent);
+//            //persist to conversation history
+//            transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, messageLabel, messageContents);
+//            this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
+//        } else {
+//            if (targetChatNode != null && targetChatNode.isCallbackTriggerNode()) {
+//                callbackService.addToCallbackQueue(chatbotSession.getId(), targetChatNode.getTriggerNodeDelay());
+//            }
+//
+//            //persist to conversation history
+//            transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, messageLabel, messageContents);
+//        }
+//
+//        return messageContents;
+    }
+
+    private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, InputMessageType messageType) {
+        if (messageType != InputMessageType.TARGET_NODE)
+            return false;
+        ChatNode chatNode = findChatNodeById(nodeId, descriptor);
+        if (chatNode == null) {
+            return false;
+        }
+        return chatNode.isStartNode();
+    }
+
+    private ChatNode processFreeTextEntry(ChatNode chatNode, String payload, ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession, List<MessageContent> messageContents) throws ChatbotException {
+        if (isStringAnInteger(payload) && chatbotDescriptor.getProperties().getInitialSession().getAllowMappedTransitionInput()) {
+            //now we want to assess, what free text is. can the free text be mapped to a target node.
+            //1. get the list of message buttons from the last chatnode.
+            //2. if the payload input is 1, the target node is the node from message button one, 2 the target node is message button 2, and so on.
+            List<MessageButton> messageButtons = buildButtonsList(chatbotSession, chatNode, chatbotDescriptor);
+            messageButtons = messageButtons.stream().filter(messageButton -> !"FREE_TEXT_ENTRY".equals(messageButton.getTitle())).collect(Collectors.toList());
+            int buttonIndex = Integer.parseInt(payload) - 1;
+            if (buttonIndex >= 0 && buttonIndex < messageButtons.size()) {
+                MessageButton mappedMessageButton = messageButtons.get(buttonIndex);
+
+                String buttonPayload = mappedMessageButton.getPayload();
+                //adjust the message type
+                String targetNodeId = getNodeIdFromPayload(buttonPayload);
+                ChatNode targetChatNode = findChatNodeById(targetNodeId, chatbotDescriptor);
+                if (targetChatNode != null)
+                    messageContents.addAll(  processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession) );
+                else
+                    messageContents.addAll (processInvalidTargetNode(payload, chatNode, chatbotSession, chatbotDescriptor));
+                return targetChatNode;
+            } else {
+                messageContents.addAll (processInvalidTargetNode(payload, chatNode, chatbotSession, chatbotDescriptor));
+            }
+        } else if ( chatNode.isAiAssistantNode() ) { //let's process the AI node
+            messageContents.addAll( processTargetAiAssistantNode(chatNode, chatbotDescriptor, payload, chatbotSession) );
+
+        } else {
+            messageContents.addAll (processInvalidTargetNode(payload, chatNode, chatbotSession, chatbotDescriptor));
+        }
+        return chatNode;
+    }
+
+
+
+    private void closeChatbotSessionIfNeeded(ChatbotSession chatbotSession, ChatNode chatNode, List<MessageContent> messageContents) throws ChatbotException {
+        if (chatNode == null || !chatNode.isFinishNode())
+            return;
+        callbackService.addToCallbackQueue(chatbotSession.getId(), 0);
+        sftpService.addToSftpQueue(chatbotSession.getId());
+        MessageContent messageContent = new MessageContent("/end_chat");
+        messageContents.add(messageContent);
+        this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_USER);
+    }
+
+    private void setDataSlotsFromPayload(String payload, ChatbotSession chatbotSession, ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
+        String slotName = getSlotName(payload);
+        String slotStringValue = getSlotStringValue(payload);
+        List<SlotDataEntry> slotDataList = new ArrayList<>();
+        slotDataList.add( new SlotDataEntry(slotName, slotStringValue) );
+        setDataSlotSession(chatbotSession, chatbotDescriptor, slotDataList);
     }
 
     private List<MessageContent> processInvalidTargetNode(String payloadInput, ChatNode lastChatNode, ChatbotSession chatbotSession, ChatbotDescriptor chatbotDescriptor) {
@@ -174,7 +319,7 @@ public class ConversationServiceImpl implements ConversationService {
         this.addOfferOfMappedTransitionsIfNeeded(messageContentList, chatbotSession, lastChatNode, messageButtons);
         messageContentList.get(messageContentList.size()-1).setButtons(messageButtons);
 
-        transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, payloadInput, messageContentList);
+        transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, payloadInput, messageContentList, lastChatNode);
         return messageContentList;
     }
 
@@ -202,12 +347,10 @@ public class ConversationServiceImpl implements ConversationService {
         //backwards for to find last node existing entry from the user
         for (int i = conversationEntries.size() - 1; i >= 0; i--) {
             ConversationEntry entry = conversationEntries.get(i);
-            if (entry.getSource() != ConversationSource.USER)
+            if (entry.getChatNodeId() == null)
                 continue;
 
-            String entryPayload = entry.getContent().getPayload();
-            String presumedNodeId = getNodeIdFromPayload( entryPayload );
-            ChatNode chatNode = findChatNodeById(presumedNodeId, chatbotDescriptor);
+            ChatNode chatNode = findChatNodeById(entry.getChatNodeId(), chatbotDescriptor);
             if (chatNode != null)
                 return chatNode;
         }
@@ -679,8 +822,8 @@ public class ConversationServiceImpl implements ConversationService {
     private InputMessageType identifyInputType(String messageInput) {
         if (messageInput == null)
             return InputMessageType.FREE_TEXT;
-        if (messageInput.startsWith("/rule-llm-")) {
-            return InputMessageType.AI_ASSISTANT_FREE_TEXT;
+        if (messageInput.startsWith("/rule-llm-")) { //TODO: THIS IS GOING TO BE DECOMMISSIONED, BUT WE NEED TO REMOVE FROM THE CLIENT FIRST
+            return InputMessageType.RULE_LLM_FREE_TEXT;
         } else if (messageInput.startsWith("/")) {
             //for now it is just node target. we will address slot setting later
             if (messageInput.indexOf("{") > 1 && messageInput.indexOf("}") > 1)

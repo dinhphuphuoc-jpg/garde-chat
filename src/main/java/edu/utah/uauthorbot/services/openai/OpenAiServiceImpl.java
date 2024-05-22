@@ -81,7 +81,7 @@ public class OpenAiServiceImpl implements OpenAiService {
                 .url("https://api.openai.com/v1/threads")
                 .method("POST", body)
                 .addHeader("Authorization", "Bearer " + apiKey)
-                .addHeader("OpenAI-Beta", "assistants=v1")
+                .addHeader("OpenAI-Beta", "assistants=v2")
                 .build();
 
         // Execute the request and handle the response
@@ -112,7 +112,7 @@ public class OpenAiServiceImpl implements OpenAiService {
                 .url("https://api.openai.com/v1/threads/" + threadId)
                 .get()
                 .addHeader("Authorization", "Bearer " + apiKey)
-                .addHeader("OpenAI-Beta", "assistants=v1")
+                .addHeader("OpenAI-Beta", "assistants=v2")
                 .build();
 
         // Execute the request and handle the response
@@ -147,7 +147,7 @@ public class OpenAiServiceImpl implements OpenAiService {
                 .url("https://api.openai.com/v1/threads/" + openAiThreadId)
                 .method("DELETE", body)
                 .addHeader("Authorization", "Bearer " + apiKey)
-                .addHeader("OpenAI-Beta", "assistants=v1")
+                .addHeader("OpenAI-Beta", "assistants=v2")
                 .build();
 
         // Execute the request and handle the response
@@ -184,7 +184,7 @@ public class OpenAiServiceImpl implements OpenAiService {
                 .url("https://api.openai.com/v1/threads/"+threadId+"/messages")
                 .method("POST", requestBody)
                 .addHeader("Authorization", "Bearer " + apiKey)
-                .addHeader("OpenAI-Beta", "assistants=v1")
+                .addHeader("OpenAI-Beta", "assistants=v2")
                 .build();
 
         // Execute the request and handle the response
@@ -237,7 +237,6 @@ public class OpenAiServiceImpl implements OpenAiService {
                 throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_EXECUTION_ERROR, ex.getMessage() );
             }
         }
-
 
         //get the message from the thread for the run
         if (openAiRun.getStatus() == RunStatus.completed) {
@@ -335,7 +334,7 @@ public class OpenAiServiceImpl implements OpenAiService {
                 .url("https://api.openai.com/v1/threads/"+threadId+"/runs/"+runId)
                 .get()//.method("GET", body)
                 .addHeader("Authorization", "Bearer " + apiKey)
-                .addHeader("OpenAI-Beta", "assistants=v1")
+                .addHeader("OpenAI-Beta", "assistants=v2")
                 .build();
 
         // Execute the request and handle the response
@@ -364,7 +363,7 @@ public class OpenAiServiceImpl implements OpenAiService {
                 .url("https://api.openai.com/v1/threads/"+threadId+"/messages")
                 .get()
                 .addHeader("Authorization", "Bearer " + apiKey)
-                .addHeader("OpenAI-Beta", "assistants=v1")
+                .addHeader("OpenAI-Beta", "assistants=v2")
                 .build();
 
         // Execute the request and handle the response
@@ -408,7 +407,7 @@ public class OpenAiServiceImpl implements OpenAiService {
                 .url("https://api.openai.com/v1/threads/"+threadId+"/runs")
                 .method("POST", body)
                 .addHeader("Authorization", "Bearer " + apiKey)
-                .addHeader("OpenAI-Beta", "assistants=v1")
+                .addHeader("OpenAI-Beta", "assistants=v2")
                 .build();
 
         // Execute the request and handle the response
@@ -550,7 +549,7 @@ public class OpenAiServiceImpl implements OpenAiService {
                 .delete()
                 .addHeader("Content-Type", "application/json")
                 .addHeader("Authorization", "Bearer " + apiKey)
-                .addHeader("OpenAI-Beta", "assistants=v1")
+                .addHeader("OpenAI-Beta", "assistants=v2")
                 .build();
 
         try (Response response = httpClient.newCall(request).execute()) {
@@ -589,18 +588,35 @@ public class OpenAiServiceImpl implements OpenAiService {
         parametersMap.put("tools", openAiAssistant.getOpenaiTools());
 
 
+
         List<String> knowledgeReferenceIds = openAiAssistant.getKnowledgeReferenceIds();
-        List<String> openAiIds = new ArrayList<>();
+        List<String> openAiFileIds = new ArrayList<>();
         for (String knowledgeReferenceId : knowledgeReferenceIds) {
             ChatbotKnowledge chatbotKnowledge = chatbotKnowledgeRepository.findByReferenceIdAndChatbot(knowledgeReferenceId, openAiAssistant.getChatbot()).orElse(null);
             if (chatbotKnowledge != null && chatbotKnowledge.getReferenceId() != null) {
-                openAiIds.add(chatbotKnowledge.getOpenaiFileId());
+                openAiFileIds.add(chatbotKnowledge.getOpenaiFileId());
             }
         }
-        openAiAssistant.setOpenaiFileIds(openAiIds);
+        openAiAssistant.setOpenaiFileIds(openAiFileIds);
+
+
+
+        //here we need to create a vector store
+        this.createOpenaiVectorStore(openAiAssistant);
 
         if (openAiAssistant.getOpenaiFileIds() != null) {
-            parametersMap.put("file_ids", openAiAssistant.getOpenaiFileIds());
+            Map<String, Object> toolResourcesMap = new HashMap<>();
+            Map<String, String[]> openAiFileIdsMap = new HashMap<>();
+            String[] vectorStoreArray = {openAiAssistant.getOpenaiVectorStoreId()};
+            openAiFileIdsMap.put("vector_store_ids", vectorStoreArray);
+            toolResourcesMap.put("file_search", openAiFileIdsMap);
+            parametersMap.put("tool_resources", toolResourcesMap);
+
+//            Map<String, String> toolsMap=new HashMap<>();
+//            toolsMap.put("type", "file_search");
+//
+//            Object[] toolsMapArray = {toolsMap};
+//            parametersMap.put("tools", toolsMap);
         }
 
 
@@ -634,7 +650,7 @@ public class OpenAiServiceImpl implements OpenAiService {
                 .post(requestBody)
                 .addHeader("Content-Type", "application/json")
                 .addHeader("Authorization", "Bearer " +openAiAssistant.getChatbot().getOpenAiApiKey())
-                .addHeader("OpenAI-Beta", "assistants=v1")
+                .addHeader("OpenAI-Beta", "assistants=v2")
                 .build();
 
         try (Response response = httpClient.newCall(request).execute()) {
@@ -646,13 +662,62 @@ public class OpenAiServiceImpl implements OpenAiService {
                 openAiAssistant.setOpenaiCreatedAt(Long.valueOf((Integer) responseMap.get("created_at")));
                 this.saveOpenAiAsset(openAiAssistant);
             } else {
-                logger.error("Error at creating or updating Assistant with OpenAi. Http Response Code="+response.code(), response.body().string() );
+                logger.error("Error at creating or updating Assistant with OpenAi. Http Response Code="+response.code() +" Error description:" + response.body().string() );
                 return false;
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
         return true;
+    }
+
+    private void createOpenaiVectorStore(OpenAiAssistant openAiAssistant) {
+        if (openAiAssistant.getOpenaiFileIds() == null || openAiAssistant.getOpenaiFileIds().isEmpty()) {
+            return;
+        }
+
+        String openAiAssistantUrl = "https://api.openai.com/v1/vector_stores";
+        String requestUrl = openAiAssistantUrl;
+
+        Map<String, Object> parametersMap = new HashMap<>();
+        parametersMap.put("name", "vector_store_for_assistant_" + openAiAssistant.getId());
+        parametersMap.put("file_ids", openAiAssistant.getOpenaiFileIds());
+
+        String jsonString = null;
+        try {
+            jsonString = objectMapper.writeValueAsString(parametersMap);
+        } catch (JsonProcessingException e) {
+            logger.error("Error at Creating the vector store for the ChatbotAssistant. Assistant ID: " + openAiAssistant.getId(), e.getMessage());
+        }
+
+        RequestBody requestBody = RequestBody.create(
+                MediaType.parse("application/json; charset=utf-8"),
+                jsonString
+        );
+
+        Request request = new Request.Builder()
+                .url(requestUrl)
+                .post(requestBody)
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Authorization", "Bearer " +openAiAssistant.getChatbot().getOpenAiApiKey())
+                .addHeader("OpenAI-Beta", "assistants=v2")
+                .build();
+
+        try (Response response = httpClient.newCall(request).execute()) {
+            if (response.code() == 200) {
+                // Get response body
+                String responseBody = response.body().string();
+                Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+                openAiAssistant.setOpenaiVectorStoreId((String) responseMap.get("id"));
+                openAiAssistant.setOpenaiCreatedAt(Long.valueOf((Integer) responseMap.get("created_at")));
+                this.saveOpenAiAssetVectorStore( openAiAssistant.getOpenaiVectorStoreId(), openAiAssistant.getChatbot());
+            } else {
+                logger.error("Error at creating Vector Store ID. Http Response Code="+response.code(), response.body().string() );
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
     private void saveOpenAiAsset (OpenAiAssistant assistant) {
@@ -674,4 +739,15 @@ public class OpenAiServiceImpl implements OpenAiService {
         asset.setChatbot(knowledge.getChatbot());
         openAiAssetRepository.save(asset);
     }
+
+    private void saveOpenAiAssetVectorStore(String vectorStoreId, Chatbot chatbot) {
+        OpenAiAsset asset = openAiAssetRepository.findById(vectorStoreId).orElse(null);
+        if (asset == null)
+            asset = new OpenAiAsset();
+        asset.setOpenAiAssetType(OpenAiAssetType.VECTOR_STORE);
+        asset.setOpenaiId(vectorStoreId);
+        asset.setChatbot(chatbot);
+        openAiAssetRepository.save(asset);
+    }
+
 }

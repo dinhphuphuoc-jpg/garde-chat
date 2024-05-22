@@ -44,11 +44,12 @@ public class AssistantServiceImpl implements AssistantService {
 
 
     @Override
-    public boolean create(OpenAiAssistantDescriptor openAiAssistantDescriptor, Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(openAiAssistantDescriptor.getChatbotId()).orElse(null));
+    public boolean create(OpenAiAssistantDescriptor openAiAssistantDescriptor, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        if (enforceCustodianshipVerification)
+            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
         openAiAssistantDescriptor.setOpenaiObject("assistant"); //it is always assistant
         openAiAssistantDescriptor.setChatbotId(chatbotId);
@@ -167,6 +168,8 @@ public class AssistantServiceImpl implements AssistantService {
         openAiAssistant.setOpenaiInstructions(openAiAssistantDescriptor.getOpenaiInstructions());
         openAiAssistant.setOpenaiModel(openAiAssistantDescriptor.getOpenaiModel());
         openAiAssistant.setOpenaiDescription(openAiAssistantDescriptor.getOpenaiDescription());
+        openAiAssistant.setKnowledgeReferenceIds(openAiAssistantDescriptor.getKnowledgeReferenceIds());
+
 
         try {
             openAiAssistantRepository.save(openAiAssistant);

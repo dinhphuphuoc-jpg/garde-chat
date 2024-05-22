@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "title=testbottitle",
         "urlId=testbot",
         "openaiapikey=openaiapikey",
-        "importfile=./src/test/resources/TestBot.json"})
+        "importfile=./src/test/resources/TestBotWithSlots.json"})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 public class ConversationProcessTest {
@@ -85,16 +85,19 @@ public class ConversationProcessTest {
         List<MessageContent> messageContent = serialization.deserializeListFromJson(mvcResult.getResponse().getContentAsString(), MessageContent.class);
         assertNotNull(messageContent);
         assertTrue(messageContent.size() == 2);
-        assertTrue(messageContent.get(1).getButtons().size() == 1);
+        assertTrue(messageContent.get(1).getButtons().size() == 2);
         checkStatusSessionIs(ChatbotSessionStatus.IN_PROGRESS, sessionId);
 
-        //5. Hit the button and navigate to the intermediate node
-        String buttonPayload = messageContent.get(1).getButtons().get(0).getPayload();
+        //5. Hit the 2nd button and navigate to the intermediate node
+        int buttonIndex = 1; //second button
+        String buttonPayload = messageContent.get(1).getButtons().get(buttonIndex).getPayload();
+        buttonPayload = escapeDoubleQuotes(buttonPayload);
+        String content = "{\"sender\": \"" + sessionId + "\", \"message\": \""+ buttonPayload + "\", \"label\": \"Button payload\"}";
         mvcResult = mockMvc.perform(
                         MockMvcRequestBuilders
                                 .post("/chat/message")
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"sender\": \"" + sessionId + "\", \"message\": \""+ buttonPayload + "\", \"label\": \"Button payload\"}")
+                                .content(content)
                                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -104,8 +107,19 @@ public class ConversationProcessTest {
         assertTrue(messageContent.get(1).getButtons().size() == 1);
         checkStatusSessionIs(ChatbotSessionStatus.IN_PROGRESS, sessionId);
 
+        //5.1. Check if the dataslot is being set accordingly
+        ChatbotSession session = chatbotSessionService.getById(sessionId);
+        Map<String, Object> sessionDataSlots = session.getDataSlots();
+        assertTrue(sessionDataSlots != null);
+        assertTrue(sessionDataSlots.containsKey("userFirstName"));
+//        assertTrue(sessionDataSlots.containsKey("userLastName"));
+        assertEquals("UserFirstName2", sessionDataSlots.get("userFirstName"));
+        assertEquals(null, sessionDataSlots.get("userLastName"));
+
+
         //6. hit the last button and go to the last node
-        buttonPayload = messageContent.get(1).getButtons().get(0).getPayload();
+        buttonIndex = 0; //first button
+        buttonPayload = messageContent.get(1).getButtons().get(buttonIndex).getPayload();
         mvcResult = mockMvc.perform(
                         MockMvcRequestBuilders
                                 .post("/chat/message")
@@ -119,9 +133,23 @@ public class ConversationProcessTest {
         assertTrue(messageContent.size() == 3);
         assertEquals("/end_chat", messageContent.get(2).getText());
 
+        //6.1. Check if the dataslot is being set accordingly
+        session = chatbotSessionService.getById(sessionId);
+        sessionDataSlots = session.getDataSlots();
+        assertTrue(sessionDataSlots != null);
+        assertTrue(sessionDataSlots.containsKey("userFirstName"));
+        assertTrue(sessionDataSlots.containsKey("userLastName"));
+        assertEquals("UserFirstName2", sessionDataSlots.get("userFirstName"));
+        assertEquals("UserLastName1", sessionDataSlots.get("userLastName"));
+
+
         //7. Now we check the status of the chatbot session
         checkStatusSessionIs(ChatbotSessionStatus.CLOSED, sessionId);
         checkStatusSessionReason(ChatbotSessionStatusReason.FINISHED_BY_USER, sessionId);
+    }
+
+    private String escapeDoubleQuotes(String input) {
+        return input.replace("\"", "\\\"");
     }
 
     private void checkStatusSessionIs(ChatbotSessionStatus chatbotSessionStatus, String sessionId) {
