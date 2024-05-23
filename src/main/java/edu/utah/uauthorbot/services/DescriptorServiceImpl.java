@@ -34,10 +34,12 @@ public class DescriptorServiceImpl implements DescriptorService{
 
         //sanity check: if we check if the node transitions have a sequence, if not a sequence value 1 is assigned to the transition
         List<NodeTransition> nodeTransitions = chatbot.getNodeTransitions();
-        nodeTransitions.forEach(nodeTransition -> {
-            if (nodeTransition.getSequence() == null) nodeTransition.setSequence(1);
-        });
-        chatbotDescriptor.setNodeTransitions(nodeTransitions);
+        if (nodeTransitions != null) {
+            nodeTransitions.forEach(nodeTransition -> {
+                if (nodeTransition.getSequence() == null) nodeTransition.setSequence(1);
+            });
+            chatbotDescriptor.setNodeTransitions(nodeTransitions);
+        }
 
         return  chatbotDescriptor;
     }

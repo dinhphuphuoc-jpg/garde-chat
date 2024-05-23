@@ -76,7 +76,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter{
                             CorsConfiguration configuration = new CorsConfiguration();
                             configuration.setAllowCredentials(true);
                             configuration.setAllowedOrigins(Arrays.asList( corsOriginList ));
-                            configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT"));
+                            configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
                             configuration.setAllowedHeaders(List.of("*"));
                             return configuration;
                         }
