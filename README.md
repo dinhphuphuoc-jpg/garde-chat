@@ -65,7 +65,7 @@ services:
       - uauthorbotNetwork
 
   uauthorbot-webapp:
-    image: nexus.chpc.utah.edu:8084/uauthorbot/uauthorbot-webapp
+    image: nexus.chpc.utah.edu:8083/uauthorbot/uauthorbot-webapp
     restart: always
     depends_on:
       - uauthorbot-db
@@ -93,8 +93,8 @@ networks:
 spring.datasource.url=jdbc:postgresql://uauthorbot-db:5432/uauthorbot
 spring.datasource.password=uauthorbotChangeme
 
-#Json Webtoken secret
-jwt.secret=secretkeyChangeme
+#Json Webtoken secret (must be 128 char long minimum)
+jwt.secret=SecretkeyChangemeSecretkeyChangemeSecretkeyChangemeSecretkeyChangemeSecretkeyChangemeSecretkeyChangemeSecretkeyChangemeSecretkeyChangemeSecretkeyChangemeSecretkeyChangemeSecretkeyChangemeSecretkeyChangeme
 #3 minutes validity - in milliseconds
 jwt.token.validity=180000
 

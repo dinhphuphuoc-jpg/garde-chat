@@ -14,7 +14,7 @@ services:
       - uauthorbotNetwork
 
   uauthorbot-webapp:
-    image: nexus.chpc.utah.edu:8084/uauthorbot/uauthorbot-webapp
+    image: nexus.chpc.utah.edu:8083/uauthorbot/uauthorbot-webapp
     restart: always
     depends_on:
       - uauthorbot-db

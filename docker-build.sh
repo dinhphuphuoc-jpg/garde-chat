@@ -12,4 +12,4 @@ docker container rm uauthorbot-webapp
 docker image rm uauthorbot/uauthorbot-webapp
 
 # Rebuild the image of the container using Dockerfile
-docker build -t uauthorbot/uauthorbot-webapp .
+docker buildx build --platform linux/amd64 -t uauthorbot/uauthorbot-webapp .

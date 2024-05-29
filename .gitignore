@@ -45,3 +45,4 @@ build/
 /LLMServerPython/venv/
 /LLMServerPython/vectorDb/
 /LLMServerPython/data/
+/imagesBackup/

@@ -51,21 +51,6 @@ public class WebhooksProxyController {
         if (isSmsMessaging) {
             processedMessageContent = processMessageForSMSMessaging(processedMessageContent);
         }
-//
-//
-//        //send a message via twilio for testing
-//        String ACCOUNT_SID = "AC6cdfaad78ff14bd27057c419fe809a67";
-//        String AUTH_TOKEN = "e0f985d4ebd39f799add4aca28a2b162";
-//        Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
-//        Message message = Message.creator(
-////                new com.twilio.type.PhoneNumber("+18777804236"), /*twilio phone*/
-//                new com.twilio.type.PhoneNumber("+18018976429"), /*client phone*/
-//                new com.twilio.type.PhoneNumber("+18445576651"), /*twilio phone*/
-//                processedMessageContent.get(0).getText()
-//                ).create();
-//
-//        System.out.println("MESSAGE SID: "+message.getSid());
-//
         return processedMessageContent;
     }
 
