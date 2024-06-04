@@ -27,7 +27,7 @@ public class TwilioHookController {
     @ResponseBody
     public String getTwiML(@RequestParam Map<String, Object> parameters)
     {
-        System.out.println("Message From twilio::::::::::::::::::" +  (parameters.entrySet().size()));
+        System.out.println("Message Received From twilio::::::::::::::::::" +  (parameters.entrySet().size()));
         return new MessagingResponse.Builder().message(
                         new Message.Builder("Thanks for your message").build())
                 .build()
