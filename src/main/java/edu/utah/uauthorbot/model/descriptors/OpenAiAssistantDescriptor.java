@@ -16,6 +16,7 @@ public class OpenAiAssistantDescriptor {
     private String openaiDescription;
     private String openaiInstructions;
     private List<Map<String, String>> openaiTools;
+    private List<String> knowledgeReferenceIds;
     private List<String> openaiFileIds;
     private Object openaiMetadata;
 
@@ -100,6 +101,17 @@ public class OpenAiAssistantDescriptor {
 
     public void setOpenaiTools(List<Map<String, String>> openaiTools) {
         this.openaiTools = openaiTools;
+    }
+
+    public List<String> getKnowledgeReferenceIds() {
+        if (this.knowledgeReferenceIds == null)
+            this.knowledgeReferenceIds = new ArrayList<>();
+        return knowledgeReferenceIds;
+
+    }
+
+    public void setKnowledgeReferenceIds(List<String> knowledgeReferenceIds) {
+        this.knowledgeReferenceIds = knowledgeReferenceIds;
     }
 
     public List<String> getOpenaiFileIds() {

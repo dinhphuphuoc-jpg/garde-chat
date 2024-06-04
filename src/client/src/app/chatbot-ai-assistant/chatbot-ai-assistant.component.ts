@@ -98,9 +98,9 @@ export class ChatbotAiAssistantComponent implements OnInit {
             chatbotId: chatbotId,
             openaiObject: 'assistant',//this should be always set to assistant
             openaiName: '',
-            openaiModel: 'gpt-4-1106-preview',
+            openaiModel: 'gpt-4o',
             openaiTools: [{
-                "type": "retrieval" //here we hardcode the type of tools
+                "type": "file_search" //here we hardcode the type of tools
             }],
         }
         return chatbotAiAssistant;

@@ -34,10 +34,12 @@ public class DescriptorServiceImpl implements DescriptorService{
 
         //sanity check: if we check if the node transitions have a sequence, if not a sequence value 1 is assigned to the transition
         List<NodeTransition> nodeTransitions = chatbot.getNodeTransitions();
-        nodeTransitions.forEach(nodeTransition -> {
-            if (nodeTransition.getSequence() == null) nodeTransition.setSequence(1);
-        });
-        chatbotDescriptor.setNodeTransitions(nodeTransitions);
+        if (nodeTransitions != null) {
+            nodeTransitions.forEach(nodeTransition -> {
+                if (nodeTransition.getSequence() == null) nodeTransition.setSequence(1);
+            });
+            chatbotDescriptor.setNodeTransitions(nodeTransitions);
+        }
 
         return  chatbotDescriptor;
     }
@@ -74,7 +76,7 @@ public class DescriptorServiceImpl implements DescriptorService{
         descriptor.setOpenaiCreatedAt(openAiAssistant.getOpenaiCreatedAt());
         descriptor.setOpenaiInstructions(openAiAssistant.getOpenaiInstructions());
         descriptor.setOpenaiTools(openAiAssistant.getOpenaiTools());
-        descriptor.setOpenaiFileIds(openAiAssistant.getOpenaiFileIds());
+        descriptor.setKnowledgeReferenceIds(openAiAssistant.getKnowledgeReferenceIds());
         descriptor.setOpenaiMetadata(openAiAssistant.getOpenaiMetadata());
         return descriptor;
     }
@@ -85,6 +87,7 @@ public class DescriptorServiceImpl implements DescriptorService{
         openAiAssistant.setId(descriptor.getId() );
         openAiAssistant.setChatbot( chatbotRepository.findById(descriptor.getChatbotId()).get() );
         openAiAssistant.setOpenaiId(descriptor.getOpenaiId());
+        openAiAssistant.setKnowledgeReferenceIds(descriptor.getKnowledgeReferenceIds());
         openAiAssistant.setOpenaiName(descriptor.getOpenaiName());
         openAiAssistant.setOpenaiModel(descriptor.getOpenaiModel());
         openAiAssistant.setOpenaiDescription(descriptor.getOpenaiDescription());
@@ -92,7 +95,6 @@ public class DescriptorServiceImpl implements DescriptorService{
         openAiAssistant.setOpenaiCreatedAt(descriptor.getOpenaiCreatedAt());
         openAiAssistant.setOpenaiInstructions(descriptor.getOpenaiInstructions());
         openAiAssistant.setOpenaiTools(descriptor.getOpenaiTools());
-        openAiAssistant.setOpenaiFileIds(descriptor.getOpenaiFileIds());
         openAiAssistant.setOpenaiMetadata(descriptor.getOpenaiMetadata());
         return openAiAssistant;
     }

@@ -13,7 +13,7 @@ public interface ChatbotSessionService {
     void createSession(ChatbotSession chatbotSession) throws ChatbotException;
     ChatbotSession createAnonymousSession(Long chatbotId, String profile, String initialIntent, boolean sftpPersist, Map<String, String> slotData) throws ChatbotException;
     void deleteSession(String sessionId);
-    void startSession(String sessionId) throws ChatbotException;
+    void startSessionIfNeeded(String sessionId) throws ChatbotException;
     void updateSessionTranscript(String sessionId, Transcript transcript) throws ChatbotException;
     void updateDataSlotsOnly(String sessionId, Map<String, Object> dataSlots) throws ChatbotException;
     void finishSession(String sessionId, ChatbotSessionStatusReason statusReason) throws ChatbotException;

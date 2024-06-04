@@ -112,6 +112,10 @@ public class ChatbotKnowledgeServiceImpl implements ChatbotKnowledgeService {
         ChatbotKnowledge chatbotKnowledge = new ChatbotKnowledge(chatbotKnowledgeDescriptor);
         chatbotKnowledge.setChatbot(descriptorService.buildChatbot(chatbotDescriptor));
         chatbotKnowledge.setId(UUID.randomUUID().toString());
+        if (chatbotKnowledgeDescriptor.getReferenceId() == null || chatbotKnowledgeDescriptor.getReferenceId().isEmpty()) {
+            chatbotKnowledge.setReferenceId(UUID.randomUUID().toString());
+        }
+
         chatbotKnowledge.setSynchronizedWithOpenai(false);
         try {
             chatbotKnowledgeRepository.save(chatbotKnowledge);

@@ -10,7 +10,7 @@ export interface ChatbotAiAssistant {
     openaiDescription?: string;
     openaiInstructions?: string;
     openaiTools: any[];
-    openaiFileIds?: string[];
+    knowledgeReferenceIds?: string[];
     openaiMetadataJson?: string;
 
 }

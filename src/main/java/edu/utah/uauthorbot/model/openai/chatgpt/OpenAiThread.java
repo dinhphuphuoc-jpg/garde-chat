@@ -7,6 +7,7 @@ public class OpenAiThread {
     private String object;
     private Long created_at;
     private Map<String, Object> metadata;
+    private Map<String, Object> tool_resources;
 
     public OpenAiThread() {
     }
@@ -41,5 +42,13 @@ public class OpenAiThread {
 
     public void setMetadata(Map<String, Object> metadata) {
         this.metadata = metadata;
+    }
+
+    public Map<String, Object> getTool_resources() {
+        return tool_resources;
+    }
+
+    public void setTool_resources(Map<String, Object> tool_resources) {
+        this.tool_resources = tool_resources;
     }
 }

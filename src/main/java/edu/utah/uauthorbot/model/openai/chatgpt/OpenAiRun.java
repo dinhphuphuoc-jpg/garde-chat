@@ -22,9 +22,18 @@ public class OpenAiRun {
     private String model;
     private String instructions;
     private List<Object> tools;
-    private List<String> file_ids;
     private Map<String, String> metadata;
     private Object usage;
+    private Map<String, String> tool_resources;
+    private Long temperature;
+    private Long top_p;
+    private Integer max_completion_tokens;
+    private Integer max_prompt_tokens;
+    private Map<String, Object> truncation_strategy;
+    private Object incomplete_details;
+    private String response_format;
+    private String tool_choice;
+
 
     public OpenAiRun() {
     }
@@ -157,14 +166,6 @@ public class OpenAiRun {
         this.tools = tools;
     }
 
-    public List<String> getFile_ids() {
-        return file_ids;
-    }
-
-    public void setFile_ids(List<String> file_ids) {
-        this.file_ids = file_ids;
-    }
-
     public Map<String, String> getMetadata() {
         return metadata;
     }
@@ -179,5 +180,77 @@ public class OpenAiRun {
 
     public void setUsage(Object usage) {
         this.usage = usage;
+    }
+
+    public Map<String, String> getTool_resources() {
+        return tool_resources;
+    }
+
+    public void setTool_resources(Map<String, String> tool_resources) {
+        this.tool_resources = tool_resources;
+    }
+
+    public Long getTemperature() {
+        return temperature;
+    }
+
+    public void setTemperature(Long temperature) {
+        this.temperature = temperature;
+    }
+
+    public Long getTop_p() {
+        return top_p;
+    }
+
+    public void setTop_p(Long top_p) {
+        this.top_p = top_p;
+    }
+
+    public Integer getMax_completion_tokens() {
+        return max_completion_tokens;
+    }
+
+    public void setMax_completion_tokens(Integer max_completion_tokens) {
+        this.max_completion_tokens = max_completion_tokens;
+    }
+
+    public Integer getMax_prompt_tokens() {
+        return max_prompt_tokens;
+    }
+
+    public void setMax_prompt_tokens(Integer max_prompt_tokens) {
+        this.max_prompt_tokens = max_prompt_tokens;
+    }
+
+    public Map<String, Object> getTruncation_strategy() {
+        return truncation_strategy;
+    }
+
+    public void setTruncation_strategy(Map<String, Object> truncation_strategy) {
+        this.truncation_strategy = truncation_strategy;
+    }
+
+    public Object getIncomplete_details() {
+        return incomplete_details;
+    }
+
+    public void setIncomplete_details(Object incomplete_details) {
+        this.incomplete_details = incomplete_details;
+    }
+
+    public String getResponse_format() {
+        return response_format;
+    }
+
+    public void setResponse_format(String response_format) {
+        this.response_format = response_format;
+    }
+
+    public String getTool_choice() {
+        return tool_choice;
+    }
+
+    public void setTool_choice(String tool_choice) {
+        this.tool_choice = tool_choice;
     }
 }

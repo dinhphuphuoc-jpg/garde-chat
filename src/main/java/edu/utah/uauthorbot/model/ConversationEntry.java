@@ -4,6 +4,7 @@ import edu.utah.uauthorbot.model.enums.ConversationSource;
 
 public class ConversationEntry {
     private ConversationSource source;
+    private String chatNodeId;
     private MessageContent content;
     private long datetimeMillis;
 
@@ -16,6 +17,14 @@ public class ConversationEntry {
 
     public void setSource(ConversationSource source) {
         this.source = source;
+    }
+
+    public String getChatNodeId() {
+        return chatNodeId;
+    }
+
+    public void setChatNodeId(String chatNodeId) {
+        this.chatNodeId = chatNodeId;
     }
 
     public MessageContent getContent() {

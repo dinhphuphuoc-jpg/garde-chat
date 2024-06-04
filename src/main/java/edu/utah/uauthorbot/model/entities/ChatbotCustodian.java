@@ -13,11 +13,11 @@ public class ChatbotCustodian {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @JoinColumn(name = "chatbot_id")
+    @JoinColumn(name = "chatbot_id", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Chatbot chatbot;
 
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private User user;
 

@@ -8,6 +8,7 @@ import edu.utah.uauthorbot.model.enums.OpenaiFilePurpose;
 
 public class ChatbotKnowledgeDescriptor {
     private String id; //UUID that identifies the media id
+    private String referenceId;
     private Long chatbotId;
     private String name;
     private String knowledgeText;
@@ -31,6 +32,7 @@ public class ChatbotKnowledgeDescriptor {
         else
             this.knowledgeText = "";
 
+        this.referenceId = chatbotKnowledge.getReferenceId();
         this.openaiFileName = chatbotKnowledge.getOpenaiFileName();
         this.openaiFileId = chatbotKnowledge.getOpenaiFileId();
         this.openaiPurpose = chatbotKnowledge.getOpenaiPurpose();
@@ -46,6 +48,14 @@ public class ChatbotKnowledgeDescriptor {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public String getReferenceId() {
+        return referenceId;
+    }
+
+    public void setReferenceId(String referenceId) {
+        this.referenceId = referenceId;
     }
 
     public Long getChatbotId() {

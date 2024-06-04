@@ -58,6 +58,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter{
                     .antMatchers("/*.html", "/*.css", "/*.js", "/*.ico", "/*.txt", "/assets/**", "/coordinator", "/coordinator/**", "/chat", "/chat/**", "/login", "/index.html", "/", "/signin", "/signup", "/client*", "/home", "/chatapp", "/chatapp/**", "/authorcanvas", "/authorcanvas/**", "/media", "/media/**",
                             "/callback", "/callback/**",
                             "/actuator", "/actuator/**",
+                            "/twilio","/twilio/**",
                             "/system/info").permitAll()
                     .antMatchers("/bots", "/bots/**").hasAnyRole("USER", "ADMIN")
                     .antMatchers("/changePassword").hasAnyRole("USER", "ADMIN")
@@ -75,7 +76,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter{
                             CorsConfiguration configuration = new CorsConfiguration();
                             configuration.setAllowCredentials(true);
                             configuration.setAllowedOrigins(Arrays.asList( corsOriginList ));
-                            configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT"));
+                            configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
                             configuration.setAllowedHeaders(List.of("*"));
                             return configuration;
                         }

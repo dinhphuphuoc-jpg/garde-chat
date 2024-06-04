@@ -18,7 +18,7 @@ export class DialogChatbotAiAssistantComponent implements OnInit {
   isNameProvided: boolean = false;
   loading: boolean = false;
   supportedModelsMap: Map<string, string> = new Map();
-  public knowledgeFiles: ChatbotKnowledge[] = [];
+  public knowledgeList: ChatbotKnowledge[] = [];
 
 
   constructor(public dialogRef: MatDialogRef<DialogChatbotAiAssistantComponent>,
@@ -47,23 +47,23 @@ export class DialogChatbotAiAssistantComponent implements OnInit {
 
   }
 
-  isKnowledgeFileSelected(openaiFileId: string|undefined): boolean {
-    if (!openaiFileId) return false;
-    return !!this.chatbotAiAssistant.openaiFileIds?.find( fileid => fileid === openaiFileId )
+  isKnowledgeFileSelected(knowledgeReferenceId: string|undefined): boolean {
+    if (!knowledgeReferenceId) return false;
+    return !!this.chatbotAiAssistant.knowledgeReferenceIds?.find( referenceId => referenceId === knowledgeReferenceId )
   }
 
 
   initSupportedModelsMap(){
     this.supportedModelsMap  = new Map([
-      ["gpt-4-1106-preview", "GPT4 Turbo"],
-      ["gpt-3.5-turbo-1106", "GPT3 Turbo"],
+      ["gpt-4o", "GPT-4o"],
+      // ["gpt-3.5-turbo-1106", "GPT3 Turbo"],
     ]);
   }
 
   initKnowledgeFiles() {
     this.chatbotKnowledgeService.getChatbotKnowledge(this.chatbotAiAssistant.chatbotId).subscribe({
       next:(chatbotKnowledgeList: ChatbotKnowledge[]) => {
-        this.knowledgeFiles = chatbotKnowledgeList;
+        this.knowledgeList = chatbotKnowledgeList;
       },
       error:(err: any) => {
         console.log(err);
@@ -73,18 +73,18 @@ export class DialogChatbotAiAssistantComponent implements OnInit {
     });
   }
 
-  toggleSelectedColumn(openAiFileName: string |undefined) {
-    if (!openAiFileName) return;
-    if (!this.chatbotAiAssistant.openaiFileIds) {
-      this.chatbotAiAssistant.openaiFileIds = [];
+  toggleSelectedColumn(knowledgeReferenceId: string |undefined) {
+    if (!knowledgeReferenceId) return;
+    if (!this.chatbotAiAssistant.knowledgeReferenceIds) {
+      this.chatbotAiAssistant.knowledgeReferenceIds = [];
     }
-    if (this.isKnowledgeFileSelected(openAiFileName)) {
+    if (this.isKnowledgeFileSelected(knowledgeReferenceId)) {
       // @ts-ignore
-      let indexToBeRemoved = this.chatbotAiAssistant.openaiFileIds.indexOf(openAiFileName);
-      this.chatbotAiAssistant.openaiFileIds.splice(indexToBeRemoved, 1);
+      let indexToBeRemoved = this.chatbotAiAssistant.knowledgeReferenceIds.indexOf(knowledgeReferenceId);
+      this.chatbotAiAssistant.knowledgeReferenceIds.splice(indexToBeRemoved, 1);
     } else {
       // @ts-ignore
-      this.chatbotAiAssistant.openaiFileIds.push(openAiFileName);
+      this.chatbotAiAssistant.knowledgeReferenceIds.push(knowledgeReferenceId);
     }
   }
 
