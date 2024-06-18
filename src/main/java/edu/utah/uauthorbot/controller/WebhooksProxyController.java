@@ -7,6 +7,7 @@ import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.services.ChatbotSessionService;
 import edu.utah.uauthorbot.services.ConversationService;
+import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
@@ -49,29 +50,12 @@ public class WebhooksProxyController {
 
         List<MessageContent> processedMessageContent = conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession);
         if (isSmsMessaging) {
-            processedMessageContent = processMessageForSMSMessaging(processedMessageContent);
+            processedMessageContent = Utils.processMessageStringForSMSMessaging(processedMessageContent);
         }
         return processedMessageContent;
     }
 
 
-    /**
-     * This methode parses the text of each message content list replaces HTML tags like <br> by %0a and removes all markdown annotations. This way when the phone gets an sms, the text should be clear.
-     * @param messageContentList The list of message contents to process.
-     * @return The processed list of message contents.
-     */
-    private List<MessageContent> processMessageForSMSMessaging(List<MessageContent> messageContentList) {
-        return messageContentList.stream()
-                .map(messageContent -> {
-                    String text = messageContent.getText();
-                    logger.info("Replacing BR message Original text: " + text);
-                    text = text.replaceAll("<br>", "\n");
-                    logger.info("Replacing BR message New text: " + text);
-                    //     text = text.replaceAll("\\[.*?\\]", "");
-                    messageContent.setText(text);
-                    return messageContent;
-                })
-                .collect(Collectors.toList());
-    }
+
 
 }

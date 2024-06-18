@@ -23,9 +23,9 @@
     <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef> Actions </th>
         <td mat-cell *matCellDef="let bot">
+            <button class="rowButton" mat-icon-button (click)="chatbotSessionsClick($event, bot)" matTooltip="Conversation Sessions"><mat-icon>question_answer</mat-icon></button>
             <button class="rowButton" mat-icon-button (click)="authorCanvasClick($event, bot)" matTooltip="Canvas"><mat-icon>construction</mat-icon></button>
             <button class="rowButton" mat-icon-button (click)="editClick($event, bot)" matTooltip="Edit bot"><mat-icon>edit</mat-icon></button>
-            <button class="rowButton" mat-icon-button (click)="dataReportsClick($event, bot)" matTooltip="Data reports"><mat-icon>analytics</mat-icon></button>
             <button class="rowButton" mat-icon-button (click)="dataDownloadClick($event, bot)" matTooltip="Data session download"><mat-icon>download</mat-icon></button>
             <button class="rowButton" mat-icon-button (click)="importExportBotClick($event, bot)" matTooltip="Import/Export chatbot"><mat-icon>sync</mat-icon></button>
         </td>

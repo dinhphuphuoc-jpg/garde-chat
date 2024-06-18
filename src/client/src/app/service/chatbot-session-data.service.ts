@@ -2,6 +2,8 @@ import {Injectable} from '@angular/core';
 import {HttpClient, HttpHeaders, HttpResponse} from "@angular/common/http";
 import {environment} from "../../environments/environment";
 import {Observable} from "rxjs";
+import {SessionRegisterModel} from "../models/session-register.model";
+import {RegistrationDescriptor} from "../models/registration-descriptor.model";
 
 @Injectable({
     providedIn: 'root'
@@ -22,6 +24,19 @@ export class ChatbotSessionDataService {
         return this.http.get(idEdUrl + '/');
     }
 
+    registerChatbotSession(registrationDescriptor: RegistrationDescriptor): Observable<any> {
+        let sessionRegisterUrl = "/coordinator/registerSession";
+        let headers = {
+            headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
+            responseType: 'text' as 'json'
+        };
+
+        registrationDescriptor.initialData = Object.fromEntries(registrationDescriptor.initialData);
+        console.log(  JSON.stringify(registrationDescriptor) );
+        return this.http.post(`${sessionRegisterUrl}`, registrationDescriptor, headers);
+    }
+
+
     getChatbotSessionDataComboZip(chatbotId: number): Observable<HttpResponse<Blob>> {
         let dummyFilterId: string = "AAAAA";
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
@@ -31,7 +46,6 @@ export class ChatbotSessionDataService {
 
         });
     }
-
 
     downloadFile(data: any, columnArray: any, filename = 'data') {
         let csvData = this.convertToCSV(data, columnArray);

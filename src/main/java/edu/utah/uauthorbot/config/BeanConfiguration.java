@@ -24,8 +24,8 @@ public class BeanConfiguration {
     @Value("${maxThreadsPoolSize}")
     private int maxThreadsPoolSize;
 
-    @Bean (name="taskExecutor")
-    TaskExecutor taskExecutor () {
+    @Bean (name="taskExecutorCallbacks")
+    TaskExecutor taskExecutorCallbacks () {
         ThreadPoolTaskExecutor t = new ThreadPoolTaskExecutor();
         t.setCorePoolSize(1);
         t.setMaxPoolSize(this.maxThreadsPoolSize);
@@ -34,6 +34,18 @@ public class BeanConfiguration {
         t.setKeepAliveSeconds(30);
         return t;
     }
+
+    @Bean (name="taskExecutorSms")
+    TaskExecutor taskExecutorSms () {
+        ThreadPoolTaskExecutor t = new ThreadPoolTaskExecutor();
+        t.setCorePoolSize(1);
+        t.setMaxPoolSize(this.maxThreadsPoolSize);
+        t.setQueueCapacity(50);
+        t.setAllowCoreThreadTimeOut(true);
+        t.setKeepAliveSeconds(30);
+        return t;
+    }
+
 
     @Bean
     RestTemplate restTemplate() {

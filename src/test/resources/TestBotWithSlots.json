@@ -1,1 +1,161 @@
-{"chatbot":{"id":3,"title":"TestBot","content":"\u003cmxGraphModel\u003e\n  \u003croot\u003e\n    \u003cmxCell id\u003d\"0\" /\u003e\n    \u003cmxCell id\u003d\"1\" parent\u003d\"0\" /\u003e\n    \u003cmxCell id\u003d\"initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e\" value\u003d\"initial node\" style\u003d\"fillColor\u003dlightgreen;\" parent\u003d\"1\" vertex\u003d\"1\" chatnode\u003d\"{\u0026quot;callbackTriggerNode\u0026quot;:false,\u0026quot;startNode\u0026quot;:true,\u0026quot;finishNode\u0026quot;:false,\u0026quot;aiAssistantNode\u0026quot;:false,\u0026quot;utterances\u0026quot;:[{\u0026quot;id\u0026quot;:\u0026quot;utter_8d0646dd-eb94-648f-905b-e8588e8bfe43\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;First test utterance\u0026quot;},{\u0026quot;id\u0026quot;:\u0026quot;utter_b5195286-8db2-0fcc-264e-814d74a040a4\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;second test utterance\u0026quot;}],\u0026quot;matchingExamples\u0026quot;:[],\u0026quot;slotDataEntries\u0026quot;:[],\u0026quot;id\u0026quot;:\u0026quot;initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e\u0026quot;,\u0026quot;uuid\u0026quot;:\u0026quot;6ecdb372-853d-7357-b7c1-3c4c5e8c195e\u0026quot;,\u0026quot;label\u0026quot;:\u0026quot;initial node\u0026quot;}\"\u003e\n      \u003cmxGeometry x\u003d\"140\" y\u003d\"70\" width\u003d\"130\" height\u003d\"30\" as\u003d\"geometry\" /\u003e\n    \u003c/mxCell\u003e\n    \u003cmxCell id\u003d\"intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07\" value\u003d\"intermeditat node\" parent\u003d\"1\" vertex\u003d\"1\" chatnode\u003d\"{\u0026quot;callbackTriggerNode\u0026quot;:false,\u0026quot;startNode\u0026quot;:false,\u0026quot;finishNode\u0026quot;:false,\u0026quot;aiAssistantNode\u0026quot;:false,\u0026quot;utterances\u0026quot;:[{\u0026quot;id\u0026quot;:\u0026quot;utter_fcaedc49-d158-c5cf-ef80-2baad8bffc44\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;first test utterance\u0026quot;},{\u0026quot;id\u0026quot;:\u0026quot;utter_5955ef19-4636-e9ae-fc86-d346dc12c4c5\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;second test utterance\u0026quot;}],\u0026quot;matchingExamples\u0026quot;:[],\u0026quot;slotDataEntries\u0026quot;:[],\u0026quot;id\u0026quot;:\u0026quot;intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07\u0026quot;,\u0026quot;uuid\u0026quot;:\u0026quot;ce35bc9b-4c02-25cc-4611-2168c42f4c07\u0026quot;,\u0026quot;label\u0026quot;:\u0026quot;intermeditat node\u0026quot;}\"\u003e\n      \u003cmxGeometry x\u003d\"140\" y\u003d\"150\" width\u003d\"130\" height\u003d\"30\" as\u003d\"geometry\" /\u003e\n    \u003c/mxCell\u003e\n    \u003cmxCell id\u003d\"5\" value\u003d\"Go to intermediate node\" parent\u003d\"1\" source\u003d\"initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e\" target\u003d\"intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07\" edge\u003d\"1\" nodeTransition\u003d\"{\u0026quot;dataSlotOptions\u0026quot;:[{\u0026quot;label\u0026quot;:\u0026quot;UserFirstName1\u0026quot;,\u0026quot;value\u0026quot;:\u0026quot;UserFirstName1\u0026quot;},{\u0026quot;label\u0026quot;:\u0026quot;UserFirstName2\u0026quot;,\u0026quot;value\u0026quot;:\u0026quot;UserFirstName2\u0026quot;}],\u0026quot;id\u0026quot;:\u0026quot;dff9e53e-83df-fa8a-2a3e-d40e4449ced6\u0026quot;,\u0026quot;text\u0026quot;:\u0026quot;Go to intermediate node\u0026quot;,\u0026quot;sourceId\u0026quot;:\u0026quot;source\u0026quot;,\u0026quot;targetId\u0026quot;:\u0026quot;target\u0026quot;,\u0026quot;allowFreeTextEntry\u0026quot;:false,\u0026quot;dataSlot\u0026quot;:\u0026quot;userFirstName\u0026quot;}\"\u003e\n      \u003cmxGeometry relative\u003d\"1\" as\u003d\"geometry\" /\u003e\n    \u003c/mxCell\u003e\n    \u003cmxCell id\u003d\"final-node-24c87915-2058-e589-7723-61ab33e71b57\" value\u003d\"Final node\" style\u003d\"fillColor\u003d#ffcccb;\" parent\u003d\"1\" vertex\u003d\"1\" chatnode\u003d\"{\u0026quot;callbackTriggerNode\u0026quot;:false,\u0026quot;startNode\u0026quot;:false,\u0026quot;finishNode\u0026quot;:true,\u0026quot;aiAssistantNode\u0026quot;:false,\u0026quot;utterances\u0026quot;:[{\u0026quot;id\u0026quot;:\u0026quot;utter_570b354a-cf4e-c604-307b-d335546346ca\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;first test utterance\u0026quot;},{\u0026quot;id\u0026quot;:\u0026quot;utter_ec9480a2-97b8-6c18-8c36-f835806ed61d\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;second test utterance\u0026quot;}],\u0026quot;matchingExamples\u0026quot;:[],\u0026quot;slotDataEntries\u0026quot;:[{\u0026quot;name\u0026quot;:\u0026quot;userLastName\u0026quot;,\u0026quot;value\u0026quot;:\u0026quot;UserLastName1\u0026quot;}],\u0026quot;id\u0026quot;:\u0026quot;final-node-24c87915-2058-e589-7723-61ab33e71b57\u0026quot;,\u0026quot;uuid\u0026quot;:\u0026quot;24c87915-2058-e589-7723-61ab33e71b57\u0026quot;,\u0026quot;label\u0026quot;:\u0026quot;Final node\u0026quot;}\"\u003e\n      \u003cmxGeometry x\u003d\"140\" y\u003d\"220\" width\u003d\"130\" height\u003d\"30\" as\u003d\"geometry\" /\u003e\n    \u003c/mxCell\u003e\n    \u003cmxCell id\u003d\"7\" value\u003d\"Go to final node\" parent\u003d\"1\" source\u003d\"intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07\" target\u003d\"final-node-24c87915-2058-e589-7723-61ab33e71b57\" edge\u003d\"1\" nodeTransition\u003d\"{\u0026quot;dataSlotOptions\u0026quot;:[],\u0026quot;id\u0026quot;:\u0026quot;8d7f7c8a-4503-c40e-5698-2a41fce50961\u0026quot;,\u0026quot;text\u0026quot;:\u0026quot;Go to final node\u0026quot;,\u0026quot;sourceId\u0026quot;:\u0026quot;source\u0026quot;,\u0026quot;targetId\u0026quot;:\u0026quot;target\u0026quot;,\u0026quot;allowFreeTextEntry\u0026quot;:false}\"\u003e\n      \u003cmxGeometry relative\u003d\"1\" as\u003d\"geometry\" /\u003e\n    \u003c/mxCell\u003e\n  \u003c/root\u003e\n\u003c/mxGraphModel\u003e\n","urlId":"TestBot","properties":{"dataSlots":[{"name":"language","dataType":"TEXT","initialValue":""},{"name":"openchattext","dataType":"TEXT","initialValue":""},{"name":"openai_thread_id","dataType":"TEXT","initialValue":""},{"name":"llm_utterance_reference","dataType":"TEXT","initialValue":""},{"name":"userFirstName","dataType":"TEXT","initialValue":""},{"name":"userLastName","dataType":"TEXT","initialValue":""}],"initialSession":{"initialIntent":"initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e","label":"","userDisplayAvatar":"","chatbotDisplayAvatar":"","userDisplayName":"","chatbotDisplayName":"","callbackUrl":"","persistViaSftpWhenClosed":false},"createSessionSecret":"","allowAnonymousSession":false,"maxHoursDurationAnonymousSession":0,"maxOpenAnonymousSessions":0,"botTypingCharactersPerSecond":0,"readDelayCharactersPerSecond":0},"chatNodes":[{"id":"initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e","uuid":"6ecdb372-853d-7357-b7c1-3c4c5e8c195e","label":"initial node","callbackTriggerNode":false,"startNode":true,"finishNode":false,"aiAssistantNode":false,"utterances":[{"id":"utter_8d0646dd-eb94-648f-905b-e8588e8bfe43","utteranceText":"First test utterance"},{"id":"utter_b5195286-8db2-0fcc-264e-814d74a040a4","utteranceText":"second test utterance"}],"matchingExamples":[],"slotDataEntries":[]},{"id":"intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07","uuid":"ce35bc9b-4c02-25cc-4611-2168c42f4c07","label":"intermeditat node","callbackTriggerNode":false,"startNode":false,"finishNode":false,"aiAssistantNode":false,"utterances":[{"id":"utter_fcaedc49-d158-c5cf-ef80-2baad8bffc44","utteranceText":"first test utterance"},{"id":"utter_5955ef19-4636-e9ae-fc86-d346dc12c4c5","utteranceText":"second test utterance"}],"matchingExamples":[],"slotDataEntries":[]},{"id":"final-node-24c87915-2058-e589-7723-61ab33e71b57","uuid":"24c87915-2058-e589-7723-61ab33e71b57","label":"Final node","callbackTriggerNode":false,"startNode":false,"finishNode":true,"aiAssistantNode":false,"utterances":[{"id":"utter_570b354a-cf4e-c604-307b-d335546346ca","utteranceText":"first test utterance"},{"id":"utter_ec9480a2-97b8-6c18-8c36-f835806ed61d","utteranceText":"second test utterance"}],"matchingExamples":[],"slotDataEntries":[{"name":"userLastName","value":"UserLastName1"}]}],"nodeTransitions":[{"id":"660e4065-4542-09dc-bfed-d6f86467ec21","text":"Go to intermediate node","sourceId":"initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e","targetId":"intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07","passThroughTransition":false,"sequence":1,"dataSlot":"userFirstName","dataSlotOptions":[{"label":"UserFirstName1","value":"UserFirstName1"},{"label":"UserFirstName2","value":"UserFirstName2"}],"allowFreeTextEntry":false},{"id":"03d00030-1076-4098-cd94-e8b006d03020","text":"Go to final node","sourceId":"intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07","targetId":"final-node-24c87915-2058-e589-7723-61ab33e71b57","passThroughTransition":false,"sequence":1,"dataSlotOptions":[],"allowFreeTextEntry":false}]},"mediaList":[]}
+{
+  "chatbot": {
+    "id": 3,
+    "title": "TestBot",
+    "content": "\u003cmxGraphModel\u003e\n  \u003croot\u003e\n    \u003cmxCell id\u003d\"0\" /\u003e\n    \u003cmxCell id\u003d\"1\" parent\u003d\"0\" /\u003e\n    \u003cmxCell id\u003d\"initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e\" value\u003d\"initial node\" style\u003d\"fillColor\u003dlightgreen;\" parent\u003d\"1\" vertex\u003d\"1\" chatnode\u003d\"{\u0026quot;callbackTriggerNode\u0026quot;:false,\u0026quot;startNode\u0026quot;:true,\u0026quot;finishNode\u0026quot;:false,\u0026quot;aiAssistantNode\u0026quot;:false,\u0026quot;utterances\u0026quot;:[{\u0026quot;id\u0026quot;:\u0026quot;utter_8d0646dd-eb94-648f-905b-e8588e8bfe43\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;First test utterance\u0026quot;},{\u0026quot;id\u0026quot;:\u0026quot;utter_b5195286-8db2-0fcc-264e-814d74a040a4\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;second test utterance\u0026quot;}],\u0026quot;matchingExamples\u0026quot;:[],\u0026quot;slotDataEntries\u0026quot;:[],\u0026quot;id\u0026quot;:\u0026quot;initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e\u0026quot;,\u0026quot;uuid\u0026quot;:\u0026quot;6ecdb372-853d-7357-b7c1-3c4c5e8c195e\u0026quot;,\u0026quot;label\u0026quot;:\u0026quot;initial node\u0026quot;}\"\u003e\n      \u003cmxGeometry x\u003d\"140\" y\u003d\"70\" width\u003d\"130\" height\u003d\"30\" as\u003d\"geometry\" /\u003e\n    \u003c/mxCell\u003e\n    \u003cmxCell id\u003d\"intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07\" value\u003d\"intermeditat node\" parent\u003d\"1\" vertex\u003d\"1\" chatnode\u003d\"{\u0026quot;callbackTriggerNode\u0026quot;:false,\u0026quot;startNode\u0026quot;:false,\u0026quot;finishNode\u0026quot;:false,\u0026quot;aiAssistantNode\u0026quot;:false,\u0026quot;utterances\u0026quot;:[{\u0026quot;id\u0026quot;:\u0026quot;utter_fcaedc49-d158-c5cf-ef80-2baad8bffc44\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;first test utterance\u0026quot;},{\u0026quot;id\u0026quot;:\u0026quot;utter_5955ef19-4636-e9ae-fc86-d346dc12c4c5\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;second test utterance\u0026quot;}],\u0026quot;matchingExamples\u0026quot;:[],\u0026quot;slotDataEntries\u0026quot;:[],\u0026quot;id\u0026quot;:\u0026quot;intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07\u0026quot;,\u0026quot;uuid\u0026quot;:\u0026quot;ce35bc9b-4c02-25cc-4611-2168c42f4c07\u0026quot;,\u0026quot;label\u0026quot;:\u0026quot;intermeditat node\u0026quot;}\"\u003e\n      \u003cmxGeometry x\u003d\"140\" y\u003d\"150\" width\u003d\"130\" height\u003d\"30\" as\u003d\"geometry\" /\u003e\n    \u003c/mxCell\u003e\n    \u003cmxCell id\u003d\"5\" value\u003d\"Go to intermediate node\" parent\u003d\"1\" source\u003d\"initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e\" target\u003d\"intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07\" edge\u003d\"1\" nodeTransition\u003d\"{\u0026quot;dataSlotOptions\u0026quot;:[{\u0026quot;label\u0026quot;:\u0026quot;UserFirstName1\u0026quot;,\u0026quot;value\u0026quot;:\u0026quot;UserFirstName1\u0026quot;},{\u0026quot;label\u0026quot;:\u0026quot;UserFirstName2\u0026quot;,\u0026quot;value\u0026quot;:\u0026quot;UserFirstName2\u0026quot;}],\u0026quot;id\u0026quot;:\u0026quot;dff9e53e-83df-fa8a-2a3e-d40e4449ced6\u0026quot;,\u0026quot;text\u0026quot;:\u0026quot;Go to intermediate node\u0026quot;,\u0026quot;sourceId\u0026quot;:\u0026quot;source\u0026quot;,\u0026quot;targetId\u0026quot;:\u0026quot;target\u0026quot;,\u0026quot;allowFreeTextEntry\u0026quot;:false,\u0026quot;dataSlot\u0026quot;:\u0026quot;userFirstName\u0026quot;}\"\u003e\n      \u003cmxGeometry relative\u003d\"1\" as\u003d\"geometry\" /\u003e\n    \u003c/mxCell\u003e\n    \u003cmxCell id\u003d\"final-node-24c87915-2058-e589-7723-61ab33e71b57\" value\u003d\"Final node\" style\u003d\"fillColor\u003d#ffcccb;\" parent\u003d\"1\" vertex\u003d\"1\" chatnode\u003d\"{\u0026quot;callbackTriggerNode\u0026quot;:false,\u0026quot;startNode\u0026quot;:false,\u0026quot;finishNode\u0026quot;:true,\u0026quot;aiAssistantNode\u0026quot;:false,\u0026quot;utterances\u0026quot;:[{\u0026quot;id\u0026quot;:\u0026quot;utter_570b354a-cf4e-c604-307b-d335546346ca\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;first test utterance\u0026quot;},{\u0026quot;id\u0026quot;:\u0026quot;utter_ec9480a2-97b8-6c18-8c36-f835806ed61d\u0026quot;,\u0026quot;utteranceText\u0026quot;:\u0026quot;second test utterance\u0026quot;}],\u0026quot;matchingExamples\u0026quot;:[],\u0026quot;slotDataEntries\u0026quot;:[{\u0026quot;name\u0026quot;:\u0026quot;userLastName\u0026quot;,\u0026quot;value\u0026quot;:\u0026quot;UserLastName1\u0026quot;}],\u0026quot;id\u0026quot;:\u0026quot;final-node-24c87915-2058-e589-7723-61ab33e71b57\u0026quot;,\u0026quot;uuid\u0026quot;:\u0026quot;24c87915-2058-e589-7723-61ab33e71b57\u0026quot;,\u0026quot;label\u0026quot;:\u0026quot;Final node\u0026quot;}\"\u003e\n      \u003cmxGeometry x\u003d\"140\" y\u003d\"220\" width\u003d\"130\" height\u003d\"30\" as\u003d\"geometry\" /\u003e\n    \u003c/mxCell\u003e\n    \u003cmxCell id\u003d\"7\" value\u003d\"Go to final node\" parent\u003d\"1\" source\u003d\"intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07\" target\u003d\"final-node-24c87915-2058-e589-7723-61ab33e71b57\" edge\u003d\"1\" nodeTransition\u003d\"{\u0026quot;dataSlotOptions\u0026quot;:[],\u0026quot;id\u0026quot;:\u0026quot;8d7f7c8a-4503-c40e-5698-2a41fce50961\u0026quot;,\u0026quot;text\u0026quot;:\u0026quot;Go to final node\u0026quot;,\u0026quot;sourceId\u0026quot;:\u0026quot;source\u0026quot;,\u0026quot;targetId\u0026quot;:\u0026quot;target\u0026quot;,\u0026quot;allowFreeTextEntry\u0026quot;:false}\"\u003e\n      \u003cmxGeometry relative\u003d\"1\" as\u003d\"geometry\" /\u003e\n    \u003c/mxCell\u003e\n  \u003c/root\u003e\n\u003c/mxGraphModel\u003e\n",
+    "urlId": "TestBot",
+    "properties": {
+      "dataSlots": [
+        {
+          "name": "language",
+          "dataType": "TEXT",
+          "initialValue": ""
+        },
+        {
+          "name": "openchattext",
+          "dataType": "TEXT",
+          "initialValue": ""
+        },
+        {
+          "name": "openai_thread_id",
+          "dataType": "TEXT",
+          "initialValue": ""
+        },
+        {
+          "name": "llm_utterance_reference",
+          "dataType": "TEXT",
+          "initialValue": ""
+        },
+        {
+          "name": "userFirstName",
+          "dataType": "TEXT",
+          "initialValue": ""
+        },
+        {
+          "name": "userLastName",
+          "dataType": "TEXT",
+          "initialValue": ""
+        }
+      ],
+      "initialSession": {
+        "initialIntent": "initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e",
+        "label": "",
+        "userDisplayAvatar": "",
+        "chatbotDisplayAvatar": "",
+        "userDisplayName": "",
+        "chatbotDisplayName": "",
+        "callbackUrl": "",
+        "persistViaSftpWhenClosed": false
+      },
+      "createSessionSecret": "secret",
+      "allowAnonymousSession": false,
+      "maxHoursDurationAnonymousSession": 0,
+      "maxOpenAnonymousSessions": 0,
+      "botTypingCharactersPerSecond": 0,
+      "readDelayCharactersPerSecond": 0
+    },
+    "chatNodes": [
+      {
+        "id": "initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e",
+        "uuid": "6ecdb372-853d-7357-b7c1-3c4c5e8c195e",
+        "label": "initial node",
+        "callbackTriggerNode": false,
+        "startNode": true,
+        "finishNode": false,
+        "aiAssistantNode": false,
+        "utterances": [
+          {
+            "id": "utter_8d0646dd-eb94-648f-905b-e8588e8bfe43",
+            "utteranceText": "First test utterance"
+          },
+          {
+            "id": "utter_b5195286-8db2-0fcc-264e-814d74a040a4",
+            "utteranceText": "second test utterance"
+          }
+        ],
+        "matchingExamples": [],
+        "slotDataEntries": []
+      },
+      {
+        "id": "intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07",
+        "uuid": "ce35bc9b-4c02-25cc-4611-2168c42f4c07",
+        "label": "intermeditat node",
+        "callbackTriggerNode": false,
+        "startNode": false,
+        "finishNode": false,
+        "aiAssistantNode": false,
+        "utterances": [
+          {
+            "id": "utter_fcaedc49-d158-c5cf-ef80-2baad8bffc44",
+            "utteranceText": "first test utterance"
+          },
+          {
+            "id": "utter_5955ef19-4636-e9ae-fc86-d346dc12c4c5",
+            "utteranceText": "second test utterance"
+          }
+        ],
+        "matchingExamples": [],
+        "slotDataEntries": []
+      },
+      {
+        "id": "final-node-24c87915-2058-e589-7723-61ab33e71b57",
+        "uuid": "24c87915-2058-e589-7723-61ab33e71b57",
+        "label": "Final node",
+        "callbackTriggerNode": false,
+        "startNode": false,
+        "finishNode": true,
+        "aiAssistantNode": false,
+        "utterances": [
+          {
+            "id": "utter_570b354a-cf4e-c604-307b-d335546346ca",
+            "utteranceText": "first test utterance"
+          },
+          {
+            "id": "utter_ec9480a2-97b8-6c18-8c36-f835806ed61d",
+            "utteranceText": "second test utterance"
+          }
+        ],
+        "matchingExamples": [],
+        "slotDataEntries": [
+          {
+            "name": "userLastName",
+            "value": "UserLastName1"
+          }
+        ]
+      }
+    ],
+    "nodeTransitions": [
+      {
+        "id": "660e4065-4542-09dc-bfed-d6f86467ec21",
+        "text": "Go to intermediate node",
+        "sourceId": "initial-node-6ecdb372-853d-7357-b7c1-3c4c5e8c195e",
+        "targetId": "intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07",
+        "passThroughTransition": false,
+        "sequence": 1,
+        "dataSlot": "userFirstName",
+        "dataSlotOptions": [
+          {
+            "label": "UserFirstName1",
+            "value": "UserFirstName1"
+          },
+          {
+            "label": "UserFirstName2",
+            "value": "UserFirstName2"
+          }
+        ],
+        "allowFreeTextEntry": false
+      },
+      {
+        "id": "03d00030-1076-4098-cd94-e8b006d03020",
+        "text": "Go to final node",
+        "sourceId": "intermeditat-node-ce35bc9b-4c02-25cc-4611-2168c42f4c07",
+        "targetId": "final-node-24c87915-2058-e589-7723-61ab33e71b57",
+        "passThroughTransition": false,
+        "sequence": 1,
+        "dataSlotOptions": [],
+        "allowFreeTextEntry": false
+      }
+    ]
+  },
+  "mediaList": []
+}

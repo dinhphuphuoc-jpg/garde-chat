@@ -132,15 +132,17 @@ public class AuthorBotController {
 //        System.out.println("sBot done.");
 //        return new ResponseEntity<>(25L, HttpStatus.CREATED);
 
+        Long id = null;
         try {
             //only admin can create new bots
             if (bot.getId() == null) {
-                this.chatbotService.createChatbot(bot);
+                id = this.chatbotService.createChatbot(bot);
             } else {
                 this.chatbotService.updateChatbot(bot);
+                id = bot.getId();
             }
 
-            return new ResponseEntity<>(bot.getId(), HttpStatus.CREATED);
+            return new ResponseEntity<>(id, HttpStatus.CREATED);
         } catch (ChatbotException ex) {
             HttpHeaders headers = new HttpHeaders();
             headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());

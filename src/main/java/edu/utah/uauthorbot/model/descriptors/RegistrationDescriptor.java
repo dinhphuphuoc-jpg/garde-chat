@@ -1,10 +1,13 @@
 package edu.utah.uauthorbot.model.descriptors;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-public class RegistrationDescriptor {
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class  RegistrationDescriptor {
     /**
      * Required. Represents the Id (url id) of the chatbot for what the session is being registered.
      */
@@ -87,6 +90,14 @@ public class RegistrationDescriptor {
      * Optional. Profile indicates what profile the chatbot session will run, some option buttons may only appear
      * under certain profiles. */
     private String profile;
+
+    /**
+     * If a SMS phone number is provided and a twilio account is present for the chatbot, the system will automatically start
+     * a chatbot session message with the user via phone number. The system will send the initial SMS to the user by
+     * the startBy property, if the startBy property is not present, the system will send an SMS to the user within the minute
+     * of registring a chatbot session
+     */
+    private String smsPhoneNumber;
 
     public RegistrationDescriptor() {
     }
@@ -227,5 +238,13 @@ public class RegistrationDescriptor {
 
     public void setProfile(String profile) {
         this.profile = profile;
+    }
+
+    public String getSmsPhoneNumber() {
+        return smsPhoneNumber;
+    }
+
+    public void setSmsPhoneNumber(String smsPhoneNumber) {
+        this.smsPhoneNumber = smsPhoneNumber;
     }
 }

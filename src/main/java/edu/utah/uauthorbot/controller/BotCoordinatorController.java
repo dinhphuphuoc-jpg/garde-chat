@@ -31,15 +31,38 @@ public class BotCoordinatorController {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
+//    @PostMapping("/registerSession")
+//    public ResponseEntity<Map<String, Object>> registerChatbotSession(@RequestBody Map<String, Object> payload) {
+//        RegistrationDescriptor registrationDescriptor = new RegistrationDescriptor();
+//
+//        registrationDescriptor.setChatbotId( payload.containsKey("chatbotId") ? (String) payload.get("chatbotId") : null );
+//        registrationDescriptor.setSessionId( payload.containsKey("sessionId") ? (String) payload.get("sessionId") : null );
+//        registrationDescriptor.setInitialData( payload.containsKey("initialData") );
+//
+//
+//        try {
+//            Map<String, Object> sessionInfoMap = this.coordinatorService.registerChatbotSession(registrationDescriptor);
+//            return new ResponseEntity<>(sessionInfoMap, HttpStatus.OK);
+//        } catch (ChatbotException ex) {
+//            return ControllerUtils.generateErrorResponse(ex);
+//        }
+//
+//    }
+
     @PostMapping("/registerSession")
     public ResponseEntity<Map<String, Object>> registerChatbotSession(@RequestBody RegistrationDescriptor registrationDescriptor) {
         try {
+//            if (!registrationDescriptor.getSmsPhoneNumber().isEmpty()) {
+//                registrationDescriptor.setAllowMappedTransitionInput(true);
+//                registrationDescriptor.setOfferMappedTransitionsInputUtterance(true);
+//            }
             Map<String, Object> sessionInfoMap = this.coordinatorService.registerChatbotSession(registrationDescriptor);
             return new ResponseEntity<>(sessionInfoMap, HttpStatus.OK);
         } catch (ChatbotException ex) {
             return ControllerUtils.generateErrorResponse(ex);
         }
     }
+
 
     @GetMapping("/isAlive")
     public ResponseEntity<Boolean> isAlive() {

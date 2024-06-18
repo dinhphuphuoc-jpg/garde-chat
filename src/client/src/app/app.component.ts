@@ -13,6 +13,7 @@ import {GreetingService} from "./service/greeting.service";
 })
 export class AppComponent implements OnInit, AfterViewInit {
   isChatapp: boolean = true;
+  isReadme: boolean = true;
   appBuildInfo: string | undefined;
   appEnvironment: string | undefined;
   constructor(private route: ActivatedRoute, public router: Router, private authService: AuthService, private greetingService: GreetingService,
@@ -29,10 +30,10 @@ export class AppComponent implements OnInit, AfterViewInit {
     // console.log(location);
     if (location.pathname.indexOf("/chatapp") === -1)
     this.isChatapp = false;
+    if (location.pathname.indexOf("/readme") === -1)
+      this.isReadme = false
     this.signInCheck();
     this.getAppInfo();
-
-
   }
 
   ngAfterViewInit() {
@@ -59,7 +60,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   signInCheck() {
-    if (this.isChatapp)
+    if (this.isChatapp || this.isReadme)
       return;
     let isSignedin: boolean = this.authService.isUserSignedin();
 
@@ -78,7 +79,8 @@ export class AppComponent implements OnInit, AfterViewInit {
         this.router.url.startsWith('/authorcanvas') ||
         this.router.url === '/clientsignin' ||
         this.router.url === '/clientsignup' ||
-        this.router.url === '/clientChangePassword'
+        this.router.url === '/clientChangePassword' ||
+        this.router.url === '/readme'
     ) {
       return false;
     }

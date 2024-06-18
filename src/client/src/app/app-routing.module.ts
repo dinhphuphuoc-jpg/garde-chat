@@ -9,27 +9,29 @@ import {ManageUsersComponent} from "./manage-users/manage-users.component";
 import {ManageBotsComponent} from "./manage-bots/manage-bots.component";
 import {AboutComponent} from "./about/about.component";
 import {ChatWidgetComponent} from "./widget-element";
-import {ChatbotSessionDataReportsComponent} from "./manage-chatbot-reports/chatbot-session-data-reports.component";
 import {ChatbotMediaLibraryComponent} from "./chatbot-media-library/chatbot-media-library.component";
 
 import {ChatbotKnowledgeLibraryComponent} from "./chatbot-knowledge-library/chatbot-knowledge-library.component";
 import {ChatbotAiAssistantComponent} from "./chatbot-ai-assistant/chatbot-ai-assistant.component";
+import {ReadmeComponent} from "./readme/readme.component";
+import {ChatbotSessionsComponent} from "./chatbot-sessions/chatbot-sessions.component";
 
 const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
   { path: 'home', component: HomeComponent },
   { path: 'clientsignin', component: SigninComponent },
+  { path: 'readme', component: ReadmeComponent },
   { path: 'clientChangePassword', component: ChangePasswordComponent },
   { path: 'clientsignup', component: SignupComponent },
   { path: 'clientManageUsers', component: ManageUsersComponent },
   { path: 'clientManageBots', component: ManageBotsComponent },
+  { path: 'clientManageBots/:chatbotId/sessions', component: ChatbotSessionsComponent },
   { path: 'clientAbout', component: AboutComponent },
   { path: 'authorcanvas/:chatbotId', component: AuthorCanvasComponent },
   { path: 'authorcanvas/:chatbotId/media-library', component: ChatbotMediaLibraryComponent },
 
   { path: 'authorcanvas/:chatbotId/knowledge-library', component: ChatbotKnowledgeLibraryComponent },
   { path: 'authorcanvas/:chatbotId/ai-assistant', component: ChatbotAiAssistantComponent },
-  { path: 'clientreports/:chatbotId', component: ChatbotSessionDataReportsComponent },
   { path: 'chatapp/:sessionId', component: ChatWidgetComponent },
   { path: 'chatapp/:sessionId/profile/:launchProfile', component: ChatWidgetComponent },
 ];

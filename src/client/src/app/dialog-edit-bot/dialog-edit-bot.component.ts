@@ -16,6 +16,9 @@ export class DialogEditBotComponent implements OnInit {
       @Inject(MAT_DIALOG_DATA) private data: Chatbot,
   ) {
     this.bot = data;
+    if (this.bot.twilioAccount == null) {
+      this.bot.twilioAccount = {authToken: '', accountSid: '', phoneNumber: ''};
+    }
   }
 
   ngOnInit(): void {

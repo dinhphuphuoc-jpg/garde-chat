@@ -1,9 +1,6 @@
 package edu.utah.uauthorbot.controller;
 
-import com.twilio.twiml.MessagingResponse;
-import com.twilio.twiml.messaging.Message;
-import edu.utah.uauthorbot.services.ChatbotSessionService;
-import edu.utah.uauthorbot.services.ConversationService;
+import edu.utah.uauthorbot.services.TwilioService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
@@ -13,26 +10,33 @@ import java.util.Map;
 @RestController
 @RequestMapping("/twilio")
 public class TwilioHookController {
-    private final ConversationService conversationService;
-    private final ChatbotSessionService chatbotSessionService;
+    private final TwilioService twilioService;
 
-    public TwilioHookController(ConversationService conversationService, ChatbotSessionService chatbotSessionService){
-        this.conversationService = conversationService;
-        this.chatbotSessionService = chatbotSessionService;
+    public TwilioHookController(TwilioService twilioService){
+        this.twilioService = twilioService;
     }
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @PostMapping("/hook")
     @ResponseBody
-    public String getTwiML(@RequestParam Map<String, Object> parameters)
+    public void getTwiML(@RequestParam Map<String, Object> parameters)
     {
-        System.out.println("Message From twilio::::::::::::::::::" +  (parameters.entrySet().size()));
-        return new MessagingResponse.Builder().message(
-                        new Message.Builder("Thanks for your message").build())
-                .build()
-                .toXml();
+        String messageFromNumber = parameters.get("From").toString();
+        String messageContent = parameters.get("Body").toString();
+        String twilioPhoneNumber = parameters.get("To").toString();
+
+        twilioService.processIncomingMessage(messageFromNumber, twilioPhoneNumber, messageContent);
+
+//
+//        System.out.println("Message Received From twilio::::::::::::::::::" +  (parameters.entrySet().size()));
+//        return new MessagingResponse.Builder().message(
+//                        new Message.Builder("Fala borboleto! Thanks for your message").build())
+//                .build()
+//                .toXml();
     }
+
+
 }
 
 

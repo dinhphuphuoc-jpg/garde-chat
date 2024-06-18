@@ -4,7 +4,7 @@ UAUTHORBOT is a chatbot authoring tool and a chatbot engine that allows users to
 as well chatbots based on Large Language Models (LLM) or a mix of the two. The tool also provides API integration so 
 external system can register, monitor, and get notifications about the status of chatbot sessions. Chatbot session data
 include data content (discrete data collected by the chatbot), conversation transcript, and chatbot session metadata
-(when chatbot stated and when it finished)
+(when chatbot started and when it finished)
 
 UAUTHORBOT project website (TBD)
 

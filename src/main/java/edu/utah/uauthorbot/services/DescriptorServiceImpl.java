@@ -27,10 +27,11 @@ public class DescriptorServiceImpl implements DescriptorService{
         chatbotDescriptor.setTitle( chatbot.getTitle() );
         chatbotDescriptor.setContent( chatbot.getContent() );
         chatbotDescriptor.setUrlId(chatbot.getUrlId());
-        chatbotDescriptor.setOpenAiApiKey(chatbot.getOpenAiApiKey() ); //this is null so we don't disclose the API to the client
+        chatbotDescriptor.setOpenAiApiKey(chatbot.getOpenAiApiKey() );
         chatbotDescriptor.setProperties( chatbot.getProperties() );
         chatbotDescriptor.setChatNodes( chatbot.getChatNodes() );
         chatbotDescriptor.setProperties( chatbot.getProperties() );
+        chatbotDescriptor.setTwilioAccount(chatbot.getTwilioAccount());
 
         //sanity check: if we check if the node transitions have a sequence, if not a sequence value 1 is assigned to the transition
         List<NodeTransition> nodeTransitions = chatbot.getNodeTransitions();
@@ -58,6 +59,7 @@ public class DescriptorServiceImpl implements DescriptorService{
 
         chatbot.setChatNodes(chatbotDescriptor.getChatNodes());
         chatbot.setNodeTransitions(chatbotDescriptor.getNodeTransitions());
+        chatbot.setTwilioAccount(chatbotDescriptor.getTwilioAccount());
 
         return chatbot;
     }

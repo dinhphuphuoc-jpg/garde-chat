@@ -8,6 +8,9 @@ public class DataInitializationParameters {
     private String username;
     private String password;
     private String openAiApiKey;
+    private String twilioPhoneNumber;
+    private String twilioSID;
+    private String twilioToken;
     private ChatbotExportImportDescriptor importDescriptor;
 
     public DataInitializationParameters() {
@@ -51,6 +54,30 @@ public class DataInitializationParameters {
 
     public void setOpenAiApiKey(String openAiApiKey) {
         this.openAiApiKey = openAiApiKey;
+    }
+
+    public String getTwilioPhoneNumber() {
+        return twilioPhoneNumber;
+    }
+
+    public void setTwilioPhoneNumber(String twilioPhoneNumber) {
+        this.twilioPhoneNumber = twilioPhoneNumber;
+    }
+
+    public String getTwilioSID() {
+        return twilioSID;
+    }
+
+    public void setTwilioSID(String twilioSID) {
+        this.twilioSID = twilioSID;
+    }
+
+    public String getTwilioToken() {
+        return twilioToken;
+    }
+
+    public void setTwilioToken(String twilioToken) {
+        this.twilioToken = twilioToken;
     }
 
     public ChatbotExportImportDescriptor getImportDescriptor() {

@@ -41,7 +41,7 @@ public class CallbackServiceImpl implements CallbackService {
     public CallbackServiceImpl (
             ChatbotSessionService chatbotSessionService,
             CallbackRepository callbackRepository,
-            @Qualifier("taskExecutor")
+            @Qualifier("taskExecutorCallbacks")
             TaskExecutor taskExecutor,
             RestTemplate restTemplate 
     ) {

@@ -7,19 +7,20 @@ import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
+import edu.utah.uauthorbot.model.entities.SmsSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
+import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
+import edu.utah.uauthorbot.repository.SmsSessionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class CoordinatorServiceImpl implements CoordinatorService {
@@ -28,7 +29,9 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     private final SftpService sftpService;
     private final ChatbotService chatbotService;
     private final ChatbotRepository chatbotRepository;
+    private final SmsSessionRepository smsSessionRepository;
     private final DescriptorService descriptorService;
+    private final ChatbotSessionRepository chatbotSessionRepository;
 
     @Value("${uauthorbot.default-chatbot-display-name}")
     private String defaultChatbotDisplayName;
@@ -50,13 +53,17 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             SftpService sftpService,
             ChatbotService chatbotService,
             ChatbotRepository chatbotRepository,
+            ChatbotSessionRepository chatbotSessionRepository,
+            SmsSessionRepository smsSessionRepository,
             DescriptorService descriptorService) {
         this.chatbotSessionService = chatbotSessionService;
         this.callbackService = callbackService;
         this.sftpService = sftpService;
         this.chatbotService = chatbotService;
         this.chatbotRepository = chatbotRepository;
+        this.smsSessionRepository = smsSessionRepository;
         this.descriptorService = descriptorService;
+        this.chatbotSessionRepository = chatbotSessionRepository;
     }
 
 
@@ -112,13 +119,29 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     }
 
 
+    @Override
+    public Map<String, Object> launchSmsSession(String sessionId) throws ChatbotException {
+        ChatbotSession chatbotSession = this.chatbotSessionService.getById(sessionId);
+        if (chatbotSession == null)
+            return null;
+        if (chatbotSession.getStatus() != ChatbotSessionStatus.CREATED)
+            return null;
+
+        //make sure the session does accept mapped transitions.
+        chatbotSession.setAllowMappedTransitionInput(true);
+        chatbotSession.setOfferMappedTransitionsInputUtterance(true);
+        this.chatbotSessionRepository.save(chatbotSession);
+
+        return launchChatbotSession(sessionId, null, null, false, null);
+    }
+
 
     /***
          * @param chatbotSessionId
          * @param profile: the profile parameter is only necessary when launching an anonymous session, otherwhise not necessary
          * @return
-         * @throws ChatbotException if the chatbot session ID is not present or if is has already finished
-         *                          or if for any other motive the chatbot can't be initiated (e.g. outside of time window)
+         * @throws ChatbotException if the chatbot session ID is not present or if it has already finished
+         *                          or if for any other motive the chatbot can't be initiated (e.g. outside the time window)
          */
     @Override
     public Map<String, Object> launchChatbotSession(String chatbotSessionId, String profile, String initialIntent, boolean sftpPersist, Map<String, String> slotData) throws ChatbotException {
@@ -131,7 +154,6 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile, initialIntent, sftpPersist, slotData);
         } else {
             chatbotSession = chatbotSessionService.getById(chatbotSessionId);
-//            chatbotSession.setDataSlots( serialization.deserializeFromJson(chatbotSession.getDataSlotsJson(), Map.class) );
         }
 
         Map<String, Object> map = new HashMap<>();
@@ -153,7 +175,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         map.put("botTypingCharactersPerSecond", chatbotDescriptor.getProperties().getBotTypingCharactersPerSecond());
         map.put("readDelayCharactersPerSecond", chatbotDescriptor.getProperties().getReadDelayCharactersPerSecond() != null ? chatbotDescriptor.getProperties().getReadDelayCharactersPerSecond() : defaultReadDelayCharactersPerSecond);
         map.put("label", chatbotSession.getLabel());
-        map.put("language", slotData.containsKey("language") ? slotData.get("language") : "");
+        map.put("language", slotData != null && slotData.containsKey("language") ? slotData.get("language") : "");
 
         if (chatbotSession.getStatus() == ChatbotSessionStatus.IN_PROGRESS) {//here we will resume the chat
             map.put("transcript", chatbotSession.getTranscript());
@@ -220,6 +242,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
      * @return                  Returns the session id created
      * @throws ChatbotException if the chatbot id informed does not exist or if the chatbot session id already exists
      */
+    @Transactional
     @Override
     public Map<String, Object> registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException {
         Long chatbotId = this.chatbotService.getChatbotIdByUrlId(registrationDescriptor.getChatbotId());
@@ -239,6 +262,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         }
 
         if (!chatbotDescriptor.getProperties().getCreateSessionSecret().equals(registrationDescriptor.getCreateSessionSecret())) {
+            pauseFor2Seconds();
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECRET_INVALID);
         }
 
@@ -261,10 +285,27 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         chatbotSession.setOfferMappedTransitionsInputUtterance(registrationDescriptor.getOfferMappedTransitionsInputUtterance());
 
         this.chatbotSessionService.createSession(chatbotSession);
+        if (registrationDescriptor.getSmsPhoneNumber() != null && !registrationDescriptor.getSmsPhoneNumber().isBlank()) {
+            SmsSession smsSession = new SmsSession();
+            smsSession.setId(UUID.randomUUID().toString());
+            smsSession.setChatbotSession(chatbotSession);
+            smsSession.setPhoneNumber(registrationDescriptor.getSmsPhoneNumber());
+            smsSession.setTwilioStatus("NEW");
+            smsSessionRepository.save(smsSession);
+        }
+
 
         Map<String, Object> map = new HashMap<>();
         map.put("sessionId", chatbotSession.getId());
         return map;
+    }
+
+    void pauseFor2Seconds() {
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
     }
 
 }

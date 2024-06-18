@@ -1,7 +1,7 @@
 <!--<div *ngIf="router.url !=='/authorcanvas'">-->
 <!--    <h1>Header of the content here</h1>-->
 <!--</div>-->
-<div *ngIf="!isChatapp">
+<div *ngIf="!isChatapp && !isReadme">
 <mat-toolbar *ngIf="showToolbar()" class="mat-elevation-z8">
     <mat-toolbar-row>
         <button mat-icon-button (click)="goHome()">
@@ -63,4 +63,4 @@
 
 </div>
 
-<router-outlet *ngIf="isChatapp"></router-outlet>
+<router-outlet *ngIf="isChatapp || isReadme"></router-outlet>
