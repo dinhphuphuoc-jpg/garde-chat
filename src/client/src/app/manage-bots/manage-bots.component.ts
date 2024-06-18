@@ -64,6 +64,13 @@ export class ManageBotsComponent implements OnInit {
         this.router.navigateByUrl('/authorcanvas/' + bot.id);
     }
 
+    chatbotSessionsClick(event: MouseEvent, bot: Chatbot) {
+        event.stopPropagation();
+        this.router.navigateByUrl('clientManageBots/' + bot.id +'/sessions');
+    }
+
+
+
     newClick() {
         let newBot: Chatbot = {
             title: "",
@@ -88,6 +95,11 @@ export class ManageBotsComponent implements OnInit {
                 createSessionSecret: '',
                 botTypingCharactersPerSecond: 0,
                 readDelayCharactersPerSecond: 0,
+            },
+            twilioAccount: {
+                accountSid: '',
+                authToken: '',
+                phoneNumber: ''
             }
         }
         this.openEditDialog(newBot);

@@ -18,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.persistence.EntityManager;
 import java.util.*;
 
 @Service
@@ -295,12 +296,16 @@ public class ChatbotServiceImpl implements ChatbotService{
 
         Chatbot chatbot = descriptorService.buildChatbot(bot);
 
-        chatbotRepository.save(chatbot);
+        Chatbot savedChatbot = chatbotRepository.saveAndFlush(chatbot);
 
         //now make the user who create the bot with custodian privileges
-//        userService.addUserAsCustodian(Long chatbotId, user) .updateUserCustodianshipSet();
+        Set<Long> userSet = new HashSet<>();
+        Set<ChatbotCustodian> custodianSet = userService.getUserFromUsername(user.getUserName()).getChatbotCustodianSet();
+        custodianSet.forEach( chatbotCustodian -> userSet.add(chatbotCustodian.getChatbot().getId()) );
+        userSet.add(savedChatbot.getId());
+        userService.updateUserCustodianshipSet(user.getId(), userSet );
 
-        return chatbot.getId();
+        return savedChatbot.getId();
     }
 
     //a bot can only be updated if the user is listed as the custodian of the bot

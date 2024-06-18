@@ -4,6 +4,7 @@ package edu.utah.uauthorbot.services;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.model.DataInitializationParameters;
 import edu.utah.uauthorbot.model.Properties;
+import edu.utah.uauthorbot.model.TwilioAccount;
 import edu.utah.uauthorbot.model.descriptors.ChatbotExportImportDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotCustodian;
@@ -53,7 +54,7 @@ public class DatabaseInitializer implements CommandLineRunner {
 
         DataInitializationParameters dataInitializationParameters = buildDataInitializationFromArguments(args);
         if (dataInitializationParameters == null) {
-            logger.info("Skipping database initialization. Data Initialization parameters not provided nor correct. Parameters are title, urlid, username, password, openaiapikey, and importfile");
+            logger.info("Skipping database initialization. Data Initialization parameters not provided nor correct. Parameters are title, urlid, username, password, openaiapikey, importfile, twiliophonenumber, twiliotoken, and twiliosid");
             return;
         }
 
@@ -67,7 +68,7 @@ public class DatabaseInitializer implements CommandLineRunner {
         logger.info("Initializing Database.");
         //create new user
         User adminUser = this.createNewAdminUser(dataInitializationParameters.getUsername(), dataInitializationParameters.getPassword());
-        Chatbot chatbot = this.createChatbot(dataInitializationParameters.getTitle(), dataInitializationParameters.getUrlId(), dataInitializationParameters.getOpenAiApiKey());
+        Chatbot chatbot = this.createChatbot(dataInitializationParameters.getTitle(), dataInitializationParameters.getUrlId(), dataInitializationParameters.getOpenAiApiKey(), dataInitializationParameters.getTwilioPhoneNumber(), dataInitializationParameters.getTwilioToken(), dataInitializationParameters.getTwilioSID());
         this.addChatbotCustodian(chatbot, adminUser);
         userRepository.save(adminUser);
         chatbotService.importChatbot(chatbot.getId(), dataInitializationParameters.getImportDescriptor(), false);
@@ -86,8 +87,8 @@ public class DatabaseInitializer implements CommandLineRunner {
             return null;
         }
 
-        boolean allParamsPresent, urlIdPresent, titlePresent, usernamePresent, passwordPresent, openaiApiKeyPresent, importFilePresent;
-        urlIdPresent=titlePresent=usernamePresent=passwordPresent=openaiApiKeyPresent=importFilePresent = false;
+        boolean allMininumRequiredParamsPresent, urlIdPresent, titlePresent, usernamePresent, passwordPresent, openaiApiKeyPresent, importFilePresent, twilioTokenPresent, twilioSIDPresent, twilioPhoneNumberPresent;
+        urlIdPresent=titlePresent=usernamePresent=passwordPresent=openaiApiKeyPresent=importFilePresent=twilioTokenPresent=twilioSIDPresent=twilioPhoneNumberPresent = false;
 
         for (String arg : args) {
             String[] keyValue = arg.split("=");
@@ -126,14 +127,26 @@ public class DatabaseInitializer implements CommandLineRunner {
                         initializationParameters.setImportDescriptor(importDescriptor);
                     }
                     break;
+                case "twiliosid":
+                    initializationParameters.setTwilioSID(value);
+                    twilioSIDPresent = true;
+                    break;
+                case "twiliophonenumber":
+                    initializationParameters.setTwilioPhoneNumber(value);
+                    twilioPhoneNumberPresent = true;
+                    break;
+                case "twiliotoken":
+                    initializationParameters.setTwilioToken(value);
+                    twilioTokenPresent = true;
+                    break;
                 default:
                     logger.info("Unrecognized initialization parameter: " + arg);
                     break;
             }
         }
 
-        allParamsPresent = urlIdPresent && titlePresent && usernamePresent && passwordPresent && openaiApiKeyPresent && importFilePresent;
-        if (!allParamsPresent) return null;
+        allMininumRequiredParamsPresent = urlIdPresent && titlePresent && usernamePresent && passwordPresent && openaiApiKeyPresent && importFilePresent && twilioTokenPresent && twilioSIDPresent && twilioPhoneNumberPresent && twilioTokenPresent;
+        if (!allMininumRequiredParamsPresent) return null;
         return initializationParameters;
     }
 
@@ -176,7 +189,7 @@ public class DatabaseInitializer implements CommandLineRunner {
         return user;
     }
 
-    private Chatbot createChatbot(String title, String urlId, String openaiApiKey) {
+    private Chatbot createChatbot(String title, String urlId, String openaiApiKey, String twilioPhoneNumber, String twilioToken, String twilioSID) {
         Chatbot chatbot = new Chatbot();
         chatbot.setTitle(title);
         chatbot.setUrlId(urlId);;
@@ -187,6 +200,13 @@ public class DatabaseInitializer implements CommandLineRunner {
         properties.setCreateSessionSecret("");
         properties.setDataSlots(new ArrayList<>());
         chatbot.setProperties( properties);
+
+        TwilioAccount twilioAccount = new TwilioAccount();
+        twilioAccount.setAccountSid(twilioSID);
+        twilioAccount.setPhoneNumber(twilioPhoneNumber);
+        twilioAccount.setAuthToken(twilioToken);
+        chatbot.setTwilioAccount(twilioAccount);
+
         chatbotRepository.save(chatbot);
         return chatbot;
     }

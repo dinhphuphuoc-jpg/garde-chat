@@ -23,6 +23,30 @@
     </mat-form-field>
     <p></p>
 
+    <fieldset>
+        <legend>Twilio Account</legend>
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>SID</mat-label>
+            <input matInput type="text" [(ngModel)]="bot.twilioAccount.accountSid">
+        </mat-form-field>
+        <p></p>
+
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>Auth Token</mat-label>
+            <input matInput type="text" [(ngModel)]="bot.twilioAccount.authToken">
+        </mat-form-field>
+        <p></p>
+
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>Phone Number</mat-label>
+            <input matInput type="text" [(ngModel)]="bot.twilioAccount.phoneNumber">
+        </mat-form-field>
+        <p></p>
+
+    </fieldset>
+    <p></p>
+
+
 
 </div>
 <div mat-dialog-actions>

@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.model.descriptors;
 import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.NodeTransition;
 import edu.utah.uauthorbot.model.Properties;
+import edu.utah.uauthorbot.model.TwilioAccount;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +17,7 @@ public class ChatbotDescriptor {
     private Properties properties;
     private List<ChatNode> chatNodes;
     private List<NodeTransition> nodeTransitions;
+    private TwilioAccount twilioAccount;
 
     public ChatbotDescriptor() {
     }
@@ -86,5 +88,13 @@ public class ChatbotDescriptor {
 
     public void setNodeTransitions(List<NodeTransition> nodeTransitions) {
         this.nodeTransitions = nodeTransitions;
+    }
+
+    public TwilioAccount getTwilioAccount() {
+        return twilioAccount;
+    }
+
+    public void setTwilioAccount(TwilioAccount twilioAccount) {
+        this.twilioAccount = twilioAccount;
     }
 }

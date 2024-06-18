@@ -2,12 +2,17 @@ package edu.utah.uauthorbot.controller;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.info.BuildProperties;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -47,5 +52,15 @@ public class SystemController {
         map.put("version", version);
         map.put("artifact", artifact);
         return new ResponseEntity<>(map, HttpStatus.OK);
+    }
+
+    @GetMapping("/readme")
+    public ResponseEntity<Map<String,String>> showReadme() throws IOException {
+        Resource readmeResource = new ClassPathResource("README.md");
+        Path readmePath = readmeResource.getFile().toPath();
+        String readmeContent = Files.readString(readmePath);
+        Map<String, String> map = new HashMap<>();
+        map.put("readme", readmeContent);
+        return ResponseEntity.ok(map);
     }
 }

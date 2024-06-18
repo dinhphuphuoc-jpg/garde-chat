@@ -1,6 +1,7 @@
 import {ChatNode} from "./chat-node.model";
 import {NodeTransition} from "./node-transition.model";
 import {Properties} from "./properties.model";
+import {TwilioAccount} from "./twilio-account.model";
 
 export interface Chatbot {
     id?: number;
@@ -11,4 +12,5 @@ export interface Chatbot {
     chatNodes: ChatNode[];
     nodeTransitions: NodeTransition[];
     properties: Properties;
+    twilioAccount: TwilioAccount;
 }

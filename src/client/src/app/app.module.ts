@@ -31,7 +31,6 @@ import {MatSliderModule} from "@angular/material/slider";
 import {MarkdownModule} from "ngx-markdown";
 import {DragDropModule} from "@angular/cdk/drag-drop";
 import {DialogEditUserBotCustodianship} from "./dialog-edit-user-bot-custodianship/dialog-edit-user-bot-custodianship";
-import {ChatbotSessionDataReportsComponent} from "./manage-chatbot-reports/chatbot-session-data-reports.component";
 import {MatSortModule} from "@angular/material/sort";
 import {MatTableModule} from "@angular/material/table";
 import {MatPaginatorModule} from "@angular/material/paginator";
@@ -44,6 +43,10 @@ import {DialogChatbotAiAssistantComponent} from "./dialog-chatbot-ai-assistant/d
 import {
     DialogImportExportChatbotComponent
 } from "./dialog-import-export-chatbot/dialog-import-export-chatbot.component";
+import {ReadmeComponent} from "./readme/readme.component";
+import {ChatbotSessionsComponent} from "./chatbot-sessions/chatbot-sessions.component";
+import {DialogNewSessionComponent} from "./dialog-new-session/dialog-new-session.component";
+import {MatNativeDateModule} from "@angular/material/core";
 
 
 @NgModule({
@@ -60,7 +63,6 @@ import {
         ManageUsersComponent,
         DialogEditUserComponent,
         ManageBotsComponent,
-        ChatbotSessionDataReportsComponent,
         DialogEditBotComponent,
         AboutComponent,
         DialogChatbotPropertiesComponent,
@@ -69,9 +71,12 @@ import {
         DialogChatbotKnowledgeComponent,
         DialogChatbotAiAssistantComponent,
         DialogImportExportChatbotComponent,
+        DialogNewSessionComponent,
         ChatbotMediaLibraryComponent,
         ChatbotKnowledgeLibraryComponent,
         ChatbotAiAssistantComponent,
+        ReadmeComponent,
+        ChatbotSessionsComponent,
     ],
 
     imports: [
@@ -90,6 +95,7 @@ import {
         MatTableModule,
         MatSortModule,
         MatPaginatorModule,
+        MatNativeDateModule,
         DragDropModule,
         MarkdownModule.forRoot(),
         ReactiveFormsModule,

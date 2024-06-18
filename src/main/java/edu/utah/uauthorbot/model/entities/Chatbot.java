@@ -4,6 +4,7 @@ import edu.utah.uauthorbot.config.ApplicationContextProvider;
 import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.NodeTransition;
 import edu.utah.uauthorbot.model.Properties;
+import edu.utah.uauthorbot.model.TwilioAccount;
 import edu.utah.uauthorbot.services.Serialization;
 import edu.utah.uauthorbot.services.SerializationImpl;
 import org.hibernate.envers.Audited;
@@ -36,6 +37,10 @@ public class Chatbot {
 
     @Column(name="node_transitions_json", columnDefinition="TEXT")
     private String nodeTransitions;
+
+    @Column(name="twilio_account_json", columnDefinition="TEXT")
+    private String twilioAccount;
+
 
 
     public Chatbot() {
@@ -110,4 +115,15 @@ public class Chatbot {
         Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
         this.nodeTransitions = serialization.serializePojo(nodeTransitions);
     }
+
+    public TwilioAccount getTwilioAccount() {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        return serialization.deserializeFromJson(this.twilioAccount, TwilioAccount.class);
+    }
+
+    public void setTwilioAccount(TwilioAccount twilioAccount) {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        this.twilioAccount = serialization.serializePojo(twilioAccount);
+    }
+
 }

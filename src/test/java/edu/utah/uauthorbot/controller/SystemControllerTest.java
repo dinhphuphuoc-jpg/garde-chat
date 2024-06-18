@@ -1,5 +1,6 @@
-package edu.utah.uauthorbot.services;
+package edu.utah.uauthorbot.controller;
 
+import edu.utah.uauthorbot.services.Serialization;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

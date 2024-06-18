@@ -1,4 +1,4 @@
-<h1>Manage Chatbot Reports component</h1>
+<h1>{{chatbot?.title}} - Chabot Sessions</h1>
 
 
 
@@ -9,21 +9,9 @@
     </mat-chip>
 </mat-chip-list>
 
-<!--<div>-->
-<!--    <mat-form-field appearance="fill">-->
-<!--        <mat-label>Select columns</mat-label>-->
-<!--        <mat-select [formControl]="columnsFormControl" multiple (selectionChange)="updateSelectedColumns($event)">-->
-<!--            <mat-select-trigger>-->
-<!--                {{keysOfSessionData[0] || ''}}-->
-<!--                <span *ngIf="(columnsFormControl.value?.length || 0) > 1" class="example-additional-selection">-->
-<!--        (+{{(columnsFormControl.value?.length || 0) - 1}} {{columnsFormControl.value?.length === 2 ? 'other' : 'others'}})-->
-<!--      </span>-->
-<!--            </mat-select-trigger>-->
-<!--            <mat-option *ngFor="let keycolumn of keysOfSessionData" [value]="keycolumn">{{keycolumn}}</mat-option>-->
-<!--        </mat-select>-->
-<!--    </mat-form-field>-->
-<!--</div>-->
-
+<button mat-fab color="primary" aria-label="" matTooltip="New chatbot" (click)="newSessionClick()">
+    <mat-icon>add</mat-icon>
+</button>
 
 <button style="float: right" (click)="generateAndDownloadCSVData()" [style]="tableHasDataToShow() ? 'visibility: unset' : 'visibility: hidden'">Download CSV Data</button>
 <!--<button style="float: right" (click)="generateAndDownloadNewCSVData()" [style]="tableHasDataToShow() ? 'visibility: unset' : 'visibility: hidden'">NEW Download CSV Data</button>-->
@@ -36,7 +24,7 @@
     <!-- Position Column -->
     <ng-container *ngFor="let keyColumn of tableObj.displayedColumns" [matColumnDef]="keyColumn">
         <th mat-header-cell *matHeaderCellDef  mat-sort-header sortActionDescription="Sort by {{keyColumn}}">{{keyColumn}}</th>
-        <td mat-cell *matCellDef="let row">{{row[keyColumn]}}</td>
+        <td mat-cell *matCellDef="let row">{{formatDataIfNeeded(row[keyColumn], keyColumn)}}</td>
     </ng-container>
 
 

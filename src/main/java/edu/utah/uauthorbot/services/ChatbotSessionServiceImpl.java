@@ -7,9 +7,11 @@ import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
+import edu.utah.uauthorbot.model.entities.SmsSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
+import edu.utah.uauthorbot.repository.SmsSessionRepository;
 import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +20,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 
@@ -25,6 +29,7 @@ import java.util.stream.Collectors;
 public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     private final ChatbotService chatbotService;
     private final ChatbotSessionRepository chatbotSessionRepository;
+    private final SmsSessionRepository smsSessionRepository;
     private final DescriptorService descriptorService;
     private final JdbcTemplate jdbcTemplate;
 
@@ -33,14 +38,42 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     public ChatbotSessionServiceImpl(
             ChatbotService chatbotService,
             ChatbotSessionRepository chatbotSessionRepository,
+            SmsSessionRepository smsSessionRepository,
             DescriptorService descriptorService,
             JdbcTemplate jdbcTemplate) {
         this.chatbotService = chatbotService;
         this.chatbotSessionRepository = chatbotSessionRepository;
+        this.smsSessionRepository = smsSessionRepository;
         this.descriptorService = descriptorService;
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    @Override
+    public void createSession(ChatbotSession chatbotSession, SmsSession smsSession) throws ChatbotException {
+        if (smsSession != null) {
+            if (!this.isValidUSPhoneNumber(smsSession.getPhoneNumber())) {
+                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.INVALID_SMS_PHONE_NUMBER);
+            }
+        }
+        this.createSession(chatbotSession);
+        this.smsSessionRepository.save(smsSession);
+    }
+
+    /**
+     * Checks if a given phone number is a valid US phone number in the format "+15554443322".
+     *
+     * @param phoneNumber the phone number to validate
+     * @return true if the phone number is valid, false otherwise
+     */
+    private boolean isValidUSPhoneNumber(String phoneNumber) {
+        // This pattern is used for validating US phone number in format "+15554443322"
+        String pattern = "^\\+1[\\d]{10}$";
+        // Create a Pattern object
+        Pattern r = Pattern.compile(pattern);
+        // Now create matcher object.
+        Matcher m = r.matcher(phoneNumber);
+        return m.find();
+    }
 
     @Override
     public void createSession(ChatbotSession chatbotSession) throws ChatbotException {
@@ -77,7 +110,6 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         }
 
         this.chatbotSessionRepository.save(chatbotSession);
-
     }
 
 
@@ -189,11 +221,10 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
     @Override
     public ChatbotSession getById(String sessionId) {
-        Optional<ChatbotSession> sessionOptional = chatbotSessionRepository.findById(sessionId);
-        if (!sessionOptional.isPresent()) {
+        ChatbotSession chatbotSession = chatbotSessionRepository.findById(sessionId).orElse(null);
+        if (chatbotSession == null) {
             return null;
         }
-        ChatbotSession chatbotSession = sessionOptional.get();
         return chatbotSession;
     }
 

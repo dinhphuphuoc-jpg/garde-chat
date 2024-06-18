@@ -21,6 +21,9 @@ export class GreetingService {
     return this.http.get(`${this.url}/system/info` );
   }
 
+  getReadMe(): Observable<any> {
+    return this.http.get(`${this.url}/system/readme` );
+  }
 
   // getByUserRole(): Observable<string>{
   //   return this.http.get<string>(this.baseUrl + '/greet/user');
