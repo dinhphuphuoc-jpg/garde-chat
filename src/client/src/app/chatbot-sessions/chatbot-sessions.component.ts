@@ -132,6 +132,11 @@ export class ChatbotSessionsComponent implements OnInit {
     }
   }
 
+  refreshList() {
+    if (this.chatbot && this.chatbot.id)
+      this.getChatbotSessionData(this.chatbot.id);
+  }
+
   newSessionClick() {
 
     const dialogRef = this.dialog.open(DialogNewSessionComponent, {

@@ -9,9 +9,15 @@
     </mat-chip>
 </mat-chip-list>
 
-<button mat-fab color="primary" aria-label="" matTooltip="New chatbot" (click)="newSessionClick()">
-    <mat-icon>add</mat-icon>
-</button>
+<div class="button-container">
+    <button mat-fab color="primary" aria-label="" matTooltip="New chatbot" (click)="newSessionClick()">
+        <mat-icon>add</mat-icon>
+    </button>
+    <button mat-fab color="primary" aria-label="" matTooltip="Refresh" (click)="refreshList()">
+        <mat-icon>refresh</mat-icon>
+    </button>
+</div>
+
 
 <button style="float: right" (click)="generateAndDownloadCSVData()" [style]="tableHasDataToShow() ? 'visibility: unset' : 'visibility: hidden'">Download CSV Data</button>
 <!--<button style="float: right" (click)="generateAndDownloadNewCSVData()" [style]="tableHasDataToShow() ? 'visibility: unset' : 'visibility: hidden'">NEW Download CSV Data</button>-->
