@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -29,6 +30,10 @@ public class SystemController {
 
     @Value("${uauthorbot.environment}")
     private String environment;
+
+    @Value("${uauthorbot.readmefile}")
+    private String readmeFile;
+
 
     @GetMapping("/info")
     public ResponseEntity<Map<String,String>> getEnvironment() {
@@ -56,9 +61,14 @@ public class SystemController {
 
     @GetMapping("/readme")
     public ResponseEntity<Map<String,String>> showReadme() throws IOException {
-        Resource readmeResource = new ClassPathResource("README.md");
-        Path readmePath = readmeResource.getFile().toPath();
-        String readmeContent = Files.readString(readmePath);
+
+        String readmeContent = new String(Files.readAllBytes(Paths.get(readmeFile)));
+
+
+
+//        Resource readmeResource = new ClassPathResource("README.md");
+//        Path readmePath = readmeResource.getFile().toPath();
+//        String readmeContent = Files.readString(readmePath);
         Map<String, String> map = new HashMap<>();
         map.put("readme", readmeContent);
         return ResponseEntity.ok(map);

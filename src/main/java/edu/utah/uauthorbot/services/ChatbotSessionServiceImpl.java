@@ -288,6 +288,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     public ChatbotSessionDescriptor buildChatbotSessionDescriptor(ChatbotSession chatbotSession) {
         ChatbotSessionDescriptor chatbotSessionDescriptor = new ChatbotSessionDescriptor();
         chatbotSessionDescriptor.setSessionId( chatbotSession.getId() );
+        chatbotSessionDescriptor.setLabel(chatbotSession.getLabel() );
         chatbotSessionDescriptor.setTranscript( chatbotSession.getTranscript() );
         chatbotSessionDescriptor.setProfile(chatbotSession.getProfile());
         String status;
@@ -332,6 +333,12 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         }
 
         chatbotSessionDescriptor.setStatusReason(statusReason);
+
+        chatbotSessionDescriptor.setChatbotDisplayAvatar(chatbotSession.getChatbotDisplayAvatar());
+        chatbotSessionDescriptor.setChatbotDisplayName(chatbotSession.getChatbotDisplayName());
+        chatbotSessionDescriptor.setUserDisplayAvatar(chatbotSession.getUserDisplayAvatar());
+        chatbotSessionDescriptor.setUserDisplayName(chatbotSession.getUserDisplayName());
+
         return chatbotSessionDescriptor;
     }
 

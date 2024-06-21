@@ -242,7 +242,6 @@ public class CoordinatorServiceImpl implements CoordinatorService {
      * @return                  Returns the session id created
      * @throws ChatbotException if the chatbot id informed does not exist or if the chatbot session id already exists
      */
-    @Transactional
     @Override
     public Map<String, Object> registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException {
         Long chatbotId = this.chatbotService.getChatbotIdByUrlId(registrationDescriptor.getChatbotId());

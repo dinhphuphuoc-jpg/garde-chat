@@ -47,6 +47,8 @@ import {ReadmeComponent} from "./readme/readme.component";
 import {ChatbotSessionsComponent} from "./chatbot-sessions/chatbot-sessions.component";
 import {DialogNewSessionComponent} from "./dialog-new-session/dialog-new-session.component";
 import {MatNativeDateModule} from "@angular/material/core";
+import {DialogViewDataSlotsComponent} from "./dialog-view-dataslots/dialog-view-data-slots.component";
+import {DialogViewTranscriptComponent} from "./dialog-view-transcript/dialog-view-transcript.component";
 
 
 @NgModule({
@@ -72,11 +74,14 @@ import {MatNativeDateModule} from "@angular/material/core";
         DialogChatbotAiAssistantComponent,
         DialogImportExportChatbotComponent,
         DialogNewSessionComponent,
+        DialogViewDataSlotsComponent,
+        DialogViewTranscriptComponent,
         ChatbotMediaLibraryComponent,
         ChatbotKnowledgeLibraryComponent,
         ChatbotAiAssistantComponent,
         ReadmeComponent,
         ChatbotSessionsComponent,
+
     ],
 
     imports: [
