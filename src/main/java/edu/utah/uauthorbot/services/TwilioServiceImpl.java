@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.services;
 
 import com.twilio.Twilio;
 import com.twilio.rest.api.v2010.account.Message;
+import com.twilio.security.RequestValidator;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.TwilioAccount;
@@ -16,10 +17,12 @@ import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -133,7 +136,7 @@ public class TwilioServiceImpl implements TwilioService {
      * @param messageBody
      */
     @Override
-    public void processIncomingMessage(final String fromPhoneNumber, final String twilioPhoneNumber, final String messageBody) {
+    public void processIncomingMessage(final String fromPhoneNumber, final String twilioPhoneNumber, final String messageBody, HttpServletRequest servletRequest) {
         String cleanedPhoneNumber = fromPhoneNumber.startsWith("+1") ? fromPhoneNumber.substring(2) : fromPhoneNumber;
         final List<SmsSession> smsSessions = smsSessionRepository.findAllByPhoneNumber(cleanedPhoneNumber);
         if (smsSessions.isEmpty()) {
@@ -166,6 +169,13 @@ public class TwilioServiceImpl implements TwilioService {
             return;
         }
 
+        //here we validate the request from twilio
+        String twilioAuthToken =mostRecentChatbotSession.getChatbot().getTwilioAccount().getAuthToken();
+        if ( !isRequestValid(servletRequest, twilioAuthToken) ) {
+            logger.error("Twilio Server authentication failed. Will not process SMS");
+            return;
+        }
+
         try {
             final List<MessageContent> messageContents = conversationService.processConversation(messageBody, messageBody, mostRecentChatbotSession);
             final List<MessageContent> processedMessageContents = Utils.processMessageStringForSMSMessaging(messageContents);
@@ -175,6 +185,51 @@ public class TwilioServiceImpl implements TwilioService {
             return;
         }
 
+    }
+
+    private boolean isRequestValid(HttpServletRequest httpRequest, String authToken) {
+        String signature = httpRequest.getHeader("X-Twilio-Signature");
+
+        // Validate the signature here. If it's invalid, return false
+        String pathAndQueryUrl = getRequestUrlAndQueryString(httpRequest);
+        Map<String, String> params = extractPostParams(httpRequest);
+        RequestValidator requestValidator = new RequestValidator(authToken);
+        boolean isValid = requestValidator.validate(pathAndQueryUrl, params, signature);
+        if (!isValid && pathAndQueryUrl.startsWith("http://") ) {
+            //now we try to validadte with HTTPS URLs since the bot application may be behind a reverse proxy.
+            pathAndQueryUrl=pathAndQueryUrl.replace("http://", "https://");
+            isValid = requestValidator.validate(pathAndQueryUrl, params, signature);
+        }
+        return isValid;
+    }
+
+    private List<String> getQueryStringKeys(String queryString) {
+        if(queryString == null || queryString.length() == 0) {
+            return Collections.emptyList();
+        } else {
+            return Arrays.stream(queryString.split("&"))
+                    .map(pair -> pair.split("=")[0])
+                    .collect(Collectors.toList());
+        }
+    }
+
+    private Map<String, String> extractPostParams(HttpServletRequest request) {
+        String queryString = request.getQueryString();
+        Map<String, String[]> requestParams = request.getParameterMap();
+        List<String> queryStringKeys = getQueryStringKeys(queryString);
+
+        return requestParams.entrySet().stream()
+                .filter(e -> !queryStringKeys.contains(e.getKey()))
+                .collect(Collectors.toMap(e -> e.getKey(), e -> e.getValue()[0]));
+    }
+
+    private String getRequestUrlAndQueryString(HttpServletRequest request) {
+        String queryString = request.getQueryString();
+        String requestUrl = request.getRequestURL().toString();
+        if(queryString != null && !queryString.equals("")) {
+            return requestUrl + "?" + queryString;
+        }
+        return requestUrl;
     }
 
     private void sendTwilioTextMessage(List<MessageContent> processedMessageContent, String phoneNumber, Chatbot chatbot) {

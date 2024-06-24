@@ -1,10 +1,13 @@
 package edu.utah.uauthorbot.controller;
 
+import com.twilio.security.RequestValidator;
 import edu.utah.uauthorbot.services.TwilioService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 @RestController
@@ -20,13 +23,13 @@ public class TwilioHookController {
 
     @PostMapping("/hook")
     @ResponseBody
-    public void getTwiML(@RequestParam Map<String, Object> parameters)
+    public void getTwiML(@RequestParam Map<String, Object> parameters, HttpServletRequest request)
     {
         String messageFromNumber = parameters.get("From").toString();
         String messageContent = parameters.get("Body").toString();
         String twilioPhoneNumber = parameters.get("To").toString();
 
-        twilioService.processIncomingMessage(messageFromNumber, twilioPhoneNumber, messageContent);
+        twilioService.processIncomingMessage(messageFromNumber, twilioPhoneNumber, messageContent, request);
 
 //
 //        System.out.println("Message Received From twilio::::::::::::::::::" +  (parameters.entrySet().size()));
