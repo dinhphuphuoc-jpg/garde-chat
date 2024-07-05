@@ -1,10 +1,17 @@
 package edu.utah.uauthorbot.model.entities;
 
 
+import edu.utah.uauthorbot.config.ApplicationContextProvider;
+import edu.utah.uauthorbot.model.Transcript;
+import edu.utah.uauthorbot.model.enums.SmsSessionStatus;
+import edu.utah.uauthorbot.services.Serialization;
+import edu.utah.uauthorbot.services.SerializationImpl;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.*;
+import java.util.Date;
+import java.util.Map;
 
 @Entity
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
@@ -20,13 +27,24 @@ public class SmsSession {
     @Column(name = "phone_number", length = 12)
     private String phoneNumber;
 
-    @Column(name = "twilio_status", length = 12)
-    private String twilioStatus;
+    @Column(name = "opt_out")
+    private boolean optOut;
 
-    @Column(name = "user_optin_optout_status", length = 10)
-    private String userOptinOptoutStatus;
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private SmsSessionStatus status;
 
+    @Column(name = "status_msg")
+    private String statusMsg;
 
+    @Column
+    private Date createTs;
+
+    @Column
+    private Date lastUpdateTs;
+
+    @Column(name = "twilio_validation_object_json", columnDefinition = "TEXT")
+    private String twilioValidationObject;
 
     public SmsSession() {
     }
@@ -55,11 +73,55 @@ public class SmsSession {
         this.phoneNumber = phoneNumber;
     }
 
-    public String getTwilioStatus() {
-        return twilioStatus;
+    public boolean isOptOut() {
+        return optOut;
     }
 
-    public void setTwilioStatus(String twilioStatus) {
-        this.twilioStatus = twilioStatus;
+    public void setOptOut(boolean optOut) {
+        this.optOut = optOut;
+    }
+
+    public SmsSessionStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(SmsSessionStatus status) {
+        this.status = status;
+    }
+
+    public String getStatusMsg() {
+        return statusMsg;
+    }
+
+    public void setStatusMsg(String statusMsg) {
+        this.statusMsg = statusMsg;
+    }
+
+    public Date getCreateTs() {
+        return createTs;
+    }
+
+    public void setCreateTs(Date createTs) {
+        this.createTs = createTs;
+    }
+
+    public Date getLastUpdateTs() {
+        return lastUpdateTs;
+    }
+
+    public void setLastUpdateTs(Date lastUpdateTs) {
+        this.lastUpdateTs = lastUpdateTs;
+    }
+
+    public Object getTwilioValidationObject() {
+        if (this.twilioValidationObject == null )
+            return null;
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        return serialization.deserializeFromJson(this.twilioValidationObject, Object.class);
+    }
+
+    public void setTwilioValidationObject(Object twilioValidationObject) {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        this.twilioValidationObject = serialization.serializePojo(twilioValidationObject);
     }
 }

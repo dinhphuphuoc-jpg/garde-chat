@@ -44,6 +44,7 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_MISSING_OPENAI_API_KEY("Chatbot is missing OpenAi APIKey"),
 
     INVALID_SMS_PHONE_NUMBER("Invalid phone number. The format should be +15554441122"),
+    INVALID_US_MOBILE_PHONE_NUMBER("Invalid mobile phone number. The informed phone is not listed as a US mobile phone number")
 
     ;
 

@@ -1,7 +1,11 @@
 package edu.utah.uauthorbot.services;
 
+import com.twilio.Twilio;
+import com.twilio.exception.ApiException;
+import com.twilio.rest.lookups.v2.PhoneNumber;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.TwilioAccount;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
@@ -10,6 +14,7 @@ import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.entities.SmsSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
+import edu.utah.uauthorbot.model.enums.SmsSessionStatus;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import edu.utah.uauthorbot.repository.SmsSessionRepository;
@@ -18,7 +23,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -32,6 +36,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     private final SmsSessionRepository smsSessionRepository;
     private final DescriptorService descriptorService;
     private final ChatbotSessionRepository chatbotSessionRepository;
+    private final SerializationImpl serialization;
 
     @Value("${uauthorbot.default-chatbot-display-name}")
     private String defaultChatbotDisplayName;
@@ -55,7 +60,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             ChatbotRepository chatbotRepository,
             ChatbotSessionRepository chatbotSessionRepository,
             SmsSessionRepository smsSessionRepository,
-            DescriptorService descriptorService) {
+            DescriptorService descriptorService, SerializationImpl serializationImpl) {
         this.chatbotSessionService = chatbotSessionService;
         this.callbackService = callbackService;
         this.sftpService = sftpService;
@@ -64,6 +69,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         this.smsSessionRepository = smsSessionRepository;
         this.descriptorService = descriptorService;
         this.chatbotSessionRepository = chatbotSessionRepository;
+        this.serialization = serializationImpl;
     }
 
 
@@ -284,27 +290,53 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         chatbotSession.setOfferMappedTransitionsInputUtterance(registrationDescriptor.getOfferMappedTransitionsInputUtterance());
 
         this.chatbotSessionService.createSession(chatbotSession);
-        if (registrationDescriptor.getSmsPhoneNumber() != null && !registrationDescriptor.getSmsPhoneNumber().isBlank()) {
-            SmsSession smsSession = new SmsSession();
-            smsSession.setId(UUID.randomUUID().toString());
-            smsSession.setChatbotSession(chatbotSession);
-            smsSession.setPhoneNumber(registrationDescriptor.getSmsPhoneNumber());
-            smsSession.setTwilioStatus("NEW");
-            smsSessionRepository.save(smsSession);
-        }
-
+        this.createSmsSessionIfNeeded(chatbotSession, registrationDescriptor);
 
         Map<String, Object> map = new HashMap<>();
         map.put("sessionId", chatbotSession.getId());
         return map;
     }
 
-    void pauseFor2Seconds() {
+
+    private void createSmsSessionIfNeeded(ChatbotSession chatbotSession, RegistrationDescriptor registrationDescriptor) {
+        if (registrationDescriptor.getSmsPhoneNumber() == null || registrationDescriptor.getSmsPhoneNumber().isBlank())
+            return;
+
+        SmsSession smsSession = new SmsSession();
+        smsSession.setId(UUID.randomUUID().toString());
+        smsSession.setChatbotSession(chatbotSession);
+        smsSession.setPhoneNumber(registrationDescriptor.getSmsPhoneNumber());
+        smsSession.setOptOut(false);
+        smsSession.setCreateTs(new Date());
+
+        //HERE WE VALIDATE WITH TWILIO IF THE PHONE NUMBER IS A CORRECT PHONE NUMBER
+        try {
+            TwilioAccount twilioAccount = chatbotSession.getChatbot().getTwilioAccount();
+            Twilio.init(twilioAccount.getAccountSid(), twilioAccount.getAuthToken());
+            PhoneNumber phoneNumber = PhoneNumber.fetcher(smsSession.getPhoneNumber())
+                    .setCountryCode("US").fetch();
+            if (!phoneNumber.getValid()) {
+                smsSession.setStatus(SmsSessionStatus.ERROR);
+                smsSession.setStatusMsg("Invalid phone number");
+            } else {
+                smsSession.setStatus(SmsSessionStatus.CREATED);
+            }
+            smsSession.setOptOut(false);
+            smsSession.setTwilioValidationObject(phoneNumber);
+        } catch (Exception exception) {
+            smsSession.setStatus(SmsSessionStatus.ERROR);
+            smsSession.setStatusMsg(exception.getMessage());
+            logger.error("Error creating SMS session.",exception);
+        }
+        smsSessionRepository.save(smsSession);
+    }
+
+
+    private void pauseFor2Seconds() {
         try {
             Thread.sleep(2000);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
     }
-
 }

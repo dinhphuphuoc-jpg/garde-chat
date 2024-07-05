@@ -25,7 +25,7 @@ export class ChatbotSessionDataService {
     }
 
     getChatbotSession(chatbotUrlId: string, chatbotSecret: string, sessionId: string): Observable<any> {
-        let sessionRetrieveUrl = "/coordinator/chatbot/" + chatbotUrlId + "/" + chatbotSecret + "/session/" + sessionId;
+        let sessionRetrieveUrl = this.baseUrl + "/coordinator/chatbot/" + chatbotUrlId + "/" + chatbotSecret + "/session/" + sessionId;
         let headers = {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
             responseType: 'text' as 'json'
@@ -35,7 +35,7 @@ export class ChatbotSessionDataService {
     }
 
     registerChatbotSession(registrationDescriptor: RegistrationDescriptor): Observable<any> {
-        let sessionRegisterUrl = "/coordinator/registerSession";
+        let sessionRegisterUrl = this.baseUrl + "/coordinator/registerSession";
         let headers = {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
             responseType: 'text' as 'json'

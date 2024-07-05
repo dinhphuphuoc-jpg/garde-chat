@@ -8,8 +8,10 @@ import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.TwilioAccount;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
+import edu.utah.uauthorbot.model.entities.SmsMessageLog;
 import edu.utah.uauthorbot.model.entities.SmsSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
+import edu.utah.uauthorbot.model.enums.SmsSessionStatus;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import edu.utah.uauthorbot.repository.SmsSessionRepository;
@@ -23,6 +25,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import javax.servlet.http.HttpServletRequest;
+import java.net.URI;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -33,28 +36,31 @@ public class TwilioServiceImpl implements TwilioService {
     private final ChatbotSessionRepository chatbotSessionRepository;
     private final ChatbotRepository chatbotRepository;
     private final TaskExecutor taskExecutorSms;
-    private final ChatbotSessionService chatbotSessionService;
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private final CoordinatorService coordinatorService;
     private final ConversationService conversationService;
+    private final SmsMessageLogService smsMessageLogService;
+
+    @Value("${uauthorbot.server-base-url}")
+    private String serverBaseUrl;
 
 
     public TwilioServiceImpl(
             SmsSessionRepository smsSessionRepository,
             ChatbotSessionRepository chatbotSessionRepository,
             ChatbotRepository chatbotRepository,
-            ChatbotSessionService chatbotSessionService,
             @Qualifier("taskExecutorSms")
             TaskExecutor taskExecutorSms,
             ConversationService conversationService,
-            CoordinatorService coordinatorService) {
+            CoordinatorService coordinatorService, SmsMessageLogService smsMessageLogService) {
         this.smsSessionRepository = smsSessionRepository;
         this.chatbotSessionRepository = chatbotSessionRepository;
         this.chatbotRepository = chatbotRepository;
-        this.chatbotSessionService = chatbotSessionService;
         this.taskExecutorSms = taskExecutorSms;
         this.conversationService = conversationService;
         this.coordinatorService = coordinatorService;
+
+        this.smsMessageLogService = smsMessageLogService;
     }
 
 
@@ -81,11 +87,17 @@ public class TwilioServiceImpl implements TwilioService {
         List<SmsSession> smsSessionsToStart = new ArrayList<>();
         for (ChatbotSession chatbotSessionReadyToStart : chatbotSessionsReadyToStart) {
             SmsSession smsSession = this.smsSessionRepository.findByChatbotSession(chatbotSessionReadyToStart).orElse(null);
-            if (smsSession == null)
+            if (!this.smsSessionEligibleToStart(smsSession))
                 continue;
             taskExecutorSms.execute(taskSmsMessages(smsSession.getId()));
         }
         return smsSessionsToStart;
+    }
+
+    private boolean smsSessionEligibleToStart(SmsSession smsSession) {
+        if (smsSession == null || smsSession.isOptOut() || smsSession.getStatus() != SmsSessionStatus.CREATED)
+            return false;
+        return true;
     }
 
     private Runnable taskSmsMessages(String chatbotSessionId) {
@@ -99,8 +111,8 @@ public class TwilioServiceImpl implements TwilioService {
         logger.info("Executing SmsMessage for session_id: " + smsSessionId);
         try {
             SmsSession smsSession = this.smsSessionRepository.findById(smsSessionId).orElse(null);
-            if (smsSession == null) {
-                logger.info("Chatbot session not found for sms session_id: " + smsSessionId);
+            if (!smsSessionEligibleToStart(smsSession)) {
+                logger.info("Chatbot SMS session not eligible to start for sms session_id: " + smsSessionId);
                 return;
             }
 
@@ -114,12 +126,10 @@ public class TwilioServiceImpl implements TwilioService {
 
             //now we sent the process conversation to the initial intent
             String initialIntent = "/" + launchedSession.get("initialIntent").toString();
-            String phoneNumber = smsSession.getPhoneNumber();
-
 
             List<MessageContent> processedMessageContent = conversationService.processConversation(initialIntent, initialIntent, chatbotSession);
             processedMessageContent = Utils.processMessageStringForSMSMessaging(processedMessageContent);
-            sendTwilioTextMessage(processedMessageContent, phoneNumber, chatbotSession.getChatbot());
+            sendTwilioTextMessage(processedMessageContent, smsSession, chatbotSession.getChatbot());
         } catch (ChatbotException e) {
             logger.error("Executing SMS initial message failed for sms session id " + smsSessionId + ".", e);
         }
@@ -133,11 +143,12 @@ public class TwilioServiceImpl implements TwilioService {
      *
      * @param fromPhoneNumber
      * @param twilioPhoneNumber
-     * @param messageBody
+     * @param rawMessageBody
      */
     @Override
-    public void processIncomingMessage(final String fromPhoneNumber, final String twilioPhoneNumber, final String messageBody, HttpServletRequest servletRequest) {
+    public void processIncomingMessage(final String smsId, final String fromPhoneNumber, final String twilioPhoneNumber, final String rawMessageBody, HttpServletRequest servletRequest) {
         String cleanedPhoneNumber = fromPhoneNumber.startsWith("+1") ? fromPhoneNumber.substring(2) : fromPhoneNumber;
+        String messageBody = rawMessageBody.trim();
         final List<SmsSession> smsSessions = smsSessionRepository.findAllByPhoneNumber(cleanedPhoneNumber);
         if (smsSessions.isEmpty()) {
             logger.error("No sms session found for phone number: " + fromPhoneNumber);
@@ -169,6 +180,27 @@ public class TwilioServiceImpl implements TwilioService {
             return;
         }
 
+        SmsSession mostRecentSmsSession = smsSessionRepository.findByChatbotSession(mostRecentChatbotSession).orElse(null);
+        smsMessageLogService.associateSmsSessionWithMessageLog(smsId, mostRecentSmsSession);
+
+        //if sms session is marked with error or is marked as opt out, we don't process the message.
+        if (messageBody.equalsIgnoreCase("start")) {
+            markSmsSessionAsOptOut(mostRecentSmsSession, false);
+            return;
+        }
+        if (messageBody.equalsIgnoreCase("stop")) {
+            markSmsSessionAsOptOut(mostRecentSmsSession, true);
+            return;
+        }
+
+        //if the message is opt out, we don't process.
+        if (mostRecentSmsSession.isOptOut() || mostRecentSmsSession.getStatus() == SmsSessionStatus.ERROR)
+            return;
+
+        //here we mark the session as initiated if needed. however if the first message was delivered successfully, this should
+        // not be necessary. Just a touch of OCD ;)
+        this.markSessionAsInitiatedIfNeeded(mostRecentSmsSession);
+
         //here we validate the request from twilio
         String twilioAuthToken =mostRecentChatbotSession.getChatbot().getTwilioAccount().getAuthToken();
         if ( !isRequestValid(servletRequest, twilioAuthToken) ) {
@@ -179,27 +211,40 @@ public class TwilioServiceImpl implements TwilioService {
         try {
             final List<MessageContent> messageContents = conversationService.processConversation(messageBody, messageBody, mostRecentChatbotSession);
             final List<MessageContent> processedMessageContents = Utils.processMessageStringForSMSMessaging(messageContents);
-            sendTwilioTextMessage(processedMessageContents, fromPhoneNumber, mostRecentChatbotSession.getChatbot());
+            sendTwilioTextMessage(processedMessageContents, mostRecentSmsSession, mostRecentChatbotSession.getChatbot());
         } catch (ChatbotException e) {
             logger.error("Error processing sms chatbot message: " + messageBody + ".", e);
             return;
         }
+    }
 
+    //update the status of the sent messages
+    private void checkAndUpdateStatusOfQueuedTwilioMessages() {
+
+    }
+
+    private void markSessionAsInitiatedIfNeeded(SmsSession smsSession) {
+        if (smsSession.getStatus() == SmsSessionStatus.CREATED) {
+            smsSession.setLastUpdateTs(new Date());
+            smsSession.setStatus(SmsSessionStatus.INITIATED);
+            smsSessionRepository.save(smsSession);
+        }
+    }
+
+    private void markSmsSessionAsOptOut(SmsSession smsSession, boolean optOut) {
+        smsSession.setOptOut(optOut);
+        smsSession.setLastUpdateTs(new Date());
+        smsSessionRepository.save(smsSession);
     }
 
     private boolean isRequestValid(HttpServletRequest httpRequest, String authToken) {
         String signature = httpRequest.getHeader("X-Twilio-Signature");
 
         // Validate the signature here. If it's invalid, return false
-        String pathAndQueryUrl = getRequestUrlAndQueryString(httpRequest);
+        String pathAndQueryUrl = getTreatedServerBaseUrl() + "/ubot/twilio/hook";
         Map<String, String> params = extractPostParams(httpRequest);
         RequestValidator requestValidator = new RequestValidator(authToken);
         boolean isValid = requestValidator.validate(pathAndQueryUrl, params, signature);
-        if (!isValid && pathAndQueryUrl.startsWith("http://") ) {
-            //now we try to validadte with HTTPS URLs since the bot application may be behind a reverse proxy.
-            pathAndQueryUrl=pathAndQueryUrl.replace("http://", "https://");
-            isValid = requestValidator.validate(pathAndQueryUrl, params, signature);
-        }
         return isValid;
     }
 
@@ -232,7 +277,7 @@ public class TwilioServiceImpl implements TwilioService {
         return requestUrl;
     }
 
-    private void sendTwilioTextMessage(List<MessageContent> processedMessageContent, String phoneNumber, Chatbot chatbot) {
+    private void sendTwilioTextMessage(List<MessageContent> processedMessageContent, SmsSession smsSession, Chatbot chatbot) {
         if (chatbot.getTwilioAccount() == null) {
             logger.info("Twilio account not found for chatbot id: " + chatbot.getId());
             return;
@@ -240,15 +285,14 @@ public class TwilioServiceImpl implements TwilioService {
 
         TwilioAccount twilioAccount = chatbot.getTwilioAccount();
         Twilio.init(twilioAccount.getAccountSid(), twilioAccount.getAuthToken());
-
         String textMessageString = buildCombinedString(processedMessageContent);
-
         Message message = Message.creator(
-                        new com.twilio.type.PhoneNumber(phoneNumber),
+                        new com.twilio.type.PhoneNumber(smsSession.getPhoneNumber()),
                         new com.twilio.type.PhoneNumber(twilioAccount.getPhoneNumber()),
                         textMessageString)
+                .setStatusCallback(URI.create(getTreatedServerBaseUrl() + "/ubot/twilio/message-status"))
                 .create();
-        //do something with the object message. we may want to keep track of twilio messages ids or other things.
+        smsMessageLogService.addSmsMessageLog(smsSession, chatbot.getTwilioAccount().getPhoneNumber(), smsSession.getPhoneNumber(), textMessageString, message);
     }
 
     private String buildCombinedString (List<MessageContent> messageContents) {
@@ -260,6 +304,13 @@ public class TwilioServiceImpl implements TwilioService {
             stringBuilder.append(messageContent.getText());
         }
         return stringBuilder.toString();
+    }
+
+    private String getTreatedServerBaseUrl() {
+        if (serverBaseUrl.endsWith("/")) {  // Check if the string ends with a slash
+            return serverBaseUrl.substring(0, serverBaseUrl.length() - 1);  // Remove the last character if it is a slash
+        }
+        return serverBaseUrl;
     }
 
     private boolean chatbotSessionEligibleToStart(ChatbotSession chatbotSession) {

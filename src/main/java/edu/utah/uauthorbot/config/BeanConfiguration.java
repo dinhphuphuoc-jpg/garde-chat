@@ -3,7 +3,9 @@ package edu.utah.uauthorbot.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
 import edu.utah.uauthorbot.adapters.LocalDateAdapter;
+import edu.utah.uauthorbot.adapters.ZonedDateTimeAdapter;
 import okhttp3.OkHttpClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -14,7 +16,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.client.RestTemplate;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.ZonedDateTime;
+import java.util.Date;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
@@ -46,6 +52,12 @@ public class BeanConfiguration {
         return t;
     }
 
+    @Bean (name="twilioDateFormat")
+    SimpleDateFormat twilioSimpleDateFormat(){
+        SimpleDateFormat sdf = new SimpleDateFormat("yyMMddHHmm");
+        return sdf;
+    }
+
 
     @Bean
     RestTemplate restTemplate() {
@@ -74,6 +86,8 @@ public class BeanConfiguration {
         Gson gson = new GsonBuilder()
 //                    .setPrettyPrinting()
                     .registerTypeAdapter(LocalDate.class, new LocalDateAdapter())
+                    .registerTypeAdapter(ZonedDateTime.class, new ZonedDateTimeAdapter())
+                    .serializeNulls()
                     .create();
         return gson;
     }

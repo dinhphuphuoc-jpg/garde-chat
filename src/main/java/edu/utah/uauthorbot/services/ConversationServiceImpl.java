@@ -257,7 +257,8 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
     private ChatNode processFreeTextEntry(ChatNode chatNode, String payload, ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession, List<MessageContent> messageContents) throws ChatbotException {
-        if (isStringAnInteger(payload) && chatbotDescriptor.getProperties().getInitialSession().getAllowMappedTransitionInput()) {
+        if (isStringAnInteger(payload) && chatbotSession.getAllowMappedTransitionInput() != null && chatbotSession.getAllowMappedTransitionInput() ) {
+
             //now we want to assess, what free text is. can the free text be mapped to a target node.
             //1. get the list of message buttons from the last chatnode.
             //2. if the payload input is 1, the target node is the node from message button one, 2 the target node is message button 2, and so on.
@@ -266,7 +267,6 @@ public class ConversationServiceImpl implements ConversationService {
             int buttonIndex = Integer.parseInt(payload) - 1;
             if (buttonIndex >= 0 && buttonIndex < messageButtons.size()) {
                 MessageButton mappedMessageButton = messageButtons.get(buttonIndex);
-
                 String buttonPayload = mappedMessageButton.getPayload();
                 //adjust the message type
                 String targetNodeId = getNodeIdFromPayload(buttonPayload);
@@ -287,7 +287,6 @@ public class ConversationServiceImpl implements ConversationService {
         }
         return chatNode;
     }
-
 
 
     private void closeChatbotSessionIfNeeded(ChatbotSession chatbotSession, ChatNode chatNode, List<MessageContent> messageContents) throws ChatbotException {

@@ -145,7 +145,10 @@ public class DatabaseInitializer implements CommandLineRunner {
             }
         }
 
-        allMininumRequiredParamsPresent = urlIdPresent && titlePresent && usernamePresent && passwordPresent && openaiApiKeyPresent && importFilePresent && twilioTokenPresent && twilioSIDPresent && twilioPhoneNumberPresent && twilioTokenPresent;
+        //if one twilio is present, all twilio params must be present.
+        boolean twilioParamsOk = twilioTokenPresent || twilioSIDPresent || twilioPhoneNumberPresent ? twilioTokenPresent && twilioSIDPresent && twilioPhoneNumberPresent : true;
+
+        allMininumRequiredParamsPresent = urlIdPresent && titlePresent && usernamePresent && passwordPresent && openaiApiKeyPresent && importFilePresent && twilioParamsOk;
         if (!allMininumRequiredParamsPresent) return null;
         return initializationParameters;
     }

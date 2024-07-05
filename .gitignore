@@ -46,3 +46,4 @@ build/
 /LLMServerPython/vectorDb/
 /LLMServerPython/data/
 /imagesBackup/
+/src/main/resources/application-development.properties

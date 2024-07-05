@@ -101,6 +101,7 @@ jwt.token.validity=180000
 settings.cors_origin:http://localhost:4200,http://localhost:4201
 uauthorbot.environment=DOCKER-PRODUCTION
 uauthorbot.log.path = /shared/uauthorbot/logs/
+uauthorbot.server-base-url = https://yourServerUrlHere
 ```
 
 Set the spring.datasource.password as the password previously entered in the docker-compose.yml file.
@@ -109,7 +110,7 @@ Set the jwt.secret with a value you wish for the authentication keys. This secre
 authentication token that is delivered to the client's browser in a cookie. That authentication key is then used 
 in subsequent communication exchange between the client's browser and the server.
 
-Set the property uauthorbot.environment to a value that represents the environment for that server. It is could be DEV, TEST, 
+Set the property uauthorbot.environment to a value that represents the environment for that server. This could be DEV, TEST, 
 PROD.
 
 5. Database initialization. Before you run the above docker compose script you may have been provided with initial 
@@ -136,3 +137,208 @@ docker-compose up
    Sign up option will no longer allow future sign ups.
 
    <img src="images/signup.png" alt="UAUTHORBOT initial user sign up"/>
+
+
+## Endpoints API
+
+### Register Chatbot Session Endpoint
+
+`POST https://<YOUR-SERVER-URL>/ubot/coordinator/registerSession`
+
+#### Curl Command
+
+You can use the curl command below to send a POST request to the register session endpoint.
+
+```bash
+curl -X POST https://YOUR-SERVER-URL/ubot/coordinator/registerSession \
+     -H 'Content-Type: application/json' \
+     -d '{...}'
+```
+
+Replace `{...}` with the JSON-formatted string of the parameters you need to provide.
+
+#### Parameters
+
+Here is brief documentation about the JSON-formatted parameters:
+
+- `chatbotId`: Identifier for the chatbot.
+- `sessionId`: (Optional) If not provided, one will be created. Must be unique.
+- `initialIntent`: Initial node where the conversation should start.
+- `startBy`: (Optional) Session start time.
+- `finishBy`: (Optional) Session finish time.
+- `initialData`: (Optional) Initial data for the session, this is a map of value pair data based on the chatbot slots
+- `label`: (Optional) Label for the bot.
+- `profile`: (Optional) Profile information for the session.
+- `callbackUrl`: (Optional) Callback url for the session.
+- `chatbotDisplayAvatar`: (Optional) Avatar url for the chatbot.
+- `chatbotDisplayName`: (Optional) Display name for the chatbot.
+- `userDisplayAvatar`: (Optional) Avatar url for the user.
+- `userDisplayName`: (Optional) Display name for the user.
+- `smsPhoneNumber`: (Optional) A ten (10) digit, US only, phone number of the user. If a twilio account is present for the chatbot, the system will automatically launch a chatbot session by texting the user on this phone number. This automatic launch will happen immediately, or by the startBy date (if provided).
+- `allowMappedTransitionInput`: (Optional) If this flag is on, the chatbot will accept entry from the user to map the buttons. The first button will be mapped to the number "1", the second to the number "2", and so on. It is important to set this value to true when the chatbot session will be carried over SMS texting with the user.
+- `offerMappedTransitionsInputUtterance`: (Optional) If this flag is on, the chatbot will offer mapped transitions injected in the text (on the proper language). It is important to set this value to true when the chatbot session will be carried over SMS texting with the user.
+- `createSessionSecret`: Secret key for the session creation.
+
+#### Response
+
+| Field       | Type | Description                            |
+|-------------| ------ |----------------------------------------|
+| `sessionId` | `string` | The ID of the newly created session.   |
+
+For successful API call, the `status` will be 'Success' and for failed API call, it will be 'Failure'. The message field will contain further details on the outcome of the API call.
+
+#### Example
+```bash
+curl -X POST https://YOUR-SERVER-URL/ubot/coordinator/registerSession \
+     -H 'Content-Type: application/json' \
+     -d '{
+         "chatbotId":"chatbotUrlId",
+         "sessionId": "OptionalID"
+         "initialIntent":"ID-OF-THE-INITIAL-NODE",
+         "startBy":"2024-07-02T06:00:00.000Z",
+         "finishBy":"2024-07-03T06:00:00.000Z",
+         "initialData":{
+                         "language":"",
+                         "patient_name", "John Doe",
+                         "sisters":"1",
+                         "brothers":"4",
+                         "sons":"1",
+                         "daughters":"1"
+                     },
+         "label":"BOT LABEL HERE. E.g. Virtual Assistant",
+         "profile":"profile1|profile2",
+         "callbackUrl":"http://localhost:8080/ubot/callback/test",
+         "chatbotDisplayAvatar":"https://randomuser.me/api/portraits/women/2.jpg",
+         "chatbotDisplayName":"ChatbotDisplayNameHere",
+         "userDisplayAvatar":"https://randomuser.me/api/portraits/men/1.jpg",
+         "userDisplayName":"UserDisplayNameHere",
+         "smsPhoneNumber": "5554441122",
+         "allowMappedTransitionInput":true,
+         "offerMappedTransitionsInputUtterance":true,
+         "createSessionSecret":"sessionSecret123"
+        }'
+```
+
+#### Launch Chatbot Session
+
+A chatbot session can be launched with following URL
+https://YOUR-SERVER-URL/ubot/chatapp/SESSION-ID
+
+### Retrieve Chatbot Session Info Endpoint
+
+A GET request to the "Retrieve Chatbot Session" endpoint returns the details of a specific chatbot session.
+
+
+`GET https://SERVERURL/ubot/coordinator/chatbot/CHATBOTURLID/CHABOTSESSIONSECRET/session/SESSIONID`
+
+Note: You need to replace `SERVERURL`, `CHATBOTURLID`, `CHABOTSESSIONSECRET` and `SESSIONID` with actual values.
+
+#### Curl Command
+
+```bash
+curl -X GET 'https://SERVERURL/ubot/coordinator/chatbot/CHATBOTURLID/CHABOTSESSIONSECRET/session/SESSIONID'
+```
+
+### Response
+
+The response includes session ID, label, timestamps, status, and user details. It also provides transcript entries from the chatbot session.
+
+Here is a sample response:
+
+```json
+{
+    "sessionId": "SESSIONID",
+    "label": "Virtual Assistant",
+    "createTsMillis": 1719605438162,
+    "finishTsMillis": 0,
+    "status": "IN_PROGRESS",
+    "statusReason": "",
+    "userDisplayName": "You",
+    "chatbotDisplayName": "EVA",
+    "userDisplayAvatar": "",
+    "chatbotDisplayAvatar": "",
+    "allowMappedTransitionInput": null,
+    "offerMappedTransitionsInputUtterance": null,
+    "profile": null,
+    "data": {
+        "language": "",
+        "openchattext": "",
+        "openai_thread_id": "",
+        "llm_utterance_reference": "",
+        "sisters": "",
+        "brothers": "",
+        "sons": "",
+        "daughters": ""
+    },
+   "transcript": {
+      "entries": [
+         {
+            "source": "USER",
+            "chatNodeId": "ID-OF-THE-INITIAL-NODE",
+            "content": {
+               "recipient_id": null,
+               "text": null,
+               "image": null,
+               "payload": "/ID-OF-THE-INITIAL-NODE",
+               "buttons": []
+            },
+            "datetimeMillis": 1719605439827
+         },
+         {
+            "source": "CHATBOT",
+            "chatNodeId": "ID-OF-THE-INITIAL-NODE",
+            "content": {
+               "recipient_id": null,
+               "text": "Hi valuable customer",
+               "image": null,
+               "payload": null,
+               "buttons": []
+            },
+            "datetimeMillis": 1719605439827
+         },
+         {
+            "source": "CHATBOT",
+            "chatNodeId": "greet-e88ebc7a-0370-691a-b2bc-e15f9b3dd50d",
+            "content": {
+               "recipient_id": null,
+               "text": "I'm a chatbot. An automated virtual assistant.",
+               "image": null,
+               "payload": null,
+               "buttons": []
+            },
+            "datetimeMillis": 1719605439827
+         },
+         {
+            "source": "CHATBOT",
+            "chatNodeId": "ID-OF-THE-INITIAL-NODE",
+            "content": {
+               "recipient_id": null,
+               "text": "On behalf of the Organization ABC, I’m reaching out to people who might benefit from a new lab testing.",
+               "image": null,
+               "payload": null,
+               "buttons": [
+                  {
+                     "title": "Hi",
+                     "payload": "/intro",
+                     "profile": null
+                  },
+                  {
+                     "title": "I do not wish to chat",
+                     "payload": "/do-not-wish-to-chat",
+                     "profile": null
+                  }
+               ]
+            },
+            "datetimeMillis": 1719605439827
+         }
+      ]
+   }
+}
+```
+
+#### Important Note
+
+This API does not have any input parameters. The required parameters are embedded within the URL itself. Server-side authentication may be in place, so ensure that the secret keys and tokens used in the URL path parameters (`CHATBOTURLID`, `CHABOTSESSIONSECRET` and `SESSIONID`) are valid and have necessary permissions.
+
+Ensure that you replace `SERVERURL`, `CHATBOTURLID`, `CHABOTSESSIONSECRET`, and `SESSIONID` in the URL with the actual values.
+
