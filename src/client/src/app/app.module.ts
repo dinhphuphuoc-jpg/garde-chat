@@ -49,6 +49,7 @@ import {DialogNewSessionComponent} from "./dialog-new-session/dialog-new-session
 import {MatNativeDateModule} from "@angular/material/core";
 import {DialogViewDataSlotsComponent} from "./dialog-view-dataslots/dialog-view-data-slots.component";
 import {DialogViewTranscriptComponent} from "./dialog-view-transcript/dialog-view-transcript.component";
+import {DialogErrorMessageComponent} from "./dialog-error-message/dialog-error-message.component";
 
 
 @NgModule({
@@ -69,6 +70,7 @@ import {DialogViewTranscriptComponent} from "./dialog-view-transcript/dialog-vie
         AboutComponent,
         DialogChatbotPropertiesComponent,
         DialogEditUserBotCustodianship,
+        DialogErrorMessageComponent,
         DialogChatbotMediaItemComponent,
         DialogChatbotKnowledgeComponent,
         DialogChatbotAiAssistantComponent,

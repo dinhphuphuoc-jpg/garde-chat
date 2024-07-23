@@ -98,7 +98,7 @@ jwt.secret=SecretkeyChangemeSecretkeyChangemeSecretkeyChangemeSecretkeyChangemeS
 #3 minutes validity - in milliseconds
 jwt.token.validity=180000
 
-settings.cors_origin:http://localhost:4200,http://localhost:4201
+settings.cors_origin:http://localhost:4200,http://localhost:4201,https://yourServerUrlHere 
 uauthorbot.environment=DOCKER-PRODUCTION
 uauthorbot.log.path = /shared/uauthorbot/logs/
 uauthorbot.server-base-url = https://yourServerUrlHere

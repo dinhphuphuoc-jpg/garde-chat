@@ -320,13 +320,22 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
     let originalMessage: string = message.trim();
 
-    // let wrappedMessage: string = this.wrapMessageWithIntentIfNeeded(message);
-    // if (originalMessage !== wrappedMessage)
-    //   this.sendMessage(wrappedMessage, originalMessage)
-    // else
+    let wrappedMessage: string = this.wrapMessageWithIntentIfNeeded(message);
+    if (originalMessage !== wrappedMessage)
+      this.sendMessage(wrappedMessage, originalMessage)
+    else
       this.sendMessage(originalMessage);
   }
 
+  private wrapMessageWithIntentIfNeeded(message: string): string {
+    let firstMessage = this.messages[0];
+    if (firstMessage?.messageContent?.buttons && firstMessage?.messageContent?.buttons.length > 0) {
+      let freeTextEntryButton = firstMessage.messageContent.buttons.find((button:any) => button.title === freeTextEntry);
+      if (freeTextEntryButton && freeTextEntryButton.payload)
+        return freeTextEntryButton.payload.replace(freeTextEntry, message);
+    }
+    return message;
+  }
 
   private sendMessage( message: any, label?: any ) {
     let chatBotData = {

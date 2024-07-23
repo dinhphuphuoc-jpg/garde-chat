@@ -537,8 +537,10 @@ public class ConversationServiceImpl implements ConversationService {
             this.addOfferOfMappedTransitionsIfNeeded(messageContents, chatbotSession, targetChatNode, messageButtons);
 
             //attach buttons to the last message
-            MessageContent lastMessageContent = messageContents.get(messageContents.size() - 1);
-            lastMessageContent.getButtons().addAll(messageButtons);
+            if (messageContents != null && !messageContents.isEmpty()) {
+                MessageContent lastMessageContent = messageContents.get(messageContents.size() - 1);
+                lastMessageContent.getButtons().addAll(messageButtons);
+            }
         }
 
 
@@ -620,7 +622,17 @@ public class ConversationServiceImpl implements ConversationService {
 
         while (matcher.find()) {
             String placeholder = matcher.group(1);
-            String replacement = (String) chatbotSession.getDataSlots().get(placeholder);
+            String replacement = "";
+            if (chatbotSession.getDataSlots().get(placeholder) instanceof Boolean)
+            {
+                replacement = Boolean.toString( (Boolean) chatbotSession.getDataSlots().get(placeholder) );
+            } else if (chatbotSession.getDataSlots().get(placeholder) instanceof Date) {
+                //need to test this.
+                replacement =  chatbotSession.getDataSlots().get(placeholder).toString();
+            } else {
+                replacement = (String) chatbotSession.getDataSlots().get(placeholder);
+            }
+
             if (replacement != null) {
                 matcher.appendReplacement(result, replacement);
             }

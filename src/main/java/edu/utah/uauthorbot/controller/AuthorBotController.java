@@ -116,7 +116,7 @@ public class AuthorBotController {
         } catch (ChatbotException ex) {
             HttpHeaders headers = new HttpHeaders();
             headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
-            return new ResponseEntity<>("Unable import chatbot.", headers, HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>("Unable to import chatbot.", headers, HttpStatus.BAD_REQUEST);
         }
 
         return new ResponseEntity<>(HttpStatus.OK);

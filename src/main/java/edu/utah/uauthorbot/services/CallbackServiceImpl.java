@@ -11,9 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.task.TaskExecutor;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -30,6 +28,7 @@ public class CallbackServiceImpl implements CallbackService {
     private final CallbackRepository callbackRepository;
     private final TaskExecutor taskExecutor;
     private final RestTemplate restTemplate;
+    private final Serialization serialization;
 
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -43,12 +42,14 @@ public class CallbackServiceImpl implements CallbackService {
             CallbackRepository callbackRepository,
             @Qualifier("taskExecutorCallbacks")
             TaskExecutor taskExecutor,
-            RestTemplate restTemplate 
+            RestTemplate restTemplate,
+            Serialization serialization
     ) {
         this.chatbotSessionService = chatbotSessionService;
         this.callbackRepository = callbackRepository;
         this.taskExecutor = taskExecutor;
         this.restTemplate = restTemplate;
+        this.serialization = serialization;
     }
 
 
@@ -127,13 +128,21 @@ public class CallbackServiceImpl implements CallbackService {
             logger.error("Chatbot sessionId ("+chatbotSessionId+") not found for callback execution");
             return;
         }
-        HttpEntity<ChatbotSessionDescriptor> httpEntity = new HttpEntity<>(this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession));
+        ChatbotSessionDescriptor sessionDescriptor = this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession);
+        String serializedSession = serialization.serializePojo(sessionDescriptor);
 
-        ResponseEntity<Object> voidResponseEntity = null;
+        //create a HttpHeader instance
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        //create a HttpEntity instance
+        HttpEntity<String> httpEntity = new HttpEntity<>(serializedSession, headers);
+
+        ResponseEntity<String> voidResponseEntity = null;
         Exception responseException = null;
 
         try {
-            voidResponseEntity = restTemplate.exchange(chatbotSession.getCallbackUrl(), HttpMethod.POST, httpEntity, Object.class);
+            voidResponseEntity = restTemplate.exchange(chatbotSession.getCallbackUrl(), HttpMethod.POST, httpEntity, String.class);
         } catch (Exception ex) {
             responseException = ex;
             logger.error("Error at executing callback. "+ ex.getMessage() );
