@@ -108,6 +108,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   public addMessage(from: any, messageContent: MessageContent, isRedbackground: boolean, type: 'received' | 'sent', datetime?: Date) {
 
+    if (messageContent.text) {
+      messageContent.text = this.convertMarkdownLinksToHtml(messageContent.text);
+    }
+
     //check if we get a finished session message from the server.
     if (messageContent.text === '/end_chat' && type === 'received') {
       this.finishChatSession();
@@ -122,6 +126,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
       isRedbackground: isRedbackground
     });
     this.scrollToBottom();
+  }
+
+  convertMarkdownLinksToHtml(markdown: string): string {
+    return markdown.replace(/\[([^\[]+)]\(([^)]+)\)/g, (match, title, url) => `<a href="${url}" target="_blank">${title}</a>`);
   }
 
   sessionNotReadyClick(){
