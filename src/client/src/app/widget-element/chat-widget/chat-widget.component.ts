@@ -62,6 +62,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   public label: string ='';
   public videoPlaying: boolean = false;
   public language: string = '';
+  public selectedImage: any = null;
 
   public botTyping: boolean = false;
 
@@ -73,6 +74,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
   constructor(private chatbotApiService: ChatbotHttpApiService, private route: ActivatedRoute, private changeDetectorRef: ChangeDetectorRef) {
+  }
+
+  toggleImageSize(image: any) {
+    this.selectedImage = this.selectedImage === image ? null : image;
   }
 
   @Input() public set visible(visible) {

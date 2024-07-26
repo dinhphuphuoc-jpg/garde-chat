@@ -39,8 +39,8 @@
 <!--              <span *ngIf="message.messageContent.text">{{message.messageContent.text}}</span>-->
               <markdown *ngIf="message.messageContent.text" emoji [data]="message.messageContent.text"></markdown>
 
+              <img *ngIf="message.messageContent.image" [src]="environment.apiUrl + message.messageContent.image" style="width: 100%;object-fit: fill" (click)="toggleImageSize(message.messageContent.image)"/>
 
-              <img *ngIf="message.messageContent.image" [src]="environment.apiUrl + message.messageContent.image" style="width: 100%"/>
               <chat-youtube-player *ngIf="videoPlaying && message.messageContent.video" [videoId]="message.messageContent.video.videoId" (videoFinishedEmitter)="videoFinished($event)"></chat-youtube-player>
 
               <div *ngIf="!videoPlaying && message.messageContent.video">
@@ -70,6 +70,21 @@
           </div>
         </div>
       </ng-container>
+        <!-- Overlay -->
+        <div *ngIf="selectedImage"
+             (click)="toggleImageSize(selectedImage)"
+             style="background: rgba(0,0,0,.5);
+              position: fixed;
+              display: flex;
+              align-items: center;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100vh;
+              z-index: 1;"
+        >
+            <img [src]="environment.apiUrl + selectedImage" style="width: 100%;" />
+        </div>
     </div>
     <div class="chat-box-footer">
       <chat-input [botTyping]="botTyping" [disabled]="inputDisabled()" [operatorOnline]="operator.status ==='online'" [language]="language" (send)="sendTypedMessage($event)" (dismiss)="toggleChat()" [focus]="focus"></chat-input>

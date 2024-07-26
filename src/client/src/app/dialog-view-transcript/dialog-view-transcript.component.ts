@@ -30,7 +30,6 @@ export class DialogViewTranscriptComponent implements OnInit {
     return date.toLocaleString();
   }
 
-
   ngOnInit(): void {
     this.retrieveChatbotSession();
   }
@@ -50,6 +49,9 @@ export class DialogViewTranscriptComponent implements OnInit {
         },
         complete: () => {},
       });
+    } else if (this.chatbot && !!!this.chatbot.properties.createSessionSecret) {
+      alert("Chatbot session secret not defined. Unable to retrieve conversation transcript");
+      this.dialogRef.close();
     }
   }
 }
