@@ -536,10 +536,15 @@ public class ConversationServiceImpl implements ConversationService {
             //if chatbot session is set to show the mapped options we add them here
             this.addOfferOfMappedTransitionsIfNeeded(messageContents, chatbotSession, targetChatNode, messageButtons);
 
-            //attach buttons to the last message
+            //attach buttons to the last utterance
             if (messageContents != null && !messageContents.isEmpty()) {
                 MessageContent lastMessageContent = messageContents.get(messageContents.size() - 1);
                 lastMessageContent.getButtons().addAll(messageButtons);
+            } else {
+                MessageContent messageContent = new MessageContent();
+                messageContent.setText("");
+                messageContent.getButtons().addAll(messageButtons);
+                messageContents.add(messageContent);
             }
         }
 
