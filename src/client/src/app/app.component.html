@@ -2,10 +2,13 @@
 <!--    <h1>Header of the content here</h1>-->
 <!--</div>-->
 <div *ngIf="!isChatapp && !isReadme">
-<mat-toolbar *ngIf="showToolbar()" class="mat-elevation-z8">
+<mat-toolbar *ngIf="showToolbar()" class="mat-elevation-z8, fading-border">
     <mat-toolbar-row>
         <button mat-icon-button (click)="goHome()">
-            <mat-icon>home</mat-icon>
+            <mat-icon style="background: url('/assets/BlockU_favicon48.png') no-repeat;
+  background-size: contain;
+  width: 30px;
+  height: 30px; cursor: pointer" matTooltip="Home"></mat-icon>
         </button>
         <h1>UAuthorBot - University of Utah Chatbot Authoring Tool</h1>
         <span class="toolbar-spacer"></span>

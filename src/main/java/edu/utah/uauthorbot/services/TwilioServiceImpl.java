@@ -299,6 +299,8 @@ public class TwilioServiceImpl implements TwilioService {
         StringBuilder stringBuilder = new StringBuilder();
         for (int i=0; i< messageContents.size(); i++) {
             MessageContent messageContent = messageContents.get(i);
+            if (messageContent.getText().startsWith("/end_chat"))
+                continue;
             if (i>0)
                 stringBuilder.append("\n\n");
             stringBuilder.append(messageContent.getText());
