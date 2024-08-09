@@ -25,6 +25,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class CoordinatorServiceImpl implements CoordinatorService {
@@ -329,8 +330,44 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             logger.error("Error creating SMS session.",exception);
         }
         smsSessionRepository.save(smsSession);
+
+        this.supersedeOtherSmsSessionsIfAnay(smsSession);
     }
 
+    private void supersedeOtherSmsSessionsIfAnay(SmsSession smsSession) {
+        List<SmsSession> otherSmsSessions = smsSessionRepository.findAllByPhoneNumber(smsSession.getPhoneNumber()).stream().
+                filter( sms -> !sms.getId().equals(smsSession.getId()) ).collect(Collectors.toList());
+
+        List<SmsSession> sessionsToSupersede = new ArrayList<>();
+
+        String twilioPhoneNumberSession = getTwilioPhoneNumberFromSmsSession(smsSession);
+        otherSmsSessions.forEach(otherSmsSession -> {
+            String twilioPhoneNumberOtherSession = getTwilioPhoneNumberFromSmsSession(otherSmsSession);
+
+            if (otherSmsSession.getChatbotSession().getStatus() != ChatbotSessionStatus.CLOSED &&
+                    twilioPhoneNumberOtherSession.equals(twilioPhoneNumberSession)) {
+                sessionsToSupersede.add(otherSmsSession);
+            }
+        });
+
+        sessionsToSupersede.stream().forEach(  sessionToSupercede -> {
+            ChatbotSession chatbotSession = sessionToSupercede.getChatbotSession();
+            chatbotSession.setStatus(ChatbotSessionStatus.CLOSED);
+            chatbotSession.setStatusReason(ChatbotSessionStatusReason.SUPERSEDED);
+            sessionToSupercede.setStatus(SmsSessionStatus.SUPERSEDED);
+            smsSessionRepository.save(sessionToSupercede);
+            chatbotSessionRepository.save(chatbotSession);
+        });
+    }
+
+    private String getTwilioPhoneNumberFromSmsSession(SmsSession smsSession) {
+        return Optional.ofNullable(smsSession)
+                .map(SmsSession::getChatbotSession)
+                .map(ChatbotSession::getChatbot)
+                .map(Chatbot::getTwilioAccount)
+                .map(TwilioAccount::getPhoneNumber)
+                .orElse(null);
+    }
 
     private void pauseFor2Seconds() {
         try {
