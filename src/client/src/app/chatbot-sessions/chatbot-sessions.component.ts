@@ -11,6 +11,7 @@ import {Chatbot} from "../models/chatbot.model";
 import {ChatbotService} from "../service/chatbot.service";
 import {DialogViewDataSlotsComponent} from "../dialog-view-dataslots/dialog-view-data-slots.component";
 import {DialogViewTranscriptComponent} from "../dialog-view-transcript/dialog-view-transcript.component";
+import {MatSnackBar} from "@angular/material/snack-bar";
 
 @Component({
   selector: 'app-chatbot-sessions',
@@ -69,6 +70,7 @@ export class ChatbotSessionsComponent implements OnInit {
               private chatbotService: ChatbotService,
               private route: ActivatedRoute,
               private dialog: MatDialog,
+              private matSnackBar: MatSnackBar,
               private liveAnnouncer: LiveAnnouncer) {
   }
 
@@ -115,6 +117,20 @@ export class ChatbotSessionsComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe((result: any) => {
     });
+  }
+
+  async addToClipboard(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      this.matSnackBar.open("Chatbot session link copied to clipboard", "Close", {duration: 2000});
+    } catch (err) {
+      this.matSnackBar.open("FAILED to copy chatbot session link to clipboard", "Close", {duration: 2000});
+    }
+  }
+
+  copySessionLinkToClipboardClick (data: any) {
+    const linkToBot = location.protocol + '//' + location.host +'/ubot/chatapp/'+ data.chatbot_session_id;
+    this.addToClipboard(linkToBot);
   }
 
   loadSessions(chatbotId: number) {

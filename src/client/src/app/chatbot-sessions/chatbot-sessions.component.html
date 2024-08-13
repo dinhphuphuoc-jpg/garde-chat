@@ -34,6 +34,7 @@
             <span *ngIf="keyColumn==='actions'">
                 <button class="rowButton" mat-icon-button (click)="viewDataSlotsClick(row)" matTooltip="Data Slots"><mat-icon>list_alt</mat-icon></button>
                 <button class="rowButton" mat-icon-button (click)="viewConversationTranscriptClick(row)" matTooltip="Conversation Transcript"><mat-icon>history_edu</mat-icon></button>
+                <button class="rowButton" mat-icon-button (click)="copySessionLinkToClipboardClick(row)" matTooltip="Conversation Transcript"><mat-icon>link</mat-icon></button>
             </span>
         </td>
     </ng-container>

@@ -56,6 +56,7 @@ export class DialogEditChatnodeComponent implements OnInit {
     this.outboundTransitions = this.outboundTransitions.sort((a, b) => {
       let ta = this.authoringUtilsService.getNodeTransitionFromJson(a.nodeTransition);
       let tb = this.authoringUtilsService.getNodeTransitionFromJson(b.nodeTransition);
+      if (!ta || !tb) return -1;
       if (!ta.sequence) return 1;
       if (!tb.sequence) return -1;
       return ta.sequence - tb.sequence;
@@ -277,7 +278,8 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   getLabelTransition(edge:any): string {
-    let nodeTransition: NodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
+    let nodeTransition: NodeTransition | null = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
+    if (!nodeTransition) return "Undefined transition";
     return nodeTransition.text;
   }
 
@@ -286,7 +288,9 @@ export class DialogEditChatnodeComponent implements OnInit {
 
     for(let i=0; i< this.outboundTransitions.length; i++) {
       let outboundTransition = this.outboundTransitions[i];
-      let nodeTransition: NodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(outboundTransition.nodeTransition);
+      let nodeTransition: NodeTransition | null = this.authoringUtilsService.getNodeTransitionFromJson(outboundTransition.nodeTransition);
+      if (!nodeTransition)
+        continue;
       nodeTransition.sequence = i+1;
       outboundTransition.nodeTransition = this.authoringUtilsService.getJsonStringFromNodeTransition(nodeTransition);
     }
@@ -295,8 +299,8 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   getEdgeLanguagesArray(edge: any): AlternateLanguageEntry[] {
-    let nodeTransition: NodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
-    if (!nodeTransition.alternateLanguageLabelArray)
+    let nodeTransition: NodeTransition | null = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
+    if (!nodeTransition || !nodeTransition.alternateLanguageLabelArray)
       return [];
     return nodeTransition.alternateLanguageLabelArray;
   }

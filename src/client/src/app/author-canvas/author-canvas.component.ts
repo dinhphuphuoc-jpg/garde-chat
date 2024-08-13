@@ -210,7 +210,10 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     edges.forEach(e => {
       let nodeTransition: NodeTransition = this.buildNodeTransitionFromEdge(e)
       if (e.nodeTransition) {
-        let edgeEmbededData: NodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(e.nodeTransition);
+        let edgeEmbededData: NodeTransition | null = this.authoringUtilsService.getNodeTransitionFromJson(e.nodeTransition);
+        if (!edgeEmbededData) return;
+
+
         nodeTransition.dataSlotOptions = edgeEmbededData.dataSlotOptions;
         nodeTransition.dataSlot = edgeEmbededData.dataSlot;
         nodeTransition.text = edgeEmbededData.text;

@@ -50,6 +50,7 @@ import {MatNativeDateModule} from "@angular/material/core";
 import {DialogViewDataSlotsComponent} from "./dialog-view-dataslots/dialog-view-data-slots.component";
 import {DialogViewTranscriptComponent} from "./dialog-view-transcript/dialog-view-transcript.component";
 import {DialogErrorMessageComponent} from "./dialog-error-message/dialog-error-message.component";
+import {ClipboardModule} from "@angular/cdk/clipboard";
 
 
 @NgModule({
@@ -91,6 +92,7 @@ import {DialogErrorMessageComponent} from "./dialog-error-message/dialog-error-m
         AppRoutingModule,
         AngularMaterialModule,
         BrowserAnimationsModule,
+        ClipboardModule,
         FormsModule,
         ElementModule,
         HttpClientModule,

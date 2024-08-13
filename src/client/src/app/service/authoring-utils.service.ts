@@ -20,7 +20,8 @@ export class AuthoringUtilsService {
     return obj;
   }
 
-  getNodeTransitionFromJson(jsonString: string): NodeTransition {
+  getNodeTransitionFromJson(jsonString: string): NodeTransition|null {
+    if (!jsonString) return null;
     let obj = JSON.parse(jsonString);
     obj.constructor = NodeTransition;
     return obj;
