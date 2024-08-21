@@ -143,6 +143,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
         if (enforceCustodianshipCheck) {
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
         }
+        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
 
         ChatbotMedia chatbotMedia = new ChatbotMedia(chatbotMediaDescriptor);
         chatbotMedia.setChatbot(chatbot);
@@ -166,6 +167,8 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
 
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
+
 
         //need to make sure the media is present on the current chatbot.
         Optional<ChatbotMedia> chatbotMediaOptional = chatbotMediaRepository.findById(chatbotMediaDescriptor.getId());
@@ -188,6 +191,8 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
+
         chatbotMediaRepository.deleteById(id);
     }
 
@@ -198,6 +203,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         if (enforceCustodianshipCheck)
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
         chatbotMediaRepository.deleteAllByChatbot(chatbot);
     }
 }

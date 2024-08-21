@@ -21,7 +21,11 @@ export class DialogErrorMessageComponent implements OnInit {
   }
 
   renderErrorMessage(): string {
-    return this.error.headers.get('chatbot-error-message') ? this.error.headers.get('chatbot-error-message') : this.error.headers.get('Message');
+    if (typeof this.error == 'string')
+      return this.error;
+    else {
+      return this.error.headers.get('chatbot-error-message') ? this.error.headers.get('chatbot-error-message') : this.error.headers.get('Message');
+    }
   }
 
   onNoClick(): void {

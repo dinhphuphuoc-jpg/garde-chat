@@ -24,6 +24,8 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_SECURITY_ERROR_CHANGE_PASSWORD("An error occurred when changing password. Try again, if the problem persists, contact a system administrator."),
     CHATBOT_SECURITY_YOU_CANT_CHANGE_OWN_USER("User can't change own user configurations"),
     CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN("User is not a chatbot custodian for this operation."),
+    CHATBOT_SECURITY_CHATBOT_LOCKED_FOR_EDITING("The chatbot is being currently locked by another user for editing."),
+    CHATBOT_SECURITY_CHATBOT_NOT_CHECKED_OUT_FOR_EDITING("The chatbot is not checked out for editing."),
     CHATBOT_SECURITY_ERROR_USER_NOT_FOUND("User not found for this operation."),
     CHATBOT_SECURITY_USER_NOT_ADMIN_TO_CREATE_CHATBOT("User must be an administrator to create chatbot."),
 

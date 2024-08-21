@@ -3,17 +3,24 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
+import edu.utah.uauthorbot.model.entities.ChatbotCustodian;
 import edu.utah.uauthorbot.model.entities.User;
+import edu.utah.uauthorbot.repository.ChatbotCustodianRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
+import java.util.List;
+
 @Service
 public class ChatbotCustodianServiceImpl implements ChatbotCustodianService{
     private final UserService userService;
+    private final ChatbotCustodianRepository chatbotCustodianRepository;
 
-    public ChatbotCustodianServiceImpl(UserService userService) {
+    public ChatbotCustodianServiceImpl(UserService userService, ChatbotCustodianRepository chatbotCustodianRepository) {
         this.userService = userService;
+        this.chatbotCustodianRepository = chatbotCustodianRepository;
     }
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -30,9 +37,108 @@ public class ChatbotCustodianServiceImpl implements ChatbotCustodianService{
 
     @Override
     public void verifyLoggedUserIsCustodianOfChatbot(ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
-        if (!this.isUserCustodianOfChatbot(userService.getUsernameFromLoggedUser(), chatbotDescriptor)) {
+        String username = userService.getUsernameFromLoggedUser();
+        if (!this.isUserCustodianOfChatbot(username, chatbotDescriptor)) {
             logger.info("User not a custodian of chatbot id: " + chatbotDescriptor.getId());
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN);
         }
     }
+
+    @Override
+    public void decorateChatbotDescriptorForEditableChatbot(ChatbotDescriptor chatbotDescriptor) {
+        String loggedUsername = userService.getUsernameFromLoggedUser();
+        List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_UrlId(chatbotDescriptor.getUrlId());
+
+        chatbotDescriptor.setEditable(false);
+        chatbotDescriptor.setEditCheckoutInfo("Editing disabled. Check out to enable it");
+
+        custodianList.forEach(chatbotCustodian -> {
+            if (chatbotCustodian.getEditCheckoutTs() != null) {
+                if (chatbotCustodian.getUser().getUserName().equals(loggedUsername)) {
+                    chatbotDescriptor.setEditable(true);
+                    chatbotDescriptor.setEditCheckoutInfo("Editing enabled. Checked out by you on - " + chatbotCustodian.getEditCheckoutTs());
+                } else {
+                    chatbotDescriptor.setEditable(false);
+                    chatbotDescriptor.setEditCheckoutInfo("Editing disabled. Chatbot currently checked out by "+ chatbotCustodian.getUser().getUserName() +" on "+ chatbotCustodian.getEditCheckoutTs());
+                }
+                chatbotDescriptor.setEditCheckoutDate(chatbotCustodian.getEditCheckoutTs());
+            }
+        });
+        System.out.println(custodianList);
+    }
+
+    /***
+     * The logged user must be listed as one of the custodians of the chatbot.
+     * Then, check if there is one of the custodians already checked out, if so throw exception. however if the
+     * current custodian has the chatbot already checked out, do nothing.
+     * if so, add the current date and time on the checkoutEditingTs for the user that is trying to checkout the chatbot
+     * @param chatbotDescriptor
+     * @throws ChatbotException
+     */
+    @Override
+    public void checkoutChatbotEditing(ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
+        final String loggedUsername = userService.getUsernameFromLoggedUser();
+        List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_UrlId(chatbotDescriptor.getUrlId());
+
+        //if the bot is checked out by another user
+        ChatbotCustodian currentCheckedoutUser = custodianList.stream().filter(chatbotCustodian -> chatbotCustodian.getEditCheckoutTs() != null).findAny().orElse(null);
+        if (currentCheckedoutUser != null && !currentCheckedoutUser.getUser().getUserName().equals(loggedUsername)) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_CHATBOT_LOCKED_FOR_EDITING);
+        } else if (currentCheckedoutUser!= null && currentCheckedoutUser.getUser().getUserName().equals(loggedUsername) ) {
+            return;
+        }
+
+        ChatbotCustodian loggedUserCustodian = custodianList.stream().filter(chatbotCustodian -> chatbotCustodian.getUser().getUserName().equals(loggedUsername)).findAny().orElse(null);
+        if (loggedUserCustodian == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN, "User is not a custodian of this chatbot.");
+        } else {
+            loggedUserCustodian.setEditCheckoutTs(new Date());
+            chatbotCustodianRepository.save(loggedUserCustodian);
+        }
+    }
+
+    @Override
+    public void verifyIfChatbotEditingIsCheckedOutByLoggedUser(ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
+        final String loggedUsername = userService.getUsernameFromLoggedUser();
+        User user = userService.getUserFromUsername(loggedUsername);
+
+        if (!isUserCustodianOfChatbot(user, chatbotDescriptor)) {
+            logger.info("User not a custodian of chatbot id: " + chatbotDescriptor.getId());
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN, "User is not a custodian of this chatbot.");
+        }
+
+        List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_UrlId(chatbotDescriptor.getUrlId());
+
+        ChatbotCustodian currentCheckoutCustodian = custodianList.stream().filter(chatbotCustodian -> chatbotCustodian.getEditCheckoutTs() != null).findAny().orElse(null);
+        if (currentCheckoutCustodian == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_CHATBOT_NOT_CHECKED_OUT_FOR_EDITING, "The chatbot is not checked out for editing.");
+        } else {
+            if (currentCheckoutCustodian.getUser().getUserName().equals(loggedUsername)) {
+                return;
+            } else {
+               throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_CHATBOT_LOCKED_FOR_EDITING, "The chatbot is already checked out by another user.");
+            }
+        }
+    }
+
+
+
+    @Override
+    public void checkinChatbotEditing(ChatbotDescriptor chatbotDescriptor) {
+        final String loggedUsername = userService.getUsernameFromLoggedUser();
+        List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_UrlId(chatbotDescriptor.getUrlId());
+
+        //check if logged user is, in fact the locked user
+        ChatbotCustodian checkedOutCustodian = custodianList.stream().filter(chatbotCustodian -> chatbotCustodian.getUser().getUserName().equals(loggedUsername)).findAny().orElse(null);
+        if (checkedOutCustodian == null)
+            return;
+
+        //clean the checkout for all users, some OCD here to keep the database with no checkouts hanging.
+        for (ChatbotCustodian custodian : custodianList) {
+            custodian.setEditCheckoutTs(null);
+            chatbotCustodianRepository.save(custodian);
+        }
+    }
+
+
 }

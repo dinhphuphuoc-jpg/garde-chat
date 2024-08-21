@@ -67,22 +67,3 @@ public class TwilioHookController {
 }
 
 
-//"ToCountry" -> "US"
-//"ToState" -> ""
-//"SmsMessageSid" -> "SMcd19a935363e3dcb0bb661eac8a486dd"
-//"NumMedia" -> "0"
-//"ToCity" -> ""
-//"FromZip" -> ""
-//"SmsSid" -> "SMcd19a935363e3dcb0bb661eac8a486dd"
-//"FromState" -> ""
-//"SmsStatus" -> "received"
-//"FromCity" -> ""
-//"Body" -> "Sei nao... que loko isso."
-//"FromCountry" -> "US"
-//"To" -> "+18445576651"
-//"ToZip" -> ""
-//"NumSegments" -> "1"
-//"MessageSid" -> "SMcd19a935363e3dcb0bb661eac8a486dd"
-//"AccountSid" -> "AC6cdfaad78ff14bd27057c419fe809a67"
-//"From" -> "+18777804236"
-//"ApiVersion" -> "2010-04-01"

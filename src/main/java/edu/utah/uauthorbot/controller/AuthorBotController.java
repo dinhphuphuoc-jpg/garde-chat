@@ -5,6 +5,7 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.Language;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotExportImportDescriptor;
+import edu.utah.uauthorbot.services.ChatbotCustodianService;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.Serialization;
 import org.slf4j.Logger;
@@ -17,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,13 +26,15 @@ import java.util.Map;
 @RequestMapping("/bots")
 public class AuthorBotController {
     private final ChatbotService chatbotService;
+    private final ChatbotCustodianService chatbotCustodianService;
     private final Serialization serialization;
 
     private final ObjectMapper objectMapper;
 
 
-    public AuthorBotController(ChatbotService chatbotService, Serialization serialization, ObjectMapper objectMapper) {
+    public AuthorBotController(ChatbotService chatbotService, ChatbotCustodianService chatbotCustodianService, Serialization serialization, ObjectMapper objectMapper) {
         this.chatbotService = chatbotService;
+        this.chatbotCustodianService = chatbotCustodianService;
         this.serialization = serialization;
         this.objectMapper = objectMapper;
     }
@@ -62,6 +66,38 @@ public class AuthorBotController {
             chatbotDescriptor.setOpenAiApiKey(null); //we set null so we don't want to disclose the api key to the client.
         return new ResponseEntity<>(chatbotDescriptor, HttpStatus.OK);
     }
+
+    @GetMapping("/{id}/checkin")
+    public ResponseEntity<Map<String, String>> checkinEditBot(@PathVariable("id") Long id) {
+        try {
+            ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(id, true);
+            this.chatbotCustodianService.checkinChatbotEditing(chatbotDescriptor);
+        } catch (ChatbotException ex) {
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
+            return new ResponseEntity<>(headers, HttpStatus.BAD_REQUEST);
+        }
+        Map<String, String> map = new HashMap<>();
+        map.put("status", "ok");
+        return new ResponseEntity<>(map, HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}/checkout")
+    public ResponseEntity<Map<String, String>> checkoutEditBot(@PathVariable("id") Long id) {
+        try {
+            ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(id, true);
+            this.chatbotCustodianService.checkoutChatbotEditing(chatbotDescriptor);
+        } catch (ChatbotException ex) {
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
+            return new ResponseEntity<>(headers, HttpStatus.BAD_REQUEST);
+        }
+        Map<String, String> map = new HashMap<>();
+        map.put("status", "ok");
+        return new ResponseEntity<>(map, HttpStatus.OK);
+    }
+
+
 
     /**
      * This method retrieves a ChatbotExportImportDescriptor, serializes the content into JSON

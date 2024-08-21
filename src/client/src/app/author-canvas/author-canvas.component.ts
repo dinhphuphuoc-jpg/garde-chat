@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, ElementRef, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild} from '@angular/core';
 import {LocalStorageService} from '../local-storage.service';
 import {ChatbotService} from "../service/chatbot.service";
 import {Chatbot} from "../models/chatbot.model";
@@ -22,6 +22,8 @@ import {MatTableDataSource} from "@angular/material/table";
 import {ChatbotMedia} from "../models/chatbot-media.model";
 import {ChatbotAiAssistant} from "../models/chatbot-ai-assistant.model";
 import {ChatbotAiAssistantService} from "../service/chatbot-ai-assistant.service";
+import {DialogErrorMessageComponent} from "../dialog-error-message/dialog-error-message.component";
+
 
 declare var initChatBotWidget: Function;
 declare var stopChatBotWidget: Function;
@@ -67,6 +69,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   chatbotAiAssistantList: ChatbotAiAssistant[] = [];
   signedinUser: string = '';
   chatbotId: number = -1;
+  chatbotEditable: boolean = false;
 
 
   constructor(private localStorageService: LocalStorageService,
@@ -86,27 +89,31 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     this.route.paramMap.subscribe((params:any) => {
       let id = params.get('chatbotId');
       this.chatbotId = id;
-
-      this.chatbotService.getBotById(id).subscribe({
-        next: (value: any) => {
-          this.openChatbot(value);
-        },
-        error: (err: any) => {
-          let errorMessage: string = 'Error loading the chatbot';
-          if (err.headers.get('chatbot-error-message')) {
-            errorMessage = err.headers.get('chatbot-error-message');
-          }
-          alert(errorMessage);
-          this.router.navigateByUrl("clientManageBots");
-        },
-        complete: () => {},
-      })
-      ;
-
-      this.loadChatbotMedia(this.chatbotId);
-      this.loadChatbotAiAssistants(this.chatbotId);
-
+      this.loadChatbot();
     })
+  }
+
+  loadChatbot() {
+    this.chatbotService.getBotById(this.chatbotId).subscribe({
+      next: (value: any) => {
+        this.openChatbot(value);
+      },
+      error: (err: any) => {
+        let errorMessage: string = 'Error loading the chatbot';
+        if (err.headers.get('chatbot-error-message')) {
+          errorMessage = err.headers.get('chatbot-error-message');
+        }
+        alert(errorMessage);
+        this.router.navigateByUrl("clientManageBots");
+      },
+      complete: () => {
+      },
+    })
+    ;
+
+    this.loadChatbotMedia(this.chatbotId);
+    this.loadChatbotAiAssistants(this.chatbotId);
+
   }
 
   signInCheck() {
@@ -167,6 +174,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   removeSlot(slotName: string) {
     if (!this.chatbot)
       return;
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
 
     let indexToRemove: number = -1;
     for (let i=0; i< this.chatbot.properties.dataSlots.length; i++) {
@@ -233,8 +245,50 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
   }
 
+  toggleEdit() {
+    if (!!this.chatbot?.editable) {
+      //check in
+      this.chatbotService.checkinEdit(this.chatbotId).subscribe( {
+        next: (data: any) => {
+        },
+        error: (err: any) => {
+          this.showErrorMessage(err);
+        },
+        complete: () => {
+          this.loadChatbot();
+        }
+      });
+    } else {
+      //check out
+      this.chatbotService.checkoutEdit(this.chatbotId).subscribe( {
+        next: (data: any) => {
+        },
+        error: (err: any) => {
+          this.showErrorMessage(err);
+        },
+        complete: () => {
+          this.loadChatbot();
+        }
+      });
+    }
+  }
+
+  showErrorMessage(err: any) {
+    // let errorMessage: string = err.headers.get('chatbot-error-message') ? err.headers.get('chatbot-error-message') :  'An error occurred when checking in/out for editing, possibly you do not have custodianship of this chatbot.';
+    const dialogRef = this.dialog.open(DialogErrorMessageComponent, {
+      data: err,
+      disableClose: true,
+    });
+
+  }
+
   /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
   saveBot() {
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
     this.endChatWithBotClick();
     this.createDataSlotsIfNecessary();
     if (!this.chatbot)
@@ -253,9 +307,15 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
       },
       error: (err: any) => {
-        alert('An error occurred when saving the bot, possibly you do not have custodianship of this chatbot.');
+        let errorMessage: string = err.headers.get('chatbot-error-message') ? err.headers.get('chatbot-error-message') :  'An error occurred when saving the bot, possibly you do not have custodianship of this chatbot.';
+          const dialogRef = this.dialog.open(DialogErrorMessageComponent, {
+            data: errorMessage,
+            disableClose: true,
+          });
+        // this.loadChatbot();
       },
       complete: () => {
+        this.loadChatbot();
 
       }
     });
@@ -320,6 +380,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
 
   openDialogBotProperties() {
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
     this.populateChatbotNodesAndTransitionsFromGraph();
 
     //open dialog here to populate session register dada
@@ -338,6 +403,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
       }
     });
   }
+
+  getCheckoutInfo(): string {
+    return this.chatbot?.editCheckoutInfo ?? "";
+  }
+
 
   initializeDemoChatSession() {
     this.endChatWithBotClick();
@@ -443,6 +513,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   openCreateDataSlotDialog(slotIndex: number): void {
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
     if (!this.chatbot)
       return;
     let dataSlot: DataSlot;
@@ -483,6 +558,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
 
   openEditChatnodeDialog(selectedNode: any): void {
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
     let jsonChatNode: string = selectedNode.chatnode;
     let chatNode = this.authoringUtilsService.getChatNodeFromJson(jsonChatNode);
 
@@ -537,6 +617,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   openEditNodeTransitionDialog(selectedNode: any): void {
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
     let jsonNodeTransition: string = selectedNode.nodeTransition;
     let nodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(jsonNodeTransition);
     const dialogRef = this.dialog.open(DialogEditNodeTransitionComponent, {
@@ -694,6 +779,12 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
 
   addNode() {
+
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
     if (!this.graph)
       return;
     const parent = this.graph.getDefaultParent();
@@ -734,6 +825,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   // }
 
   removeSelected() {
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
     if (!this.graph)
       return;
 
@@ -785,7 +881,28 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     return nodeTransition;
   }
 
+  decorateButtonsAndGraphBasedOnChatbotEditability() {
+    // const graph = new mxGraph(this.container);
+    //
+    // this.graph = graph;
+    // this.graph.setConnectable(true);
+    //
+    // if (!!!this.chatbot)
+    //   return;
+
+    this.chatbotEditable = !!this.chatbot?.editable;
+    if (!this.chatbotEditable) {
+      this.container.style.backgroundColor = "rgba(128,128,128,0.33)";
+    } else {
+      this.container.style.backgroundColor = "rgba(255,255,255,0.33)";
+    }
+    this.graph.setEnabled(this.chatbotEditable);
+  }
+
+
+
   loadGraphXml(chatbotContent: string) {
+    this.decorateButtonsAndGraphBasedOnChatbotEditability();
     let xml: string = '';
 
     /*This try catch is temporary so we can migrate the content from retrieveing encoded to plain xml*/
@@ -809,10 +926,20 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   }
 
   navigateToAiAssistantsComponent() {
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
     this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/ai-assistant');
   }
 
   navigateToKnowledgeComponent() {
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
     this.router.navigateByUrl('/authorcanvas/' + this.chatbotId + '/knowledge-library');
   }
 

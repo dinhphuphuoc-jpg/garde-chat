@@ -273,6 +273,10 @@ public class ChatbotServiceImpl implements ChatbotService{
         if (enforceCustodianshipCheck)
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
+        //decorate the descriptor to check if the chatbot is editable.
+        chatbotCustodianService.decorateChatbotDescriptorForEditableChatbot(chatbotDescriptor);
+
+
         return chatbotDescriptor;
     }
 
@@ -312,7 +316,6 @@ public class ChatbotServiceImpl implements ChatbotService{
     @Override
     public void updateChatbot (ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
         Chatbot bot = descriptorService.buildChatbot(chatbotDescriptor);
-//        bot.setPropertiesJson(serialization.serializeProperties(c.getProperties()));
         if (bot.getId() == null) {
             return;
         }
@@ -321,8 +324,9 @@ public class ChatbotServiceImpl implements ChatbotService{
             return;
 
         Chatbot existingBot = optionalChatbot.get();
-        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot( descriptorService.buildChatbotDescriptor(existingBot));
-
+        ChatbotDescriptor existingBotDescriptor = descriptorService.buildChatbotDescriptor(existingBot);
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot( existingBotDescriptor);
+        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser( existingBotDescriptor);
 
         existingBot.setTitle(bot.getTitle());
 
@@ -335,8 +339,6 @@ public class ChatbotServiceImpl implements ChatbotService{
         if (bot.getOpenAiApiKey() == null || bot.getOpenAiApiKey().trim().isEmpty() || bot.getOpenAiApiKey().trim().isBlank()) {
             bot.setOpenAiApiKey(existingBot.getOpenAiApiKey());
         }
-
         chatbotRepository.save(bot);
-
     }
 }

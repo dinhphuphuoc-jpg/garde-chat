@@ -13,4 +13,7 @@ export interface Chatbot {
     nodeTransitions: NodeTransition[];
     properties: Properties;
     twilioAccount: TwilioAccount;
+    editable?: boolean;
+    editCheckoutInfo?: string;
+    editCheckoutDate?: Date;
 }
