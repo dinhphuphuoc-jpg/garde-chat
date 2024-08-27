@@ -54,7 +54,7 @@ public class ChatbotCustodianServiceImpl implements ChatbotCustodianService{
 
         custodianList.forEach(chatbotCustodian -> {
             if (chatbotCustodian.getEditCheckoutTs() != null) {
-                if (chatbotCustodian.getUser().getUserName().equals(loggedUsername)) {
+                if (loggedUsername!= null &&chatbotCustodian.getUser().getUserName().equals(loggedUsername)) {
                     chatbotDescriptor.setEditable(true);
                     chatbotDescriptor.setEditCheckoutInfo("Editing enabled. Checked out by you on - " + chatbotCustodian.getEditCheckoutTs());
                 } else {
