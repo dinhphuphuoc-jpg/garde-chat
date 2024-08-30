@@ -16,10 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class ChatbotMediaServiceImpl implements ChatbotMediaService {
@@ -28,16 +25,18 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
     private final ChatbotCustodianService chatbotCustodianService;
     private final ChatbotMediaRepository chatbotMediaRepository;
     private final DescriptorService descriptorService;
+    private final Serialization serialization;
     
     public ChatbotMediaServiceImpl(
             ChatbotRepository chatbotRepository,
             ChatbotCustodianService chatbotCustodianService,
             ChatbotMediaRepository chatbotMediaRepository,
-            DescriptorService descriptorService) {
+            DescriptorService descriptorService, Serialization serialization) {
         this.chatbotRepository = chatbotRepository;
         this.chatbotCustodianService = chatbotCustodianService;
         this.chatbotMediaRepository = chatbotMediaRepository;
         this.descriptorService = descriptorService;
+        this.serialization = serialization;
     }
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -99,37 +98,35 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
         }
         if (chatbotMediaList == null)
             return null;
-        Optional<ChatbotMediaDescriptor> chatbotMediaDescriptorOptional = chatbotMediaList.stream().filter(cm -> cm.getName().equals(name)).findFirst();
-        if (!chatbotMediaDescriptorOptional.isPresent())
+        ChatbotMediaDescriptor chatbotMediaDescriptor = chatbotMediaList.stream().filter(cm -> cm.getName().equals(name)).findFirst().orElse(null);
+        if (chatbotMediaDescriptor == null)
             return null;
 
-        ChatbotMediaDescriptor chatbotMediaDescriptor = chatbotMediaDescriptorOptional.get();
-
-        String mediaContent = chatbotMediaDescriptor.getMediaContent().getDefaultContent();
-
-        if (language != null && !language.isEmpty() && !language.isBlank()) {
-            //check if the media has the content on the languange if not return the default content.
-            Optional<AlternateLanguageMediaContent> alternateLanguageMediaContentOptional = chatbotMediaDescriptor.getMediaContent().getAlternateLanguageMediaContentList().stream().filter(md -> md.getLanguage().equals(language)).findFirst();
-            if (alternateLanguageMediaContentOptional.isPresent()) {
-                mediaContent = alternateLanguageMediaContentOptional.get().getContent();
-            }
+        switch (chatbotMediaDescriptor.getMediaType()) {
+            case IMAGE:
+                String mediaContent = (String)chatbotMediaDescriptor.getMediaContent().getDefaultContent();
+                if (language != null && !language.isEmpty() && !language.isBlank()) {
+                    //check if the media has the content on the languange if not return the default content.
+                    Optional<AlternateLanguageMediaContent> alternateLanguageMediaContentOptional = chatbotMediaDescriptor.getMediaContent().getAlternateLanguageMediaContentList().stream().filter(md -> md.getLanguage().equals(language)).findFirst();
+                    if (alternateLanguageMediaContentOptional.isPresent()) {
+                        mediaContent = (String)alternateLanguageMediaContentOptional.get().getContent();
+                    }
+                }
+                mediaContent = mediaContent.substring( mediaContent.indexOf(",") );
+                return Base64.decodeBase64( mediaContent );
+//            break;
+            case YOUTUBE_VIDEO:
+                //do nothing, because we don't provide de video itself, that is streamed straight from youtube
+                break;
+            case VIMEO_VIDEO:
+                //do nothing, because we don't provide de video itself, that is streamed straight from Vimeo
+                break;
+            default:
+                logger.error("Found an unrecognized media type: " + chatbotMediaDescriptor.getMediaType());
+                break;
         }
-
-
-        if (chatbotMediaDescriptor.getMediaType() == MediaType.IMAGE) {
-            mediaContent = mediaContent.substring( mediaContent.indexOf(",") );
-            return Base64.decodeBase64( mediaContent );
-
-            //String mediaContent = this.chatbotMediaService.getMediaContentByName(mediaName, chatbotId, language);
-            //        mediaContent = mediaContent.replace("data:image/png;base64,", "");
-            //        if (mediaContent == null) {
-            //            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-            //        }
-            //        return new ResponseEntity<>(Base64.decodeBase64( mediaContent ), HttpStatus.OK);
-        }
-
-
-        return mediaContent;
+        logger.error("Should never reached this code. when getting media content. ");
+        return null;
     }
 
     @Override

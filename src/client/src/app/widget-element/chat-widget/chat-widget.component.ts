@@ -21,10 +21,10 @@ export interface MessageButton {
   payload: string;
 }
 
-export interface MessageVideo {
+export interface YoutubeVideo {
   videoId: string;
   allowFastForward: boolean;
-  mustWatchUntilTheEnd: boolean;
+  mustWatchUntilEnd: boolean;
 }
 
 export interface MessageContent {
@@ -32,7 +32,7 @@ export interface MessageContent {
   userInput?: string;
   image?: string;
   buttons?: MessageButton[];
-  video?: MessageVideo;
+  youtubeVideo?: YoutubeVideo;
 }
 
 const rand = (max:any) => Math.floor(Math.random() * max)
@@ -446,25 +446,32 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
           previousMessageReadDelayMillis = previousReceivedMessage && previousReceivedMessage.text ? this.computeReadDelayMillis(previousReceivedMessage.text.length) : 0;
           accBotTypingDelayMillis += (botTypingDelayMillis + previousMessageReadDelayMillis);
 
-          this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
-          previousReceivedMessage = receivedMessage;
+          if (result.youtubeVideo) {
+            receivedMessage.youtubeVideo = result.youtubeVideo,
+            this.videoPlaying = true;
+          }
 
-        } else if (result.custom && result.custom.youtubeVideo) {
-          let youtubeVideo: any = result.custom.youtubeVideo;
 
-          let receivedMessage: MessageContent = {
-            text: youtubeVideo.text,
-            video: {
-              videoId: youtubeVideo.videoId,
-              allowFastForward: youtubeVideo.allowFastForward,
-              mustWatchUntilTheEnd: youtubeVideo.mustWatchUntilTheEnd
-            }
-
-          };
-          this.videoPlaying = true;
 
           this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
           previousReceivedMessage = receivedMessage;
+
+        // } else if (result.custom && result.custom.youtubeVideo) {
+        //   let youtubeVideo: any = result.custom.youtubeVideo;
+        //
+        //   let receivedMessage: MessageContent = {
+        //     text: youtubeVideo.text,
+        //     youtubeVideo: {
+        //       videoId: youtubeVideo.videoId,
+        //       allowFastForward: youtubeVideo.allowFastForward,
+        //       mustWatchUntilEnd: youtubeVideo.mustWatchUntilEnd
+        //     }
+        //
+        //   };
+        //   this.videoPlaying = true;
+        //
+        //   this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
+        //   previousReceivedMessage = receivedMessage;
         }
 
       }

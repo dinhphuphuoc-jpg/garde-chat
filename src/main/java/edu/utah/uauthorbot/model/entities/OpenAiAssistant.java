@@ -186,7 +186,7 @@ public class OpenAiAssistant {
 
     public List<String> getKnowledgeReferenceIds() {
         if (this.knowledgeReferenceIds == null || this.knowledgeReferenceIds.isEmpty() || this.knowledgeReferenceIds.isBlank())
-            return null;
+            return new ArrayList<>();
         return Arrays.asList(this.knowledgeReferenceIds.split(","));
     }
 

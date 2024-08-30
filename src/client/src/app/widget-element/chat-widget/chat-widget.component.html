@@ -41,10 +41,10 @@
 
               <img *ngIf="message.messageContent.image" [src]="environment.apiUrl + message.messageContent.image" style="width: 100%;object-fit: fill" (click)="toggleImageSize(message.messageContent.image)"/>
 
-              <chat-youtube-player *ngIf="videoPlaying && message.messageContent.video" [videoId]="message.messageContent.video.videoId" (videoFinishedEmitter)="videoFinished($event)"></chat-youtube-player>
+              <chat-youtube-player *ngIf="videoPlaying && message.messageContent.youtubeVideo" [videoId]="message.messageContent.youtubeVideo.videoId" (videoFinishedEmitter)="videoFinished($event)"></chat-youtube-player>
 
-              <div *ngIf="!videoPlaying && message.messageContent.video">
-                <a href="{{'https://youtu.be/'+message.messageContent.video.videoId}}" target="_blank">
+              <div *ngIf="!videoPlaying && message.messageContent.youtubeVideo">
+                <a href="{{'https://youtu.be/'+message.messageContent.youtubeVideo.videoId}}" target="_blank">
               <button [ngClass]="'chat-button-option'">
                 Replay
               </button>

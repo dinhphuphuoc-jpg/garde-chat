@@ -171,7 +171,7 @@ export class DialogEditChatnodeComponent implements OnInit {
         case "IMAGE":
           returnValue = 'image';
           break;
-        case "VIDEO":
+        case "VIMEO_VIDEO":
           returnValue = 'smart_display';
           break;
         case "YOUTUBE_VIDEO":

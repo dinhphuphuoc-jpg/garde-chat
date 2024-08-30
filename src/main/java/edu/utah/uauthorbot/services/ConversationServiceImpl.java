@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
+import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.descriptors.OpenAiAssistantDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
@@ -11,6 +12,7 @@ import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiThread;
 import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -23,10 +25,12 @@ import java.util.stream.Collectors;
 public class ConversationServiceImpl implements ConversationService {
     private final DescriptorService descriptorService;
     private final ChatbotSessionService chatbotSessionService;
+    private final ChatbotMediaService chatbotMediaService;
     private final CallbackService callbackService;
     private final SftpService sftpService;
     private final TranscriptService transcriptService;
     private final AssistantService assistantService;
+    private final Serialization serialization;
     private final OpenAiService openAiService;
     private final Pattern slotPattern;
 
@@ -46,21 +50,24 @@ public class ConversationServiceImpl implements ConversationService {
     public ConversationServiceImpl(
             DescriptorService descriptorService,
             ChatbotSessionService chatbotSessionService,
+            ChatbotMediaService chatbotMediaService,
             CallbackService callbackService,
             SftpService sftpService,
             TranscriptService transcriptService,
             AssistantService assistantService,
+            Serialization serialization,
             OpenAiService openAiService,
             Pattern slotPattern) {
         this.descriptorService = descriptorService;
         this.chatbotSessionService = chatbotSessionService;
+        this.chatbotMediaService = chatbotMediaService;
         this.callbackService = callbackService;
         this.sftpService = sftpService;
         this.transcriptService = transcriptService;
         this.assistantService = assistantService;
+        this.serialization = serialization;
         this.openAiService = openAiService;
         this.slotPattern = slotPattern;
-
     }
 
 
@@ -414,6 +421,10 @@ public class ConversationServiceImpl implements ConversationService {
         return false;
     }
 
+    private ChatbotMediaDescriptor findMediaByName(final List<ChatbotMediaDescriptor> mediaDescriptors, final String name) {
+        return mediaDescriptors.stream().filter(media -> media.getName().equals(name)).findFirst().orElse(null);
+    }
+
 
     private List<MessageContent> processTargetNode(ChatNode targetChatNode, ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession) throws ChatbotException {
         List<MessageContent> messageContents = new LinkedList<>();
@@ -421,6 +432,8 @@ public class ConversationServiceImpl implements ConversationService {
         //set the slots that are defined in the target node.
         this.setDataSlotSession(chatbotSession, chatbotDescriptor, targetChatNode.getSlotDataEntries());
         String languageCode = getLanguageCodeFromSession(chatbotSession);
+
+        List<ChatbotMediaDescriptor> mediaDescriptors = chatbotMediaService.getAll(chatbotDescriptor.getId());
 
         Iterator<Utterance> iterator = targetChatNode.getUtterances().stream().iterator();
         while (iterator.hasNext()) {
@@ -434,7 +447,21 @@ public class ConversationServiceImpl implements ConversationService {
             //add image if needed
             if (hasValue(utterance.getMediaName())) {
                 String languageParam = hasValue(languageCode) ? "?language=" + languageCode : "";
-                messageContent.setImage("/media/" + chatbotDescriptor.getId() + "/" + utterance.getMediaName() + languageParam);
+
+                ChatbotMediaDescriptor mediaDescriptor = this.findMediaByName(mediaDescriptors, utterance.getMediaName());
+
+                switch (mediaDescriptor.getMediaType()) {
+                    case IMAGE:
+                        messageContent.setImage("/media/" + chatbotDescriptor.getId() + "/" + utterance.getMediaName() + languageParam);
+                        break;
+                    case YOUTUBE_VIDEO:
+                        YoutubeVideo youtubeVideo = serialization.deserializeFromObject(mediaDescriptor.getMediaContent().getDefaultContent(), YoutubeVideo.class);
+                        messageContent.setYoutubeVideo(youtubeVideo);
+                        break;
+                    default:
+                        break;
+                }
+
             }
 
 

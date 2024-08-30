@@ -21,6 +21,11 @@ public class SerializationImpl implements Serialization {
     }
 
     @Override
+    public <T> T deserializeFromObject(Object object, Class<T> pojoClass) {
+        return gson.fromJson( gson.toJson(object), pojoClass);
+    }
+
+    @Override
     public String serializePojo(Object object) {
         String jsonString = gson.toJson(object);
         return jsonString;

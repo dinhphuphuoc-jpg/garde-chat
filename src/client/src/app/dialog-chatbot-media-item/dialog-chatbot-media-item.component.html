@@ -20,25 +20,42 @@
     </mat-form-field>
     <p></p>
 
-    <input *ngIf="!isYoutubeVideo()" type="file" class="file-upload" accept=".png,.jpg,.jpeg,.bmp" (change)="handleFileSelect(-1, $event)">
-    <p>
-    </p>
+    <div *ngIf="isImage()">
+        <input type="file" class="file-upload" accept=".png,.jpg,.jpeg,.bmp" (change)="handleFileSelect(-1, $event)">
+        <p>
+        </p>
 
-    <div *ngIf="chatbotMedia.mediaContent && chatbotMedia.mediaContent.defaultContent && !isYoutubeVideo()">
-        <img height="50" width="50" [src]="chatbotMedia.mediaContent.defaultContent" />
+        <div *ngIf="chatbotMedia.mediaContent && chatbotMedia.mediaContent.defaultContent">
+            <img height="50" width="50" [src]="chatbotMedia.mediaContent.defaultContent" />
+        </div>
     </div>
 
-<!--    <mat-form-field *ngIf="isYoutubeVideo" class="example-form-field" appearance="fill">-->
-<!--        <mat-label>Youtube Video ID</mat-label>-->
-<!--        <input matInput type="text" [(ngModel)]="chatbotMedia.mediaContent.defaultContent">-->
-<!--    </mat-form-field>-->
+    <div *ngIf="isYoutubeVideo() && youtubeVideo">
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>Video ID</mat-label>
+            <input matInput type="text" [(ngModel)]="youtubeVideo.videoId">
+        </mat-form-field>
+        <p></p>
+            <label>Allow fast forward</label>
+            <input type="checkbox" [(ngModel)]="youtubeVideo.allowFastForward">
+        <p></p>
+            <label>Must watch until the end</label>
+            <input type="checkbox" [(ngModel)]="youtubeVideo.mustWatchUntilEnd">
+
+    </div>
+
+    <div *ngIf="isVimeoVideo()">
+        <p>NOT YET SUPPORTED</p>
+
+    </div>
+
 
 
     <p></p>
 
     <button [matMenuTriggerFor]="aboveMenu">
         <mat-icon>translate</mat-icon>
-        Alternate language images
+        Alternate language
     </button>
     <mat-menu #aboveMenu="matMenu" >
         <button *ngFor="let supportedLanguage of supportedLanguages" (click)="addAlternateImageLanguage(supportedLanguage.code)" mat-menu-item>

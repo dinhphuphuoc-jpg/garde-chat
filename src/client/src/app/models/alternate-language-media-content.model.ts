@@ -5,5 +5,5 @@ import {Properties} from "./properties.model";
 
 export interface AlternateLanguageMediaContent {
     language: string;
-    content: string;
+    content: any;
 }

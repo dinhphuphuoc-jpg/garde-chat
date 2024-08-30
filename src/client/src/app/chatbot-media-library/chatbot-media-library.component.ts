@@ -126,6 +126,10 @@ export class ChatbotMediaLibraryComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe((media: ChatbotMedia) => {
             if (media) {
+                // if (media.mediaType !== "IMAGE"){
+                //     media.mediaContent.defaultContent = JSON.stringify(media.mediaContent.defaultContent);
+                // }
+
                 if (!media.id) {
                     this.createChatbotMedia(media)
                 } else {

@@ -8,6 +8,7 @@ public class MessageContent {
     private String text;
     private String image;
     private String payload;
+    private YoutubeVideo youtubeVideo;
     private List<MessageButton> buttons;
 
     public MessageContent() {
@@ -62,5 +63,13 @@ public class MessageContent {
 
     public void setImage(String image) {
         this.image = image;
+    }
+
+    public YoutubeVideo getYoutubeVideo() {
+        return youtubeVideo;
+    }
+
+    public void setYoutubeVideo(YoutubeVideo youtubeVideo) {
+        this.youtubeVideo = youtubeVideo;
     }
 }

@@ -1,6 +1,6 @@
 import {MediaContent} from "./media-content.model";
 
-export type MediaType = 'VIDEO' | 'IMAGE' | 'YOUTUBE_VIDEO'
+export type MediaType ='IMAGE' | 'YOUTUBE_VIDEO' | 'VIMEO_VIDEO'
 
 export interface ChatbotMedia {
     id?: string;

@@ -36,6 +36,7 @@ public class ChatbotServiceImpl implements ChatbotService{
     private final ChatbotMediaService chatbotMediaService;
     private final DescriptorService descriptorService;
     private final JdbcTemplate jdbcTemplate;
+    private final EntityManager entityManager;
 
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -53,7 +54,8 @@ public class ChatbotServiceImpl implements ChatbotService{
             OpenAiService openAiService,
             ChatbotMediaService chatbotMediaService,
             DescriptorService descriptorService,
-            JdbcTemplate jdbcTemplate
+            JdbcTemplate jdbcTemplate,
+            EntityManager entityManager
 
     ) {
         this.chatbotRepository = chatbotRepository;
@@ -69,6 +71,7 @@ public class ChatbotServiceImpl implements ChatbotService{
         this.chatbotMediaService = chatbotMediaService;
         this.descriptorService = descriptorService;
         this.jdbcTemplate = jdbcTemplate;
+        this.entityManager = entityManager;
     }
 
     @Override
@@ -164,12 +167,18 @@ public class ChatbotServiceImpl implements ChatbotService{
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         }
 
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(chatbot);
         if (enforceCustodianshipCheck) {
-            User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
-            if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(chatbot))) {
-                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
-            }
+//
+//            User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
+//            if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(chatbot))) {
+//                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+//            }
+//
+            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
         }
+        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
+
 
         //Step 2
         if ( (descriptor.getAiAssistantList() != null && !descriptor.getAiAssistantList().isEmpty()) ||
@@ -187,6 +196,10 @@ public class ChatbotServiceImpl implements ChatbotService{
         //Step 3.c - Delete all knowledge
         chatbotKnowledgeRepository.deleteAllByChatbot(chatbot);
 
+        //these two lines is to force a transaction to take place.
+        this.entityManager.flush();
+        this.entityManager.clear();
+
         //get list of openaiAssets to delete.
         List<OpenAiAsset> openAiAssetsToDelete = openAiAssetRepository.findAllByChatbot(chatbot);
 
@@ -196,17 +209,9 @@ public class ChatbotServiceImpl implements ChatbotService{
         }
 
         //Step 5
-//        List<Map<String, String>> wasIsKnowledgeList = new ArrayList<>();
         for (ChatbotKnowledgeDescriptor knowledgeDescriptor : descriptor.getKnowledgeList()) {
-//            Map<String, String> wasIsKnowledge = new HashMap<>();
-//            wasIsKnowledge.put("originalKnowledgeId", knowledgeDescriptor.getId() );
-//            wasIsKnowledge.put("originalOpenAiFileId", knowledgeDescriptor.getOpenaiFileId() );
-
             knowledgeDescriptor.setOpenaiFileId(null);
             ChatbotKnowledgeDescriptor newKnowledgeDescriptor = chatbotKnowledgeService.create(knowledgeDescriptor, chatbotId, enforceCustodianshipCheck);
-//            wasIsKnowledge.put("newKnowledgeId", newKnowledgeDescriptor.getId() );
-//            wasIsKnowledge.put("newOpenAiFileId", newKnowledgeDescriptor.getOpenaiFileId() );
-//            wasIsKnowledgeList.add(wasIsKnowledge);
         }
 
         //Step 6
@@ -215,9 +220,8 @@ public class ChatbotServiceImpl implements ChatbotService{
             openAiAssistantDescriptor.setOpenaiId(null);
 
             //now we need to update the OpenAiFileIds according to the wasis map of the file
-            List<String> originalFileIds = openAiAssistantDescriptor.getOpenaiFileIds();
+//            List<String> originalFileIds = openAiAssistantDescriptor.getOpenaiFileIds();
 //            List<String> newFileIds = new ArrayList<>();
-
 //            originalFileIds.forEach( originalfileId -> {
 //                newFileIds.add(wasIsKnowledgeList.stream()
 //                        .filter(wasIsKnowledge -> wasIsKnowledge.get("originalOpenAiFileId").equals(originalfileId))
