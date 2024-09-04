@@ -200,6 +200,9 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
                 String buttonPayload = mappedMessageButton.getPayload();
                 //adjust the message type
                 String targetNodeId = getNodeIdFromPayload(buttonPayload);
+                if (inputContainSlotSettingPayload(buttonPayload)) {
+                    setDataSlotsFromPayload(buttonPayload, chatbotSession, chatbotDescriptor);
+                }
                 ChatNode targetChatNode = findChatNodeById(targetNodeId, chatbotDescriptor);
                 if (targetChatNode != null)
                     messageContents.addAll(  processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession) );
@@ -813,13 +816,17 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             return InputMessageType.RULE_LLM_FREE_TEXT;
         } else if (messageInput.startsWith("/")) {
             //for now it is just node target. we will address slot setting later
-            if (messageInput.indexOf("{") > 1 && messageInput.indexOf("}") > 1)
+            if (inputContainSlotSettingPayload(messageInput))
                 return InputMessageType.TARGET_NODE_WITH_SLOT_SETTING;
             return InputMessageType.TARGET_NODE;
 
         } else {
             return InputMessageType.FREE_TEXT;
         }
+    }
+
+    private boolean inputContainSlotSettingPayload(String messageInput) {
+        return messageInput.indexOf("{") > 1 && messageInput.indexOf("}") > 1;
     }
 
     private ChatNode findChatNodeById(String chatnodeId, ChatbotDescriptor chatbotDescriptor) {
