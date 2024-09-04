@@ -155,8 +155,7 @@ public class ConversationServiceImpl implements ConversationService {
         //persist to conversation history
         transcriptService.appendConversationToTranscript(chatbotSession, payloadInput, messageLabel, returnMessageContents, finalTargetNode);
 
-        if (targetChatNode != null && targetChatNode.isCallbackTriggerNode()) {
-        }
+        this.addToCallbackQueueIfNeeded(targetChatNode, chatbotSession);
 
         //check if we need to close the session.
         this.closeChatbotSessionIfNeeded(chatbotSession, targetChatNode, returnMessageContents);
@@ -167,7 +166,17 @@ public class ConversationServiceImpl implements ConversationService {
 
     }
 
-    private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, InputMessageType messageType) {
+
+    private void addToCallbackQueueIfNeeded(ChatNode chatNode, ChatbotSession chatbotSession) {
+        if (chatNode == null)
+            return;
+        if (!chatNode.isCallbackTriggerNode())
+            return;
+        callbackService.addToCallbackQueue(chatbotSession.getId(), chatNode.getTriggerNodeDelay());
+    }
+
+
+private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, InputMessageType messageType) {
         if (messageType != InputMessageType.TARGET_NODE)
             return false;
         ChatNode chatNode = findChatNodeById(nodeId, descriptor);
