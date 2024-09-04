@@ -44,17 +44,17 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
     @Override
     public List<ChatbotMediaDescriptor> getAll(Long chatbotId) throws ChatbotException {
-        return this.getAllMediaByChatbot(chatbotId, true);
+        return this.getAllMediaByChatbot(chatbotId);
     }
 
 
-    private List<ChatbotMediaDescriptor> getAllMediaByChatbot(Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
+    private List<ChatbotMediaDescriptor> getAllMediaByChatbot(Long chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         Chatbot chatbot = descriptorService.buildChatbot(chatbotDescriptor);
         if (chatbot == null)
             return null;
-        if (enforceCustodianshipVerification)
-            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+//        if (enforceCustodianshipVerification)
+//            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
         List<ChatbotMediaDescriptor> chatbotMediaDescriptors = new ArrayList<>();
         chatbotMediaRepository.findAllByChatbot(chatbot).stream().forEach( chatbotMedia -> {
@@ -92,7 +92,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
     public Object getMediaContentByName(String name, Long chatbotId, String language)  {
         List<ChatbotMediaDescriptor> chatbotMediaList = null;
         try {
-            chatbotMediaList = this.getAllMediaByChatbot(chatbotId, false);
+            chatbotMediaList = this.getAllMediaByChatbot(chatbotId);
         } catch (ChatbotException ex) {
             //should never get here as we are not enforcing custodianship of the bot.
         }
