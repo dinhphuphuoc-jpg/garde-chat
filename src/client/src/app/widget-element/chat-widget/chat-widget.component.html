@@ -41,7 +41,7 @@
 
               <img *ngIf="message.messageContent.image" [src]="environment.apiUrl + message.messageContent.image" style="width: 100%;object-fit: fill" (click)="toggleImageSize(message.messageContent.image)"/>
 
-              <chat-youtube-player *ngIf="videoPlaying && message.messageContent.youtubeVideo" [videoId]="message.messageContent.youtubeVideo.videoId" (videoFinishedEmitter)="videoFinished($event)"></chat-youtube-player>
+              <chat-youtube-player *ngIf="videoPlaying && sessionId && message.messageContent.youtubeVideo" [sessionId]="sessionId" [videoId]="message.messageContent.youtubeVideo.videoId" (videoEventEmitter)="videoFinished($event)"></chat-youtube-player>
 
               <div *ngIf="!videoPlaying && message.messageContent.youtubeVideo">
                 <a href="{{'https://youtu.be/'+message.messageContent.youtubeVideo.videoId}}" target="_blank">

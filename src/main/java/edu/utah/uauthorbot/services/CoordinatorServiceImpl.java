@@ -1,7 +1,6 @@
 package edu.utah.uauthorbot.services;
 
 import com.twilio.Twilio;
-import com.twilio.exception.ApiException;
 import com.twilio.rest.lookups.v2.PhoneNumber;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
@@ -23,6 +22,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -37,7 +37,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     private final SmsSessionRepository smsSessionRepository;
     private final DescriptorService descriptorService;
     private final ChatbotSessionRepository chatbotSessionRepository;
-    private final SerializationImpl serialization;
+    private final VideoViewingEventLogService videoViewingEventLogService;
 
     @Value("${uauthorbot.default-chatbot-display-name}")
     private String defaultChatbotDisplayName;
@@ -61,7 +61,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             ChatbotRepository chatbotRepository,
             ChatbotSessionRepository chatbotSessionRepository,
             SmsSessionRepository smsSessionRepository,
-            DescriptorService descriptorService, SerializationImpl serializationImpl) {
+            DescriptorService descriptorService, VideoViewingEventLogService videoViewingEventLogService) {
         this.chatbotSessionService = chatbotSessionService;
         this.callbackService = callbackService;
         this.sftpService = sftpService;
@@ -70,7 +70,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         this.smsSessionRepository = smsSessionRepository;
         this.descriptorService = descriptorService;
         this.chatbotSessionRepository = chatbotSessionRepository;
-        this.serialization = serializationImpl;
+        this.videoViewingEventLogService = videoViewingEventLogService;
     }
 
 
@@ -249,6 +249,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
      * @return                  Returns the session id created
      * @throws ChatbotException if the chatbot id informed does not exist or if the chatbot session id already exists
      */
+    @Transactional
     @Override
     public Map<String, Object> registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException {
         Long chatbotId = this.chatbotService.getChatbotIdByUrlId(registrationDescriptor.getChatbotId());
@@ -261,6 +262,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             String chatbotSessionId = "demo-"+chatbotDescriptor.getUrlId();
             this.callbackService.deleteCallback(chatbotSessionId);
             this.sftpService.deleteSftp(chatbotSessionId);
+            videoViewingEventLogService.deleteBySessionId(chatbotSessionId);
             this.chatbotSessionService.deleteSession(chatbotSessionId);
             registrationDescriptor.setCreateSessionSecret(chatbotDescriptor.getProperties().getCreateSessionSecret());
             registrationDescriptor.setLabel(chatbotDescriptor.getProperties().getInitialSession().getLabel());

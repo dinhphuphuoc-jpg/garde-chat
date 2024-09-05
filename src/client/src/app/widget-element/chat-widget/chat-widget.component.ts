@@ -14,6 +14,8 @@ import { fadeIn, fadeInOut } from '../animations'
 import {ChatbotHttpApiService} from "../../service/chatbot-http-api.service";
 import {ActivatedRoute} from "@angular/router";
 import {environment} from "../../../environments/environment";
+import {VideoViewingEvent} from "../../models/video-viewing-event.model";
+import {VideoViewingLogService} from "../../service/video-viewing-log.service";
 
 export interface MessageButton {
   title: string;
@@ -73,7 +75,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     return this._visible
   }
 
-  constructor(private chatbotApiService: ChatbotHttpApiService, private route: ActivatedRoute, private changeDetectorRef: ChangeDetectorRef) {
+  constructor(private chatbotApiService: ChatbotHttpApiService, private videoViewingLogService: VideoViewingLogService, private route: ActivatedRoute, private changeDetectorRef: ChangeDetectorRef) {
   }
 
   toggleImageSize(image: any) {
@@ -159,10 +161,32 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     this.operator.status = 'offline';
   }
 
-  videoFinished(isFinished: boolean) {
-    if (isFinished)
+  videoFinished(videoViewingEvent: VideoViewingEvent) {
+    if (videoViewingEvent.eventType === 'ended') {
       this.videoPlaying = false;
+    }
+
+
+    //send message to server to indicate the video is done playing. We need, mediaId, youtubeVideoId, sessionId,
+    this.saveVideoViewingEventLog(videoViewingEvent);
+
+    console.log(videoViewingEvent);
+
     this.changeDetectorRef.detectChanges();
+  }
+
+  saveVideoViewingEventLog(videoViewingEvent: VideoViewingEvent) {
+
+    this.videoViewingLogService.addEvent(videoViewingEvent).subscribe( {
+      next: (v: any) => {
+        console.log(v);
+      },
+      error: (e: any) => {
+        // alert(e.error.errorMessage);
+      },
+      complete: () => {/*do nothing*/
+      }
+    } );
 
   }
 
