@@ -169,9 +169,6 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
     //send message to server to indicate the video is done playing. We need, mediaId, youtubeVideoId, sessionId,
     this.saveVideoViewingEventLog(videoViewingEvent);
-
-    console.log(videoViewingEvent);
-
     this.changeDetectorRef.detectChanges();
   }
 
@@ -179,7 +176,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
     this.videoViewingLogService.addEvent(videoViewingEvent).subscribe( {
       next: (v: any) => {
-        console.log(v);
+        //do nothing
       },
       error: (e: any) => {
         // alert(e.error.errorMessage);
@@ -191,10 +188,6 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
   launchChatbotFromSessionId(sessionId: string) {
-    // if (!this.chatbotCoordinatorUrl) {
-    //   console.log('No coordinator URL ');
-    //   return;
-    // }
     let launchUrl: string = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     launchUrl +=  `${environment.apiUrl}` + "/coordinator/launch/" + sessionId;
 
@@ -202,9 +195,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
       launchUrl +=  "?" + this.additionalParameters;
     }
 
-    console.log('launch URL: ' + launchUrl);
     this.launchInProgress = true;
-
 
     this.clearConversation();
     this.chatbotApiService.launch(launchUrl).subscribe(
@@ -391,21 +382,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   }
 
-  buttonAlreadyClicked(msgButton: any): boolean {
-    if (this.messages[0])
-    console.log(msgButton);
-    return false;
-  }
-
   isPayloadAlreadySent(messageButton: MessageButton): boolean {
     if (this.messages.find( message=> message.messageContent.userInput === messageButton.payload ))
       return true;
     else return false;
-  }
-
-  inspectMessageContent (message: any) {
-    console.log(message);
-    return "inspected";
   }
 
   private postMessage(receivedMessage: MessageContent, isLastMessage:boolean, botTypingDelayMillis: number) {

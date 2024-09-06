@@ -568,6 +568,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
 
     const dialogRef = this.dialog.open(DialogEditChatnodeComponent, {
       width: '80%',
+      disableClose: true,
       data: {
         chatNode: chatNode,
         chatbotMediaList: this.chatbotMediaList,

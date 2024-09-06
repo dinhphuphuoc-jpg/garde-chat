@@ -40,9 +40,7 @@ import {ChatbotKnowledgeLibraryComponent} from "./chatbot-knowledge-library/chat
 import {DialogChatbotKnowledgeComponent} from "./dialog-chatbot-knowledge/dialog-chatbot-knowledge.component";
 import {ChatbotAiAssistantComponent} from "./chatbot-ai-assistant/chatbot-ai-assistant.component";
 import {DialogChatbotAiAssistantComponent} from "./dialog-chatbot-ai-assistant/dialog-chatbot-ai-assistant.component";
-import {
-    DialogImportExportChatbotComponent
-} from "./dialog-import-export-chatbot/dialog-import-export-chatbot.component";
+import {DialogImportExportChatbotComponent} from "./dialog-import-export-chatbot/dialog-import-export-chatbot.component";
 import {ReadmeComponent} from "./readme/readme.component";
 import {ChatbotSessionsComponent} from "./chatbot-sessions/chatbot-sessions.component";
 import {DialogNewSessionComponent} from "./dialog-new-session/dialog-new-session.component";
@@ -51,6 +49,7 @@ import {DialogViewDataSlotsComponent} from "./dialog-view-dataslots/dialog-view-
 import {DialogViewTranscriptComponent} from "./dialog-view-transcript/dialog-view-transcript.component";
 import {DialogErrorMessageComponent} from "./dialog-error-message/dialog-error-message.component";
 import {ClipboardModule} from "@angular/cdk/clipboard";
+import {DialogEditUtteranceComponent} from "./dialog-edit-utterance/dialog-edit-utterance.component";
 
 
 @NgModule({
@@ -76,6 +75,7 @@ import {ClipboardModule} from "@angular/cdk/clipboard";
         DialogChatbotKnowledgeComponent,
         DialogChatbotAiAssistantComponent,
         DialogImportExportChatbotComponent,
+        DialogEditUtteranceComponent,
         DialogNewSessionComponent,
         DialogViewDataSlotsComponent,
         DialogViewTranscriptComponent,
