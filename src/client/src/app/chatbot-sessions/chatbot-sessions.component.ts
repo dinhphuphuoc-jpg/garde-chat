@@ -49,12 +49,6 @@ export class ChatbotSessionsComponent implements OnInit {
     { columnName: "callback", isDisplayed: false, columnTitle: "Callback URL" },
     { columnName: "data_slots_json", isDisplayed: false, columnTitle: "DataSlots" },
     { columnName: "transcript_json", isDisplayed: false, columnTitle: "Transcript" },
-    { columnName: "callback_id", isDisplayed: false, columnTitle: "Callback ID" },
-    { columnName: "callback_status", isDisplayed: false, columnTitle: "Callback Status" },
-    { columnName: "callback_attempts", isDisplayed: false, columnTitle: "Max Callback Attempts" },
-    { columnName: "callback_create_ts", isDisplayed: false, columnTitle: "Callback timestamp"},
-    { columnName: "callback_last_attempt_error_msg", isDisplayed: false, columnTitle: "Callback error" },
-    { columnName: "callback_last_attempt_ts", isDisplayed: false, columnTitle: "Callback attempt timestamp" },
     { columnName: "actions", isDisplayed: true, columnTitle: "Actions" }
   ];
 

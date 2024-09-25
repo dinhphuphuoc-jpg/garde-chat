@@ -298,6 +298,9 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
                 case EXPIRED:
                     statusReason = "EXPIRED";
                     break;
+                case SUPERSEDED:
+                    statusReason = "SUPERSEDED";
+                    break;
                 default:
                     statusReason = "";
                     break;
