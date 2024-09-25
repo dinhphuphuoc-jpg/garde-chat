@@ -7,6 +7,8 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 import java.util.TimeZone;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class Utils {
@@ -30,10 +32,16 @@ public class Utils {
     public static List<MessageContent> processMessageStringForSMSMessaging(List<MessageContent> messageContentList) {
         return messageContentList.stream()
                 .map(messageContent -> {
-                    String text = messageContent.getText();
-                    text = text.replaceAll("<br>", "\n");
-                    //     text = text.replaceAll("\\[.*?\\]", "");
-                    messageContent.setText(text);
+                    final String text = messageContent.getText();
+
+                    Pattern pattern = Pattern.compile("<br/?>", Pattern.CASE_INSENSITIVE);
+                    Matcher matcher = pattern.matcher(text);
+
+                    // Replace matched patterns with \n
+                    final String modifiedText = matcher.replaceAll("\n");
+
+
+                    messageContent.setText(modifiedText);
                     return messageContent;
                 })
                 .collect(Collectors.toList());
