@@ -97,6 +97,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     this.chatbotService.getBotById(this.chatbotId).subscribe({
       next: (value: any) => {
         this.openChatbot(value);
+        this.decorateButtonsAndGraphBasedOnChatbotEditability();
       },
       error: (err: any) => {
         let errorMessage: string = 'Error loading the chatbot';
