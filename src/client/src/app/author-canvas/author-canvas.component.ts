@@ -23,6 +23,7 @@ import {ChatbotMedia} from "../models/chatbot-media.model";
 import {ChatbotAiAssistant} from "../models/chatbot-ai-assistant.model";
 import {ChatbotAiAssistantService} from "../service/chatbot-ai-assistant.service";
 import {DialogErrorMessageComponent} from "../dialog-error-message/dialog-error-message.component";
+import {CanLeaveCanvas} from "./can-leave-canvas";
 
 
 declare var initChatBotWidget: Function;
@@ -50,7 +51,7 @@ declare var mxImage: any;
   templateUrl: './author-canvas.component.html',
   styleUrls: ['./author-canvas.component.scss']
 })
-export class AuthorCanvasComponent implements OnInit, AfterViewInit {
+export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCanvas {
   @ViewChild("graphContainer") containerElementRef: ElementRef | any;
   @ViewChild("toolbarContainer") toolbarElementRef: ElementRef | any;
   graph: any;
@@ -93,11 +94,18 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
     })
   }
 
+  // our method
+  canLeaveCanvas(): boolean {
+    if (!!!this.chatbotModified) return true;
+    return window.confirm('UNSAVED CHANGES WILL BE LOST!!\n The chatbot content is not saved. Are you sure you wish to proceed.');
+  }
+
   loadChatbot() {
     this.chatbotService.getBotById(this.chatbotId).subscribe({
       next: (value: any) => {
         this.openChatbot(value);
         this.decorateButtonsAndGraphBasedOnChatbotEditability();
+
       },
       error: (err: any) => {
         let errorMessage: string = 'Error loading the chatbot';
@@ -108,6 +116,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         this.router.navigateByUrl("clientManageBots");
       },
       complete: () => {
+        this.chatbotModified = false;
+        console.log("chatbotModified="+ this.chatbotModified);
       },
     })
     ;
@@ -249,16 +259,18 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
   toggleEdit() {
     if (!!this.chatbot?.editable) {
       //check in
-      this.chatbotService.checkinEdit(this.chatbotId).subscribe( {
-        next: (data: any) => {
-        },
-        error: (err: any) => {
-          this.showErrorMessage(err);
-        },
-        complete: () => {
-          this.loadChatbot();
-        }
-      });
+      if (this.canLeaveCanvas()) {
+        this.chatbotService.checkinEdit(this.chatbotId).subscribe({
+          next: (data: any) => {
+          },
+          error: (err: any) => {
+            this.showErrorMessage(err);
+          },
+          complete: () => {
+            this.loadChatbot();
+          }
+        });
+      }
     } else {
       //check out
       this.chatbotService.checkoutEdit(this.chatbotId).subscribe( {
@@ -304,6 +316,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         if (this.chatbot) {
           this.chatbot.id = data;
         }
+        this.chatbotModified = false;
 
 
       },
@@ -677,6 +690,12 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit {
         this.selectedNode = null;
         console.log('Graph was clicked.');
       }
+    });
+
+    // Assuming `graph` is your instance of `mxGraph`
+    this.graph.getModel().addListener(mxEvent.CHANGE, (sender:any, evt:any) => {
+      this.chatbotModified = true;
+      console.log("modified = " + this.chatbotModified);
     });
 
     this.graph.addListener(mxEvent.DOUBLE_CLICK, (sender: any, evt: any) => {
