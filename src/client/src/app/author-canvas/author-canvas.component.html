@@ -5,7 +5,7 @@
 <!--    <button mat-menu-item (click)="drawer.toggle()">Show/hide toolbar</button>-->
 <!--</mat-menu>-->
 
-<mat-label style="display: flex; justify-content: center">{{ chatbot?.title }}</mat-label>
+<mat-label style="display: flex; justify-content: center">{{ chatbot?.title }} <span *ngIf="chatbotModified">(Modified)</span></mat-label>
 
 <mat-drawer-container class="example-container" autosize>
     <mat-drawer [opened]="drawerOpened" #drawer class="example-sidenav" mode="side">
@@ -30,7 +30,7 @@
             </button>
 
             <mat-divider aria-orientation="horizontal"></mat-divider>
-            <button class="side_menu" mat-raised-button (click)="saveBot()" [disabled]="!chatbot">
+            <button [ngStyle]="{'background-color': chatbotModified === true ? 'rgb(192,237,145)' : 'lightgrey'}" class="side_menu" mat-raised-button (click)="saveBot()" [disabled]="!chatbot">
                 Save
             </button>
 

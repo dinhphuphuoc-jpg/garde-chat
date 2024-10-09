@@ -231,7 +231,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
     });
 
     edges.forEach(e => {
-      let nodeTransition: NodeTransition = this.buildNodeTransitionFromEdge(e)
+      let nodeTransition: NodeTransition | null = this.buildNodeTransitionFromEdge(e)
+      if (!nodeTransition) return;
       if (e.nodeTransition) {
         let edgeEmbededData: NodeTransition | null = this.authoringUtilsService.getNodeTransitionFromJson(e.nodeTransition);
         if (!edgeEmbededData) return;
@@ -411,7 +412,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
 
     dialogRef.afterClosed().subscribe((result: any) => {
       if (result) {
-        //nothing yet
+        this.chatbotModified = true;
       } else {
         console.log('user clicked cancel');
       }
@@ -610,6 +611,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
             }
           }
         }
+        this.chatbotModified = true;
         this.updateGraph();
       }
     });
@@ -654,6 +656,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
           selectedNode.nodeTransition = this.authoringUtilsService.getJsonStringFromNodeTransition(result);
           selectedNode.value = result.text;
         }
+        this.chatbotModified = true;
         this.updateGraph();
       }
     });
@@ -897,7 +900,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
     return chatNode;
   }
 
-  buildNodeTransitionFromEdge(edge: any) : NodeTransition {
+  buildNodeTransitionFromEdge(edge: any) : NodeTransition| null {
+    if (!edge.value || !edge.source || !edge.target) return null;
     let nodeTransition: NodeTransition = new NodeTransition(edge.value, edge.source.id, edge.target.id);
     return nodeTransition;
   }
