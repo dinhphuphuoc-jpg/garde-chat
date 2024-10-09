@@ -2,19 +2,20 @@ package edu.utah.uauthorbot.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class MediaContent {
-    private String defaultContent;
+    private Object defaultContent;
     private List<AlternateLanguageMediaContent> alternateLanguageMediaContentList;
 
     public MediaContent() {
     }
 
-    public String getDefaultContent() {
+    public Object getDefaultContent() {
         return defaultContent;
     }
 
-    public void setDefaultContent(String defaultContent) {
+    public void setDefaultContent(Object defaultContent) {
         this.defaultContent = defaultContent;
     }
 

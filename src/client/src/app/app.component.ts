@@ -20,6 +20,7 @@ export class AppComponent implements OnInit, AfterViewInit {
               private matIconRegistry: MatIconRegistry,
               private domSanitizer: DomSanitizer) {
 
+    this.matIconRegistry.addSvgIcon("UofULogo", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/UofU_logo.svg"));
     this.matIconRegistry.addSvgIcon("usFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/us.svg"));
     this.matIconRegistry.addSvgIcon("brazilFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/br.svg"));
     this.matIconRegistry.addSvgIcon("spainFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/es.svg"));

@@ -6,10 +6,17 @@ import java.util.Map;
 
 public class ChatbotSessionDescriptor {
     private String sessionId;
+    private String label;
     private long createTsMillis;
     private long finishTsMillis;
     private String status;
     private String statusReason;
+
+    private String userDisplayName;
+    private String chatbotDisplayName;
+    private String userDisplayAvatar;
+    private String chatbotDisplayAvatar;
+
 
     // The mapped transition input means that buttons, if offered,
     // will be offered in a sequence and the chatbot will accept values, 1 for the first button, 2 for the second and so on.
@@ -31,6 +38,14 @@ public class ChatbotSessionDescriptor {
 
     public void setSessionId(String sessionId) {
         this.sessionId = sessionId;
+    }
+
+    public String getLabel() {
+        return label;
+    }
+
+    public void setLabel(String label) {
+        this.label = label;
     }
 
     public long getCreateTsMillis() {
@@ -63,6 +78,38 @@ public class ChatbotSessionDescriptor {
 
     public void setStatusReason(String statusReason) {
         this.statusReason = statusReason;
+    }
+
+    public String getUserDisplayName() {
+        return userDisplayName;
+    }
+
+    public void setUserDisplayName(String userDisplayName) {
+        this.userDisplayName = userDisplayName;
+    }
+
+    public String getChatbotDisplayName() {
+        return chatbotDisplayName;
+    }
+
+    public void setChatbotDisplayName(String chatbotDisplayName) {
+        this.chatbotDisplayName = chatbotDisplayName;
+    }
+
+    public String getUserDisplayAvatar() {
+        return userDisplayAvatar;
+    }
+
+    public void setUserDisplayAvatar(String userDisplayAvatar) {
+        this.userDisplayAvatar = userDisplayAvatar;
+    }
+
+    public String getChatbotDisplayAvatar() {
+        return chatbotDisplayAvatar;
+    }
+
+    public void setChatbotDisplayAvatar(String chatbotDisplayAvatar) {
+        this.chatbotDisplayAvatar = chatbotDisplayAvatar;
     }
 
     public Boolean getAllowMappedTransitionInput() {

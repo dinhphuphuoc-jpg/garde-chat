@@ -33,7 +33,7 @@ public class ChatbotMediaAuthorController {
     }
 
     @GetMapping("/{chatbotId}/media/{id}")
-    public ResponseEntity<ChatbotMediaDescriptor> getBot(@PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
+    public ResponseEntity<ChatbotMediaDescriptor> getMediaByBotIdAndMediaId(@PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
         return new ResponseEntity<>(chatbotMediaService.getById(id, chatbotId), HttpStatus.OK);
     }
 

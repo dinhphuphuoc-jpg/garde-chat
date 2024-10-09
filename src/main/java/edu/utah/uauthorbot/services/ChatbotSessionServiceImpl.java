@@ -48,32 +48,6 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    @Override
-    public void createSession(ChatbotSession chatbotSession, SmsSession smsSession) throws ChatbotException {
-        if (smsSession != null) {
-            if (!this.isValidUSPhoneNumber(smsSession.getPhoneNumber())) {
-                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.INVALID_SMS_PHONE_NUMBER);
-            }
-        }
-        this.createSession(chatbotSession);
-        this.smsSessionRepository.save(smsSession);
-    }
-
-    /**
-     * Checks if a given phone number is a valid US phone number in the format "+15554443322".
-     *
-     * @param phoneNumber the phone number to validate
-     * @return true if the phone number is valid, false otherwise
-     */
-    private boolean isValidUSPhoneNumber(String phoneNumber) {
-        // This pattern is used for validating US phone number in format "+15554443322"
-        String pattern = "^\\+1[\\d]{10}$";
-        // Create a Pattern object
-        Pattern r = Pattern.compile(pattern);
-        // Now create matcher object.
-        Matcher m = r.matcher(phoneNumber);
-        return m.find();
-    }
 
     @Override
     public void createSession(ChatbotSession chatbotSession) throws ChatbotException {
@@ -84,7 +58,6 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         ) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_ID_ALREADY_EXIST);
         }
-
 
         Date nowDate = Utils.now();
 
@@ -108,7 +81,6 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         if (chatbotSession.getId() == null || chatbotSession.getId().isBlank()) {
             chatbotSession.setId(UUID.randomUUID().toString());
         }
-
         this.chatbotSessionRepository.save(chatbotSession);
     }
 
@@ -288,6 +260,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     public ChatbotSessionDescriptor buildChatbotSessionDescriptor(ChatbotSession chatbotSession) {
         ChatbotSessionDescriptor chatbotSessionDescriptor = new ChatbotSessionDescriptor();
         chatbotSessionDescriptor.setSessionId( chatbotSession.getId() );
+        chatbotSessionDescriptor.setLabel(chatbotSession.getLabel() );
         chatbotSessionDescriptor.setTranscript( chatbotSession.getTranscript() );
         chatbotSessionDescriptor.setProfile(chatbotSession.getProfile());
         String status;
@@ -325,6 +298,9 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
                 case EXPIRED:
                     statusReason = "EXPIRED";
                     break;
+                case SUPERSEDED:
+                    statusReason = "SUPERSEDED";
+                    break;
                 default:
                     statusReason = "";
                     break;
@@ -332,6 +308,12 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         }
 
         chatbotSessionDescriptor.setStatusReason(statusReason);
+
+        chatbotSessionDescriptor.setChatbotDisplayAvatar(chatbotSession.getChatbotDisplayAvatar());
+        chatbotSessionDescriptor.setChatbotDisplayName(chatbotSession.getChatbotDisplayName());
+        chatbotSessionDescriptor.setUserDisplayAvatar(chatbotSession.getUserDisplayAvatar());
+        chatbotSessionDescriptor.setUserDisplayName(chatbotSession.getUserDisplayName());
+
         return chatbotSessionDescriptor;
     }
 

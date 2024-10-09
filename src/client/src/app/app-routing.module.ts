@@ -15,6 +15,7 @@ import {ChatbotKnowledgeLibraryComponent} from "./chatbot-knowledge-library/chat
 import {ChatbotAiAssistantComponent} from "./chatbot-ai-assistant/chatbot-ai-assistant.component";
 import {ReadmeComponent} from "./readme/readme.component";
 import {ChatbotSessionsComponent} from "./chatbot-sessions/chatbot-sessions.component";
+import {LeaveGuard} from "./author-canvas/can-leave-canvas";
 
 const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -27,7 +28,7 @@ const routes: Routes = [
   { path: 'clientManageBots', component: ManageBotsComponent },
   { path: 'clientManageBots/:chatbotId/sessions', component: ChatbotSessionsComponent },
   { path: 'clientAbout', component: AboutComponent },
-  { path: 'authorcanvas/:chatbotId', component: AuthorCanvasComponent },
+  { path: 'authorcanvas/:chatbotId', component: AuthorCanvasComponent, canDeactivate: [LeaveGuard] },
   { path: 'authorcanvas/:chatbotId/media-library', component: ChatbotMediaLibraryComponent },
 
   { path: 'authorcanvas/:chatbotId/knowledge-library', component: ChatbotKnowledgeLibraryComponent },
@@ -37,6 +38,7 @@ const routes: Routes = [
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
+  providers: [LeaveGuard]
 })
 export class AppRoutingModule { }

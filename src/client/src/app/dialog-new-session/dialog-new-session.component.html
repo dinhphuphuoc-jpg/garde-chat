@@ -3,6 +3,15 @@
 
 <div mat-dialog-content>
 
+    <mat-form-field *ngIf="chatbot.properties.allowAnonymousSession" class="example-form-field" appearance="fill">
+        <mat-label>Link to Anonymous Session</mat-label>
+        <input matInput readonly [value]="anonymousSessionUrl()" #copyText>
+        <button mat-icon-button matSuffix [cdkCopyToClipboard]="copyText.value" (click)="notifiyCopyToClipboard()">
+            <mat-icon>content_copy</mat-icon>
+        </button>
+    </mat-form-field>
+
+
     <mat-form-field class="example-form-field" appearance="fill">
         <mat-select [(ngModel)]="registrationDescriptor.initialIntent" (valueChange)="updateInitialIntentNode($event)">
             <mat-option #matOption *ngFor="let initialNode of this.initialIntentNodes"

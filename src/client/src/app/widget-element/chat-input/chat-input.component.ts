@@ -4,7 +4,7 @@ import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, 
   selector: 'chat-input',
   template: `
     <textarea [disabled]="disabled" type="text" class="chat-input-text" placeholder="{{getPlaceHolder()}}"
-              #message (keydown.enter)="onSubmit()" (keyup.enter)="message.value = ''" (keyup.escape)="dismiss.emit()"></textarea>
+              #message (keydown.enter)="onSubmit()" [(ngModel)]="typedMessage" (keyup.enter)="typedMessage = ''" (keyup.escape)="dismiss.emit()"></textarea>
     <button [disabled]="disabled" type="submit" class="chat-input-submit" (click)="onSubmit()">
       {{buttonText}}
     </button>
@@ -18,10 +18,11 @@ export class ChatInputComponent implements OnInit {
   @Input() public disabled: boolean = false;
   @Input() public operatorOnline: boolean = true;
   @Input() public botTyping: boolean = false;
-  @Input() public focus = new EventEmitter()
-  @Output() public send = new EventEmitter()
-  @Output() public dismiss = new EventEmitter()
-  @ViewChild('message', { static: true }) message?: ElementRef
+  @Input() public focus = new EventEmitter();
+  @Output() public send = new EventEmitter();
+  @Output() public dismiss = new EventEmitter();
+  @ViewChild('message', { static: true }) message?: ElementRef;
+  public typedMessage: string = "";
 
   ngOnInit() {
     this.focus.subscribe(() => this.focusMessage())
@@ -99,17 +100,18 @@ export class ChatInputComponent implements OnInit {
 
 
   public clearMessage() {
-    if (this.message)
-      this.message.nativeElement.value = ''
+    this.typedMessage = '';
+    // if (this.message)
+    //   this.message.nativeElement.value = '';
   }
 
   onSubmit() {
-    let message: string = this.getMessage()
-    if (message.trim() === '') {
+    let message: string = "";
+    if (this.typedMessage.trim() === '') {
       return
     }
     //TODO: THIS IS A TEMP SOLUTION SO WE CAN ALLOW USERS TO TYPE DOUBLE QUOTES WITHOUT BREAKING THE CONTENT
-    message = message.replace("\"", "'");
+    message = this.typedMessage.replace("\"", "'");
     this.send.emit({ message })
     this.clearMessage()
     this.focusMessage()

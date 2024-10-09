@@ -1,9 +1,10 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog";
 import {Chatbot} from "../models/chatbot.model";
 import {HttpResponse} from "@angular/common/http";
 import {ChatbotService} from "../service/chatbot.service";
 import {saveAs} from "file-saver";
+import {DialogErrorMessageComponent} from "../dialog-error-message/dialog-error-message.component";
 
 
 @Component({
@@ -25,6 +26,7 @@ export class DialogImportExportChatbotComponent implements OnInit {
       public dialogRef: MatDialogRef<DialogImportExportChatbotComponent>,
       private chatbotService: ChatbotService,
       @Inject(MAT_DIALOG_DATA) private data: Chatbot,
+      private dialog: MatDialog,
   ) {
     this.bot = this.data;
   }
@@ -70,7 +72,12 @@ export class DialogImportExportChatbotComponent implements OnInit {
         this.processing = false;
       },
       error: (e: any) => {
-        this.resultMessage = "Chatbot Import Error: " + e.error;
+        let detailedMessage: string =  e.headers.get('chatbot-error-message') ? e.headers.get('chatbot-error-message') : '';
+        this.resultMessage = "Chatbot Import Error: " + detailedMessage;
+        this.dialog.open(DialogErrorMessageComponent, {
+          data: e,
+          disableClose: true,
+        });
         this.resultSucceeded = false;
         this.processing = false;
       },
@@ -97,7 +104,7 @@ export class DialogImportExportChatbotComponent implements OnInit {
         this.processing = false;
       },
       error: (e: any) => {
-        let errorMessage: string |undefined = e.headers.get('Message');
+        let errorMessage: string |undefined = e.headers.get('chatbot-error-message') ? e.headers.get('chatbot-error-message') : e.headers.get('Message');
         if (errorMessage)
           this.resultMessage = "Chatbot Export Error: " + errorMessage;
         else

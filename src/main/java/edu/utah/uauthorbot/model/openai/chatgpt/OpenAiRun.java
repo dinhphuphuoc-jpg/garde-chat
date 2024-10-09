@@ -33,6 +33,7 @@ public class OpenAiRun {
     private Object incomplete_details;
     private String response_format;
     private String tool_choice;
+    private Boolean parallel_tool_calls;
 
 
     public OpenAiRun() {
@@ -252,5 +253,13 @@ public class OpenAiRun {
 
     public void setTool_choice(String tool_choice) {
         this.tool_choice = tool_choice;
+    }
+
+    public Boolean getParallel_tool_calls() {
+        return parallel_tool_calls;
+    }
+
+    public void setParallel_tool_calls(Boolean parallel_tool_calls) {
+        this.parallel_tool_calls = parallel_tool_calls;
     }
 }

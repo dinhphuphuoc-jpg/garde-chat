@@ -4,8 +4,10 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
+import edu.utah.uauthorbot.model.descriptors.VideoViewingEventLogDescriptor;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.CoordinatorService;
+import edu.utah.uauthorbot.services.VideoViewingEventLogService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -23,45 +25,34 @@ import java.util.Map;
 public class BotCoordinatorController {
     private final CoordinatorService coordinatorService;
     private final ChatbotService chatbotService;
+    private final VideoViewingEventLogService videoViewingEventLogService;
 
-    public BotCoordinatorController(CoordinatorService coordinatorService, ChatbotService chatbotService) {
+    public BotCoordinatorController(CoordinatorService coordinatorService, ChatbotService chatbotService, VideoViewingEventLogService videoViewingEventLogService) {
         this.coordinatorService = coordinatorService;
         this.chatbotService = chatbotService;
+        this.videoViewingEventLogService = videoViewingEventLogService;
     }
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-//    @PostMapping("/registerSession")
-//    public ResponseEntity<Map<String, Object>> registerChatbotSession(@RequestBody Map<String, Object> payload) {
-//        RegistrationDescriptor registrationDescriptor = new RegistrationDescriptor();
-//
-//        registrationDescriptor.setChatbotId( payload.containsKey("chatbotId") ? (String) payload.get("chatbotId") : null );
-//        registrationDescriptor.setSessionId( payload.containsKey("sessionId") ? (String) payload.get("sessionId") : null );
-//        registrationDescriptor.setInitialData( payload.containsKey("initialData") );
-//
-//
-//        try {
-//            Map<String, Object> sessionInfoMap = this.coordinatorService.registerChatbotSession(registrationDescriptor);
-//            return new ResponseEntity<>(sessionInfoMap, HttpStatus.OK);
-//        } catch (ChatbotException ex) {
-//            return ControllerUtils.generateErrorResponse(ex);
-//        }
-//
-//    }
-
     @PostMapping("/registerSession")
     public ResponseEntity<Map<String, Object>> registerChatbotSession(@RequestBody RegistrationDescriptor registrationDescriptor) {
         try {
-//            if (!registrationDescriptor.getSmsPhoneNumber().isEmpty()) {
-//                registrationDescriptor.setAllowMappedTransitionInput(true);
-//                registrationDescriptor.setOfferMappedTransitionsInputUtterance(true);
-//            }
             Map<String, Object> sessionInfoMap = this.coordinatorService.registerChatbotSession(registrationDescriptor);
             return new ResponseEntity<>(sessionInfoMap, HttpStatus.OK);
         } catch (ChatbotException ex) {
             return ControllerUtils.generateErrorResponse(ex);
         }
     }
+
+    @PostMapping("/videoViewingEvent")
+    public ResponseEntity<Map<String, Object>> registerChatbotSession(@RequestBody VideoViewingEventLogDescriptor videoViewingEventLogDescriptor) {
+        videoViewingEventLogService.create(videoViewingEventLogDescriptor);
+        Map<String, Object> returnMap=new HashMap<>();
+        returnMap.put("success", true);
+        return new ResponseEntity<>(returnMap, HttpStatus.OK);
+    }
+
 
 
     @GetMapping("/isAlive")
@@ -73,7 +64,6 @@ public class BotCoordinatorController {
     public ResponseEntity<List<Map<String, Object>>> listOfChatbots() {
         return new ResponseEntity<>(this.coordinatorService.getChatbotsList(), HttpStatus.OK);
     }
-
 
     @GetMapping("/launch/{sessionId}")
     public ResponseEntity<Map<String, Object>> launchChatbot(@PathVariable String sessionId, @RequestParam(required = false) Map<String, String> valuesMap) {

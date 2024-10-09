@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "cp ../../README.md src/assets/ && ng serve --host 0.0.0.0 --port 4200 --proxy-config proxy.conf.js --disable-host-check",
-    "build": "cp ../../README.md src/assets/ && ng build --base-href /ubot/ authorbot",
+    "start": "ng serve --host 0.0.0.0 --port 4200 --proxy-config proxy.conf.js --disable-host-check",
+    "build": "ng build --base-href /ubot/ authorbot",
     "build:elements": "ng build elements --configuration production",
     "postbuild": "",
     "postbuild:elements": "node ./build-elements.js es2015",

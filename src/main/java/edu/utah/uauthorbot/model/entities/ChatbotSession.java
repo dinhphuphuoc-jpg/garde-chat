@@ -86,8 +86,6 @@ public class ChatbotSession {
     @Column(name = "chatbot_display_avatar", columnDefinition="TEXT")
     private String chatbotDisplayAvatar;
 
-
-
     @Column(name = "data_slots_json", columnDefinition="TEXT")
     private String dataSlots;
 

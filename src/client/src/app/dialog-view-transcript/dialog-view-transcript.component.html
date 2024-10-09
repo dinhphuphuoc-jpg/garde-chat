@@ -1,0 +1,47 @@
+<h1 mat-dialog-title>View Conversation Transcript</h1>
+
+
+
+<div mat-dialog-content *ngIf="chatbotSession">
+
+
+<!--    <ng-container *ngFor="let message of messages">-->
+<!--        <div [ngClass]="{'left': message.source === 'CHATBOT', 'right': message.source === 'USER'}">-->
+<!--            <markdown [data]="message.content.text"></markdown>-->
+<!--            <small class="timestamp">{{getStringDateFromMillis(message.datetimeMillis) | date:'short'}}</small>-->
+<!--        </div>-->
+<!--    </ng-container>-->
+    <mat-label>Session ID: {{chatbotSession.sessionId}}</mat-label>
+    <p></p>
+    <mat-label>Session Label: {{chatbotSession.label}}</mat-label>
+    <p></p>
+    <mat-label>Create time: {{getStringDateFromMillis(chatbotSession.createTsMillis)}}</mat-label>
+    <p></p>
+    <mat-label *ngIf="chatbotSession.finishTsMillis">Finish time: {{getStringDateFromMillis(chatbotSession.finishTsMillis)}}</mat-label>
+    <p></p>
+    <mat-label>Status: {{chatbotSession.status}}</mat-label>
+    <p></p>
+    <mat-label *ngIf="chatbotSession.statusReason">Status reason: {{chatbotSession.statusReason}}</mat-label>
+    <p></p>
+
+
+
+    <div class="wrapper">
+        <div *ngFor="let message of chatbotSession.transcript.entries" class="message-row">
+            <img *ngIf="message.source === 'CHATBOT'" [src]="chatbotSession.chatbotDisplayAvatar" class="avatar-right" [matTooltip]="chatbotSession.chatbotDisplayName" />
+            <div class="message-box" [ngClass]="{'left': message.source === 'USER', 'right': message.source === 'CHATBOT'}">
+                <markdown [data]="message.content.text" class="message-content"></markdown>
+                <span class="message-timestamp">{{getStringDateFromMillis(message.datetimeMillis) | date:'short'}}</span>
+            </div>
+            <img *ngIf="message.source === 'USER'" [src]="chatbotSession.userDisplayAvatar" class="avatar-left" [matTooltip]="chatbotSession.userDisplayName" />
+
+
+        </div>
+    </div>
+
+
+</div>
+
+<div mat-dialog-actions>
+    <button mat-button [mat-dialog-close]="" cdkFocusInitial>Ok</button>
+</div>

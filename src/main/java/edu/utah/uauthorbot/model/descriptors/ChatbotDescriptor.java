@@ -6,6 +6,7 @@ import edu.utah.uauthorbot.model.Properties;
 import edu.utah.uauthorbot.model.TwilioAccount;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 public class ChatbotDescriptor {
@@ -18,6 +19,10 @@ public class ChatbotDescriptor {
     private List<ChatNode> chatNodes;
     private List<NodeTransition> nodeTransitions;
     private TwilioAccount twilioAccount;
+
+    private boolean editable;
+    private String editCheckoutInfo;
+    private Date editCheckoutDate;
 
     public ChatbotDescriptor() {
     }
@@ -96,5 +101,29 @@ public class ChatbotDescriptor {
 
     public void setTwilioAccount(TwilioAccount twilioAccount) {
         this.twilioAccount = twilioAccount;
+    }
+
+    public boolean isEditable() {
+        return editable;
+    }
+
+    public void setEditable(boolean editable) {
+        this.editable = editable;
+    }
+
+    public String getEditCheckoutInfo() {
+        return editCheckoutInfo;
+    }
+
+    public void setEditCheckoutInfo(String editCheckoutInfo) {
+        this.editCheckoutInfo = editCheckoutInfo;
+    }
+
+    public Date getEditCheckoutDate() {
+        return editCheckoutDate;
+    }
+
+    public void setEditCheckoutDate(Date editCheckoutDate) {
+        this.editCheckoutDate = editCheckoutDate;
     }
 }

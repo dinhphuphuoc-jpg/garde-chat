@@ -13,7 +13,6 @@ public class Utterance {
     private String mediaName;
     private String profile;
 
-
     public Utterance() {
     }
 

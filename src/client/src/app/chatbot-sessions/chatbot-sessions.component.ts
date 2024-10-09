@@ -1,17 +1,17 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
-import {FormControl} from "@angular/forms";
 import {MatTableDataSource} from "@angular/material/table";
 import {MatSort, Sort} from "@angular/material/sort";
 import {MatPaginator} from "@angular/material/paginator";
 import {ChatbotSessionDataService} from "../service/chatbot-session-data.service";
 import {ActivatedRoute} from "@angular/router";
 import {LiveAnnouncer} from "@angular/cdk/a11y";
-import {DialogEditChatnodeComponent} from "../dialog-edit-chatnode/dialog-edit-chatnode.component";
 import {MatDialog} from "@angular/material/dialog";
 import {DialogNewSessionComponent} from "../dialog-new-session/dialog-new-session.component";
 import {Chatbot} from "../models/chatbot.model";
 import {ChatbotService} from "../service/chatbot.service";
-import {SessionRegisterModel} from "../models/session-register.model";
+import {DialogViewDataSlotsComponent} from "../dialog-view-dataslots/dialog-view-data-slots.component";
+import {DialogViewTranscriptComponent} from "../dialog-view-transcript/dialog-view-transcript.component";
+import {MatSnackBar} from "@angular/material/snack-bar";
 
 @Component({
   selector: 'app-chatbot-sessions',
@@ -26,36 +26,33 @@ export class ChatbotSessionsComponent implements OnInit {
     "dataSource":new MatTableDataSource()
   }
 
-
-
   sessionData = [];
-  public keysOfSessionData: any[] =
-      ["chatbot_session_id",
-    "label",
-    "is_anonymous",
-    "chatbot_display_name",
-    "create_ts",
-    "finish_by",
-    "finish_ts",
-    "initial_intent",
-    "last_iteraction_ts",
-    "persist_sftp_when_closed",
-    "profile",
-    "start_by",
-    "start_ts",
-    "status",
-    "status_reason",
-    "user_display_name",
-    "chatbot_id",
-    "callback",
-    "data_slots_json",
-    "transcript_json",
-    "callback_id",
-    "callback_status",
-    "callback_attempts",
-    "callback_create_ts",
-    "callback_last_attempt_error_msg",
-    "callback_last_attempt_ts"];
+
+  public keysOfSessionDataArray: Array<{ columnName: string, isDisplayed: boolean, columnTitle: string }> = [
+    { columnName: "chatbot_session_id", isDisplayed: true, columnTitle: "Session ID" },
+    { columnName: "label", isDisplayed: false, columnTitle: "Label" },
+    { columnName: "is_anonymous", isDisplayed: false, columnTitle: "Anonymous flag" },
+    { columnName: "chatbot_display_name", isDisplayed: false, columnTitle: "Display Name" },
+    { columnName: "create_ts", isDisplayed: true, columnTitle: "Create Timestamp" },
+    { columnName: "finish_by", isDisplayed: false, columnTitle: "Finish By" },
+    { columnName: "finish_ts", isDisplayed: true, columnTitle: "Finished on" },
+    { columnName: "initial_intent", isDisplayed: true, columnTitle: "Initial node" },
+    { columnName: "last_iteraction_ts", isDisplayed: false, columnTitle: "Last Iteration" },
+    { columnName: "persist_sftp_when_closed", isDisplayed: false, columnTitle: "Save on SFTP" },
+    { columnName: "profile", isDisplayed: true, columnTitle: "Profile" },
+    { columnName: "start_by", isDisplayed: false, columnTitle: "Start By" },
+    { columnName: "start_ts", isDisplayed: true, columnTitle: "Start Timestamp" },
+    { columnName: "status", isDisplayed: true, columnTitle: "Status" },
+    { columnName: "status_reason", isDisplayed: false, columnTitle: "Reason" },
+    { columnName: "user_display_name", isDisplayed: false, columnTitle: "User display name" },
+    { columnName: "chatbot_id", isDisplayed: false, columnTitle: "Chatbot ID" },
+    { columnName: "callback", isDisplayed: false, columnTitle: "Callback URL" },
+    { columnName: "data_slots_json", isDisplayed: false, columnTitle: "DataSlots" },
+    { columnName: "transcript_json", isDisplayed: false, columnTitle: "Transcript" },
+    { columnName: "actions", isDisplayed: true, columnTitle: "Actions" }
+  ];
+
+
 
   // @ts-ignore
   @ViewChild(MatSort) sort: MatSort;
@@ -67,9 +64,9 @@ export class ChatbotSessionsComponent implements OnInit {
               private chatbotService: ChatbotService,
               private route: ActivatedRoute,
               private dialog: MatDialog,
+              private matSnackBar: MatSnackBar,
               private liveAnnouncer: LiveAnnouncer) {
   }
-
 
   /** Announce the change in sort state for assistive technology. */
   announceSortChange(sortState: Sort) {
@@ -84,15 +81,50 @@ export class ChatbotSessionsComponent implements OnInit {
     }
   }
 
-
-
   ngOnInit(): void {
     this.route.paramMap.subscribe((params: any) => {
       const chatbotId = params.get('chatbotId');
       this.loadSessions(chatbotId);
     });
+  }
 
+  viewDataSlotsClick(data:any) {
+    const dialogRef = this.dialog.open(DialogViewDataSlotsComponent, {
+      width: '80%',
+      data: {
+        chatbotSession: data,
+      },
+    });
 
+    dialogRef.afterClosed().subscribe((result: any) => {
+    });
+  }
+
+  viewConversationTranscriptClick(data: any) {
+    const dialogRef = this.dialog.open(DialogViewTranscriptComponent, {
+      width: '80%',
+      data: {
+        sessionId: data.chatbot_session_id,
+        chatbot: this.chatbot,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result: any) => {
+    });
+  }
+
+  async addToClipboard(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      this.matSnackBar.open("Chatbot session link copied to clipboard", "Close", {duration: 2000});
+    } catch (err) {
+      this.matSnackBar.open("FAILED to copy chatbot session link to clipboard", "Close", {duration: 2000});
+    }
+  }
+
+  copySessionLinkToClipboardClick (data: any) {
+    const linkToBot = location.protocol + '//' + location.host +'/ubot/chatapp/'+ data.chatbot_session_id;
+    this.addToClipboard(linkToBot);
   }
 
   loadSessions(chatbotId: number) {
@@ -101,7 +133,7 @@ export class ChatbotSessionsComponent implements OnInit {
           this.chatbot = value;
           if (this.chatbot && this.chatbot.id) {
             this.getChatbotSessionData(this.chatbot.id);
-            this.displayDefaultColumns();
+            this.resetDisplayColumns();
           } else {
             alert("Error loading chatbot info.");
           }
@@ -117,23 +149,12 @@ export class ChatbotSessionsComponent implements OnInit {
       });
   }
 
-  displayDefaultColumns(): void {
-    const defaultColumns: string[] = ["chatbot_session_id",
-      "create_ts",
-      "finish_ts",
-      "initial_intent",
-      "profile",
-      "start_ts",
-      "status"];
-
-    for (let defaultColumn of defaultColumns) {
-      // @ts-ignore
-      this.tableObj.displayedColumns.push(defaultColumn);
-    }
+  refreshList() {
+    if (this.chatbot && this.chatbot.id)
+      this.getChatbotSessionData(this.chatbot.id);
   }
 
   newSessionClick() {
-
     const dialogRef = this.dialog.open(DialogNewSessionComponent, {
       width: '80%',
       data: {
@@ -158,11 +179,8 @@ export class ChatbotSessionsComponent implements OnInit {
           complete: () => {
           },
         });
-
       }
     });
-
-
   }
 
   formatDataIfNeeded(columnData: any, columnName: string): string | undefined {
@@ -188,18 +206,28 @@ export class ChatbotSessionsComponent implements OnInit {
   }
 
   toggleSelectedColumn(columnName: string) {
-    if (this.isColumnSelected(columnName)) {
-      // @ts-ignore
-      let indexToBeRemoved = this.tableObj.displayedColumns.indexOf(columnName);
-      this.tableObj.displayedColumns.splice(indexToBeRemoved, 1);
-    } else {
-      // @ts-ignore
-      this.tableObj.displayedColumns.push(columnName);
-    }
+    let arrayItem = this.keysOfSessionDataArray.find(r => r.columnName === columnName);
+    if (arrayItem)
+      arrayItem.isDisplayed = !arrayItem.isDisplayed;
+    this.resetDisplayColumns();
   }
 
-  isColumnSelected(columnName: string): boolean {
-    return !!this.tableObj.displayedColumns.find(c => c ===columnName);
+  getColumnTitle(columnName: string): string {
+    let arrayItem = this.keysOfSessionDataArray.find(r => r.columnName === columnName);
+    if (arrayItem)
+      return arrayItem.columnTitle;
+    return "";
+  }
+
+  resetDisplayColumns() {
+    this.tableObj.displayedColumns = [];
+
+    for (let item of this.keysOfSessionDataArray) {
+      if (item.isDisplayed === true)
+          // @ts-ignore
+        this.tableObj.displayedColumns.push(item.columnName);
+    }
+
   }
 
   tableHasDataToShow(): boolean {
@@ -216,12 +244,6 @@ export class ChatbotSessionsComponent implements OnInit {
     this.chatbotSessionDataService.getChatbotSessionData(chatbotId).subscribe({
       next: value => {
         this.sessionData = value;
-
-        // for (let key of Object.keys(this.sessionData[0])) {
-        //   // @ts-ignore
-        //   this.keysOfSessionData.push(key);
-        // }
-
         // @ts-ignore
         this.tableObj.dataSource = new MatTableDataSource(this.sessionData);
         this.tableObj.dataSource.sort = this.sort;
@@ -235,5 +257,4 @@ export class ChatbotSessionsComponent implements OnInit {
       }
     });
   }
-
 }

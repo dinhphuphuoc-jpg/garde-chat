@@ -50,18 +50,28 @@ export class ChatbotService {
     return (this.http.post(`${this.url}`, bot) as Observable<number>);
   }
 
-  deleteBot(id: number): Observable<any> {
-    let treatedUrl = `${this.url}/${id}`.replace("//", "/");
-    return this.http.delete(treatedUrl, {responseType: 'text'});
-  }
+  // deleteBot(id: number): Observable<any> {
+  //   let treatedUrl = `${this.url}/${id}`.replace("//", "/");
+  //   return this.http.delete(treatedUrl, {responseType: 'text'});
+  // }
 
   registerSession(data: any): Observable<any> {
     let registerUrl = this.baseUrl + '/coordinator/registerSession';
     return this.http.post(registerUrl, data);
   }
 
-  launch(chatbotSessionId: string): Observable<any> {
-    let launchUrl: string = this.baseUrl + '/coordinator/launch/' + chatbotSessionId;
-    return this.http.get(launchUrl);
+  // launch(chatbotSessionId: string): Observable<any> {
+  //   let launchUrl: string = this.baseUrl + '/coordinator/launch/' + chatbotSessionId;
+  //   return this.http.get(launchUrl);
+  // }
+
+  checkinEdit(id: number): Observable<any> {
+    let treatedUrl = `${this.url}/${id}/checkin`.replace("//", "/");
+    return this.http.get(treatedUrl);
+  }
+
+  checkoutEdit(id: number): Observable<any> {
+    let treatedUrl = `${this.url}/${id}/checkout`.replace("//", "/");
+    return this.http.get(treatedUrl);
   }
 }

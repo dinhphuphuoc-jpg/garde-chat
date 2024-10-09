@@ -1,12 +1,11 @@
 import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {Chatbot} from "../models/chatbot.model";
-import {SessionRegisterModel} from "../models/session-register.model";
 import {ChatNode} from "../models/chat-node.model";
 import {AVATARS} from "../app.constants";
 import {RegistrationDescriptor} from "../models/registration-descriptor.model";
-import {FormsModule} from "@angular/forms";
-import {DataSlot} from "../models/data-slot.model";
+import {MatSnackBar} from "@angular/material/snack-bar";
+import {DataType} from "../models/data-slot.model";
 
 @Component({
   selector: 'dialog-new-session',
@@ -26,9 +25,11 @@ export class DialogNewSessionComponent implements OnInit {
   sStartByDate: string | undefined = undefined;
   sFinishByDate: string | undefined = undefined;
   initialData: Map<string, any> = new Map<string, any>();
+  baseUrl: string;
 
 
   constructor(public dialogRef: MatDialogRef<DialogNewSessionComponent>,
+              private snackBar: MatSnackBar,
               @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatbot = data.chatbot;
@@ -36,9 +37,53 @@ export class DialogNewSessionComponent implements OnInit {
       chatbotId: this.chatbot.urlId,
     }
 
+    this.baseUrl = location.protocol + '//' + location.host
+
     for(let slot of this.chatbot.properties.dataSlots) {
       this.initialData.set(slot.name, '');
     }
+  }
+
+  anonymousSessionUrl() : string {
+    let anonymousSessionUrl: string = this.baseUrl;
+
+    anonymousSessionUrl += "/ubot/chatapp/chatbot-" + this.chatbot.urlId;
+
+    let parametersMap: Map<string, any> = new Map<string, any>();
+
+    if (this.registrationDescriptor.initialIntent)
+      parametersMap.set("initialIntent", this.registrationDescriptor.initialIntent);
+    if (this.registrationDescriptor.profile)
+      parametersMap.set("profile", this.registrationDescriptor.profile);
+    if (this.registrationDescriptor.persistViaSftpWhenClosed)
+      parametersMap.set("persistSftp", this.registrationDescriptor.persistViaSftpWhenClosed);
+    if (this.registrationDescriptor.initialData) {
+      if (this.registrationDescriptor.initialData instanceof Map) {
+        let initDataMap: Map<string, any> = this.registrationDescriptor.initialData;
+        initDataMap.forEach((initialDataValue, initialDataKey) => {
+          if (typeof initialDataValue === 'string' && initialDataValue !== null && initialDataValue !== undefined && initialDataValue !== '' && initialDataValue.trim() !=='' ) {
+            parametersMap.set(initialDataKey, initialDataValue.trim());
+          }
+        })
+      }
+    }
+
+    //check if the parametersMap is not empty
+    if (parametersMap.size > 0) {
+
+
+      const output = Array.from(parametersMap)
+          .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+          .join('&');
+      anonymousSessionUrl += "?" + output;
+    }
+
+    return anonymousSessionUrl;
+
+  }
+
+  notifiyCopyToClipboard(): void {
+    this.snackBar.open("Copied to clipboard!", 'Close', {duration: 3000});
   }
 
 

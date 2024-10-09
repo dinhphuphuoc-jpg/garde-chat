@@ -220,9 +220,13 @@ public class UserServiceImpl implements UserService{
 
     @Override
     public String getUsernameFromLoggedUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = ((org.springframework.security.core.userdetails.User) authentication.getPrincipal()).getUsername();
-        return username;
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String username = ((org.springframework.security.core.userdetails.User) authentication.getPrincipal()).getUsername();
+            return username;
+        } catch (Exception ex) {
+            return null;
+        }
     }
 
     public User getUserFromUsername(String username) {

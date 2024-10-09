@@ -69,15 +69,15 @@ public class ChatbotSessionDataServiceImpl implements ChatbotSessionDataService 
                 "    cs.chatbot_id,\n" +
                 "    cs.callback,\n" +
                 "    cs.data_slots_json,\n" +
-                "    cs.transcript_json,\n" +
-                "    cbq.id as callback_id,\n" +
-                "    cbq.status as callback_status,\n" +
-                "    cbq.attempts as callback_attempts,\n" +
-                "    cbq.create_ts as callback_create_ts,\n" +
-                "    cbq.last_attempt_error_msg as callback_last_attempt_error_msg,\n" +
-                "    cbq.last_attempt_ts callback_last_attempt_ts\n" +
+                "    cs.transcript_json\n" +
+//                "    cbq.id as callback_id,\n" +
+//                "    cbq.status as callback_status,\n" +
+//                "    cbq.attempts as callback_attempts,\n" +
+//                "    cbq.create_ts as callback_create_ts,\n" +
+//                "    cbq.last_attempt_error_msg as callback_last_attempt_error_msg,\n" +
+//                "    cbq.last_attempt_ts callback_last_attempt_ts\n" +
                 "\n" +
-                "from chatbot_session cs left join callback_queue cbq on cs.id = cbq.chatbot_session_id\n" +
+                "from chatbot_session cs \n" +
                 "where cs.chatbot_id = ?;\n";
 
         List<Map<String, Object>> resultList = jdbcTemplate.queryForList(selectString, chatbotId);

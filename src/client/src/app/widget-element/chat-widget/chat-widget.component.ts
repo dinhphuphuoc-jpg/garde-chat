@@ -14,6 +14,8 @@ import { fadeIn, fadeInOut } from '../animations'
 import {ChatbotHttpApiService} from "../../service/chatbot-http-api.service";
 import {ActivatedRoute} from "@angular/router";
 import {environment} from "../../../environments/environment";
+import {VideoViewingEvent} from "../../models/video-viewing-event.model";
+import {VideoViewingLogService} from "../../service/video-viewing-log.service";
 
 export interface MessageButton {
   title: string;
@@ -21,10 +23,10 @@ export interface MessageButton {
   payload: string;
 }
 
-export interface MessageVideo {
+export interface YoutubeVideo {
   videoId: string;
   allowFastForward: boolean;
-  mustWatchUntilTheEnd: boolean;
+  mustWatchUntilEnd: boolean;
 }
 
 export interface MessageContent {
@@ -32,7 +34,7 @@ export interface MessageContent {
   userInput?: string;
   image?: string;
   buttons?: MessageButton[];
-  video?: MessageVideo;
+  youtubeVideo?: YoutubeVideo;
 }
 
 const rand = (max:any) => Math.floor(Math.random() * max)
@@ -62,6 +64,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   public label: string ='';
   public videoPlaying: boolean = false;
   public language: string = '';
+  public selectedImage: any = null;
 
   public botTyping: boolean = false;
 
@@ -72,7 +75,11 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     return this._visible
   }
 
-  constructor(private chatbotApiService: ChatbotHttpApiService, private route: ActivatedRoute, private changeDetectorRef: ChangeDetectorRef) {
+  constructor(private chatbotApiService: ChatbotHttpApiService, private videoViewingLogService: VideoViewingLogService, private route: ActivatedRoute, private changeDetectorRef: ChangeDetectorRef) {
+  }
+
+  toggleImageSize(image: any) {
+    this.selectedImage = this.selectedImage === image ? null : image;
   }
 
   @Input() public set visible(visible) {
@@ -103,6 +110,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   public addMessage(from: any, messageContent: MessageContent, isRedbackground: boolean, type: 'received' | 'sent', datetime?: Date) {
 
+    if (messageContent.text) {
+      messageContent.text = this.convertMarkdownLinksToHtml(messageContent.text);
+    }
+
     //check if we get a finished session message from the server.
     if (messageContent.text === '/end_chat' && type === 'received') {
       this.finishChatSession();
@@ -117,6 +128,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
       isRedbackground: isRedbackground
     });
     this.scrollToBottom();
+  }
+
+  convertMarkdownLinksToHtml(markdown: string): string {
+    return markdown.replace(/\[([^\[]+)]\(([^)]+)\)/g, (match, title, url) => `<a href="${url}" target="_blank">${title}</a>`);
   }
 
   sessionNotReadyClick(){
@@ -146,18 +161,33 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     this.operator.status = 'offline';
   }
 
-  videoFinished(isFinished: boolean) {
-    if (isFinished)
+  videoFinished(videoViewingEvent: VideoViewingEvent) {
+    if (videoViewingEvent.eventType === 'ended') {
       this.videoPlaying = false;
+    }
+
+
+    //send message to server to indicate the video is done playing. We need, mediaId, youtubeVideoId, sessionId,
+    this.saveVideoViewingEventLog(videoViewingEvent);
     this.changeDetectorRef.detectChanges();
+  }
+
+  saveVideoViewingEventLog(videoViewingEvent: VideoViewingEvent) {
+
+    this.videoViewingLogService.addEvent(videoViewingEvent).subscribe( {
+      next: (v: any) => {
+        //do nothing
+      },
+      error: (e: any) => {
+        // alert(e.error.errorMessage);
+      },
+      complete: () => {/*do nothing*/
+      }
+    } );
 
   }
 
   launchChatbotFromSessionId(sessionId: string) {
-    // if (!this.chatbotCoordinatorUrl) {
-    //   console.log('No coordinator URL ');
-    //   return;
-    // }
     let launchUrl: string = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     launchUrl +=  `${environment.apiUrl}` + "/coordinator/launch/" + sessionId;
 
@@ -165,9 +195,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
       launchUrl +=  "?" + this.additionalParameters;
     }
 
-    console.log('launch URL: ' + launchUrl);
     this.launchInProgress = true;
-
 
     this.clearConversation();
     this.chatbotApiService.launch(launchUrl).subscribe(
@@ -320,13 +348,22 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
     let originalMessage: string = message.trim();
 
-    // let wrappedMessage: string = this.wrapMessageWithIntentIfNeeded(message);
-    // if (originalMessage !== wrappedMessage)
-    //   this.sendMessage(wrappedMessage, originalMessage)
-    // else
+    let wrappedMessage: string = this.wrapMessageWithIntentIfNeeded(message);
+    if (originalMessage !== wrappedMessage)
+      this.sendMessage(wrappedMessage, originalMessage)
+    else
       this.sendMessage(originalMessage);
   }
 
+  private wrapMessageWithIntentIfNeeded(message: string): string {
+    let firstMessage = this.messages[0];
+    if (firstMessage?.messageContent?.buttons && firstMessage?.messageContent?.buttons.length > 0) {
+      let freeTextEntryButton = firstMessage.messageContent.buttons.find((button:any) => button.title === freeTextEntry);
+      if (freeTextEntryButton && freeTextEntryButton.payload)
+        return freeTextEntryButton.payload.replace(freeTextEntry, message);
+    }
+    return message;
+  }
 
   private sendMessage( message: any, label?: any ) {
     let chatBotData = {
@@ -345,21 +382,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   }
 
-  buttonAlreadyClicked(msgButton: any): boolean {
-    if (this.messages[0])
-    console.log(msgButton);
-    return false;
-  }
-
   isPayloadAlreadySent(messageButton: MessageButton): boolean {
     if (this.messages.find( message=> message.messageContent.userInput === messageButton.payload ))
       return true;
     else return false;
-  }
-
-  inspectMessageContent (message: any) {
-    console.log(message);
-    return "inspected";
   }
 
   private postMessage(receivedMessage: MessageContent, isLastMessage:boolean, botTypingDelayMillis: number) {
@@ -424,25 +450,32 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
           previousMessageReadDelayMillis = previousReceivedMessage && previousReceivedMessage.text ? this.computeReadDelayMillis(previousReceivedMessage.text.length) : 0;
           accBotTypingDelayMillis += (botTypingDelayMillis + previousMessageReadDelayMillis);
 
-          this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
-          previousReceivedMessage = receivedMessage;
+          if (result.youtubeVideo) {
+            receivedMessage.youtubeVideo = result.youtubeVideo,
+            this.videoPlaying = true;
+          }
 
-        } else if (result.custom && result.custom.youtubeVideo) {
-          let youtubeVideo: any = result.custom.youtubeVideo;
 
-          let receivedMessage: MessageContent = {
-            text: youtubeVideo.text,
-            video: {
-              videoId: youtubeVideo.videoId,
-              allowFastForward: youtubeVideo.allowFastForward,
-              mustWatchUntilTheEnd: youtubeVideo.mustWatchUntilTheEnd
-            }
-
-          };
-          this.videoPlaying = true;
 
           this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
           previousReceivedMessage = receivedMessage;
+
+        // } else if (result.custom && result.custom.youtubeVideo) {
+        //   let youtubeVideo: any = result.custom.youtubeVideo;
+        //
+        //   let receivedMessage: MessageContent = {
+        //     text: youtubeVideo.text,
+        //     youtubeVideo: {
+        //       videoId: youtubeVideo.videoId,
+        //       allowFastForward: youtubeVideo.allowFastForward,
+        //       mustWatchUntilEnd: youtubeVideo.mustWatchUntilEnd
+        //     }
+        //
+        //   };
+        //   this.videoPlaying = true;
+        //
+        //   this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
+        //   previousReceivedMessage = receivedMessage;
         }
 
       }

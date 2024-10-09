@@ -6,3 +6,29 @@
 table {
   width: 100%;
 }
+
+.button-container {
+  display: flex;
+  justify-content: space-between;
+}
+
+.mat-row:hover {
+  background-color: gainsboro;
+}
+
+.mat-row:hover .rowButton {
+  visibility: visible;
+}
+
+.rowButton {
+  visibility: hidden;
+}
+
+
+.mat-row:hover .rowSlideToggle {
+  visibility: visible;
+}
+
+.rowSlideToggle {
+  visibility: hidden;
+}

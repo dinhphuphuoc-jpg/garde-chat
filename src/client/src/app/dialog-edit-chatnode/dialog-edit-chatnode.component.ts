@@ -16,6 +16,8 @@ import {CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
 import {ChatbotMedia} from "../models/chatbot-media.model";
 import {UUID} from "angular2-uuid";
 import {ChatbotAiAssistant} from "../models/chatbot-ai-assistant.model";
+import {DialogErrorMessageComponent} from "../dialog-error-message/dialog-error-message.component";
+import {DialogEditUtteranceComponent} from "../dialog-edit-utterance/dialog-edit-utterance.component";
 
 @Component({
   selector: 'app-dialog-edit-chatnode',
@@ -56,6 +58,7 @@ export class DialogEditChatnodeComponent implements OnInit {
     this.outboundTransitions = this.outboundTransitions.sort((a, b) => {
       let ta = this.authoringUtilsService.getNodeTransitionFromJson(a.nodeTransition);
       let tb = this.authoringUtilsService.getNodeTransitionFromJson(b.nodeTransition);
+      if (!ta || !tb) return -1;
       if (!ta.sequence) return 1;
       if (!tb.sequence) return -1;
       return ta.sequence - tb.sequence;
@@ -135,11 +138,6 @@ export class DialogEditChatnodeComponent implements OnInit {
 
   addUtterance(event: MatChipInputEvent): void {
     const value = (event.value || '').trim();
-    // if (value && this.chatNode.utterances && this.chatNode.utterances.length >= 7) {
-    //   alert('No more than 7 utterances (bot responses) are allowed per chat node');
-    //   event.chipInput!.clear();
-    //   return;
-    // }
 
     if (value) {
       this.chatNode.addText(value);
@@ -148,19 +146,36 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   editUtteranceTextClick(utterance: Utterance) {
-    let newText = prompt('Enter image:', utterance.utteranceText);
-    if (newText) {
+    // let errorMessage: string = err.headers.get('chatbot-error-message') ? err.headers.get('chatbot-error-message') :  'An error occurred when checking in/out for editing, possibly you do not have custodianship of this chatbot.';
+    if (utterance.utteranceText)
+    this.editText(utterance.utteranceText, 'Edit utterance:').then(newText => {
       utterance.utteranceText = newText;
-    }
+    });
   }
 
-  // getLabelChatbotMediaId(chatbotMediaId: string) : string {
-  //   let foundMedia: ChatbotMedia | undefined = this.chatbotMediaList.find(media => media.id === chatbotMediaId);
-  //   if (foundMedia) {
-  //     return foundMedia.name;
-  //   }
-  //   return '';
-  // }
+
+  editText(textToEdit: string, label: string): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      const dialogRefUtterance = this.dialog.open(DialogEditUtteranceComponent, {
+        width: '80%',
+        data: {
+          label: label,
+          text: textToEdit,
+        },
+        disableClose: true,
+      });
+
+      dialogRefUtterance.afterClosed().subscribe((result: any) => {
+        if (result === '') {
+          resolve(result)
+        } else if (result) {
+          resolve(result);
+        } else {
+          resolve(textToEdit);
+        }
+      });
+    });
+  }
 
   getMediaIcon(chatbotMediaName: string) : string {
     let foundMedia: ChatbotMedia | undefined = this.chatbotMediaList.find(media => media.name === chatbotMediaName);
@@ -170,7 +185,7 @@ export class DialogEditChatnodeComponent implements OnInit {
         case "IMAGE":
           returnValue = 'image';
           break;
-        case "VIDEO":
+        case "VIMEO_VIDEO":
           returnValue = 'smart_display';
           break;
         case "YOUTUBE_VIDEO":
@@ -190,10 +205,11 @@ export class DialogEditChatnodeComponent implements OnInit {
     if (!utterance.profile) {
       utterance.profile = '';
     }
-    let newText = prompt('Profile (multiple profiles, separate by "|"): ', utterance.profile);
-    if (newText != null) {
+
+    this.editText(utterance.profile, 'Profile (multiple profiles, separate by "|"): ').then(newText => {
       utterance.profile = newText.trim();
-    }
+    });
+
   }
 
   setMediaOnUtteranceClick(utterance: Utterance, mediaName: string| undefined) {
@@ -277,7 +293,8 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   getLabelTransition(edge:any): string {
-    let nodeTransition: NodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
+    let nodeTransition: NodeTransition | null = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
+    if (!nodeTransition) return "Undefined transition";
     return nodeTransition.text;
   }
 
@@ -286,7 +303,9 @@ export class DialogEditChatnodeComponent implements OnInit {
 
     for(let i=0; i< this.outboundTransitions.length; i++) {
       let outboundTransition = this.outboundTransitions[i];
-      let nodeTransition: NodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(outboundTransition.nodeTransition);
+      let nodeTransition: NodeTransition | null = this.authoringUtilsService.getNodeTransitionFromJson(outboundTransition.nodeTransition);
+      if (!nodeTransition)
+        continue;
       nodeTransition.sequence = i+1;
       outboundTransition.nodeTransition = this.authoringUtilsService.getJsonStringFromNodeTransition(nodeTransition);
     }
@@ -295,11 +314,9 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   getEdgeLanguagesArray(edge: any): AlternateLanguageEntry[] {
-    let nodeTransition: NodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
-    if (!nodeTransition.alternateLanguageLabelArray)
+    let nodeTransition: NodeTransition | null = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
+    if (!nodeTransition || !nodeTransition.alternateLanguageLabelArray)
       return [];
     return nodeTransition.alternateLanguageLabelArray;
   }
-
-
 }

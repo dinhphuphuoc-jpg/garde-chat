@@ -16,10 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class ChatbotMediaServiceImpl implements ChatbotMediaService {
@@ -28,16 +25,18 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
     private final ChatbotCustodianService chatbotCustodianService;
     private final ChatbotMediaRepository chatbotMediaRepository;
     private final DescriptorService descriptorService;
+    private final Serialization serialization;
     
     public ChatbotMediaServiceImpl(
             ChatbotRepository chatbotRepository,
             ChatbotCustodianService chatbotCustodianService,
             ChatbotMediaRepository chatbotMediaRepository,
-            DescriptorService descriptorService) {
+            DescriptorService descriptorService, Serialization serialization) {
         this.chatbotRepository = chatbotRepository;
         this.chatbotCustodianService = chatbotCustodianService;
         this.chatbotMediaRepository = chatbotMediaRepository;
         this.descriptorService = descriptorService;
+        this.serialization = serialization;
     }
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -45,17 +44,17 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
     @Override
     public List<ChatbotMediaDescriptor> getAll(Long chatbotId) throws ChatbotException {
-        return this.getAllMediaByChatbot(chatbotId, true);
+        return this.getAllMediaByChatbot(chatbotId);
     }
 
 
-    private List<ChatbotMediaDescriptor> getAllMediaByChatbot(Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
+    private List<ChatbotMediaDescriptor> getAllMediaByChatbot(Long chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         Chatbot chatbot = descriptorService.buildChatbot(chatbotDescriptor);
         if (chatbot == null)
             return null;
-        if (enforceCustodianshipVerification)
-            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+//        if (enforceCustodianshipVerification)
+//            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
         List<ChatbotMediaDescriptor> chatbotMediaDescriptors = new ArrayList<>();
         chatbotMediaRepository.findAllByChatbot(chatbot).stream().forEach( chatbotMedia -> {
@@ -93,43 +92,41 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
     public Object getMediaContentByName(String name, Long chatbotId, String language)  {
         List<ChatbotMediaDescriptor> chatbotMediaList = null;
         try {
-            chatbotMediaList = this.getAllMediaByChatbot(chatbotId, false);
+            chatbotMediaList = this.getAllMediaByChatbot(chatbotId);
         } catch (ChatbotException ex) {
             //should never get here as we are not enforcing custodianship of the bot.
         }
         if (chatbotMediaList == null)
             return null;
-        Optional<ChatbotMediaDescriptor> chatbotMediaDescriptorOptional = chatbotMediaList.stream().filter(cm -> cm.getName().equals(name)).findFirst();
-        if (!chatbotMediaDescriptorOptional.isPresent())
+        ChatbotMediaDescriptor chatbotMediaDescriptor = chatbotMediaList.stream().filter(cm -> cm.getName().equals(name)).findFirst().orElse(null);
+        if (chatbotMediaDescriptor == null)
             return null;
 
-        ChatbotMediaDescriptor chatbotMediaDescriptor = chatbotMediaDescriptorOptional.get();
-
-        String mediaContent = chatbotMediaDescriptor.getMediaContent().getDefaultContent();
-
-        if (language != null && !language.isEmpty() && !language.isBlank()) {
-            //check if the media has the content on the languange if not return the default content.
-            Optional<AlternateLanguageMediaContent> alternateLanguageMediaContentOptional = chatbotMediaDescriptor.getMediaContent().getAlternateLanguageMediaContentList().stream().filter(md -> md.getLanguage().equals(language)).findFirst();
-            if (alternateLanguageMediaContentOptional.isPresent()) {
-                mediaContent = alternateLanguageMediaContentOptional.get().getContent();
-            }
+        switch (chatbotMediaDescriptor.getMediaType()) {
+            case IMAGE:
+                String mediaContent = (String)chatbotMediaDescriptor.getMediaContent().getDefaultContent();
+                if (language != null && !language.isEmpty() && !language.isBlank()) {
+                    //check if the media has the content on the languange if not return the default content.
+                    Optional<AlternateLanguageMediaContent> alternateLanguageMediaContentOptional = chatbotMediaDescriptor.getMediaContent().getAlternateLanguageMediaContentList().stream().filter(md -> md.getLanguage().equals(language)).findFirst();
+                    if (alternateLanguageMediaContentOptional.isPresent()) {
+                        mediaContent = (String)alternateLanguageMediaContentOptional.get().getContent();
+                    }
+                }
+                mediaContent = mediaContent.substring( mediaContent.indexOf(",") );
+                return Base64.decodeBase64( mediaContent );
+//            break;
+            case YOUTUBE_VIDEO:
+                //do nothing, because we don't provide de video itself, that is streamed straight from youtube
+                break;
+            case VIMEO_VIDEO:
+                //do nothing, because we don't provide de video itself, that is streamed straight from Vimeo
+                break;
+            default:
+                logger.error("Found an unrecognized media type: " + chatbotMediaDescriptor.getMediaType());
+                break;
         }
-
-
-        if (chatbotMediaDescriptor.getMediaType() == MediaType.IMAGE) {
-            mediaContent = mediaContent.substring( mediaContent.indexOf(",") );
-            return Base64.decodeBase64( mediaContent );
-
-            //String mediaContent = this.chatbotMediaService.getMediaContentByName(mediaName, chatbotId, language);
-            //        mediaContent = mediaContent.replace("data:image/png;base64,", "");
-            //        if (mediaContent == null) {
-            //            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-            //        }
-            //        return new ResponseEntity<>(Base64.decodeBase64( mediaContent ), HttpStatus.OK);
-        }
-
-
-        return mediaContent;
+        logger.error("Should never reached this code. when getting media content. ");
+        return null;
     }
 
     @Override
@@ -143,6 +140,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
         if (enforceCustodianshipCheck) {
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
         }
+        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
 
         ChatbotMedia chatbotMedia = new ChatbotMedia(chatbotMediaDescriptor);
         chatbotMedia.setChatbot(chatbot);
@@ -166,6 +164,8 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
 
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
+
 
         //need to make sure the media is present on the current chatbot.
         Optional<ChatbotMedia> chatbotMediaOptional = chatbotMediaRepository.findById(chatbotMediaDescriptor.getId());
@@ -188,6 +188,8 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
+
         chatbotMediaRepository.deleteById(id);
     }
 
@@ -198,6 +200,7 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         if (enforceCustodianshipCheck)
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
         chatbotMediaRepository.deleteAllByChatbot(chatbot);
     }
 }

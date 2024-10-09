@@ -4,6 +4,7 @@ import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.*;
+import java.util.Date;
 
 @Table(name = "chatbot_custodian")
 @Entity
@@ -20,6 +21,9 @@ public class ChatbotCustodian {
     @JoinColumn(name = "user_id", nullable = false)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private User user;
+
+    @Column
+    private Date editCheckoutTs;
 
     public int getId() {
         return id;
@@ -43,5 +47,13 @@ public class ChatbotCustodian {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public Date getEditCheckoutTs() {
+        return editCheckoutTs;
+    }
+
+    public void setEditCheckoutTs(Date editCheckoutTs) {
+        this.editCheckoutTs = editCheckoutTs;
     }
 }

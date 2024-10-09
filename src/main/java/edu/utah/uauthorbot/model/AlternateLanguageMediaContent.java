@@ -2,7 +2,7 @@ package edu.utah.uauthorbot.model;
 
 public class AlternateLanguageMediaContent {
     private String language;
-    private String content;
+    private Object content;
 
     public AlternateLanguageMediaContent() {
     }
@@ -20,11 +20,11 @@ public class AlternateLanguageMediaContent {
         this.language = language;
     }
 
-    public String getContent() {
+    public Object getContent() {
         return content;
     }
 
-    public void setContent(String content) {
+    public void setContent(Object content) {
         this.content = content;
     }
 }

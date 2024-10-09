@@ -115,6 +115,7 @@ export class ChatbotKnowledgeLibraryComponent implements OnInit {
                 chatbotKnowledge: chatbotKnowledge,
             },
             width: '80%',
+            disableClose: true,
         });
 
         dialogRef.afterClosed().subscribe((knowledge: ChatbotKnowledge) => {

@@ -4,6 +4,7 @@ import {ChatbotMedia} from "../models/chatbot-media.model";
 import {Language} from "../models/language.model";
 import {ChatbotService} from "../service/chatbot.service";
 import {AuthoringUtilsService} from "../service/authoring-utils.service";
+import {YoutubeVideo} from "../models/youtube-video.model";
 
 @Component({
   selector: 'dialog-chatbot-media-item',
@@ -17,6 +18,8 @@ export class DialogChatbotMediaItemComponent implements OnInit {
   public supportedLanguages: Language[] = [];
   isValidMediaName: boolean = true;
   okButtonEnabled: boolean = false;
+  youtubeVideo: YoutubeVideo |undefined;
+  vimeoVideo: any;
 
 
   constructor(public dialogRef: MatDialogRef<DialogChatbotMediaItemComponent>,
@@ -25,6 +28,20 @@ export class DialogChatbotMediaItemComponent implements OnInit {
               @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatbotMedia = data.chatbotMedia;
+    switch (this.chatbotMedia.mediaType) {
+      case "YOUTUBE_VIDEO":
+        if (!this.chatbotMedia.id) {
+          this.youtubeVideo = new YoutubeVideo();
+          this.chatbotMedia.mediaContent.defaultContent = this.youtubeVideo;
+        } else {
+          this.youtubeVideo = this.chatbotMedia.mediaContent.defaultContent;
+        }
+        break;
+      case "VIMEO_VIDEO":
+        break;
+      default: //default is image
+        break;
+    }
   }
 
   ngOnInit(): void {
@@ -57,9 +74,18 @@ export class DialogChatbotMediaItemComponent implements OnInit {
     this.chatbotMedia.mediaContent.alternateLanguageMediaContentList?.splice(index, 1);
   }
 
+  isImage(): boolean {
+    return this.chatbotMedia.mediaType === "IMAGE";
+  }
+
   isYoutubeVideo(): boolean {
     return this.chatbotMedia.mediaType === "YOUTUBE_VIDEO";
   }
+
+  isVimeoVideo(): boolean {
+    return this.chatbotMedia.mediaType === "VIMEO_VIDEO";
+  }
+
 
   validateMediaName() {
     if (this.chatbotMedia.name === undefined || this.chatbotMedia.name.length === 0) {
@@ -80,7 +106,6 @@ export class DialogChatbotMediaItemComponent implements OnInit {
 
     if (files && file) {
       let reader = new FileReader();
-
       reader.onload =this._handleReaderLoaded.bind(this);
       reader.readAsBinaryString(file);
     }
@@ -88,10 +113,10 @@ export class DialogChatbotMediaItemComponent implements OnInit {
 
   _handleReaderLoaded(readerEvt: any) {
     let binaryString = readerEvt.target.result;
-    this.setMediaContent(btoa(binaryString));
+    this.setMediaContentImage(btoa(binaryString));
   }
 
-  setMediaContent(content: string) {
+  setMediaContentImage(content: string) {
     let mediaContent: string = 'data:'+this.tempType+';base64,' + content;
     if (this.tempIndex === -1)
       this.chatbotMedia.mediaContent.defaultContent = mediaContent

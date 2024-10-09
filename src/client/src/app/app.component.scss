@@ -58,6 +58,13 @@ mat-drawer {
   border: 0px;
 }
 
+.fading-border {
+  border-bottom: 4px solid;
+  border-image-source: linear-gradient(to right, rgb(178, 0, 21), white);
+  border-image-slice: 1;
+}
+
+
 
 .menu-button {
   width: 100%;

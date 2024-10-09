@@ -4,7 +4,9 @@ import {
   OnInit, Output,
 } from '@angular/core'
 import {DomSanitizer} from "@angular/platform-browser";
+import {VideoViewingEvent} from "../../models/video-viewing-event.model";
 
+declare var YT: any
 
 @Component({
   selector: 'chat-youtube-player',
@@ -14,14 +16,16 @@ import {DomSanitizer} from "@angular/platform-browser";
 export class ChatYoutubePlayerComponent implements OnInit, AfterViewInit {
 
   /* 1. Some required variables which will be used by YT API*/
-  public YT: any;
+  // public YT: any;
 
   @Input()
   public videoId: string = '';
+  @Input()
+  public sessionId: string = '';
   public player: any;
   public reframed: Boolean = false;
   @Output()
-  videoFinishedEmitter: EventEmitter<boolean> = new EventEmitter();
+  videoEventEmitter: EventEmitter<VideoViewingEvent> = new EventEmitter();
 
   isRestricted = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
@@ -57,7 +61,7 @@ export class ChatYoutubePlayerComponent implements OnInit, AfterViewInit {
       playerVars: {
         autoplay: 0,
         modestbranding: 1,
-        controls: 0,
+        controls: 1,
         disablekb: 1,
         rel: 0,
         showinfo: 0,
@@ -85,28 +89,68 @@ export class ChatYoutubePlayerComponent implements OnInit, AfterViewInit {
 
   /* 5. API will call this function when Player State changes like PLAYING, PAUSED, ENDED */
   onPlayerStateChange(event: any) {
+    const currentTime = this.player.getCurrentTime();
+    const eventTypes = YT.PlayerState;
+
+    // BUFFERING
+    //     :
+    //     3
+    // CUED
+    //     :
+    //     5
+    // ENDED
+    //     :
+    //     0
+    // PAUSED
+    //     :
+    //     2
+    // PLAYING
+    //     :
+    //     1
+    // UNSTARTED
+    //     :
+    //     -1
+
+
     // console.log(event)
+    let videoViewingEvent: VideoViewingEvent = {
+      videoId: this.videoId,
+      videoTimeInSecondsAtEvent: currentTime,
+      eventType: "unstarted",
+      chatbotSessionId: this.sessionId
+    }
+
+    let shouldEmmitEvent:boolean = false;
     switch (event .data) {
         // @ts-ignore
       case window['YT'].PlayerState.PLAYING:
+        videoViewingEvent.eventType = "playing";
         if (this.cleanTime() == 0) {
           // console.log('started ' + this.cleanTime());
         } else {
           // console.log('playing ' + this.cleanTime())
         };
+        shouldEmmitEvent = true;
         break;
         // @ts-ignore
       case window['YT'].PlayerState.PAUSED:
+        videoViewingEvent.eventType = "paused";
         if (this.player.getDuration() - this.player.getCurrentTime() != 0) {
           // console.log('paused' + ' @ ' + this.cleanTime());
         };
+        shouldEmmitEvent = true;
         break;
         // @ts-ignore
       case window['YT'].PlayerState.ENDED:
-        // console.log('ended ');
-        this.videoFinishedEmitter.emit(true);
+        videoViewingEvent.eventType = "ended"
+        shouldEmmitEvent = true;
         break;
     }
+
+    if (shouldEmmitEvent) {
+      this.videoEventEmitter.emit(videoViewingEvent);
+    }
+
   }
 
   cleanTime() {

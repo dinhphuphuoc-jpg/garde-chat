@@ -1,0 +1,12 @@
+<h3 mat-dialog-title>{{label}}</h3>
+<div mat-dialog-content>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Enter value</mat-label>
+        <input matInput type="text" [(ngModel)]="text">
+    </mat-form-field>
+</div>
+<div mat-dialog-actions>
+    <button mat-button (click)="onNoClick()">Cancel</button>
+    <button mat-button [mat-dialog-close]="text" cdkFocusInitial>Ok</button>
+</div>

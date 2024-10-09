@@ -31,6 +31,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "title=testbottitle",
         "urlId=testbot",
         "openaiapikey=YOUR_OPENAI_API_KEY_HERE",
+        "twiliophonenumber=155544433222131799",
+        "twiliotoken=tokenshouldgoHere",
+        "twiliosid=sidshouldgohere",
         "importfile=./src/test/resources/TestBotWithSlots.json"})
 public class AutorBotControllerTest {
 

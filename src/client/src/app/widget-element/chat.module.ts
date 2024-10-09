@@ -15,11 +15,12 @@ import {MarkdownModule} from "ngx-markdown";
 import {MatTableModule} from "@angular/material/table";
 import {MatPaginatorModule} from "@angular/material/paginator";
 import {MatSortModule} from "@angular/material/sort";
+import {FormsModule} from "@angular/forms";
 
 
 @NgModule({
     imports: [CommonModule, HttpClientModule, MatIconModule, MatButtonModule, MatIconModule, MatTooltipModule, MarkdownModule.forRoot(), MatSortModule,
-        MatTableModule,MatPaginatorModule],
+        MatTableModule,MatPaginatorModule, FormsModule],
     declarations: [ChatAvatarComponent, ChatWidgetComponent, ChatInputComponent, ChatConfigComponent, BotTypingComponent, ChatYoutubePlayerComponent],
     exports: [ChatWidgetComponent, ChatConfigComponent],
     providers: [{ provide: Window, useValue: window }]

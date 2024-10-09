@@ -7,6 +7,7 @@ import {environment} from "../../environments/environment";
 import {AuthService} from "../service/auth.service";
 import {ActivatedRoute, Router} from "@angular/router";
 import {DialogChatbotMediaItemComponent} from "../dialog-chatbot-media-item/dialog-chatbot-media-item.component";
+import {DialogErrorMessageComponent} from "../dialog-error-message/dialog-error-message.component";
 
 @Component({
     selector: 'chatbot-media-library',
@@ -87,7 +88,7 @@ export class ChatbotMediaLibraryComponent implements OnInit {
     }
 
     addVideoMedia() {
-        alert('media not yet supported');
+        this.showErrorMessage('Media not yet supported.');
     }
 
     navigateBack() {
@@ -125,6 +126,10 @@ export class ChatbotMediaLibraryComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe((media: ChatbotMedia) => {
             if (media) {
+                // if (media.mediaType !== "IMAGE"){
+                //     media.mediaContent.defaultContent = JSON.stringify(media.mediaContent.defaultContent);
+                // }
+
                 if (!media.id) {
                     this.createChatbotMedia(media)
                 } else {
@@ -140,13 +145,15 @@ export class ChatbotMediaLibraryComponent implements OnInit {
         this.mediaService.createMedia(this.chatbotId, chatbotMedia).subscribe(
             {
                 next: (v: any) => {
-                    console.log("Media Created");
+                    // console.log("Media Created");
                     this.loadChatbotMedia(this.chatbotId);
                 },
                 error: (e: any) => {
-                    alert('Error: ' + e.error);
+                    this.showErrorMessage('Error: ' + e.error);
+                    this.loadChatbotMedia(this.chatbotId);
                 },
                 complete: () => {/*do nothing*/
+
                 }
             }
         );
@@ -156,17 +163,28 @@ export class ChatbotMediaLibraryComponent implements OnInit {
         this.mediaService.updateMedia(this.chatbotId, chatbotMedia).subscribe(
             {
                 next: (v: any) => {
-                    console.log("Media Updated");
+                    // console.log("Media Updated");
                     this.loadChatbotMedia(this.chatbotId);
                 },
                 error: (e: any) => {
-                    alert('Error: ' + e.error);
+                    this.showErrorMessage('Error: ' + e.error);
+                    this.loadChatbotMedia(this.chatbotId);
                 },
                 complete: () => {/*do nothing*/
+
                 }
             }
         );
     }
+
+    showErrorMessage(err: any) {
+        // let errorMessage: string = err.headers.get('chatbot-error-message') ? err.headers.get('chatbot-error-message') :  'An error occurred when checking in/out for editing, possibly you do not have custodianship of this chatbot.';
+        const dialogRef = this.dialog.open(DialogErrorMessageComponent, {
+            data: err,
+            disableClose: true,
+        });
+    }
+
 
 
     deleteChatbotMedia(chatbotMedia: ChatbotMedia): void {
