@@ -338,6 +338,14 @@ public class ChatbotServiceImpl implements ChatbotService{
         if (bot.getContent() == null || bot.getContent().trim().isEmpty() || bot.getContent().trim().isBlank()) {
             bot.setContent(existingBot.getContent());
         }
+        //we do the same as anterior for chatnodes and transitions
+        if (bot.getChatNodes() == null || bot.getChatNodes().isEmpty()) {
+            bot.setChatNodes(existingBot.getChatNodes());
+        }
+        if (bot.getNodeTransitions() == null || bot.getNodeTransitions().isEmpty()) {
+            bot.setNodeTransitions(existingBot.getNodeTransitions());
+        }
+
 
         //this prevents to erase the bot content if empty content is passed.
         if (bot.getOpenAiApiKey() == null || bot.getOpenAiApiKey().trim().isEmpty() || bot.getOpenAiApiKey().trim().isBlank()) {

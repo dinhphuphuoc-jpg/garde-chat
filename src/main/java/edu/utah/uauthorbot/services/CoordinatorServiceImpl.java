@@ -4,6 +4,7 @@ import com.twilio.Twilio;
 import com.twilio.rest.lookups.v2.PhoneNumber;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.RedcapAccount;
 import edu.utah.uauthorbot.model.TwilioAccount;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
@@ -36,8 +37,10 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     private final ChatbotRepository chatbotRepository;
     private final SmsSessionRepository smsSessionRepository;
     private final DescriptorService descriptorService;
+    private final RedcapService redcapService;
     private final ChatbotSessionRepository chatbotSessionRepository;
     private final VideoViewingEventLogService videoViewingEventLogService;
+    private static final String REDCAPRECORDID = "redcapRecordId";
 
     @Value("${uauthorbot.default-chatbot-display-name}")
     private String defaultChatbotDisplayName;
@@ -58,6 +61,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             CallbackService callbackService,
             SftpService sftpService,
             ChatbotService chatbotService,
+            RedcapService redcapService,
             ChatbotRepository chatbotRepository,
             ChatbotSessionRepository chatbotSessionRepository,
             SmsSessionRepository smsSessionRepository,
@@ -68,6 +72,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         this.chatbotService = chatbotService;
         this.chatbotRepository = chatbotRepository;
         this.smsSessionRepository = smsSessionRepository;
+        this.redcapService = redcapService;
         this.descriptorService = descriptorService;
         this.chatbotSessionRepository = chatbotSessionRepository;
         this.videoViewingEventLogService = videoViewingEventLogService;
@@ -152,13 +157,34 @@ public class CoordinatorServiceImpl implements CoordinatorService {
          */
     @Override
     public Map<String, Object> launchChatbotSession(String chatbotSessionId, String profile, String initialIntent, boolean sftpPersist, Map<String, String> slotData) throws ChatbotException {
-        ChatbotSession chatbotSession;
+        ChatbotSession chatbotSession = null;
 
-        //check if this chatbot session will be anonymous or not
+        //check if this chatbot session will be anonymous or a redcap session, basically a redcap session is anonymous session that contains a parameter redcapRecordId
         if (chatbotSessionId.startsWith("chatbot-")) {
-            //here we register a anonymous session on the fly
             Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotSessionId.substring(8));
-            chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile, initialIntent, sftpPersist, slotData);
+            ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, false);
+
+            //first is to identify if this is a anonymous session, a anomymou session does not include redcapRecordId
+            if (slotData == null || slotData.isEmpty() || !slotData.containsKey(REDCAPRECORDID)) {
+                //here we register an anonymous session on the fly
+                chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile, initialIntent, sftpPersist, slotData);
+            } else if (slotData != null && slotData.containsKey(REDCAPRECORDID)) {
+                String redcapRecordId = slotData.get(REDCAPRECORDID);
+                slotData.remove(REDCAPRECORDID);
+                chatbotSession = getOrCreateRedcapChatbotSession(chatbotDescriptor, slotData, profile, initialIntent, sftpPersist, redcapRecordId );
+//                RedcapAccount redcapAccount = chatbotDescriptor.getRedcapAccount();
+//
+//                //now we need to know what kind of cardinality we are having for the redcap tied session with the chatbot
+//                String redcapRecordId = slotData.get("redcapRecordId");
+//                ChatbotSession existingActiveChatbotSession = chatbotSessionService.findNonClosedSessionBasedOnRedcapRecordId(chatbotId, redcapRecordId);
+//
+//
+//                if (redcapAccount.getSessionCardinalityType() == RedcapSessionCardinalityType.UNIQUE)
+//                if (existingActiveChatbotSession == null)
+//                    //here we register an anonymous session on the fly
+//                    chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile, initialIntent, sftpPersist, slotData);
+            }
+
         } else {
             chatbotSession = chatbotSessionService.getById(chatbotSessionId);
         }
@@ -191,6 +217,62 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         map.put("initialIntent", chatbotSession.getInitialIntent());
 
         return map;
+    }
+
+    private ChatbotSession createNewSessionAndAssociateItWithRedcapRecordId(ChatbotDescriptor chatbotDescriptor, Map<String, String> slotData, String profile, String initialIntent, boolean sftpPersist, String redcapRecordId) throws ChatbotException  {
+
+        Map<String, Object> redcapRecord = null;
+        RedcapAccount redcapAccount = chatbotDescriptor.getRedcapAccount();
+        redcapRecord = redcapService.getRedcapRecord(redcapAccount.getServerUrl(), redcapAccount.getApiToken(), redcapRecordId);
+        if (redcapRecord == null || redcapRecord.isEmpty()) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_REDCAP_RECORD_ID_NOT_FOUND);
+        }
+        ChatbotSession newSession = this.chatbotSessionService.createAnonymousSession(chatbotDescriptor.getId(), profile, initialIntent, sftpPersist, slotData);
+        chatbotSessionService.decorateChatbotSessionWithRedcapRecordId(newSession, redcapRecordId, redcapRecord);
+        return  newSession;
+    }
+
+
+    private ChatbotSession getOrCreateRedcapChatbotSession(ChatbotDescriptor chatbotDescriptor, Map<String, String> slotData, String profile, String initialIntent, boolean sftpPersist, String redcapRecordId) throws ChatbotException {
+        RedcapAccount redcapAccount = chatbotDescriptor.getRedcapAccount();
+        //now we need to know what kind of cardinality we are having for the redcap tied session with the chatbot
+        List<ChatbotSession> existingChatbotSessionsForRecordId = chatbotSessionService.findSessionsBasedOnRedcapRecordId(chatbotDescriptor, redcapRecordId);
+
+        switch (redcapAccount.getSessionCardinalityType()) {
+            case UNIQUE: // only one session per redcapRecordId is allowed.
+                ChatbotSession mostrecentSession = existingChatbotSessionsForRecordId.stream()
+                        .max(Comparator.comparing(ChatbotSession::getCreateTs))
+                        .orElse(null);
+                if (mostrecentSession == null) { //create a session and return it
+                    return createNewSessionAndAssociateItWithRedcapRecordId(chatbotDescriptor, slotData, profile, initialIntent, sftpPersist, redcapRecordId);
+                } else {
+                    if (mostrecentSession.getStatus() != ChatbotSessionStatus.CLOSED)
+                        return mostrecentSession;
+                    return null;
+                }
+            case MULTIPLE: // multiple sessions per redcapRecordId is allowed, in this case the system will close older sessions (if any) and create a new one every time
+                List<ChatbotSession> activeSessions = existingChatbotSessionsForRecordId.stream()
+                        .filter( chatbotSession -> chatbotSession.getRedcapRecordId().equals(redcapRecordId) && chatbotSession.getStatus() != ChatbotSessionStatus.CLOSED)
+                        .collect(Collectors.toList());
+
+                for (ChatbotSession activeSession : activeSessions) {
+                    chatbotSessionService.finishSession(activeSession.getId(), ChatbotSessionStatusReason.SUPERSEDED);
+                }
+                return createNewSessionAndAssociateItWithRedcapRecordId(chatbotDescriptor, slotData, profile, initialIntent, sftpPersist, redcapRecordId);
+
+            case UNIQUE_ACTIVE: // the system will always return the active session (if any), if not it will create a new session and return it.
+                if (existingChatbotSessionsForRecordId.isEmpty())
+                    return createNewSessionAndAssociateItWithRedcapRecordId(chatbotDescriptor, slotData, profile, initialIntent, sftpPersist, redcapRecordId);
+                ChatbotSession mostRecentActiveSession = existingChatbotSessionsForRecordId.stream()
+                        .filter( chatbotSession -> chatbotSession.getRedcapRecordId().equals(redcapRecordId) && chatbotSession.getStatus() != ChatbotSessionStatus.CLOSED)
+                        .max(Comparator.comparing(ChatbotSession::getCreateTs))
+                        .orElse(null);
+                if (mostRecentActiveSession!=null)
+                    return mostRecentActiveSession;
+                return createNewSessionAndAssociateItWithRedcapRecordId(chatbotDescriptor, slotData, profile, initialIntent, sftpPersist, redcapRecordId);
+            default:
+                return null;
+        }
     }
 
     private String computeChatbotDisplayName(ChatbotSession chatbotSession) {

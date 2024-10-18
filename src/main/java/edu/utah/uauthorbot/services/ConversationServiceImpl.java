@@ -12,7 +12,6 @@ import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiThread;
 import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -352,8 +351,11 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
     private void setDataSlotSession(ChatbotSession chatbotSession, ChatbotDescriptor chatbotDescriptor, List<SlotDataEntry> slotDataEntries) throws ChatbotException {
         Map<String, Object> slotMap = chatbotSession.getDataSlots();
         boolean slotsUpdated = false;
+        boolean redcapRecordUpdated = false;
         for(SlotDataEntry slotDataEntry : slotDataEntries) {
             String slotName = slotDataEntry.getName();
+            if (slotName.startsWith("redcap_"))
+                redcapRecordUpdated = true;
             String slotStringValue = slotDataEntry.getValue();
 
             chatbotSession.setDataSlots( slotMap );
@@ -382,7 +384,7 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
         };
 
         if (slotsUpdated) {
-            this.chatbotSessionService.updateDataSlotsOnly(chatbotSession.getId(), slotMap);
+            this.chatbotSessionService.updateDataSlotsOnly(chatbotSession.getId(), slotMap, redcapRecordUpdated);
         }
 
     }

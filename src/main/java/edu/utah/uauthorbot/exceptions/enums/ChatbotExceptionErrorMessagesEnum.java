@@ -10,8 +10,11 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_SESSION_HAS_ALREADY_STARTED_OR_ALREADY_FINISHED("Chatbot session has already started or already finished."),
     CHATBOT_SESSION_HAS_ALREADY_FINISHED("Chatbot session has already finished."),
     CHATBOT_SESSION_CLOSED("Chatbot session has already finished."),
+    CHATBOT_SESSION_NOT_FOUND("Chatbot session not found."),
     CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED("Chatbot session has not started or already finished."),
     CHATBOT_SESSION_ANONYMOUS_NOT_AVAILABLE("Unable to create anonymous chatbot session."),
+    CHATBOT_SESSION_REDCAP_RECORD_ID_NOT_FOUND("Unable to create anonymous chatbot session. Redcap Record ID not found"),
+    CHATBOT_REDCAP_ACCOUNT_NOT_CONFIGURED("REDCap account not configured for the chatbot"),
 
 
 

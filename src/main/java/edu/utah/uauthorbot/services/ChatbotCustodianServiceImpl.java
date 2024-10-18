@@ -64,7 +64,6 @@ public class ChatbotCustodianServiceImpl implements ChatbotCustodianService{
                 chatbotDescriptor.setEditCheckoutDate(chatbotCustodian.getEditCheckoutTs());
             }
         });
-        System.out.println(custodianList);
     }
 
     /***

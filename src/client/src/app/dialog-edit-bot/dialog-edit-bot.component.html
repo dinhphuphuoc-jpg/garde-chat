@@ -1,56 +1,104 @@
+<div class="container">
+
 <h1 mat-dialog-title>
     <span *ngIf="bot.id">Modify Chatbot</span>
     <span *ngIf="!bot.id">Create Chatbot</span>
 </h1>
 
 <div mat-dialog-content>
-    <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>Title</mat-label>
-        <input matInput type="text" [(ngModel)]="bot.title">
-    </mat-form-field>
-    <p></p>
-
-    <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>URL Id</mat-label>
-        <input matInput type="text" [(ngModel)]="bot.urlId">
-    </mat-form-field>
-    <p></p>
 
 
-    <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>OpenAi API Key (not readable, you can only set)</mat-label>
-        <input matInput type="text" (change)="setOpenAiApiKey()" [(ngModel)]="botOpenAiApiKey">
-    </mat-form-field>
-    <p></p>
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+        <mat-tab label="General">
+            <br/>
+            <br/>
 
-    <fieldset>
-        <legend>Twilio Account</legend>
-        <mat-form-field class="example-form-field" appearance="fill">
-            <mat-label>SID</mat-label>
-            <input matInput type="text" [(ngModel)]="bot.twilioAccount.accountSid">
-        </mat-form-field>
-        <p></p>
+            <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label>Title</mat-label>
+                <input matInput type="text" [(ngModel)]="bot.title">
+            </mat-form-field>
+            <p></p>
 
-        <mat-form-field class="example-form-field" appearance="fill">
-            <mat-label>Auth Token</mat-label>
-            <input matInput type="text" [(ngModel)]="bot.twilioAccount.authToken">
-        </mat-form-field>
-        <p></p>
+            <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label>URL Id</mat-label>
+                <input matInput type="text" [(ngModel)]="bot.urlId">
+            </mat-form-field>
 
-        <mat-form-field class="example-form-field" appearance="fill">
-            <mat-label>Phone Number</mat-label>
-            <input matInput type="text" [(ngModel)]="bot.twilioAccount.phoneNumber">
-        </mat-form-field>
-        <p></p>
-
-    </fieldset>
-    <p></p>
+        </mat-tab>
 
 
+        <mat-tab label="OpenAI Integration">
+            <br/>
+            <br/>
 
+            <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label>OpenAi API Key (not readable, you can only set)</mat-label>
+                <input matInput type="text" (change)="setOpenAiApiKey()" [(ngModel)]="botOpenAiApiKey">
+            </mat-form-field>
+        </mat-tab>
+        <mat-tab label="Twilio Integration">
+            <br/>
+            <br/>
+            <fieldset>
+                <legend>Twilio Account</legend>
+                <mat-form-field class="example-form-field" appearance="fill">
+                    <mat-label>SID</mat-label>
+                    <input matInput type="text" [(ngModel)]="bot.twilioAccount.accountSid">
+                </mat-form-field>
+                <p></p>
+
+                <mat-form-field class="example-form-field" appearance="fill">
+                    <mat-label>Auth Token</mat-label>
+                    <input matInput type="text" [(ngModel)]="bot.twilioAccount.authToken">
+                </mat-form-field>
+                <p></p>
+
+                <mat-form-field class="example-form-field" appearance="fill">
+                    <mat-label>Phone Number</mat-label>
+                    <input matInput type="text" [(ngModel)]="bot.twilioAccount.phoneNumber">
+                </mat-form-field>
+                <p></p>
+
+            </fieldset>
+
+        </mat-tab>
+        <mat-tab label="REDCap Integration">
+            <br/>
+            <br/>
+            <fieldset>
+                <legend>REDCap Account info</legend>
+                <mat-form-field class="example-form-field" appearance="fill">
+                    <mat-label>Server URL</mat-label>
+                    <input matInput type="text" [(ngModel)]="bot.redcapAccount.serverUrl">
+                </mat-form-field>
+                <p></p>
+
+                <mat-form-field class="example-form-field" appearance="fill">
+                    <mat-label>API Token</mat-label>
+                    <input matInput type="text" [(ngModel)]="bot.redcapAccount.apiToken">
+                </mat-form-field>
+                <p></p>
+
+
+                <fieldset>
+                    <legend>REDCap/Chatbot Session Cardinality</legend>
+                    <mat-radio-group aria-label="Select an option" [(ngModel)]="bot.redcapAccount.sessionCardinalityType">
+                        <div *ngFor="let item of cardinalityTypes">
+                            <mat-radio-button [value]="item" [matTooltip]="getCardinalityTooltip(item)">
+                                {{item}}
+                            </mat-radio-button>
+                        </div>
+                    </mat-radio-group>
+
+                </fieldset>
+
+            </fieldset>
+        </mat-tab>
+    </mat-tab-group>
 </div>
-<div mat-dialog-actions>
+<div mat-dialog-actions class="footer">
     <button mat-button (click)="onNoClick()">Cancel</button>
     <button mat-button *ngIf="canClickOk()" [mat-dialog-close]="bot" cdkFocusInitial>Ok</button>
 </div>
 
+</div>
