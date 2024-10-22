@@ -1,10 +1,5 @@
 package edu.utah.uauthorbot.services;
 
-import edu.utah.uauthorbot.exceptions.ChatbotException;
-import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
-import edu.utah.uauthorbot.model.RedcapAccount;
-import edu.utah.uauthorbot.model.entities.Chatbot;
-import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,7 +44,7 @@ public class RedcapServiceImpl implements RedcapService{
             List<String> recordList = new ArrayList<>();
             recordList.add(recordId);
             params.addAll("records", recordList);
-            params.add("rawOrLabel", "label");
+            params.add("rawOrLabel", "raw");
             params.add("rawOrLabelHeaders", "raw");
             params.add("exportCheckboxLabel", "false");
             params.add("exportSurveyFields", "false");
@@ -89,29 +84,33 @@ public class RedcapServiceImpl implements RedcapService{
             params.add("type", "flat");
             params.add("overwriteBehavior", "normal");
             params.add("forceAutoNumber", "false");
-            params.add("returnContent", "count");
-            params.add("returnFormat", "json");
+
             List<Map<String, Object>> recordList = new ArrayList<>();
             recordList.add(record);
-            params.add("data", serialization.serializePojo(recordList));
+
+            String dataStringTest = serialization.serializePojo(recordList);
+            params.add("data", dataStringTest);
+
+            params.add("returnContent", "count");
+            params.add("returnFormat", "json");
 
 
             HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(params, headers);
 
+
             ResponseEntity<String> response =
-                    restTemplate.exchange(serverApiUrl,
-                            HttpMethod.POST,
+                    restTemplate.postForEntity(serverApiUrl,
                             entity,
                             String.class);
 
+
             String responseBody = response.getBody();
+            Map resultMap = serialization.deserializeFromJson(responseBody, Map.class);
 
-            List<Map> contentMap = serialization.deserializeListFromJson(responseBody, Map.class);
+            logger.info("One record upated in REDCap. Affected REDCap Record ID: " + recordId );
 
-//            return contentMap.get(0); //here we assume we have only one element in the Array. This may not be true for other types of REDCap forms.
         } catch (Exception exception) {
             logger.error("Error saving record in REDCap. Record ID: " + recordId + ". REDCap API URL: "+ serverApiUrl);
-//            return null;
         }
     }
 
