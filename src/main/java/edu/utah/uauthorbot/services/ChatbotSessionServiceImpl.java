@@ -212,11 +212,9 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
     @Override
     public void deleteSession(String sessionId) {
-        try {
+        if (this.chatbotSessionRepository.findById(sessionId).isPresent()) {
             this.chatbotSessionRepository.deleteById(sessionId);
             logger.info("Chatbot session deleted. SessionID " + sessionId +".");
-        } catch (EmptyResultDataAccessException ex) {
-            logger.info("Unable to delete session. SessionID " + sessionId + " not present.");
         }
     }
 

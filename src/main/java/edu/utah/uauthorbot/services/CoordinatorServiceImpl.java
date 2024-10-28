@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -342,10 +343,10 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         //check if this is a demo chatbot session, so we create only one in the server
         if (registrationDescriptor.getSessionId() !=null && registrationDescriptor.getSessionId().startsWith("demo")) {
             String chatbotSessionId = "demo-"+chatbotDescriptor.getUrlId();
-            this.callbackService.deleteCallback(chatbotSessionId);
-            this.sftpService.deleteSftp(chatbotSessionId);
+            callbackService.deleteCallback(chatbotSessionId);
+            sftpService.deleteSftp(chatbotSessionId);
             videoViewingEventLogService.deleteBySessionId(chatbotSessionId);
-            this.chatbotSessionService.deleteSession(chatbotSessionId);
+            chatbotSessionService.deleteSession(chatbotSessionId);
             registrationDescriptor.setCreateSessionSecret(chatbotDescriptor.getProperties().getCreateSessionSecret());
             registrationDescriptor.setLabel(chatbotDescriptor.getProperties().getInitialSession().getLabel());
             registrationDescriptor.setSessionId(chatbotSessionId);
@@ -374,7 +375,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         chatbotSession.setAllowMappedTransitionInput(registrationDescriptor.getAllowMappedTransitionInput());
         chatbotSession.setOfferMappedTransitionsInputUtterance(registrationDescriptor.getOfferMappedTransitionsInputUtterance());
 
-        this.chatbotSessionService.createSession(chatbotSession);
+        chatbotSessionService.createSession(chatbotSession);
         this.createSmsSessionIfNeeded(chatbotSession, registrationDescriptor);
 
         Map<String, Object> map = new HashMap<>();
