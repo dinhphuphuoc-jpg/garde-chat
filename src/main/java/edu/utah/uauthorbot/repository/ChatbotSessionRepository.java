@@ -7,11 +7,11 @@ import org.springframework.data.repository.CrudRepository;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 public interface ChatbotSessionRepository extends CrudRepository<ChatbotSession, String> {
     List<ChatbotSession> findAllByStatus(ChatbotSessionStatus chatbotSessionStatus);
     List<ChatbotSession> findAllByFinishByBeforeAndStatusNot(Date finishBefore, ChatbotSessionStatus chatbotSessionStatus);
     List<ChatbotSession> findAllByChatbot(Chatbot chatbot);
+    List<ChatbotSession> findAllByChatbotAndRedcapRecordId(Chatbot chatbot, String redcapRecordId);
 }
 

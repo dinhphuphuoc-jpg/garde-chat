@@ -1,10 +1,7 @@
 package edu.utah.uauthorbot.model.entities;
 
 import edu.utah.uauthorbot.config.ApplicationContextProvider;
-import edu.utah.uauthorbot.model.ChatNode;
-import edu.utah.uauthorbot.model.NodeTransition;
-import edu.utah.uauthorbot.model.Properties;
-import edu.utah.uauthorbot.model.TwilioAccount;
+import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.services.Serialization;
 import edu.utah.uauthorbot.services.SerializationImpl;
 import org.hibernate.envers.Audited;
@@ -40,6 +37,9 @@ public class Chatbot {
 
     @Column(name="twilio_account_json", columnDefinition="TEXT")
     private String twilioAccount;
+
+    @Column(name="redcap_account_json", columnDefinition="TEXT")
+    private String redcapAccount;
 
 
 
@@ -125,5 +125,16 @@ public class Chatbot {
         Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
         this.twilioAccount = serialization.serializePojo(twilioAccount);
     }
+
+    public RedcapAccount getRedcapAccount() {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        return serialization.deserializeFromJson(this.redcapAccount, RedcapAccount.class);
+    }
+
+    public void setRedcapAccount(RedcapAccount redcapAccount) {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        this.redcapAccount = serialization.serializePojo(redcapAccount);
+    }
+
 
 }

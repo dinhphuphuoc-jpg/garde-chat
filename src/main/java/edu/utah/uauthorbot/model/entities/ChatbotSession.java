@@ -66,8 +66,12 @@ public class ChatbotSession {
     @Column(name = "profile")
     private String profile;
 
+    @Column(name = "redcap_record_id")
+    private String redcapRecordId;
+
     @Column(name = "initial_intent")
     private String initialIntent;
+
     @Column(name = "callback")
     private String callbackUrl;
 
@@ -218,6 +222,14 @@ public class ChatbotSession {
 
     public void setProfile(String profile) {
         this.profile = profile;
+    }
+
+    public String getRedcapRecordId() {
+        return redcapRecordId;
+    }
+
+    public void setRedcapRecordId(String redcapRecordId) {
+        this.redcapRecordId = redcapRecordId;
     }
 
     public String getInitialIntent() {

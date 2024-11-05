@@ -3,15 +3,15 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.DataSlot;
+import edu.utah.uauthorbot.model.RedcapAccount;
 import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
+import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
-import edu.utah.uauthorbot.model.entities.SmsSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
-import edu.utah.uauthorbot.repository.SmsSessionRepository;
 import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,8 +20,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 
@@ -29,7 +27,7 @@ import java.util.stream.Collectors;
 public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     private final ChatbotService chatbotService;
     private final ChatbotSessionRepository chatbotSessionRepository;
-    private final SmsSessionRepository smsSessionRepository;
+    private final RedcapService redcapService;
     private final DescriptorService descriptorService;
     private final JdbcTemplate jdbcTemplate;
 
@@ -38,13 +36,13 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
     public ChatbotSessionServiceImpl(
             ChatbotService chatbotService,
             ChatbotSessionRepository chatbotSessionRepository,
-            SmsSessionRepository smsSessionRepository,
+            RedcapService redcapService,
             DescriptorService descriptorService,
             JdbcTemplate jdbcTemplate) {
         this.chatbotService = chatbotService;
         this.chatbotSessionRepository = chatbotSessionRepository;
-        this.smsSessionRepository = smsSessionRepository;
         this.descriptorService = descriptorService;
+        this.redcapService = redcapService;
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -160,14 +158,63 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         return chatbotSession;
     }
 
+    @Override
+    public void decorateChatbotSessionWithRedcapRecordId(ChatbotSession chatbotSession, String redcapRecordId, Map<String, Object> redcapRecord ) throws ChatbotException {
+        if (chatbotSession == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_NOT_FOUND);
+        }
+
+        Chatbot chatbot = chatbotSession.getChatbot();
+        RedcapAccount redcapAccount = chatbot.getRedcapAccount();
+        if (redcapAccount == null || redcapAccount.getServerUrl() == null || redcapAccount.getServerUrl().isEmpty()){
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_REDCAP_ACCOUNT_NOT_CONFIGURED);
+        }
+
+        chatbotSession.setRedcapRecordId(redcapRecordId);
+
+        //check if the redcapRecordId parameter is informed. If so, we must retrieve the redcap record, if it does not, throw exception
+        if (redcapRecord == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_REDCAP_RECORD_ID_NOT_FOUND);
+        }
+
+        //here we attach the redcap record values to the chatbot session
+        Map<String, Object> sessionDataSlots = chatbotSession.getDataSlots();
+        if (redcapRecordId != null && !redcapRecordId.isEmpty() && redcapRecord != null && !redcapRecord.isEmpty()) {
+            redcapRecord.forEach( (key, value) -> {
+                sessionDataSlots.put("redcap_"+key, value);
+            });
+        }
+        chatbotSession.setDataSlots(sessionDataSlots);
+        chatbotSessionRepository.save(chatbotSession);
+    }
+
+
+
+    /**
+     * This method looks for a session that is assigned to a redcapRecordId. It retrieves the latest session
+     * of the chatbot that is in a status CREATED or IN_PROGRESS
+     * @param chatbotDescriptor
+     * @param redcapRecordId
+     * @return
+     * @throws ChatbotException
+     */
+    @Override
+    public List<ChatbotSession> findSessionsBasedOnRedcapRecordId(ChatbotDescriptor chatbotDescriptor, String redcapRecordId) throws ChatbotException {
+        //find a chatbot session for this chatbot that is open and it contains the redcapRecordId, if one does not exist, a new session is created.
+
+        Chatbot chatbot = descriptorService.buildChatbot(chatbotDescriptor);
+
+        //let's find a session for this redcap record id that is currently created or in_progress.
+        List<ChatbotSession> chatbotSessions = chatbotSessionRepository.findAllByChatbotAndRedcapRecordId(chatbot, redcapRecordId);
+        return chatbotSessions;
+    }
+
 
     @Override
     public void deleteSession(String sessionId) {
-        try {
+        if (this.chatbotSessionRepository.findById(sessionId).isPresent()) {
             this.chatbotSessionRepository.deleteById(sessionId);
             logger.info("Chatbot session deleted. SessionID " + sessionId +".");
-        } catch (EmptyResultDataAccessException ex) {
-            logger.info("Unable to delete session. SessionID " + sessionId + " not present.");
         }
     }
 
@@ -224,7 +271,7 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
 
 
     @Override
-    public void updateDataSlotsOnly(String sessionId, Map<String, Object> dataSlots) throws ChatbotException {
+    public void updateDataSlotsOnly(String sessionId, Map<String, Object> dataSlots, boolean redcapRecordUpdated) throws ChatbotException {
         ChatbotSession chatbotSession = this.getById(sessionId);
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
@@ -234,6 +281,25 @@ public class ChatbotSessionServiceImpl implements ChatbotSessionService {
         }
         chatbotSession.setDataSlots(dataSlots);
         chatbotSessionRepository.save(chatbotSession);
+        if (redcapRecordUpdated) {
+            updateRedcapRecord(chatbotSession);
+        }
+    }
+
+    private void updateRedcapRecord(ChatbotSession chatbotSession) {
+        String redcapRecordId = chatbotSession.getRedcapRecordId();
+        RedcapAccount redcapAccount = chatbotSession.getChatbot().getRedcapAccount();
+        if (redcapRecordId == null || redcapAccount == null || redcapAccount.getServerUrl() == null || redcapAccount.getServerUrl().isEmpty() ) {
+            return;
+        }
+
+        Map<String, Object> redcapRecordMap = new HashMap<>();
+        chatbotSession.getDataSlots().forEach( (key, value) -> {
+            if (key.startsWith("redcap_")) {
+                redcapRecordMap.put( key.substring(7), value );
+            }
+        });
+        redcapService.setRedcapRecord(redcapAccount.getServerUrl(), redcapAccount.getApiToken(), redcapRecordId, redcapRecordMap );
     }
 
 

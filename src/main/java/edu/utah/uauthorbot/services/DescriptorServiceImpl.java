@@ -32,6 +32,7 @@ public class DescriptorServiceImpl implements DescriptorService{
         chatbotDescriptor.setChatNodes( chatbot.getChatNodes() );
         chatbotDescriptor.setProperties( chatbot.getProperties() );
         chatbotDescriptor.setTwilioAccount(chatbot.getTwilioAccount());
+        chatbotDescriptor.setRedcapAccount(chatbot.getRedcapAccount());
 
         //sanity check: if we check if the node transitions have a sequence, if not a sequence value 1 is assigned to the transition
         List<NodeTransition> nodeTransitions = chatbot.getNodeTransitions();
@@ -60,6 +61,7 @@ public class DescriptorServiceImpl implements DescriptorService{
         chatbot.setChatNodes(chatbotDescriptor.getChatNodes());
         chatbot.setNodeTransitions(chatbotDescriptor.getNodeTransitions());
         chatbot.setTwilioAccount(chatbotDescriptor.getTwilioAccount());
+        chatbot.setRedcapAccount(chatbotDescriptor.getRedcapAccount());
 
         return chatbot;
     }

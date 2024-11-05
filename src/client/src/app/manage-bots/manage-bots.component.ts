@@ -100,6 +100,11 @@ export class ManageBotsComponent implements OnInit {
                 accountSid: '',
                 authToken: '',
                 phoneNumber: ''
+            },
+            redcapAccount: {
+                serverUrl: '',
+                apiToken: '',
+                sessionCardinalityType: 'UNIQUE_ACTIVE',
             }
         }
         this.openEditDialog(newBot);
@@ -166,6 +171,7 @@ export class ManageBotsComponent implements OnInit {
         const dialogRef = this.dialog.open(DialogImportExportChatbotComponent, {
             data: chatbot,
             width: '80%',
+            disableClose: true,
         });
 
         dialogRef.afterClosed().subscribe((result: Chatbot) => {
@@ -179,6 +185,10 @@ export class ManageBotsComponent implements OnInit {
     private openEditDialog(chatbot: Chatbot) {
         const dialogRef = this.dialog.open(DialogEditBotComponent, {
             data: chatbot,
+            width: '80%',
+            height: '80%',
+            disableClose: true,
+
         });
 
         dialogRef.afterClosed().subscribe((result: Chatbot) => {

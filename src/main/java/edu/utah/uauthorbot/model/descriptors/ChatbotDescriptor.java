@@ -1,9 +1,6 @@
 package edu.utah.uauthorbot.model.descriptors;
 
-import edu.utah.uauthorbot.model.ChatNode;
-import edu.utah.uauthorbot.model.NodeTransition;
-import edu.utah.uauthorbot.model.Properties;
-import edu.utah.uauthorbot.model.TwilioAccount;
+import edu.utah.uauthorbot.model.*;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -19,6 +16,7 @@ public class ChatbotDescriptor {
     private List<ChatNode> chatNodes;
     private List<NodeTransition> nodeTransitions;
     private TwilioAccount twilioAccount;
+    private RedcapAccount redcapAccount;
 
     private boolean editable;
     private String editCheckoutInfo;
@@ -101,6 +99,14 @@ public class ChatbotDescriptor {
 
     public void setTwilioAccount(TwilioAccount twilioAccount) {
         this.twilioAccount = twilioAccount;
+    }
+
+    public RedcapAccount getRedcapAccount() {
+        return redcapAccount;
+    }
+
+    public void setRedcapAccount(RedcapAccount redcapAccount) {
+        this.redcapAccount = redcapAccount;
     }
 
     public boolean isEditable() {
