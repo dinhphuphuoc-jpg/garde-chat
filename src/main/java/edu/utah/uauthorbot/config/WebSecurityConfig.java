@@ -52,17 +52,6 @@ public class WebSecurityConfig {
         auth.userDetailsService(userAuthService).passwordEncoder(passwordEncoder);
     }
 
-//    @Bean
-//    public UrlBasedCorsConfigurationSource corsConfigurationSource() {
-//        CorsConfiguration configuration = new CorsConfiguration();
-//        configuration.setAllowedOrigins(Arrays.asList(corsOriginList));
-//        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-//        configuration.setAllowedHeaders(Collections.singletonList("*"));
-//        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-//        source.registerCorsConfiguration("/**", configuration.applyPermitDefaultValues());
-//        return source;
-//    }
-
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -97,67 +86,11 @@ public class WebSecurityConfig {
                     return configuration;
                 } ) );
 
-                // Your configuration rules
 
-//                .cors().configurationSource(request-> {
-//                            CorsConfiguration configuration = new CorsConfiguration();
-//                            configuration.setAllowCredentials(true);
-//                            configuration.setAllowedOrigins(Arrays.asList( corsOriginList ));
-//                            configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-//                            configuration.setAllowedHeaders(List.of("*"));
-//                            return configuration;
-//                        })
-
-                ;
-
-        http.addFilterBefore(jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
-
-
-//    @Override
-//    protected void configure(HttpSecurity http) throws Exception {
-//        http
-//                .authorizeRequests()
-//                    .antMatchers("/*.html", "/*.css", "/*.js", "/*.ico", "/*.txt", "/assets/**", "/videoViewingLog", "/videoViewingLog/**", "/coordinator", "/coordinator/**", "/chat", "/chat/**", "/login", "/index.html", "/", "/signin", "/signup", "/client*", "/home", "/chatapp", "/chatapp/**", "/readme", "/readme/**", "/authorcanvas", "/authorcanvas/**", "/media", "/media/**",
-//                            "/LessThan1MB.mp4",
-//                            "/optin.html",
-//                            "/optout.html",
-//                            "/callback", "/callback/**",
-//                            "/actuator", "/actuator/**",
-//                            "/twilio","/twilio/**",
-//                            "/system/info", "/system/readme").permitAll()
-//                    .antMatchers("/bots", "/bots/**").hasAnyRole("USER", "ADMIN")
-//                    .antMatchers("/changePassword").hasAnyRole("USER", "ADMIN")
-//                    .antMatchers("/user", "/user/**").hasAnyRole("ADMIN")
-//                    .antMatchers("/greet/user").hasAnyRole("USER")
-//                    .antMatchers("/greet/admin").hasAnyRole("ADMIN")
-//                    .antMatchers("/greet/userOrAdmin").hasAnyRole("USER", "ADMIN")
-//
-//                    .anyRequest().authenticated()
-//                    .and()
-//                .httpBasic().and()
-//                .csrf().disable()
-//                .cors().configurationSource(
-//                        request-> {
-//                            CorsConfiguration configuration = new CorsConfiguration();
-//                            configuration.setAllowCredentials(true);
-//                            configuration.setAllowedOrigins(Arrays.asList( corsOriginList ));
-//                            configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-//                            configuration.setAllowedHeaders(List.of("*"));
-//                            return configuration;
-//                        }
-//                ).and()
-//
-//                .exceptionHandling()
-//                .authenticationEntryPoint(authenticationEntryPoint).and().sessionManagement()
-//                .sessionCreationPolicy(SessionCreationPolicy.STATELESS);
-//
-//        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-//        ;
-//    }
 
     @Bean
     public RegistrationBean jwtAuthFilterRegister(JwtAuthenticationFilter filter) {
@@ -165,12 +98,6 @@ public class WebSecurityConfig {
         registrationBean.setEnabled(false);
         return registrationBean;
     }
-
-//    @Bean
-//    @Override
-//    public AuthenticationManager authenticationManager() throws Exception {
-//        return super.authenticationManagerBean();
-//    }
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
