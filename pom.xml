@@ -13,9 +13,7 @@
 	<name>uauthorbot</name>
 	<description>University of Utah chatbot authoring tool</description>
 	<properties>
-		<java.version>11</java.version>
-<!--		<spring-security.version>5.8.15</spring-security.version>-->
-<!--		<spring.version>5.3.39</spring.version>-->
+		<java.version>17</java.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -37,7 +35,6 @@
 			<artifactId>twilio</artifactId>
 			<version>10.3.0</version>
 		</dependency>
-
 
 		<dependency>
 			<groupId>com.jcraft</groupId>
@@ -88,21 +85,17 @@
 			<version>1.9.4</version>
 		</dependency>
 
-
 		<dependency>
 			<groupId>org.hibernate.orm</groupId>
 			<artifactId>hibernate-envers</artifactId>
 			<version>6.5.3.Final</version>
 		</dependency>
 
-
 		<dependency>
 			<groupId>com.squareup.okhttp3</groupId>
 			<artifactId>okhttp</artifactId>
 			<version>4.11.0</version>
 		</dependency>
-
-
 
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
@@ -116,8 +109,6 @@
 			<version>1.2.0</version>
 			<scope>test</scope>
 		</dependency>
-
-
 	</dependencies>
 
 	<build>
@@ -135,5 +126,4 @@
 			</plugin>
 		</plugins>
 	</build>
-
 </project>
