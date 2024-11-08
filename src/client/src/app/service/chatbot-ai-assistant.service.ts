@@ -9,7 +9,7 @@ import {ChatbotAiAssistant} from "../models/chatbot-ai-assistant.model";
     providedIn: 'root'
 })
 export class ChatbotAiAssistantService {
-    serviceEndPoint: string = '/bots/bot_id/ai-assistant'
+    serviceEndPoint: string = '/bots/bot_id/ai-assistant/'
     url: string = ''
     baseUrl: string = ''
 
@@ -21,17 +21,17 @@ export class ChatbotAiAssistantService {
 
     getChatbotAiAssistantById(chatbotId: number, assistantId: string): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
-        return this.http.get(idEdUrl + '/' + assistantId);
+        return this.http.get(idEdUrl + assistantId);
     }
 
     getChatbotAiAssistant(chatbotId: number): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
-        return this.http.get(idEdUrl + '/');
+        return this.http.get(idEdUrl);
     }
 
     createAiAssistant(chatbotId: number, chatbotAiAssistant: ChatbotAiAssistant): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
-        return this.http.post(idEdUrl + '/', chatbotAiAssistant, {headers: new HttpHeaders({ 'Content-Type': 'application/json' })});
+        return this.http.post(idEdUrl, chatbotAiAssistant, {headers: new HttpHeaders({ 'Content-Type': 'application/json' })});
     }
 
     updateAiAssistant(chatbotId: number, chatbotAiAssistant: ChatbotAiAssistant): Observable<any> {
@@ -41,7 +41,7 @@ export class ChatbotAiAssistantService {
             responseType: 'text' as 'json'
         };
 
-        return this.http.put(idEdUrl + '/' +chatbotAiAssistant.id, chatbotAiAssistant, headers);
+        return this.http.put(idEdUrl + chatbotAiAssistant.id, chatbotAiAssistant, headers);
     }
 
 
@@ -51,7 +51,7 @@ export class ChatbotAiAssistantService {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
             responseType: 'text' as 'json'
         };
-        return this.http.delete(idEdUrl + '/' +chatbotAiAssistant.id, headers);
+        return this.http.delete(idEdUrl + chatbotAiAssistant.id, headers);
     }
 
 

@@ -2,9 +2,11 @@ package edu.utah.uauthorbot.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.Language;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotExportImportDescriptor;
+import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.services.ChatbotCustodianService;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.Serialization;
@@ -67,7 +69,7 @@ public class AuthorBotController {
         return new ResponseEntity<>(chatbotDescriptor, HttpStatus.OK);
     }
 
-    @GetMapping("/{id}/checkin")
+    @GetMapping("/{id}/checkin/")
     public ResponseEntity<Map<String, String>> checkinEditBot(@PathVariable("id") Long id) {
         try {
             ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(id, true);
@@ -82,7 +84,7 @@ public class AuthorBotController {
         return new ResponseEntity<>(map, HttpStatus.OK);
     }
 
-    @GetMapping("/{id}/checkout")
+    @GetMapping("/{id}/checkout/")
     public ResponseEntity<Map<String, String>> checkoutEditBot(@PathVariable("id") Long id) {
         try {
             ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(id, true);

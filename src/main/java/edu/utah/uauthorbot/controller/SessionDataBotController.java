@@ -28,7 +28,7 @@ public class SessionDataBotController {
     }
 
 
-    @GetMapping("/bots/{id}/sessiondata")
+    @GetMapping("/bots/{id}/sessiondata/")
     public ResponseEntity<List<Map<String, Object>>> getDataTest(@PathVariable("id") Long id) {
         //if user is admin all bots will be retrieved.
         try {

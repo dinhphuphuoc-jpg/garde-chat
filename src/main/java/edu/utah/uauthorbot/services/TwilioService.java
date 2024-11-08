@@ -4,7 +4,7 @@ import edu.utah.uauthorbot.model.TwilioAccount;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.SmsSession;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 
 public interface TwilioService {

@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, ElementRef, Inject, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, OnInit, ViewChild} from '@angular/core';
 import {LocalStorageService} from '../local-storage.service';
 import {ChatbotService} from "../service/chatbot.service";
 import {Chatbot} from "../models/chatbot.model";
@@ -75,6 +75,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
 
   constructor(private localStorageService: LocalStorageService,
               private clipboard: Clipboard,
+              private changeDetectorRef: ChangeDetectorRef,
               private chatbotService: ChatbotService,
               private mediaService: ChatbotMediaLibraryService,
               private dialog: MatDialog,
@@ -117,7 +118,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       },
       complete: () => {
         this.chatbotModified = false;
-        console.log("chatbotModified="+ this.chatbotModified);
       },
     })
     ;
@@ -414,7 +414,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       if (result) {
         this.chatbotModified = true;
       } else {
-        console.log('user clicked cancel');
+        // console.log('user clicked cancel');
       }
     });
   }
@@ -682,23 +682,23 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       if (vertexID) {
         this.selectedNode = vertexID;
         if (this.selectedNode.edge) {
-          console.log('Edge was clicked');
+          // console.log('Edge was clicked');
         }
         if (this.selectedNode.vertex) {
-          console.log('VERTEX was clicked');
+          // console.log('VERTEX was clicked');
         }
 
-        console.log(this.selectedNode);
+
       } else {
         this.selectedNode = null;
-        console.log('Graph was clicked.');
+
       }
     });
 
     // Assuming `graph` is your instance of `mxGraph`
     this.graph.getModel().addListener(mxEvent.CHANGE, (sender:any, evt:any) => {
       this.chatbotModified = true;
-      console.log("modified = " + this.chatbotModified);
+      this.changeDetectorRef.detectChanges();
     });
 
     this.graph.addListener(mxEvent.DOUBLE_CLICK, (sender: any, evt: any) => {
@@ -721,7 +721,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
         }
       } else {
         this.selectedNode = null;
-        console.log('Graph was DBLclicked.');
+        // console.log('Graph was DBLclicked.');
       }
       // this.selectedNode = null;
     });
@@ -942,7 +942,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
 
     let decoder = new mxCodec(xmlDocument);
     let node = xmlDocument.documentElement;
-    console.log(node);
+
     decoder.decode(node, this.graph.getModel());
   }
 
