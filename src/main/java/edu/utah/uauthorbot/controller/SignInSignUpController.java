@@ -27,9 +27,9 @@ import java.util.stream.Collectors;
 @RestController
 public class SignInSignUpController {
 
-    private JwtUtil jwtUtil;
-    private UserService userService;
-    private AuthenticationManager authenticationManager;
+    private final JwtUtil jwtUtil;
+    private final UserService userService;
+    private final AuthenticationManager authenticationManager;
 
     public SignInSignUpController(JwtUtil jwtUtil, UserService userService, AuthenticationManager authenticationManager) {
         this.jwtUtil = jwtUtil;
@@ -37,7 +37,7 @@ public class SignInSignUpController {
         this.authenticationManager = authenticationManager;
     }
 
-    @PostMapping("/signin")
+    @PostMapping("/signin/")
     public ResponseEntity<Response> generateJwtToken(@RequestBody UserDescriptor userDescriptor) {
         Authentication authentication = null;
         try {
@@ -61,7 +61,7 @@ public class SignInSignUpController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @PostMapping("/refreshToken")
+    @PostMapping("/refreshToken/")
     public ResponseEntity<Response> refreshJwtToken() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
@@ -78,7 +78,7 @@ public class SignInSignUpController {
     }
 
 
-    @PostMapping("/signup")
+    @PostMapping("/signup/")
     public ResponseEntity<Map<String, Object>> signup(@RequestBody UserDescriptor userDescriptor) {
         try {
             userService.saveFirstUserFromSignUp(userDescriptor);
@@ -88,7 +88,7 @@ public class SignInSignUpController {
         }
     }
 
-    @PostMapping("/changePassword")
+    @PostMapping("/changePassword/")
     public ResponseEntity<Map<String, Object>> signup(@RequestBody Map<String, String> request) {
         try {
             userService.changeUserPassword(request.get("newPassword"));

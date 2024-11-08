@@ -19,7 +19,7 @@ public class ChatbotAiAssistantController {
         this.assistantService = assistantService;
     }
 
-    @GetMapping("/{chatbotId}/ai-assistant")
+    @GetMapping("/{chatbotId}/ai-assistant/")
     public ResponseEntity<List<OpenAiAssistantDescriptor>> getChatbotAiAssistants(@PathVariable("chatbotId") Long id) {
         try {
             return new ResponseEntity<>(assistantService.getAll(id), HttpStatus.OK);

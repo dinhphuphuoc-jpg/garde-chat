@@ -2,7 +2,7 @@ package edu.utah.uauthorbot.model.entities;
 
 import edu.utah.uauthorbot.model.enums.VideoViewingEventType;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity

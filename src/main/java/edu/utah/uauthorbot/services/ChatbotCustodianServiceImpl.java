@@ -8,6 +8,7 @@ import edu.utah.uauthorbot.model.entities.User;
 import edu.utah.uauthorbot.repository.ChatbotCustodianRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;

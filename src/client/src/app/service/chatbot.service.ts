@@ -66,12 +66,15 @@ export class ChatbotService {
   // }
 
   checkinEdit(id: number): Observable<any> {
-    let treatedUrl = `${this.url}/${id}/checkin`.replace("//", "/");
+    let treatedUrl = `${this.url}/${id}/checkin/`.replace("//", "/");
     return this.http.get(treatedUrl);
   }
 
   checkoutEdit(id: number): Observable<any> {
-    let treatedUrl = `${this.url}/${id}/checkout`.replace("//", "/");
-    return this.http.get(treatedUrl);
+    const headers = new HttpHeaders()
+        .set('Content-Type', 'application/json')
+        .set('Accept', 'application/json');
+    let treatedUrl = `${this.url}/${id}/checkout/`.replace("//", "/");
+    return this.http.get(treatedUrl, {headers: headers});
   }
 }

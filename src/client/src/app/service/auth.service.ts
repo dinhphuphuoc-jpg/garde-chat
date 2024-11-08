@@ -21,7 +21,7 @@ export class AuthService {
   }
 
   signin(userDescriptor: UserDescriptor): Observable<any> {
-    return this.http.post<any>(this.baseUrl + '/signin', userDescriptor, {headers: new HttpHeaders({ 'Content-Type': 'application/json' })})
+    return this.http.post<any>(this.baseUrl + '/signin/', userDescriptor, {headers: new HttpHeaders({ 'Content-Type': 'application/json' })})
         .pipe(map((resp: any) => {
           sessionStorage.setItem('user', userDescriptor.userName);
           sessionStorage.setItem('token', 'HTTP_TOKEN ' + resp.token);
@@ -36,7 +36,7 @@ export class AuthService {
       responseType: 'text' as 'json'
     };
 
-    return this.http.post<any>(this.baseUrl + '/signup', userDescriptor, headers).pipe(map((resp: any) => {
+    return this.http.post<any>(this.baseUrl + '/signup/', userDescriptor, headers).pipe(map((resp: any) => {
       return resp;
     }));
   }
@@ -51,7 +51,7 @@ export class AuthService {
       newPassword: newPassword
     }
 
-    return this.http.post<any>(this.baseUrl + '/changePassword', changePassword, headers).pipe(map((resp: any) => {
+    return this.http.post<any>(this.baseUrl + '/changePassword/', changePassword, headers).pipe(map((resp: any) => {
       return resp;
     }));
   }
@@ -82,7 +82,7 @@ export class AuthService {
   }
 
   private refreshToken() {
-    return this.http.post<any>(this.baseUrl +`/refreshToken`, {}, { withCredentials: true })
+    return this.http.post<any>(this.baseUrl +`/refreshToken/`, {}, { withCredentials: true })
         .pipe(map((resp:any) => {
           // console.log('token refreshed. OLD token ' + this.getToken());
           sessionStorage.setItem('token', 'HTTP_TOKEN ' + resp.token);

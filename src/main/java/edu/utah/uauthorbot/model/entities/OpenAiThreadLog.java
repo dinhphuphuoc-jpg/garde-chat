@@ -7,7 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.model.enums.OpenAiThreadLogStatus;
 import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiThread;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity

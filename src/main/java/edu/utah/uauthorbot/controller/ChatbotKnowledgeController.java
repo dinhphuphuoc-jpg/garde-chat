@@ -20,7 +20,7 @@ public class ChatbotKnowledgeController {
 
     }
 
-    @GetMapping("/{chatbotId}/knowledge")
+    @GetMapping("/{chatbotId}/knowledge/")
     public ResponseEntity<List<ChatbotKnowledgeDescriptor>> getChatbotKnowledges(@PathVariable("chatbotId") Long id) {
         try {
             return new ResponseEntity<>(chatbotKnowledgeService.getAll(id, false), HttpStatus.OK);

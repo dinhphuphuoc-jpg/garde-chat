@@ -3,7 +3,7 @@ package edu.utah.uauthorbot.model.entities;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Table(name = "chatbot_custodian")

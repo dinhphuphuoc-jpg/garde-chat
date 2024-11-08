@@ -4,7 +4,7 @@ import edu.utah.uauthorbot.model.enums.Role;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Table(name = "user_role")
 @Entity

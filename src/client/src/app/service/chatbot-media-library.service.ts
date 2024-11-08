@@ -22,7 +22,7 @@ export class ChatbotMediaLibraryService {
 
     getChatbotMediaLibrary(chatbotId: number): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
-        return this.http.get(idEdUrl + '/');
+        return this.http.get(idEdUrl);
     }
 
     createMedia(chatbotId: number, chatbotMedia: ChatbotMedia): Observable<any> {

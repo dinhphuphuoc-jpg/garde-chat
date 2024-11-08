@@ -19,7 +19,7 @@ public class UsersController {
         this.userService = userService;
     }
 
-    @GetMapping("")
+    @GetMapping("/")
     public ResponseEntity<List<UserDescriptor>> getAll() {
         List<UserDescriptor> users = userService.getAll();
         return ResponseEntity.ok(users);
@@ -31,7 +31,7 @@ public class UsersController {
         return ResponseEntity.ok(user);
     }
 
-    @PostMapping("")
+    @PostMapping("/")
     public ResponseEntity<Map<String, Object>> add(@RequestBody UserDescriptor userDescriptor) {
         try {
             userService.saveNewUser(userDescriptor);
@@ -51,7 +51,7 @@ public class UsersController {
         }
     }
 
-    @PutMapping("/{id}/custodianset")
+    @PutMapping("/{id}/custodianset/")
     public ResponseEntity<Map<String, Object>> update(@PathVariable("id") Integer id, @RequestBody Set<Long> custodianshipSet) {
         try {
             userService.updateUserCustodianshipSet(id, custodianshipSet);
@@ -62,7 +62,7 @@ public class UsersController {
     }
 
 
-    @PutMapping("/{id}/newPassword")
+    @PutMapping("/{id}/newPassword/")
     public ResponseEntity<Map<String, Object>> update(@PathVariable("id") Integer id, @RequestBody Map<String, String> request) {
         try {
             userService.changeUserPassword(id, request.get("newPassword"));
