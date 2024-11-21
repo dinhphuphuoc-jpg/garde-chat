@@ -19,7 +19,9 @@ export class HttpInterceptorService implements HttpInterceptor {
       return next.handle(request).pipe(
           catchError(err => {
             if(err instanceof HttpErrorResponse && err.status === 401) {
-              this.authService.signout();
+                console.log(err);
+                if (!err.url?.endsWith("/user/")) //this if is so the user does not get kicked out when they click on users link and they are not authorized for that.
+                    this.authService.signout();
             }
             return throwError(err);
           })

@@ -219,6 +219,13 @@ public class OpenAiServiceImpl implements OpenAiService {
 
         //create a run
         OpenAiRun openAiRun = createOpenAiRun(openAiThread.getId(), assistantId, additionalInstructions, apiKey);
+
+        if (openAiRun == null) {
+            logger.error("Error creating OpenAI run. It is possible the the assistant was not found in OpenAI.");
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_EXECUTION_ERROR, "Unable to create OpenAI run. It is possible the the assistant was not found in OpenAI." );
+
+        }
+
         createOrUpdateOpenAiThreadLogEntry(openAiRun, openAiThread, chatNodeId, chatbotSession, null );
 
         String runId = openAiRun.getId();
@@ -247,7 +254,12 @@ public class OpenAiServiceImpl implements OpenAiService {
             String resultString = messagesListResult.getData().get(0).getContent().get(0).getText().getValue();
 
             return resultString.replaceAll("\\【.*?\\】", "");
+        } else {
+            String errorMessage = ((LinkedHashMap) openAiRun.getLast_error()).containsKey("message") ? ((LinkedHashMap) openAiRun.getLast_error()).get("message").toString() : openAiRun.getLast_error().toString();
+            logger.error("Error getting the running a thread " + openAiRun.getThread_id() + ". Error message: " + errorMessage);
         }
+
+
         throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_EXECUTION_ERROR);
     }
 

@@ -18,8 +18,8 @@ public class Properties {
     public Properties() {
         this.setDataSlots(new ArrayList<>());
         this.allowAnonymousSession = false;
-        this.maxOpenAnonymousSessions = 0;
-        this.maxHoursDurationAnonymousSession = 0;
+        this.maxOpenAnonymousSessions = 100;
+        this.maxHoursDurationAnonymousSession = 1;
         this.botTypingCharactersPerSecond = 0;
         this.readDelayCharactersPerSecond = 0;
         this.createSessionSecret = "";
