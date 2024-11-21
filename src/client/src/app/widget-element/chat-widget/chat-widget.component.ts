@@ -419,7 +419,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   private postMessageAndPrintBotResponse (chatBotData: any) {
     let url = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
-    url += `${environment.apiUrl}`+'/chat/message';
+    url += `${environment.apiUrl}`+'/chat/message/';
 
     this.chatbotApiService.post(url, chatBotData).subscribe( (results:any) => {
       let botTypingDelayMillis: number = 0;

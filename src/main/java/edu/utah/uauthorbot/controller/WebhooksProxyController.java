@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -31,7 +32,7 @@ public class WebhooksProxyController {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    @PostMapping("/message")
+    @PostMapping("/message/")
     @ResponseBody
     public Object mirrorRest(@RequestBody Map<String, Object> body, HttpMethod method, HttpServletRequest request) throws URISyntaxException, ChatbotException
     {
@@ -47,9 +48,23 @@ public class WebhooksProxyController {
             chatbotSession.setOfferMappedTransitionsInputUtterance(true);
         }
 
-        List<MessageContent> processedMessageContent = conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession);
-        if (isSmsMessaging) {
-            processedMessageContent = Utils.processMessageStringForSMSMessaging(processedMessageContent);
+        List<MessageContent> processedMessageContent = null;
+        try {
+            processedMessageContent = conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession);
+            if (isSmsMessaging) {
+                processedMessageContent = Utils.processMessageStringForSMSMessaging(processedMessageContent);
+            }
+        } catch (ChatbotException ex) {
+            MessageContent messageContentError = new MessageContent();
+            messageContentError.setText("Error with chatbot. " + ex.getChatbotError().getErrorMessage());
+            MessageContent messageEnd = new MessageContent();
+            messageEnd.setText("/end_chat");
+
+            List<MessageContent> messageContents = new ArrayList<>();
+            messageContents.add(messageContentError);
+            messageContents.add(messageEnd);
+
+            processedMessageContent = messageContents;
         }
         return processedMessageContent;
     }

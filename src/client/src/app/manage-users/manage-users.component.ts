@@ -35,7 +35,6 @@ export class ManageUsersComponent implements OnInit {
             this.userAuthorized = true;
           },
           error: (e: Error) => {
-            console.log('Error happened here. ',e);
             this.loading = false;
             this.userAuthorized = false;
           },

@@ -640,7 +640,11 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             if (chatNode.getAdditionalInstructions() != null && !chatNode.getAdditionalInstructions().isEmpty())
                 additionalInstructions = replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
             llmResponse = openAiService.runThread(chatbotSession, openAiThread, chatNode.getId(), additionalInstructions, assistantId, openAiApiKey);
-        } catch (Exception e) {
+        } catch (ChatbotException cbex) {
+            logger.error("Error when running request to LLM processor");
+            llmResponse = "Error on LLM module to process message message. " + cbex.getChatbotError().getErrorMessage() ;
+        }
+        catch (Exception e) {
             logger.error("Error when running request to LLM processor", e);
             throw new RuntimeException(e);
         }
