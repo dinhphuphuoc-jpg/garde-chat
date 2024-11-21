@@ -12,6 +12,7 @@ export class SigninComponent implements OnInit {
   username: string = '';
   password: string = '';
   isSignedin = false;
+  signingIn: boolean = false;
 
   error: string = '';
 
@@ -31,24 +32,25 @@ export class SigninComponent implements OnInit {
   }
 
   doSignin() {
+    this.signingIn = true;
     this.clearMessages();
     if (this.username !== '' && this.username !== null && this.password !== '' && this.password !== null) {
       const request: UserDescriptor = {userName: this.username, userPwd: this.password, roles: [], enabled: true};
-      let errorMessage: string = 'Either invalid credentials or something went wrong';
 
-      try {
-        this.authService.signin(request).subscribe((result: any) => {
-          // this.router.navigateByUrl('home');
+      this.authService.signin(request).subscribe({
+        next: (value: any) => {
+          this.signingIn = false;
           this.router.navigateByUrl('home');
-        }, (err: any) => {
-          this.error = errorMessage;
-        });
-      } catch (e) {
-        this.error = errorMessage;
-      }
-    } else {
-      this.error = 'Invalid Credentials';
+        },
+        error: (err: any) => {
+          this.signingIn = false;
+          this.error = 'Invalid Credentials';
+        },
+        complete: () => {
+
+        },
+      });
+
     }
   }
-
 }
