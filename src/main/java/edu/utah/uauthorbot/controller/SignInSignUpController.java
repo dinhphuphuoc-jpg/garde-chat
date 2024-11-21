@@ -44,10 +44,16 @@ public class SignInSignUpController {
             authentication = authenticationManager
                     .authenticate(new UsernamePasswordAuthenticationToken(userDescriptor.getUserName(), userDescriptor.getUserPwd()));
         } catch (DisabledException e) {
+            pauseThread4Seconds();
             throw new DisabledUserException("User Inactive");
         } catch (BadCredentialsException e) {
+            pauseThread4Seconds();
+            throw new InvalidUserCredentialsException("Invalid Credentials");
+        } catch (Exception e) {
+            pauseThread4Seconds();
             throw new InvalidUserCredentialsException("Invalid Credentials");
         }
+
 
         User user = (User) authentication.getPrincipal();
         Set<String> roles = user.getAuthorities().stream().map(r -> r.getAuthority()).collect(Collectors.toSet());
@@ -60,6 +66,15 @@ public class SignInSignUpController {
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
+
+    private void pauseThread4Seconds() {
+        try {
+            Thread.sleep(4000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 
     @PostMapping("/refreshToken/")
     public ResponseEntity<Response> refreshJwtToken() {

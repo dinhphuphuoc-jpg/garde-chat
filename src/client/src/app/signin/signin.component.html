@@ -13,9 +13,17 @@
                 <td>Password:</td>
                 <td><input type='password' name='password' [(ngModel)]="password" (keyup)="clearMessages()"/></td>
             </tr>
-            <tr>
+            <tr *ngIf="!signingIn">
                 <td><input name="submit" type="submit" value="Signin" /></td>
-                <td>Don't have account? <a href="/clientsignup" routerLink="/clientsignup">Signup</a></td>
+                <td>
+                    Don't have account? <a href="/clientsignup" routerLink="/clientsignup">Signup</a>
+                </td>
+            </tr>
+            <tr *ngIf="signingIn">
+                <td><mat-spinner [diameter]="30"></mat-spinner></td>
+                <td>
+                    Authenticating...
+                </td>
             </tr>
         </table>
     </form>
