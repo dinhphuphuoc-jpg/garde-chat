@@ -1,7 +1,5 @@
 package edu.utah.uauthorbot.controller;
 
-import com.twilio.Twilio;
-import com.twilio.rest.api.v2010.account.Message;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
@@ -32,7 +30,7 @@ public class WebhooksProxyController {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    @PostMapping("/message/")
+    @PostMapping("/message")
     @ResponseBody
     public Object mirrorRest(@RequestBody Map<String, Object> body, HttpMethod method, HttpServletRequest request) throws URISyntaxException, ChatbotException
     {
