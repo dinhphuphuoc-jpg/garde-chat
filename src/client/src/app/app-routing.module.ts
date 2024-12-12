@@ -16,6 +16,7 @@ import {ChatbotAiAssistantComponent} from "./chatbot-ai-assistant/chatbot-ai-ass
 import {ReadmeComponent} from "./readme/readme.component";
 import {ChatbotSessionsComponent} from "./chatbot-sessions/chatbot-sessions.component";
 import {LeaveGuard} from "./author-canvas/can-leave-canvas";
+import {ManageLlmModelsComponent} from "./manage-llm-models/manage-llm-models.component";
 
 const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -25,6 +26,7 @@ const routes: Routes = [
   { path: 'clientChangePassword', component: ChangePasswordComponent },
   { path: 'clientsignup', component: SignupComponent },
   { path: 'clientManageUsers', component: ManageUsersComponent },
+  { path: 'clientManageLlmModels', component: ManageLlmModelsComponent },
   { path: 'clientManageBots', component: ManageBotsComponent },
   { path: 'clientManageBots/:chatbotId/sessions', component: ChatbotSessionsComponent },
   { path: 'clientAbout', component: AboutComponent },

@@ -105,6 +105,10 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.router.navigateByUrl('clientManageUsers');
     return;
   }
+  manageLlmModelsClick() {
+    this.router.navigateByUrl('clientManageLlmModels');
+    return;
+  }
   botsClick() {
     this.router.navigateByUrl('clientManageBots');
     return;

@@ -8,7 +8,6 @@ import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.services.Serialization;
-import edu.utah.uauthorbot.services.SerializationImpl;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -291,12 +290,12 @@ public class ChatbotSession {
     public Transcript getTranscript() {
         if (this.transcript == null )
             return null;
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         return serialization.deserializeFromJson(this.transcript, Transcript.class);
     }
 
     public void setTranscript(Transcript transcript) {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.transcript = serialization.serializePojo(transcript);
     }
 

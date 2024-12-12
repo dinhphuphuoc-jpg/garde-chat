@@ -5,7 +5,6 @@ import edu.utah.uauthorbot.model.MediaContent;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.enums.MediaType;
 import edu.utah.uauthorbot.services.Serialization;
-import edu.utah.uauthorbot.services.SerializationImpl;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -79,12 +78,12 @@ public class ChatbotMedia {
     public MediaContent getMediaContent() {
         if (this.mediaContent == null || this.mediaContent.isBlank() )
             return null;
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         return serialization.deserializeFromJson(this.mediaContent, MediaContent.class);
     }
 
     public void setMediaContent(MediaContent mediaContent) {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.mediaContent = serialization.serializePojo(mediaContent);
     }
 }

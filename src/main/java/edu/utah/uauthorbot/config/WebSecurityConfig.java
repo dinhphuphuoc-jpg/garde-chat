@@ -66,6 +66,7 @@ public class WebSecurityConfig {
                                 "/twilio","/twilio/**",
                                 "/system/info", "/system/readme").permitAll()
                                 .requestMatchers("/bots", "/bots/**").hasAnyRole("USER", "ADMIN")
+                                .requestMatchers("/llm-models", "/llm-models/**").hasAnyRole("ADMIN")
                                 .requestMatchers("/changePassword").hasAnyRole("USER", "ADMIN")
                                 .requestMatchers("/user","/user/", "/user/**").hasAnyRole("ADMIN")
                                 .requestMatchers("/greet/user").hasAnyRole("USER")

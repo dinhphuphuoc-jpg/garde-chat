@@ -3,7 +3,6 @@ package edu.utah.uauthorbot.model.entities;
 import edu.utah.uauthorbot.config.ApplicationContextProvider;
 import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.services.Serialization;
-import edu.utah.uauthorbot.services.SerializationImpl;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -87,52 +86,52 @@ public class Chatbot {
     }
 
     public Properties getProperties() {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         return serialization.deserializeFromJson(this.properties, Properties.class);
     }
 
     public void setProperties(Properties properties) {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.properties = serialization.serializePojo(properties);
     }
 
     public List<ChatNode> getChatNodes() {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         return serialization.deserializeListFromJson(this.chatNodes, ChatNode.class);
     }
 
     public void setChatNodes(List<ChatNode> chatNodes) {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.chatNodes = serialization.serializePojo(chatNodes);
     }
 
     public List<NodeTransition> getNodeTransitions() {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         return serialization.deserializeListFromJson(this.nodeTransitions, NodeTransition.class);
     }
 
     public void setNodeTransitions(List<NodeTransition> nodeTransitions) {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.nodeTransitions = serialization.serializePojo(nodeTransitions);
     }
 
     public TwilioAccount getTwilioAccount() {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         return serialization.deserializeFromJson(this.twilioAccount, TwilioAccount.class);
     }
 
     public void setTwilioAccount(TwilioAccount twilioAccount) {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.twilioAccount = serialization.serializePojo(twilioAccount);
     }
 
     public RedcapAccount getRedcapAccount() {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         return serialization.deserializeFromJson(this.redcapAccount, RedcapAccount.class);
     }
 
     public void setRedcapAccount(RedcapAccount redcapAccount) {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.redcapAccount = serialization.serializePojo(redcapAccount);
     }
 

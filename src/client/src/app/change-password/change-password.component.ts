@@ -11,7 +11,7 @@ export class ChangePasswordComponent implements OnInit {
 
   password1: string = '';
   password2: string = '';
-  minimumLength: number = 6;
+  minimumLength: number = 8;
 
   error: string = '';
   success: string = '';
@@ -31,7 +31,7 @@ export class ChangePasswordComponent implements OnInit {
     let cleanPassword1: string = this.password1;//.trim();
     let cleanPassword2: string = this.password2;//.trim();
 
-    if (cleanPassword1.length < 6) {
+    if (cleanPassword1.length < 8) {
       this.error = 'Password must have a minimum of ' + this.minimumLength + ' characters';
       return;
     }
@@ -54,5 +54,6 @@ export class ChangePasswordComponent implements OnInit {
       this.error = 'Something went wrong during password change';
     }
   }
+
 
 }

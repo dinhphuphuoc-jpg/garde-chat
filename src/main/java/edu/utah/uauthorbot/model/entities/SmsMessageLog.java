@@ -4,7 +4,6 @@ package edu.utah.uauthorbot.model.entities;
 import edu.utah.uauthorbot.config.ApplicationContextProvider;
 
 import edu.utah.uauthorbot.services.Serialization;
-import edu.utah.uauthorbot.services.SerializationImpl;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -116,22 +115,22 @@ public class SmsMessageLog {
     }
 
     public Object getTwilioObject() {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         return serialization.deserializeFromJson(this.twilioObject, Object.class);
     }
 
     public void setTwilioObject(Object twilioObject) {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.twilioObject = serialization.serializePojo(twilioObject);
     }
 
     public Object getTwilioStatusObject() {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         return serialization.deserializeFromJson(this.twilioStatusObject, Object.class);
     }
 
     public void setTwilioStatusObject(Object twilioStatusObject) {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.twilioStatusObject = serialization.serializePojo(twilioStatusObject);
     }
 }
