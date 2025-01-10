@@ -23,6 +23,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Configuration
 @EnableWebSecurity
@@ -30,6 +32,9 @@ import java.util.Collections;
 public class WebSecurityConfig {
     @Value("${settings.cors_origin}")
     String[] corsOriginList;
+
+    @Value("${uauthorbot.security.approvedIframeDomains}")
+    private String approvedIframeDomains; // Read property from application
 
     private final UserAuthService userAuthService;
     private final PasswordEncoder passwordEncoder;
@@ -55,6 +60,16 @@ public class WebSecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
+        // Convert the approvedIframeDomains into a list
+        List<String> approvedDomains = Arrays.stream(approvedIframeDomains.split(","))
+                .map(String::trim)
+                .collect(Collectors.toList());
+
+        // Build frame-ancestors value for Content-Security-Policy
+        String frameAncestors = approvedDomains.stream()
+                .collect(Collectors.joining(" ")); // Join domains with a space (e.g., "https://trusted-site.com https://another-trusted-site.com")
+
         http
                 .authorizeHttpRequests( (auth) ->
                         auth.requestMatchers("/*.html", "/*.css", "/*.js", "/*.ico", "/*.txt", "/images/**","/assets/**", "/videoViewingLog", "/videoViewingLog/**", "/coordinator", "/coordinator/**", "/chat", "/chat/**", "/login", "/index.html", "/", "/signin/", "/signup/", "/client*", "/home", "/chatapp", "/chatapp/**", "/readme", "/readme/**", "/authorcanvas", "/authorcanvas/**", "/media", "/media/**",
@@ -85,8 +100,11 @@ public class WebSecurityConfig {
                     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
                     source.registerCorsConfiguration("/**", configuration.applyPermitDefaultValues());
                     return configuration;
-                } ) );
+                } ) )
+                .headers( httpSecurityHeadersConfigurer -> {
+                        httpSecurityHeadersConfigurer.contentSecurityPolicy(cspConfig -> cspConfig.policyDirectives("frame-ancestors 'self' " + frameAncestors));
 
+                });
 
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

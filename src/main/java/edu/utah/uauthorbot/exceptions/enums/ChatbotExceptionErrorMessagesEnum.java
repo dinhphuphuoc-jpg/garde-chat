@@ -41,6 +41,7 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_LLM_DOES_NOT_EXIST("Chatbot LLM does not exist."),
     CHATBOT_LLM_DUPLICATED_LABEL("Chatbot LLM name already exist."),
     CHATBOT_LLM_OLLAMA_SERVER_ERROR("An error occurred when trying to connect to the Ollama LLM server."),
+    CHATBOT_LLM_OLLAMA_SERVER_UNABLE_TO_REMOVE_TEXT_EMBED_MODEL("An attempt to remove Text Embed Model on Ollama LLM server, this is not authorized."),
     CHATBOT_KNOWLEDGE_DOES_NOT_EXIST("Chatbot knowledge does not exist."),
     CHATBOT_KNOWLEDGE_DUPLICATED_LABEL("Chatbot knowledge name already exist."),
 

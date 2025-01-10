@@ -71,7 +71,16 @@ export class ManageLlmModelsComponent implements OnInit {
               next: (v: any) => {
                   this.loadLlmModels();
               },
-              error: (e: Error) => {
+              error: (err: any) => {
+                  let errorMessage: string = 'Error uninstalling model';
+
+                  if (err.headers && err.headers.get('Chatbot-Error-Message')) {
+                      errorMessage = err.headers.get('Chatbot-Error-Message');
+                  }
+
+
+                  alert('Error uninstalling model '+ modelName +'.' + errorMessage );
+
               },
               complete: () => {/*do nothing*/}
           }

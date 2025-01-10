@@ -1,9 +1,11 @@
-package edu.utah.uauthorbot.services;
+package edu.utah.uauthorbot.services.llm.ollama;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.LlmModel;
 import edu.utah.uauthorbot.model.descriptors.LlmModelsDescriptor;
+import edu.utah.uauthorbot.services.Serialization;
+import edu.utah.uauthorbot.services.llm.LlmModelsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,7 +18,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.*;
 
 @Service
-public class LlmModelsService {
+public class OllamaLlmModelsService implements LlmModelsService {
 
     private final RestTemplate restTemplate;
     private final Serialization serialization;
@@ -27,11 +29,13 @@ public class LlmModelsService {
 
     @Value("${uauthorbot.llmserver.ollama.url}")
     private String ollamaServerUrl;
+    @Value("${uauthorbot.llmserver.ollama.embed-text-model}")
+    private String embedTextModel; // Embed text model
     @Value("${uauthorbot.llmserver.ollama.supported-models}")
     private String supportedModels; // Comma-separated string from the property file
 
 
-    public LlmModelsService(RestTemplate restTemplate, Serialization serialization) {
+    public OllamaLlmModelsService(RestTemplate restTemplate, Serialization serialization) {
         this.restTemplate = restTemplate;
         this.serialization = serialization;
     }
@@ -43,7 +47,8 @@ public class LlmModelsService {
      * @param llmModelsDescriptor the descriptor containing the lists of models and the models available to install
      */
     private void decorateDescriptorWithModelsAvailableToInstall(LlmModelsDescriptor llmModelsDescriptor) {
-        List<String> supportedModelsList = Arrays.asList(this.supportedModels.split(","));
+        List<String> supportedModelsList = new ArrayList<>(Arrays.asList(this.supportedModels.split(",")));
+        supportedModelsList.add(this.embedTextModel);
 
         supportedModelsList.forEach(supportedModelItem -> {
             if (llmModelsDescriptor.getModels().stream().noneMatch(llmModel -> llmModel.getName().equals(supportedModelItem) )) {
@@ -63,12 +68,12 @@ public class LlmModelsService {
      * @throws ChatbotException if an error occurs while communicating with the Ollama server
      *         or processing the response.
      */
+    @Override
     public LlmModelsDescriptor getLlmModels() throws ChatbotException {
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
             MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-
 
             HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(params, headers);
 
@@ -94,15 +99,14 @@ public class LlmModelsService {
             }
 
             decorateDescriptorWithModelsAvailableToInstall(llmModelsDescriptor);
-
             return llmModelsDescriptor;
-
         } catch (Exception exception) {
             logger.error("Error retrieving the list of models from a Ollama server." + exception.getMessage(), exception);
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_LLM_OLLAMA_SERVER_ERROR);
         }
     }
 
+    @Override
     public void installModel(String modelName) throws ChatbotException {
         try {
             // Set the headers
@@ -134,8 +138,14 @@ public class LlmModelsService {
         }
     }
 
+    @Override
     public void uninstallModel(String modelName) throws ChatbotException {
         try {
+
+            if (modelName.equalsIgnoreCase(this.embedTextModel)) {
+                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_LLM_OLLAMA_SERVER_UNABLE_TO_REMOVE_TEXT_EMBED_MODEL);
+            }
+
             // Set the headers
             HttpHeaders headers = new HttpHeaders();
             headers.set("Content-Type", "application/json"); // Specify the content type
@@ -160,6 +170,8 @@ public class LlmModelsService {
                 throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_LLM_OLLAMA_SERVER_ERROR);
             }
 
+        } catch (ChatbotException exception) {
+            throw exception;
         } catch (Exception exception) {
             logger.error("Error removing model "+modelName+" from a Ollama server." + exception.getMessage(), exception);
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_LLM_OLLAMA_SERVER_ERROR);

@@ -1,3 +1,4 @@
+
 package edu.utah.uauthorbot.model.entities;
 
 import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
@@ -21,6 +22,9 @@ public class ChatbotKnowledge {
 
     @Column
     private String referenceId;
+
+    @Column
+    private String embedId;
 
     @Column(nullable = false)
     private String name;
@@ -63,6 +67,14 @@ public class ChatbotKnowledge {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public String getEmbedId() {
+        return embedId;
+    }
+
+    public void setEmbedId(String embedId) {
+        this.embedId = embedId;
     }
 
     public Chatbot getChatbot() {
