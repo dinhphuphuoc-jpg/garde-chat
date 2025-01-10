@@ -73,13 +73,13 @@ public class WebSecurityConfig {
         http
                 .authorizeHttpRequests( (auth) ->
                         auth.requestMatchers("/*.html", "/*.css", "/*.js", "/*.ico", "/*.txt", "/images/**","/assets/**", "/videoViewingLog", "/videoViewingLog/**", "/coordinator", "/coordinator/**", "/chat", "/chat/**", "/login", "/index.html", "/", "/signin/", "/signup/", "/client*", "/home", "/chatapp", "/chatapp/**", "/readme", "/readme/**", "/authorcanvas", "/authorcanvas/**", "/media", "/media/**",
-                                "/LessThan1MB.mp4",
-                                "/optin.html",
-                                "/optout.html",
-                                "/callback", "/callback/**",
-                                "/actuator", "/actuator/**",
-                                "/twilio","/twilio/**",
-                                "/system/info", "/system/readme").permitAll()
+                                        "/LessThan1MB.mp4",
+                                        "/optin.html",
+                                        "/optout.html",
+                                        "/callback", "/callback/**",
+                                        "/actuator", "/actuator/**",
+                                        "/twilio","/twilio/**",
+                                        "/system/info", "/system/readme").permitAll()
                                 .requestMatchers("/bots", "/bots/**").hasAnyRole("USER", "ADMIN")
                                 .requestMatchers("/llm-models", "/llm-models/**").hasAnyRole("ADMIN")
                                 .requestMatchers("/changePassword").hasAnyRole("USER", "ADMIN")
@@ -102,7 +102,7 @@ public class WebSecurityConfig {
                     return configuration;
                 } ) )
                 .headers( httpSecurityHeadersConfigurer -> {
-                        httpSecurityHeadersConfigurer.contentSecurityPolicy(cspConfig -> cspConfig.policyDirectives("frame-ancestors 'self' " + frameAncestors));
+                    httpSecurityHeadersConfigurer.contentSecurityPolicy(cspConfig -> cspConfig.policyDirectives("frame-ancestors 'self' " + frameAncestors));
 
                 });
 
