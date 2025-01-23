@@ -8,6 +8,7 @@ import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.OpenAiAssistantRepository;
+import edu.utah.uauthorbot.services.llm.LlmConversationService;
 import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +28,9 @@ public class AssistantService {
     private final DescriptorService descriptorService;
     private final OpenAiAssistantRepository openAiAssistantRepository;
     private final OpenAiService openAiService;
+    private final ChatbotKnowledgeService chatbotKnowledgeService;
+    private final LlmConversationService llmConversationService;
+
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     public AssistantService(
@@ -34,12 +38,16 @@ public class AssistantService {
             ChatbotCustodianService chatbotCustodianService,
             DescriptorService descriptorService,
             OpenAiAssistantRepository openAiAssistantRepository,
-            OpenAiService openAiService) {
+            OpenAiService openAiService,
+            ChatbotKnowledgeService chatbotKnowledgeService,
+            LlmConversationService llmConversationService) {
         this.chatbotRepository = chatbotRepository;
         this.chatbotCustodianService = chatbotCustodianService;
         this.descriptorService = descriptorService;
         this.openAiAssistantRepository = openAiAssistantRepository;
         this.openAiService = openAiService;
+        this.chatbotKnowledgeService = chatbotKnowledgeService;
+        this.llmConversationService = llmConversationService;
     }
 
 
@@ -180,6 +188,17 @@ public class AssistantService {
             logger.error("Error updating assistant.", ex.getMessage());
 
         }
+    }
+
+    public String testChatbotAssistant(List<String> knowledgeIds, String message, Long chatbotId, String model, String instructions, String chatbotSessionId) throws ChatbotException {
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
+        if (chatbotDescriptor == null)
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+
+        String response = llmConversationService.questionTheContent(knowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey());
+        return response;
+
     }
 
 

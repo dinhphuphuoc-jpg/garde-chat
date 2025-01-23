@@ -23,14 +23,17 @@ public class ChatbotKnowledge {
     @Column
     private String referenceId;
 
-    @Column
-    private String embedId;
-
     @Column(nullable = false)
     private String name;
 
     @Column(columnDefinition="TEXT")
     private String knowledgeText;
+
+    @Column(columnDefinition="TEXT")
+    private String embeddingsIdList;
+
+    @Column
+    private Boolean localOnly;
 
     @Column
     private String openaiFileId;
@@ -59,6 +62,7 @@ public class ChatbotKnowledge {
         this.name = descriptor.getName();
         this.knowledgeText = descriptor.getKnowledgeText();
         this.setReferenceId(descriptor.getReferenceId());
+        this.setLocalOnly(descriptor.getLocalOnly());
     }
 
     public String getId() {
@@ -67,14 +71,6 @@ public class ChatbotKnowledge {
 
     public void setId(String id) {
         this.id = id;
-    }
-
-    public String getEmbedId() {
-        return embedId;
-    }
-
-    public void setEmbedId(String embedId) {
-        this.embedId = embedId;
     }
 
     public Chatbot getChatbot() {
@@ -91,6 +87,22 @@ public class ChatbotKnowledge {
 
     public void setReferenceId(String referenceId) {
         this.referenceId = referenceId;
+    }
+
+    public String getEmbeddingsIdList() {
+        return embeddingsIdList;
+    }
+
+    public void setEmbeddingsIdList(String embeddingsIdList) {
+        this.embeddingsIdList = embeddingsIdList;
+    }
+
+    public Boolean getLocalOnly() {
+        return localOnly;
+    }
+
+    public void setLocalOnly(Boolean localOnly) {
+        this.localOnly = localOnly;
     }
 
     public String getName() {

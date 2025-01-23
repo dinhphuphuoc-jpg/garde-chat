@@ -18,6 +18,7 @@ public class ChatbotKnowledgeDescriptor {
     private Long openaiCreatedAt;
     private Long openaiBytes;
     private Boolean synchronizedWithOpenai;
+    private Boolean localOnly;
 
 
     public ChatbotKnowledgeDescriptor() {
@@ -39,6 +40,7 @@ public class ChatbotKnowledgeDescriptor {
         this.openaiCreatedAt = chatbotKnowledge.getOpenaiCreatedAt();
         this.openaiBytes = chatbotKnowledge.getOpenaiBytes();
         this.synchronizedWithOpenai = chatbotKnowledge.getSynchronizedWithOpenai();
+        this.localOnly = chatbotKnowledge.getLocalOnly();
     }
 
 
@@ -128,5 +130,13 @@ public class ChatbotKnowledgeDescriptor {
 
     public void setSynchronizedWithOpenai(Boolean synchronizedWithOpenai) {
         this.synchronizedWithOpenai = synchronizedWithOpenai;
+    }
+
+    public Boolean getLocalOnly() {
+        return localOnly;
+    }
+
+    public void setLocalOnly(Boolean localOnly) {
+        this.localOnly = localOnly;
     }
 }

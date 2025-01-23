@@ -108,7 +108,6 @@ export class ChatbotAiAssistantComponent implements OnInit {
 
 
 
-
     runAiAssistantDialog(chatbotAiAssistant: ChatbotAiAssistant): void {
 
         const dialogRef = this.dialog.open(DialogChatbotAiAssistantComponent, {

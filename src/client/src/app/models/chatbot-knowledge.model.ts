@@ -14,4 +14,5 @@ export interface ChatbotKnowledge {
     openaiCreatedAt?: number;
     openaiBytes?: number;
     synchronizedWithOpenai?: boolean;
+    localOnly?: boolean;
 }

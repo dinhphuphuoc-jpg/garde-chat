@@ -20,7 +20,7 @@ export class ChatbotKnowledgeLibraryComponent implements OnInit {
     chatbotKnowledgeList: ChatbotKnowledge[] = [];
 
     tableObj={
-        "displayedColumns":['name', 'actions'],
+        "displayedColumns":['name', 'localOnly', 'actions'],
         "dataSource":new MatTableDataSource()
     }
 
@@ -91,19 +91,12 @@ export class ChatbotKnowledgeLibraryComponent implements OnInit {
         this.router.navigateByUrl("/authorcanvas/" + this.chatbotId);
     }
 
-    // addYoutubeVideoMedia() {
-    //     if (this.chatbotId) {
-    //         let chatbotMedia: ChatbotMedia = this.buildMedia(this.chatbotId, "YOUTUBE_VIDEO");
-    //         this.runMediaDialog(chatbotMedia);
-    //     }
-    // }
-    //
-
     buildKnowledge(chatbotId: number): ChatbotKnowledge {
         let chatbotKnowledge: ChatbotKnowledge = {
             chatbotId: chatbotId,
             name: '',
-            knowledgeText: ''
+            knowledgeText: '',
+            localOnly: true
         }
         return chatbotKnowledge;
     }

@@ -8,7 +8,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/bots")
@@ -40,6 +42,40 @@ public class ChatbotAiAssistantController {
         }
 
     }
+
+    @PostMapping("/{chatbotId}/ai-assistant/testchat/")
+    public ResponseEntity<Map<String, Object>> testChat(@RequestBody Map<String, Object> chatRequestPayload, @PathVariable("chatbotId") Long chatbotId) {
+
+        String model = (String) chatRequestPayload.get("model");
+        String instructions = (String) chatRequestPayload.get("instructions");
+        String userMessage = (String) chatRequestPayload.get("userMessage");
+        String sessionId = (String) chatRequestPayload.get("sessionId");
+        List<Map<String, Object>> conversationHistory = (List<Map<String, Object>>) chatRequestPayload.get("conversationHistory");
+        List<String> knowledgeFiles = (List<String>) chatRequestPayload.get("knowledgeFiles");
+
+
+        /**
+         * model: this.chatbotAiAssistant.openaiModel,
+         *       instructions: this.chatbotAiAssistant.openaiInstructions,
+         *       conversationHistory: this.conversation,
+         *       knowledgeFiles: this.chatbotAiAssistant.knowledgeReferenceIds,
+         *       userMessage: this.userInput,
+         */
+
+        try {
+            Map<String, Object> returnMap = new HashMap<>();
+            String response = assistantService.testChatbotAssistant(knowledgeFiles, userMessage, chatbotId, model, instructions, sessionId );
+            returnMap.put("response", response );
+            return new ResponseEntity<>(returnMap, HttpStatus.OK);
+        } catch (ChatbotException chatbotException) {
+            return ControllerUtils.generateErrorResponse(chatbotException);
+        } catch (Exception exception) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
+
+    }
+
 
     @PostMapping("/{chatbotId}/ai-assistant/")
     public ResponseEntity<String> addAiAssistant(@RequestBody OpenAiAssistantDescriptor chatbotAiAssistantDescriptor, @PathVariable("chatbotId") Long chatbotId) {

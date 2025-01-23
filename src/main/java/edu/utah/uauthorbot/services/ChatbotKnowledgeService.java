@@ -1,18 +1,12 @@
 package edu.utah.uauthorbot.services;
 
 import dev.langchain4j.data.document.Document;
-import dev.langchain4j.data.document.DocumentSplitter;
 import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.document.splitter.DocumentByParagraphSplitter;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
-import dev.langchain4j.model.chat.ChatLanguageModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.model.ollama.OllamaChatModel;
-import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
-import dev.langchain4j.service.AiServices;
 import dev.langchain4j.store.embedding.EmbeddingStore;
-import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
@@ -26,11 +20,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.ui.Model;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.time.Instant;
 import java.util.*;
 
 /**
@@ -145,7 +136,7 @@ public class ChatbotKnowledgeService {
             logger.error("Error creating chatbot knowledge.", ex.getMessage());
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_KNOWLEDGE_DUPLICATED_LABEL);
         } catch (Exception ex) {
-            logger.error("Error creating chatbot LLM.", ex.getMessage());
+            logger.error("Error creating chatbot LLM.", ex.getMessage() + ". "+  ex.getLocalizedMessage() ) ;
         }
         return new ChatbotKnowledgeDescriptor(chatbotKnowledge, false);
     }
@@ -160,20 +151,27 @@ public class ChatbotKnowledgeService {
      * @param chatbotKnowledge
      */
     private void ingestAndEmbedLocalContent2(ChatbotKnowledge chatbotKnowledge) {
-//        String filePath = "/Users/u0776346/Desktop/llmtest.txt"; // Update with the actual path to garde.txt
+        deleteEmbeddingsIfAny(chatbotKnowledge);
 
         DocumentByParagraphSplitter splitter = new DocumentByParagraphSplitter(1024, 0);
         Metadata metadata = new Metadata();
-        metadata.put("documentID", chatbotKnowledge.getId());
-        Document document=new Document(chatbotKnowledge.getKnowledgeText(), metadata);
-
+        metadata.put("chatbot_knowledge_id", chatbotKnowledge.getId());
+        metadata.put("chatbot_knowledge_reference_id", chatbotKnowledge.getReferenceId());
+        metadata.put("chatbot_id", chatbotKnowledge.getChatbot().getId());
+        metadata.put("embed_ts_ms", Instant.now().toEpochMilli());
+        Document document = new Document(chatbotKnowledge.getKnowledgeText(), metadata);
         List<TextSegment> textSegments = splitter.split(document);
+        List<String> embedIds = new ArrayList<>();
 
         for (TextSegment textSegment : textSegments) {
             Embedding embedding = embeddingModel.embed(textSegment).content();
             String embeddingId = embeddingStore.add(embedding, textSegment);
-            chatbotKnowledge.setEmbedId(embeddingId);
+            embedIds.add(embeddingId);
         }
+        chatbotKnowledge.setEmbeddingsIdList(String.join(",", embedIds));
+        logger.info("Stored new embeddings for knowledge id: " + chatbotKnowledge.getId());
+
+//        questionTheContent(chatbotKnowledge.getId(),"llama3.2:latest", "");
     }
 
 
@@ -208,10 +206,10 @@ public class ChatbotKnowledgeService {
 
                     // Add the embedding and the text segment to the embedding store
                     String embeddingId = embeddingStore.add(embedding, textSegment);
-                    chatbotKnowledge.setEmbedId(embeddingId);
+
 //                    System.out.println("embeddingId: " + embeddingId);
 //                    tempStore.add(textSegment); // Store for later inspection
-                    summarizeThisContent(embeddingId,"llama3.2:latest");
+//                    questionTheContent(embeddingId,"llama3.2:latest", "");
                 }
 //            }
 
@@ -228,39 +226,8 @@ public class ChatbotKnowledgeService {
 
     }
 
-    private String summarizeThisContent(String embedId, String modelName) {
-        String question = "summarize this content in 2 sentences";
-
-//        String question = "Who is Bill Gates?";
-        ChatLanguageModel chatLanguageModel = buildChatLanguageModel(modelName);
-
-        Assistant assistant = AiServices.builder(Assistant.class)
-                .chatLanguageModel(chatLanguageModel)
-                .contentRetriever(new EmbeddingStoreContentRetriever(embeddingStore, embeddingModel, 3))
-                .build();
-
-//        InMemoryEmbeddingStore inMemoryEmbeddingStore = new InMemoryEmbeddingStore();
-//        inMemoryEmbeddingStore.
-        String answer = assistant.chat(question);
-        System.out.println("The answer is =======> : " + answer);
-        return answer;
-
-
-    }
-
-    private ChatLanguageModel buildChatLanguageModel(String modelName) {
-        return OllamaChatModel.builder()
-                .baseUrl("http://localhost:11434/")
-                .modelName(modelName)
-                .logRequests(true)
-                .logResponses(true)
-                .build();
-    }
-
-
-
     public void update(ChatbotKnowledgeDescriptor chatbotKnowledgeDescriptor, Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null) );
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
@@ -272,13 +239,19 @@ public class ChatbotKnowledgeService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_KNOWLEDGE_DOES_NOT_EXIST);
         }
 
-        knowledgeToUpdate.setName( chatbotKnowledgeDescriptor.getName() );
-        knowledgeToUpdate.setKnowledgeText( chatbotKnowledgeDescriptor.getKnowledgeText() );
+        knowledgeToUpdate.setName(chatbotKnowledgeDescriptor.getName());
+        knowledgeToUpdate.setKnowledgeText(chatbotKnowledgeDescriptor.getKnowledgeText());
+
+        ingestAndEmbedLocalContent2(knowledgeToUpdate);
+
         chatbotKnowledgeRepository.save(knowledgeToUpdate);
         this.persistAsOpenaiFile(knowledgeToUpdate);
     }
 
     private void persistAsOpenaiFile(ChatbotKnowledge chatbotKnowledge) {
+        //here we don't persist if the knowlegde is Local. we want in the future nuke this.
+        if (chatbotKnowledge.getLocalOnly() == true)
+            return;
         chatbotKnowledge.setOpenaiPurpose(OpenaiFilePurpose.assistants); //here we hardcode for type assistants, we may want to change this in the future.
         try {
             if ( this.openAiService.createFileWithOpenAi(chatbotKnowledge) ) {
@@ -290,10 +263,8 @@ public class ChatbotKnowledgeService {
         }
     }
 
-    
     public void delete(String id, Long chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null) );
-
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
@@ -311,9 +282,15 @@ public class ChatbotKnowledgeService {
                 logger.error("Error deleting file  with open ai", e);
             }
         }
+        //delete embeddings if any
+        deleteEmbeddingsIfAny(chatbotKnowledge);
     }
-}
 
-interface Assistant {
-    String chat(String userMessage);
+    private void deleteEmbeddingsIfAny(ChatbotKnowledge chatbotKnowledge) {
+        if (chatbotKnowledge.getEmbeddingsIdList() != null && !chatbotKnowledge.getEmbeddingsIdList().isEmpty()) {
+            List<String> embeddingIds = Arrays.asList(chatbotKnowledge.getEmbeddingsIdList().split(","));
+            embeddingStore.removeAll(embeddingIds);
+            logger.info("Deleted embeddings for knowledge id: " + chatbotKnowledge.getId());
+        }
+    }
 }

@@ -15,6 +15,9 @@
     </mat-form-field>
     <p></p>
 
+    <mat-checkbox [(ngModel)]="chatbotKnowledge.localOnly" disabled>Local Only</mat-checkbox>
+    <p></p>
+
     <fieldset *ngIf = "chatbotKnowledge.openaiFileId">
         <legend>OpenAi Properties (read only)</legend>
         <table>

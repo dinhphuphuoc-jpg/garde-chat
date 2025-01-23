@@ -10,8 +10,6 @@ import {ChatbotKnowledgeService} from "../service/chatbot-knowledge.service";
 })
 export class DialogChatbotKnowledgeComponent implements OnInit {
   chatbotKnowledge: ChatbotKnowledge;
-  tempType: string = '';
-  tempIndex: number = -1;
   isValidKnowledgeName: boolean = true;
   okButtonEnabled: boolean = false;
   loading: boolean = false;
@@ -41,7 +39,11 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
   }
 
   isReadOnly() {
-    if (this.loading || this.chatbotKnowledge.id) { return true;}
+    if ( this.loading || this.chatbotKnowledge.id) {
+      if (this.chatbotKnowledge.localOnly)
+        return false;
+      return true;
+    }
     return false;
   }
 
@@ -64,7 +66,7 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
 
   onOkClick(): void {
     let shouldConfirm: boolean = false;
-    if (!this.chatbotKnowledge.id) //if new chatbot knowledge, we send a prompt {
+    if (!this.chatbotKnowledge.id && !!!this.chatbotKnowledge.localOnly) //if new chatbot knowledge, we send a prompt {
       shouldConfirm = true;
 
     if (shouldConfirm) {

@@ -1,16 +1,19 @@
-import {Component, Inject, OnInit} from '@angular/core';
+import {AfterViewChecked, Component, ElementRef, Inject, OnInit, ViewChild} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {ChatbotAiAssistant} from "../models/chatbot-ai-assistant.model";
 import {ChatbotAiAssistantService} from "../service/chatbot-ai-assistant.service";
 import {ChatbotKnowledgeService} from "../service/chatbot-knowledge.service";
 import {ChatbotKnowledge} from "../models/chatbot-knowledge.model";
+import {LlmModelsService} from "../service/llm-models.service";
+import {LlmModelDescriptor} from "../models/llm-model-descriptor.model";
+import {UUID} from "angular2-uuid";
 
 @Component({
   selector: 'dialog-chatbot-ai-assistant',
   templateUrl: './dialog-chatbot-ai-assistant.component.html',
   styleUrls: ['./dialog-chatbot-ai-assistant.component.scss']
 })
-export class DialogChatbotAiAssistantComponent implements OnInit {
+export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewChecked {
   chatbotAiAssistant: ChatbotAiAssistant;
   tempType: string = '';
   tempIndex: number = -1;
@@ -19,16 +22,23 @@ export class DialogChatbotAiAssistantComponent implements OnInit {
   loading: boolean = false;
   supportedModelsMap: Map<string, string> = new Map();
   public knowledgeList: ChatbotKnowledge[] = [];
+  conversation: { sender: string, message: string }[] = []; // Stores the conversation history
+  userInput: string = ''; // Holds the user's current message
+  testChatSessionId: string = '';
+
+  @ViewChild('history') private historyContainer!: ElementRef;
 
 
   constructor(public dialogRef: MatDialogRef<DialogChatbotAiAssistantComponent>,
               private aiAssistantService: ChatbotAiAssistantService,
+              private llmModelsService: LlmModelsService,
               private chatbotKnowledgeService: ChatbotKnowledgeService,
               @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatbotAiAssistant = data.chatbotAiAssistant;
     this.initSupportedModelsMap();
     this.initKnowledgeFiles();
+    this.testChatSessionId = 'test-'+UUID.UUID();
     if (this.chatbotAiAssistant.id) {
       this.loading = true;
       this.aiAssistantService.getChatbotAiAssistantById(data.chatbotAiAssistant.chatbotId, data.chatbotAiAssistant.id).subscribe({
@@ -47,6 +57,60 @@ export class DialogChatbotAiAssistantComponent implements OnInit {
 
   }
 
+  ngAfterViewChecked() {
+    this.scrollToBottom();
+  }
+  private scrollToBottom(): void {
+    try {
+      this.historyContainer.nativeElement.scrollTop = this.historyContainer.nativeElement.scrollHeight;
+    } catch (err) {
+      // console.error('Scroll to bottom failed!', err);
+    }
+  }
+
+  sendMessage() {
+    if (this.userInput.trim() === '') return;
+
+    // Add user's message to conversation
+    this.conversation.push({ sender: 'User', message: this.userInput });
+
+    let aiTestRequest = {
+      model: this.chatbotAiAssistant.openaiModel,
+      instructions: this.chatbotAiAssistant.openaiInstructions,
+      conversationHistory: this.conversation,
+      knowledgeFiles: this.chatbotAiAssistant.knowledgeReferenceIds,
+      userMessage: this.userInput,
+      sessionId: this.testChatSessionId,
+    }
+
+    this.userInput = '';
+    this.aiAssistantService.testAiAssistant(this.chatbotAiAssistant.chatbotId, aiTestRequest).subscribe({
+
+      next: (value: any) => {
+        const systemResponse = value.response;
+        this.conversation.push({ sender: 'System', message: systemResponse });
+      },
+      error: (err: any) => {
+        this.userInput = '';
+        console.log(err);
+      },
+      complete: () => {
+      },
+    });
+
+
+
+    // Clear the text input
+
+  }
+
+  clearMessages() {
+    // Generate a new UUID.
+    this.testChatSessionId = 'test-'+UUID.UUID();
+    this.conversation = [];
+  }
+
+
   isKnowledgeFileSelected(knowledgeReferenceId: string|undefined): boolean {
     if (!knowledgeReferenceId) return false;
     return !!this.chatbotAiAssistant.knowledgeReferenceIds?.find( referenceId => referenceId === knowledgeReferenceId )
@@ -54,10 +118,31 @@ export class DialogChatbotAiAssistantComponent implements OnInit {
 
 
   initSupportedModelsMap(){
-    this.supportedModelsMap  = new Map([
-      ["gpt-4o", "GPT-4o"],
-      // ["gpt-3.5-turbo-1106", "GPT3 Turbo"],
-    ]);
+
+    this.llmModelsService.getAll().subscribe({
+
+      next: (value: any) => {
+        this.supportedModelsMap  = new Map([
+          ["gpt-4o", "GPT-4o"],
+          // ["gpt-3.5-turbo-1106", "GPT3 Turbo"],
+        ]);
+
+        let modelDescriptorList = value.models;
+
+
+        modelDescriptorList.forEach( (modelDescriptor: LlmModelDescriptor) => {
+          this.supportedModelsMap.set(modelDescriptor.model, modelDescriptor.name);
+        });
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+      complete: () => {}
+    })
+
+
+
+
   }
 
   initKnowledgeFiles() {

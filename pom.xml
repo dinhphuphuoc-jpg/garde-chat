@@ -144,6 +144,12 @@
 
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
+			<artifactId>langchain4j-open-ai</artifactId>
+		</dependency>
+
+
+		<dependency>
+			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j-core</artifactId>
 			<version>0.36.2</version> <!-- or the version you are using -->
 		</dependency>
