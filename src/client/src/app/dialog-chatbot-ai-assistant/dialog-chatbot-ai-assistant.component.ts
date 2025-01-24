@@ -75,12 +75,14 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
     this.conversation.push({ sender: 'User', message: this.userInput });
 
     let aiTestRequest = {
-      model: this.chatbotAiAssistant.openaiModel,
-      instructions: this.chatbotAiAssistant.openaiInstructions,
-      conversationHistory: this.conversation,
+      model: this.chatbotAiAssistant.llmModel,
+      instructions: this.chatbotAiAssistant.instructions,
       knowledgeFiles: this.chatbotAiAssistant.knowledgeReferenceIds,
       userMessage: this.userInput,
       sessionId: this.testChatSessionId,
+      temperature: this.chatbotAiAssistant.parameters.temperature,
+      topP: this.chatbotAiAssistant.parameters.topP,
+      maxMessagesHx: this.chatbotAiAssistant.parameters.maxMessagesHx,
     }
 
     this.userInput = '';
@@ -123,7 +125,8 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
 
       next: (value: any) => {
         this.supportedModelsMap  = new Map([
-          ["gpt-4o", "GPT-4o"],
+          ["openai-gpt-4o", "GPT-4o"],
+          ["openai-gpt-4o-mini", "GPT-4o Mini"],
           // ["gpt-3.5-turbo-1106", "GPT3 Turbo"],
         ]);
 
@@ -183,11 +186,11 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
   }
 
   validateAiAssistantName(): void {
-    if (this.chatbotAiAssistant.openaiName === undefined || this.chatbotAiAssistant.openaiName.length === 0) {
+    if (this.chatbotAiAssistant.name === undefined || this.chatbotAiAssistant.name.length === 0) {
       this.isValidAiAssistantName = true;
       this.isNameProvided = false;
     } else {
-      this.isValidAiAssistantName = /^[a-zA-Z_$][a-zA-Z_$0-9]*$/.test(this.chatbotAiAssistant.openaiName);
+      this.isValidAiAssistantName = /^[a-zA-Z_$][a-zA-Z_$0-9]*$/.test(this.chatbotAiAssistant.name);
       this.isNameProvided = this.isValidAiAssistantName;
     }
   }

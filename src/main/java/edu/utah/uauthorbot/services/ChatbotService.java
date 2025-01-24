@@ -4,13 +4,10 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.*;
 import edu.utah.uauthorbot.model.entities.*;
-import edu.utah.uauthorbot.model.enums.OpenAiAssetType;
 import edu.utah.uauthorbot.model.enums.Role;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
-import edu.utah.uauthorbot.repository.OpenAiAssetRepository;
-import edu.utah.uauthorbot.repository.OpenAiAssistantRepository;
-import edu.utah.uauthorbot.services.openai.OpenAiService;
+import edu.utah.uauthorbot.repository.AiAssistantRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -26,12 +23,10 @@ public class ChatbotService {
     private final ChatbotRepository chatbotRepository;
     private final UserService userService;
     private final ChatbotCustodianService chatbotCustodianService;
-    private final OpenAiAssistantRepository assistantRepository;
+    private final AiAssistantRepository assistantRepository;
     private final AssistantService assistantService;
     private final ChatbotKnowledgeService chatbotKnowledgeService;
     private final ChatbotKnowledgeRepository chatbotKnowledgeRepository;
-    private final OpenAiAssetRepository openAiAssetRepository;
-    private final OpenAiService openAiService;
     private final ChatbotMediaService chatbotMediaService;
     private final DescriptorService descriptorService;
     private final JdbcTemplate jdbcTemplate;
@@ -44,12 +39,10 @@ public class ChatbotService {
             ChatbotRepository chatbotRepository,
             UserService userService,
             ChatbotCustodianService chatbotCustodianService,
-            OpenAiAssistantRepository assistantRepository,
+            AiAssistantRepository assistantRepository,
             AssistantService assistantService,
             ChatbotKnowledgeService chatbotKnowledgeService,
             ChatbotKnowledgeRepository chatbotKnowledgeRepository,
-            OpenAiAssetRepository openAiAssetRepository,
-            OpenAiService openAiService,
             ChatbotMediaService chatbotMediaService,
             DescriptorService descriptorService,
             JdbcTemplate jdbcTemplate,
@@ -63,8 +56,6 @@ public class ChatbotService {
         this.assistantService = assistantService;
         this.chatbotKnowledgeService = chatbotKnowledgeService;
         this.chatbotKnowledgeRepository = chatbotKnowledgeRepository;
-        this.openAiAssetRepository = openAiAssetRepository;
-        this.openAiService = openAiService;
         this.chatbotMediaService = chatbotMediaService;
         this.descriptorService = descriptorService;
         this.jdbcTemplate = jdbcTemplate;
@@ -120,8 +111,8 @@ public class ChatbotService {
         ChatbotExportImportDescriptor exportDescriptor = new ChatbotExportImportDescriptor();
 
         exportDescriptor.setChatbot(descriptorService.buildChatbotDescriptor(chatbot));
-        List<OpenAiAssistant> assistants = assistantRepository.findAllByChatbot(chatbot);
-        for (OpenAiAssistant assistant : assistants) {
+        List<AiAssistant> assistants = assistantRepository.findAllByChatbot(chatbot);
+        for (AiAssistant assistant : assistants) {
             exportDescriptor.getAiAssistantList().add(descriptorService.buildOpenAiAssistantDescriptor(assistant));
         }
 
@@ -197,9 +188,6 @@ public class ChatbotService {
         this.entityManager.flush();
         this.entityManager.clear();
 
-        //get list of openaiAssets to delete.
-        List<OpenAiAsset> openAiAssetsToDelete = openAiAssetRepository.findAllByChatbot(chatbot);
-
         //Step 4
         for (ChatbotMediaDescriptor mediaDescriptor : descriptor.getMediaList()) {
             chatbotMediaService.create(mediaDescriptor, chatbotId, enforceCustodianshipCheck);
@@ -207,28 +195,12 @@ public class ChatbotService {
 
         //Step 5
         for (ChatbotKnowledgeDescriptor knowledgeDescriptor : descriptor.getKnowledgeList()) {
-            knowledgeDescriptor.setOpenaiFileId(null);
             ChatbotKnowledgeDescriptor newKnowledgeDescriptor = chatbotKnowledgeService.create(knowledgeDescriptor, chatbotId, enforceCustodianshipCheck);
         }
 
         //Step 6
-        for (OpenAiAssistantDescriptor openAiAssistantDescriptor : descriptor.getAiAssistantList()) {
-            //set the id null so a new assistant is created
-            openAiAssistantDescriptor.setOpenaiId(null);
-
-            //now we need to update the OpenAiFileIds according to the wasis map of the file
-//            List<String> originalFileIds = openAiAssistantDescriptor.getOpenaiFileIds();
-//            List<String> newFileIds = new ArrayList<>();
-//            originalFileIds.forEach( originalfileId -> {
-//                newFileIds.add(wasIsKnowledgeList.stream()
-//                        .filter(wasIsKnowledge -> wasIsKnowledge.get("originalOpenAiFileId").equals(originalfileId))
-//                        .findFirst()
-//                        .map(wasIsKnowledge -> wasIsKnowledge.get("newOpenAiFileId"))
-//                        .orElse(null));
-//            } );
-//
-//            openAiAssistantDescriptor.setOpenaiFileIds(newFileIds);
-            assistantService.create(openAiAssistantDescriptor, chatbotId, false);
+        for (AiAssistantDescriptor aiAssistantDescriptor : descriptor.getAiAssistantList()) {
+            assistantService.create(aiAssistantDescriptor, chatbotId, false);
         }
 
         //Step 7
@@ -238,23 +210,6 @@ public class ChatbotService {
         chatbot.setProperties(descriptor.getChatbot().getProperties());
         chatbotRepository.save(chatbot);
 
-        //once everything is done. remove the OpenAiAssets from OpenAi
-        openAiAssetsToDelete.forEach( openAiAsset -> {
-            if (openAiAsset.getOpenAiAssetType() == OpenAiAssetType.ASSISTANT) {
-                try {
-                   openAiService.deleteAssistantWithOpenAi(openAiAsset.getOpenaiId(), chatbot.getOpenAiApiKey());
-                } catch (ChatbotException e) {
-                   logger.error("Error deleting assistant from openAi. OpenAi ID: "+  openAiAsset.getOpenaiId(), e);
-                }
-            } else if (openAiAsset.getOpenAiAssetType() == OpenAiAssetType.FILE) {
-                try {
-                    openAiService.deleteFileWithOpenAi(openAiAsset.getOpenaiId(), chatbot.getOpenAiApiKey());
-                } catch (ChatbotException e) {
-                    logger.error("Error deleting file from openAi. File ID: "+  openAiAsset.getOpenaiId(), e);
-                }
-            }
-            openAiAssetRepository.delete(openAiAsset);
-        } );
     }
 
     private boolean isUserAdmin(User user) {

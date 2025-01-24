@@ -2,14 +2,14 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.AiAssistantParameters;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
-import edu.utah.uauthorbot.model.descriptors.OpenAiAssistantDescriptor;
+import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
+import edu.utah.uauthorbot.model.entities.AiAssistant;
 import edu.utah.uauthorbot.model.entities.Chatbot;
-import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
-import edu.utah.uauthorbot.repository.OpenAiAssistantRepository;
+import edu.utah.uauthorbot.repository.AiAssistantRepository;
 import edu.utah.uauthorbot.services.llm.LlmConversationService;
-import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -26,9 +26,7 @@ public class AssistantService {
     private final ChatbotRepository chatbotRepository;
     private final ChatbotCustodianService chatbotCustodianService;
     private final DescriptorService descriptorService;
-    private final OpenAiAssistantRepository openAiAssistantRepository;
-    private final OpenAiService openAiService;
-    private final ChatbotKnowledgeService chatbotKnowledgeService;
+    private final AiAssistantRepository aiAssistantRepository;
     private final LlmConversationService llmConversationService;
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -37,37 +35,31 @@ public class AssistantService {
             ChatbotRepository chatbotRepository,
             ChatbotCustodianService chatbotCustodianService,
             DescriptorService descriptorService,
-            OpenAiAssistantRepository openAiAssistantRepository,
-            OpenAiService openAiService,
-            ChatbotKnowledgeService chatbotKnowledgeService,
+            AiAssistantRepository aiAssistantRepository,
             LlmConversationService llmConversationService) {
         this.chatbotRepository = chatbotRepository;
         this.chatbotCustodianService = chatbotCustodianService;
         this.descriptorService = descriptorService;
-        this.openAiAssistantRepository = openAiAssistantRepository;
-        this.openAiService = openAiService;
-        this.chatbotKnowledgeService = chatbotKnowledgeService;
+        this.aiAssistantRepository = aiAssistantRepository;
         this.llmConversationService = llmConversationService;
     }
 
 
     
-    public boolean create(OpenAiAssistantDescriptor openAiAssistantDescriptor, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
+    public boolean create(AiAssistantDescriptor aiAssistantDescriptor, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         if (enforceCustodianshipVerification)
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
-        openAiAssistantDescriptor.setOpenaiObject("assistant"); //it is always assistant
-        openAiAssistantDescriptor.setChatbotId(chatbotId);
-        OpenAiAssistant openAiAssistant = descriptorService.buildOpenAiAssistant(openAiAssistantDescriptor);
-        openAiAssistant.setId(UUID.randomUUID().toString());
+        aiAssistantDescriptor.setChatbotId(chatbotId);
+        AiAssistant aiAssistant = descriptorService.buildOpenAiAssistant(aiAssistantDescriptor);
+        aiAssistant.setId(UUID.randomUUID().toString());
 
 
         try {
-            openAiAssistantRepository.save(openAiAssistant);
-            this.persistAsOpenaiAssistant(openAiAssistant);
+            aiAssistantRepository.save(aiAssistant);
         } catch (DataIntegrityViolationException ex) {
             logger.error("Error creating assistant.", ex.getMessage());
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_KNOWLEDGE_DUPLICATED_LABEL);
@@ -88,26 +80,19 @@ public class AssistantService {
 
         //check if the assistant belongs to the chatbot
         //verify if the assistant we are updating exists and belongs to the chatbot
-        Optional<OpenAiAssistant> optionalOpenAiAssistant = openAiAssistantRepository.findById(assistantId);
+        Optional<AiAssistant> optionalOpenAiAssistant = aiAssistantRepository.findById(assistantId);
         if (optionalOpenAiAssistant.isEmpty())
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
-        OpenAiAssistant openAiAssistant = optionalOpenAiAssistant.get();
-        if (!openAiAssistant.getChatbot().getId().equals(chatbotDescriptor.getId()))
+        AiAssistant aiAssistant = optionalOpenAiAssistant.get();
+        if (!aiAssistant.getChatbot().getId().equals(chatbotDescriptor.getId()))
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
 
-        //delete assistant from openAi
-        try {
-            if (openAiService.deleteAssistantWithOpenAi(openAiAssistant))
-                openAiAssistantRepository.delete(openAiAssistant);
-        } catch (Exception ex) {
-            logger.error("Error at deleting assistant with OpenAi", ex);
-        }
-
+        aiAssistantRepository.delete(aiAssistant);
         return false;
     }
 
     
-    public OpenAiAssistantDescriptor getById(String assistantId, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
+    public AiAssistantDescriptor getById(String assistantId, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
@@ -115,14 +100,24 @@ public class AssistantService {
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
 
-        OpenAiAssistant openAiAssistant = openAiAssistantRepository.findById(assistantId).orElse(null);
-        if (openAiAssistant == null)
+        AiAssistant aiAssistant = aiAssistantRepository.findById(assistantId).orElse(null);
+        if (aiAssistant == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
-        return descriptorService.buildOpenAiAssistantDescriptor(openAiAssistant);
+
+        AiAssistantDescriptor aiAssistantDescriptor = descriptorService.buildOpenAiAssistantDescriptor(aiAssistant);
+
+        if (aiAssistantDescriptor.getParameters() == null) {
+            aiAssistantDescriptor.setParameters(new AiAssistantParameters());
+            aiAssistantDescriptor.getParameters().setTemperature(0.7);
+            aiAssistantDescriptor.getParameters().setTopP(1.0);
+            aiAssistantDescriptor.getParameters().setMaxMessagesHx(10);
+        }
+
+        return aiAssistantDescriptor;
     }
 
     
-    public OpenAiAssistantDescriptor getByName(String assistantName, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
+    public AiAssistantDescriptor getByName(String assistantName, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
         Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbot );
         if (chatbotDescriptor == null)
@@ -130,93 +125,68 @@ public class AssistantService {
         if (enforceCustodianshipVerification)
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
-        OpenAiAssistant openAiAssistant = openAiAssistantRepository.findByChatbotAndAndOpenaiName(chatbot, assistantName).orElse(null);
-        if (openAiAssistant == null)
+        AiAssistant aiAssistant = aiAssistantRepository.findByChatbotAndName(chatbot, assistantName).orElse(null);
+        if (aiAssistant == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
-        return descriptorService.buildOpenAiAssistantDescriptor(openAiAssistant);
+        return descriptorService.buildOpenAiAssistantDescriptor(aiAssistant);
     }
 
     
-    public List<OpenAiAssistantDescriptor> getAll(Long chatbotId) throws ChatbotException {
+    public List<AiAssistantDescriptor> getAll(Long chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
 
-        List<OpenAiAssistant> openAiAssistants = openAiAssistantRepository.findAllByChatbot(descriptorService.buildChatbot(chatbotDescriptor));
-        List<OpenAiAssistantDescriptor> openAiAssistantDescriptors = new ArrayList<>();
-        for (OpenAiAssistant openAiAssistant : openAiAssistants) {
-            openAiAssistantDescriptors.add(descriptorService.buildOpenAiAssistantDescriptor(openAiAssistant));
+        List<AiAssistant> aiAssistants = aiAssistantRepository.findAllByChatbot(descriptorService.buildChatbot(chatbotDescriptor));
+        List<AiAssistantDescriptor> aiAssistantDescriptors = new ArrayList<>();
+        for (AiAssistant aiAssistant : aiAssistants) {
+            aiAssistantDescriptors.add(descriptorService.buildOpenAiAssistantDescriptor(aiAssistant));
         }
-        return openAiAssistantDescriptors;
+        return aiAssistantDescriptors;
     }
 
     
-    public void update(OpenAiAssistantDescriptor openAiAssistantDescriptor, Long chatbotId) throws ChatbotException {
+    public void update(AiAssistantDescriptor aiAssistantDescriptor, Long chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
-        openAiAssistantDescriptor.setOpenaiObject("assistant"); //it is always assistant
 
         //verify if the assistant we are updating exists and belongs to the chatbot
-        Optional<OpenAiAssistant> optionalOpenAiAssistant = openAiAssistantRepository.findById(openAiAssistantDescriptor.getId());
+        Optional<AiAssistant> optionalOpenAiAssistant = aiAssistantRepository.findById(aiAssistantDescriptor.getId());
         if (optionalOpenAiAssistant.isEmpty())
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
-        OpenAiAssistant openAiAssistant = optionalOpenAiAssistant.get();
-        if (openAiAssistant.getChatbot().getId() != openAiAssistantDescriptor.getChatbotId())
+        AiAssistant aiAssistant = optionalOpenAiAssistant.get();
+        if (aiAssistant.getChatbot().getId() != aiAssistantDescriptor.getChatbotId())
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
 
 
-        openAiAssistant.setOpenaiFileIds(openAiAssistantDescriptor.getOpenaiFileIds());
-        openAiAssistant.setOpenaiName(openAiAssistantDescriptor.getOpenaiName());
-        openAiAssistant.setOpenaiObject(openAiAssistantDescriptor.getOpenaiObject());
-        openAiAssistant.setOpenaiInstructions(openAiAssistantDescriptor.getOpenaiInstructions());
-        openAiAssistant.setOpenaiModel(openAiAssistantDescriptor.getOpenaiModel());
-        openAiAssistant.setOpenaiDescription(openAiAssistantDescriptor.getOpenaiDescription());
-        openAiAssistant.setKnowledgeReferenceIds(openAiAssistantDescriptor.getKnowledgeReferenceIds());
+        aiAssistant.setName(aiAssistantDescriptor.getName());
+        aiAssistant.setInstructions(aiAssistantDescriptor.getInstructions());
+        aiAssistant.setLlmModel(aiAssistantDescriptor.getLlmModel());
+        aiAssistant.setDescription(aiAssistantDescriptor.getDescription());
+        aiAssistant.setKnowledgeReferenceIds(aiAssistantDescriptor.getKnowledgeReferenceIds());
 
 
         try {
-            openAiAssistantRepository.save(openAiAssistant);
-            this.persistAsOpenaiAssistant(openAiAssistant);
+            aiAssistantRepository.save(aiAssistant);
         } catch (DataIntegrityViolationException ex) {
             logger.error("Error updating assistant.", ex.getMessage());
         } catch (Exception ex) {
             logger.error("Error updating assistant.", ex.getMessage());
-
         }
     }
 
-    public String testChatbotAssistant(List<String> knowledgeIds, String message, Long chatbotId, String model, String instructions, String chatbotSessionId) throws ChatbotException {
+    public String testChatbotAssistant(List<String> knowledgeIds, String message, Long chatbotId, String model, String instructions, String chatbotSessionId, Double temperature, Double topP, int historyMaxMessages) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
-        String response = llmConversationService.questionTheContent(knowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey());
+        String response = llmConversationService.questionTheContent(knowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages);
         return response;
-
-    }
-
-
-    private void persistAsOpenaiAssistant(OpenAiAssistant openAiAssistant) {
-        try {
-
-            boolean createOrUpdateResult = false;
-            if (openAiAssistant.getOpenaiId() == null ||openAiAssistant.getOpenaiId().isBlank() || openAiAssistant.getOpenaiId().isEmpty())
-                createOrUpdateResult = openAiService.createAssistantWithOpenAi(openAiAssistant);
-            else
-                createOrUpdateResult = openAiService.updateAssistantWithOpenAi(openAiAssistant);
-
-            if ( createOrUpdateResult ) {
-                //now that is persisted with openai, we want to save in persisted in our database too
-                openAiAssistantRepository.save(openAiAssistant);
-            }
-        } catch (Exception e) {
-            logger.error("Unable to persist the chatbot assistant with open ai", e);
-        }
     }
 }

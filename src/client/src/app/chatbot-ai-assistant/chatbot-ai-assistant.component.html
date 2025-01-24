@@ -11,13 +11,9 @@
 
 
     <table *ngIf="!isLoading" mat-table [dataSource]="tableObj.dataSource" class="mat-elevation-z8" style="width: 100%">
-        <ng-container [matColumnDef]="'openaiName'">
+        <ng-container [matColumnDef]="'name'">
             <th mat-header-cell *matHeaderCellDef>Name</th>
-            <td mat-cell *matCellDef="let row">{{row.openaiName}}</td>
-        </ng-container>
-        <ng-container [matColumnDef]="'llmType'">
-            <th mat-header-cell *matHeaderCellDef>Type</th>
-            <td mat-cell *matCellDef="let row">{{row.llmType}}</td>
+            <td mat-cell *matCellDef="let row">{{row.name}}</td>
         </ng-container>
 
         <ng-container matColumnDef="actions">

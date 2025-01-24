@@ -4,12 +4,10 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
-import edu.utah.uauthorbot.model.descriptors.OpenAiAssistantDescriptor;
+import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.enums.InputMessageType;
-import edu.utah.uauthorbot.model.openai.chatgpt.OpenAiThread;
-import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,7 +28,6 @@ public class ConversationService {
     private final TranscriptService transcriptService;
     private final AssistantService assistantService;
     private final Serialization serialization;
-    private final OpenAiService openAiService;
     private final Pattern slotPattern;
 
     @Value("#{${uauthorbot.default-message-for-mapped-buttons-map}}")
@@ -55,7 +52,6 @@ public class ConversationService {
             TranscriptService transcriptService,
             AssistantService assistantService,
             Serialization serialization,
-            OpenAiService openAiService,
             Pattern slotPattern) {
         this.descriptorService = descriptorService;
         this.chatbotSessionService = chatbotSessionService;
@@ -65,7 +61,6 @@ public class ConversationService {
         this.transcriptService = transcriptService;
         this.assistantService = assistantService;
         this.serialization = serialization;
-        this.openAiService = openAiService;
         this.slotPattern = slotPattern;
     }
 
@@ -389,9 +384,9 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
     }
 
     private List<MessageContent> processTargetAiAssistantNode(ChatNode targetChatNode, ChatbotDescriptor chatbotDescriptor, String userInput, ChatbotSession chatbotSession) throws ChatbotException {
-        OpenAiAssistantDescriptor aiAssistantDescriptor =  assistantService.getByName(targetChatNode.getAiAssistantName(), chatbotDescriptor.getId(), false);
+        AiAssistantDescriptor aiAssistantDescriptor =  assistantService.getByName(targetChatNode.getAiAssistantName(), chatbotDescriptor.getId(), false);
 
-        String llmResponse = sendRequestToTheProperLLMSystem(targetChatNode, chatbotDescriptor, aiAssistantDescriptor.getOpenaiId(), userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
+        String llmResponse = sendRequestToTheProperLLMSystem(targetChatNode, chatbotDescriptor, aiAssistantDescriptor.getId(), userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
 
         List<MessageContent> messageContents = new LinkedList<>();
 
@@ -402,7 +397,7 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
         messageContent.getButtons().addAll(buildButtonsList(chatbotSession, targetChatNode, chatbotDescriptor));
 
         if (targetChatNode.getAiAssistantName() != null) {
-            String aiAssistantOpenaiId = aiAssistantDescriptor.getOpenaiId();
+            String aiAssistantOpenaiId = aiAssistantDescriptor.getId();
             messageContent.getButtons().add(buildAiAssistantNodeButton(aiAssistantOpenaiId));
         }
 
@@ -479,8 +474,8 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
 
 
             if (targetChatNode.isAiAssistantNode()) {
-                OpenAiAssistantDescriptor openAiAssistantDescriptor = assistantService.getByName(targetChatNode.getAiAssistantName(), chatbotDescriptor.getId(), false);
-                messageContent.getButtons().add( buildAiAssistantNodeButton( openAiAssistantDescriptor.getOpenaiId()) );
+                AiAssistantDescriptor aiAssistantDescriptor = assistantService.getByName(targetChatNode.getAiAssistantName(), chatbotDescriptor.getId(), false);
+                messageContent.getButtons().add( buildAiAssistantNodeButton( aiAssistantDescriptor.getId()) );
             }
 
             messageContents.add(messageContent);
@@ -625,81 +620,33 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
     private String sendRequestToTheProperLLMSystem(ChatNode chatNode, ChatbotDescriptor descriptor, String assistantId, String userText, ChatbotSession chatbotSession) {
         String llmResponse = "";
 
-        String openAiApiKey = chatbotSession.getChatbot().getOpenAiApiKey();
-
-        //create a thread for the messages
-        OpenAiThread openAiThread = getExistingOrCreateIfNeededOpenAiThread(chatbotSession);
-
-        // TODO: check if this will bring any benefit. String conversationHistoryContext = buildConversationHistoryText(chatbotSession.getTranscript());
-
-        try {
-            //create a message for the thread
-            openAiService.appendOpenAiMessageToThread(userText, openAiThread.getId(), openAiApiKey);
-            String additionalInstructions="";
-            if (chatNode.getAdditionalInstructions() != null && !chatNode.getAdditionalInstructions().isEmpty())
-                additionalInstructions = replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
-            llmResponse = openAiService.runThread(chatbotSession, openAiThread, chatNode.getId(), additionalInstructions, assistantId, openAiApiKey);
-        } catch (ChatbotException cbex) {
-            logger.error("Error when running request to LLM processor");
-            llmResponse = "Error on LLM module to process message message. " + cbex.getChatbotError().getErrorMessage() ;
-        }
-        catch (Exception e) {
-            logger.error("Error when running request to LLM processor", e);
-            throw new RuntimeException(e);
-        }
-
-        setValueForOpenAiThreadId(openAiThread.getId(), chatbotSession, descriptor);
+//        String openAiApiKey = chatbotSession.getChatbot().getOpenAiApiKey();
+//
+//        //create a thread for the messages
+//        OpenAiThread openAiThread = getExistingOrCreateIfNeededOpenAiThread(chatbotSession);
+//
+//        // TODO: check if this will bring any benefit. String conversationHistoryContext = buildConversationHistoryText(chatbotSession.getTranscript());
+//
+//        try {
+//            //create a message for the thread
+//            openAiService.appendOpenAiMessageToThread(userText, openAiThread.getId(), openAiApiKey);
+//            String additionalInstructions="";
+//            if (chatNode.getAdditionalInstructions() != null && !chatNode.getAdditionalInstructions().isEmpty())
+//                additionalInstructions = replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
+//            llmResponse = openAiService.runThread(chatbotSession, openAiThread, chatNode.getId(), additionalInstructions, assistantId, openAiApiKey);
+//        } catch (ChatbotException cbex) {
+//            logger.error("Error when running request to LLM processor");
+//            llmResponse = "Error on LLM module to process message message. " + cbex.getChatbotError().getErrorMessage() ;
+//        }
+//        catch (Exception e) {
+//            logger.error("Error when running request to LLM processor", e);
+//            throw new RuntimeException(e);
+//        }
+//
+//        setValueForOpenAiThreadId(openAiThread.getId(), chatbotSession, descriptor);
 
         return llmResponse;
     }
-
-    private void setValueForOpenAiThreadId(String value, ChatbotSession chatbotSession, ChatbotDescriptor descriptor) {
-        String slotName = "openai_thread_id";
-        String slotStringValue = value;
-        String currentThreadId = (String)chatbotSession.getDataSlots().get(slotName);
-        if (currentThreadId != null && slotStringValue==null) {
-            openAiService.deleteOpenAiThread(currentThreadId, descriptor.getOpenAiApiKey());
-        }
-        List<SlotDataEntry> slotDataList = new ArrayList<>();
-        slotDataList.add( new SlotDataEntry(slotName, slotStringValue) );
-        try {
-            setDataSlotSession(chatbotSession, descriptor, slotDataList);
-        } catch (ChatbotException e) {
-            logger.error("error when setting the data slot with open ai thread id.", e);
-            throw new RuntimeException(e);
-        }
-    }
-
-
-    /**
-     * This method checks if an existing OpenAiThread exists based on the provided chatbotSession.
-     * If an OpenAiThread does not exist, it creates a new one.
-     *
-     * @param chatbotSession The chatbot session object.
-     * @return The existing or newly created OpenAiThread.
-     */
-    private OpenAiThread getExistingOrCreateIfNeededOpenAiThread(ChatbotSession chatbotSession) {
-        //we check if a thread already exist, if not we create one.
-
-        //try to find an existing threadId, if one does not exist
-        String apiKey = chatbotSession.getChatbot().getOpenAiApiKey();
-        String threadId = (String)chatbotSession.getDataSlots().get("openai_thread_id");
-        OpenAiThread openAiThread;
-        if (threadId == null || threadId.isBlank()) {
-            openAiThread = openAiService.createOpenAiThread(apiKey);
-        } else {
-            openAiThread = openAiService.getOpenAiThread(apiKey, threadId);
-            if (openAiThread == null) {
-                openAiThread = openAiService.createOpenAiThread(apiKey);
-            }
-        }
-        Map<String, Object> sessionDataSlots = chatbotSession.getDataSlots();
-        sessionDataSlots.put("openai_thread_id", openAiThread.getId());
-        chatbotSession.setDataSlots(sessionDataSlots);
-
-        return openAiThread;
-    }
-
 
     private MessageButton buildAiAssistantNodeButton(String llmId) {
         MessageButton button = new MessageButton();

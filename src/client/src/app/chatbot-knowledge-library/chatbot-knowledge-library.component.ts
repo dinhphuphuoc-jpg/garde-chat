@@ -20,7 +20,7 @@ export class ChatbotKnowledgeLibraryComponent implements OnInit {
     chatbotKnowledgeList: ChatbotKnowledge[] = [];
 
     tableObj={
-        "displayedColumns":['name', 'localOnly', 'actions'],
+        "displayedColumns":['name', 'actions'],
         "dataSource":new MatTableDataSource()
     }
 
@@ -96,7 +96,6 @@ export class ChatbotKnowledgeLibraryComponent implements OnInit {
             chatbotId: chatbotId,
             name: '',
             knowledgeText: '',
-            localOnly: true
         }
         return chatbotKnowledge;
     }

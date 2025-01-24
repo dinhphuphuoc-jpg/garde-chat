@@ -12,10 +12,8 @@ import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
-import edu.utah.uauthorbot.model.enums.OpenaiFilePurpose;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
-import edu.utah.uauthorbot.services.openai.OpenAiService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -33,7 +31,6 @@ public class ChatbotKnowledgeService {
     private final ChatbotRepository chatbotRepository;
     private final ChatbotCustodianService chatbotCustodianService;
     private final ChatbotKnowledgeRepository chatbotKnowledgeRepository;
-    private final OpenAiService openAiService;
     private final DescriptorService descriptorService;
     private final EmbeddingModel embeddingModel;
     private final EmbeddingStore embeddingStore;
@@ -42,14 +39,12 @@ public class ChatbotKnowledgeService {
             ChatbotRepository chatbotRepository,
             ChatbotCustodianService chatbotCustodianService,
             ChatbotKnowledgeRepository chatbotKnowledgeRepository,
-            OpenAiService openAiService,
             DescriptorService descriptorService,
             EmbeddingModel embeddingModel,
             EmbeddingStore embeddingStore) {
         this.chatbotRepository = chatbotRepository;
         this.chatbotCustodianService = chatbotCustodianService;
         this.chatbotKnowledgeRepository = chatbotKnowledgeRepository;
-        this.openAiService = openAiService;
         this.descriptorService = descriptorService;
         this.embeddingModel = embeddingModel;
         this.embeddingStore = embeddingStore;
@@ -127,11 +122,9 @@ public class ChatbotKnowledgeService {
             chatbotKnowledge.setReferenceId(UUID.randomUUID().toString());
         }
 
-        chatbotKnowledge.setSynchronizedWithOpenai(false);
         try {
             this.ingestAndEmbedLocalContent2(chatbotKnowledge);
             chatbotKnowledgeRepository.save(chatbotKnowledge);
-            this.persistAsOpenaiFile(chatbotKnowledge);
         } catch (DataIntegrityViolationException ex) {
             logger.error("Error creating chatbot knowledge.", ex.getMessage());
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_KNOWLEDGE_DUPLICATED_LABEL);
@@ -245,23 +238,8 @@ public class ChatbotKnowledgeService {
         ingestAndEmbedLocalContent2(knowledgeToUpdate);
 
         chatbotKnowledgeRepository.save(knowledgeToUpdate);
-        this.persistAsOpenaiFile(knowledgeToUpdate);
     }
 
-    private void persistAsOpenaiFile(ChatbotKnowledge chatbotKnowledge) {
-        //here we don't persist if the knowlegde is Local. we want in the future nuke this.
-        if (chatbotKnowledge.getLocalOnly() == true)
-            return;
-        chatbotKnowledge.setOpenaiPurpose(OpenaiFilePurpose.assistants); //here we hardcode for type assistants, we may want to change this in the future.
-        try {
-            if ( this.openAiService.createFileWithOpenAi(chatbotKnowledge) ) {
-                //now that is persisted with openai, we want to save in persisted in our database too
-                chatbotKnowledgeRepository.save(chatbotKnowledge);
-            }
-        } catch (Exception e) {
-            logger.error("Unable to persist the chatbot file with open ai", e);
-        }
-    }
 
     public void delete(String id, Long chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null) );
@@ -274,14 +252,6 @@ public class ChatbotKnowledgeService {
         ChatbotKnowledge chatbotKnowledge = optionalChatbotKnowledge.get();
 
         chatbotKnowledgeRepository.deleteById(id);
-        if (chatbotKnowledge.getOpenaiFileId() != null && !chatbotKnowledge.getOpenaiFileId().isEmpty()) {
-            //delete file from openai
-            try {
-                openAiService.deleteFileWithOpenAi(chatbotKnowledge.getOpenaiFileId(), chatbotKnowledge.getChatbot().getOpenAiApiKey());
-            } catch (Exception e) {
-                logger.error("Error deleting file  with open ai", e);
-            }
-        }
         //delete embeddings if any
         deleteEmbeddingsIfAny(chatbotKnowledge);
     }

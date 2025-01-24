@@ -2,9 +2,9 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.model.NodeTransition;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
-import edu.utah.uauthorbot.model.descriptors.OpenAiAssistantDescriptor;
+import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
+import edu.utah.uauthorbot.model.entities.AiAssistant;
 import edu.utah.uauthorbot.model.entities.Chatbot;
-import edu.utah.uauthorbot.model.entities.OpenAiAssistant;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import org.springframework.stereotype.Service;
 
@@ -67,39 +67,31 @@ public class DescriptorService {
     }
 
     
-    public OpenAiAssistantDescriptor buildOpenAiAssistantDescriptor(OpenAiAssistant openAiAssistant) {
-        OpenAiAssistantDescriptor descriptor = new OpenAiAssistantDescriptor();
+    public AiAssistantDescriptor buildOpenAiAssistantDescriptor(AiAssistant aiAssistant) {
+        AiAssistantDescriptor descriptor = new AiAssistantDescriptor();
 
-        descriptor.setId( openAiAssistant.getId() );
-        descriptor.setChatbotId(openAiAssistant.getChatbot().getId());
-        descriptor.setOpenaiId(openAiAssistant.getOpenaiId());
-        descriptor.setOpenaiName(openAiAssistant.getOpenaiName());
-        descriptor.setOpenaiModel(openAiAssistant.getOpenaiModel());
-        descriptor.setOpenaiDescription(openAiAssistant.getOpenaiDescription());
-        descriptor.setOpenaiObject(openAiAssistant.getOpenaiObject());
-        descriptor.setOpenaiCreatedAt(openAiAssistant.getOpenaiCreatedAt());
-        descriptor.setOpenaiInstructions(openAiAssistant.getOpenaiInstructions());
-        descriptor.setOpenaiTools(openAiAssistant.getOpenaiTools());
-        descriptor.setKnowledgeReferenceIds(openAiAssistant.getKnowledgeReferenceIds());
-        descriptor.setOpenaiMetadata(openAiAssistant.getOpenaiMetadata());
+        descriptor.setId( aiAssistant.getId() );
+        descriptor.setChatbotId(aiAssistant.getChatbot().getId());
+        descriptor.setName(aiAssistant.getName());
+        descriptor.setLlmModel(aiAssistant.getLlmModel());
+        descriptor.setDescription(aiAssistant.getDescription());
+        descriptor.setInstructions(aiAssistant.getInstructions());
+        descriptor.setKnowledgeReferenceIds(aiAssistant.getKnowledgeReferenceIds());
+        descriptor.setParameters(aiAssistant.getParameters());
         return descriptor;
     }
 
     
-    public OpenAiAssistant buildOpenAiAssistant(OpenAiAssistantDescriptor descriptor) {
-        OpenAiAssistant openAiAssistant = new OpenAiAssistant();
-        openAiAssistant.setId(descriptor.getId() );
-        openAiAssistant.setChatbot( chatbotRepository.findById(descriptor.getChatbotId()).get() );
-        openAiAssistant.setOpenaiId(descriptor.getOpenaiId());
-        openAiAssistant.setKnowledgeReferenceIds(descriptor.getKnowledgeReferenceIds());
-        openAiAssistant.setOpenaiName(descriptor.getOpenaiName());
-        openAiAssistant.setOpenaiModel(descriptor.getOpenaiModel());
-        openAiAssistant.setOpenaiDescription(descriptor.getOpenaiDescription());
-        openAiAssistant.setOpenaiObject(descriptor.getOpenaiObject());
-        openAiAssistant.setOpenaiCreatedAt(descriptor.getOpenaiCreatedAt());
-        openAiAssistant.setOpenaiInstructions(descriptor.getOpenaiInstructions());
-        openAiAssistant.setOpenaiTools(descriptor.getOpenaiTools());
-        openAiAssistant.setOpenaiMetadata(descriptor.getOpenaiMetadata());
-        return openAiAssistant;
+    public AiAssistant buildOpenAiAssistant(AiAssistantDescriptor descriptor) {
+        AiAssistant aiAssistant = new AiAssistant();
+        aiAssistant.setId(descriptor.getId() );
+        aiAssistant.setChatbot( chatbotRepository.findById(descriptor.getChatbotId()).get() );
+        aiAssistant.setKnowledgeReferenceIds(descriptor.getKnowledgeReferenceIds());
+        aiAssistant.setName(descriptor.getName());
+        aiAssistant.setLlmModel(descriptor.getLlmModel());
+        aiAssistant.setDescription(descriptor.getDescription());
+        aiAssistant.setInstructions(descriptor.getInstructions());
+        aiAssistant.setParameters(descriptor.getParameters());
+        return aiAssistant;
     }
 }

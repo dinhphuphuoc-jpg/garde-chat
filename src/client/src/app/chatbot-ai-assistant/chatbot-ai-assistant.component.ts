@@ -20,7 +20,7 @@ export class ChatbotAiAssistantComponent implements OnInit {
     chatbotAiAssistantList: ChatbotAiAssistant[] = [];
 
     tableObj={
-        "displayedColumns":['openaiName', 'actions'],
+        "displayedColumns":['name', 'actions'],
         "dataSource":new MatTableDataSource()
     }
 
@@ -96,12 +96,13 @@ export class ChatbotAiAssistantComponent implements OnInit {
 
         let chatbotAiAssistant: ChatbotAiAssistant = {
             chatbotId: chatbotId,
-            openaiObject: 'assistant',//this should be always set to assistant
-            openaiName: '',
-            openaiModel: 'gpt-4o',
-            openaiTools: [{
-                "type": "file_search" //here we hardcode the type of tools
-            }],
+            name: '',
+            llmModel: 'gpt-4o',
+            parameters: {
+                temperature: 0.5,
+                topP: 0.5,
+                maxMessagesHx: 10
+            }
         }
         return chatbotAiAssistant;
     }

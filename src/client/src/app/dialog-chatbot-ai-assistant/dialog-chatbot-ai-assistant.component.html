@@ -15,20 +15,20 @@
 
         <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>Name</mat-label>
-            <input matInput type="text" [(ngModel)]="chatbotAiAssistant.openaiName" (ngModelChange)="validateAiAssistantName()">
+            <input matInput type="text" [(ngModel)]="chatbotAiAssistant.name" (ngModelChange)="validateAiAssistantName()">
             <div *ngIf="!isValidAiAssistantName" style="color: red">Invalid name</div>
         </mat-form-field>
         <p></p>
 
         <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>Description</mat-label>
-            <input matInput type="text" [(ngModel)]="chatbotAiAssistant.openaiDescription">
+            <input matInput type="text" [(ngModel)]="chatbotAiAssistant.description">
         </mat-form-field>
         <p></p>
 
         <mat-form-field>
             <mat-label>Model</mat-label>
-            <mat-select required [(value)]="chatbotAiAssistant.openaiModel">
+            <mat-select required [(value)]="chatbotAiAssistant.llmModel">
                 <mat-option *ngFor="let modelEntry of supportedModelsMap | keyvalue" [value]="modelEntry.key">
                     {{modelEntry.value}}
                 </mat-option>
@@ -36,24 +36,6 @@
         </mat-form-field>
         <p></p>
 
-        <fieldset *ngIf = "chatbotAiAssistant.openaiId">
-            <legend>OpenAi Generated properties (read only)</legend>
-            <table>
-                <tr>
-                    <td>OpenAI Id</td>
-                    <td>{{chatbotAiAssistant.openaiId}}</td>
-                </tr>
-                <tr>
-                    <td>OpenAi Name</td>
-                    <td>{{chatbotAiAssistant.openaiName}}</td>
-                </tr>
-                <tr>
-                    <td>Created at</td>
-                    <td>{{unixToDate(chatbotAiAssistant.openaiCreatedAt)}}</td>
-                </tr>
-            </table>
-        </fieldset>
-        <p></p>
 
         <fieldset *ngIf="knowledgeList">
             <legend>Select knowledge to be used with this assistant</legend>
@@ -65,10 +47,59 @@
             </mat-chip-list>
         </fieldset>
 
+            <!-- Expandable/collapsible section for parameters -->
+            <mat-expansion-panel>
+                <mat-expansion-panel-header>
+                    <mat-panel-title>
+                        AI Assistant Parameters
+                    </mat-panel-title>
+                </mat-expansion-panel-header>
 
-        <mat-form-field class="example-form-field" appearance="fill">
+                <!-- Sliders for temperature, topP, and maxHistoryMessages -->
+                <div>
+                    <p>Temperature</p>
+                    <mat-slider
+                            min="0"
+                            max="1"
+                            step="0.1"
+                            thumbLabel
+                            tickInterval="0.1"
+                            [(ngModel)]="chatbotAiAssistant.parameters.temperature">
+                    </mat-slider>
+                    <span>Current value: {{ chatbotAiAssistant.parameters.temperature }}</span>
+                </div>
+                <div>
+                    <p>Top-P</p>
+                    <mat-slider
+                            min="0"
+                            max="1"
+                            step="0.1"
+                            thumbLabel
+                            tickInterval="0.1"
+                            [(ngModel)]="chatbotAiAssistant.parameters.topP">
+                    </mat-slider>
+                    <span>Current value: {{ chatbotAiAssistant.parameters.topP }}</span>
+                </div>
+                <div>
+                    <p>Max History Messages</p>
+                    <mat-slider
+                            min="1"
+                            max="30"
+                            step="1"
+                            thumbLabel
+                            tickInterval="10"
+                            [(ngModel)]="chatbotAiAssistant.parameters.maxMessagesHx">
+                    </mat-slider>
+                    <span>Current value: {{ chatbotAiAssistant.parameters.maxMessagesHx }}</span>
+                </div>
+
+            </mat-expansion-panel>
+
+
+
+            <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>Ai Assistant Instructions</mat-label>
-            <textarea [readonly]="isReadOnly()" matInput type="text" [(ngModel)]="chatbotAiAssistant.openaiInstructions"></textarea>
+            <textarea [readonly]="isReadOnly()" matInput type="text" [(ngModel)]="chatbotAiAssistant.instructions"></textarea>
         </mat-form-field>
         <p></p>
     </mat-tab>

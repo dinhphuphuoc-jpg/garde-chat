@@ -15,39 +15,6 @@
     </mat-form-field>
     <p></p>
 
-    <mat-checkbox [(ngModel)]="chatbotKnowledge.localOnly" disabled>Local Only</mat-checkbox>
-    <p></p>
-
-    <fieldset *ngIf = "chatbotKnowledge.openaiFileId">
-        <legend>OpenAi Properties (read only)</legend>
-        <table>
-            <tr>
-                <td>File Id</td>
-                <td>{{chatbotKnowledge.openaiFileId}}</td>
-            </tr>
-            <tr>
-                <td>File Name</td>
-                <td>{{chatbotKnowledge.openaiFileName}}</td>
-            </tr>
-            <tr>
-                <td>Purpose</td>
-                <td>{{chatbotKnowledge.openaiPurpose}}</td>
-            </tr>
-            <tr>
-                <td>Created at</td>
-                <td>{{unixToDate(chatbotKnowledge.openaiCreatedAt)}}</td>
-            </tr>
-            <tr>
-                <td>Bytes</td>
-                <td>{{chatbotKnowledge.openaiBytes}}</td>
-            </tr>
-            <tr>
-                <td>Synchronized</td>
-                <td>{{chatbotKnowledge.synchronizedWithOpenai}}</td>
-            </tr>
-        </table>
-    </fieldset>
-
         <mat-form-field class="example-form-field" appearance="fill">
         <mat-label>Knowledge Content Text</mat-label>
         <textarea [readonly]="isReadOnly()" matInput type="text" [(ngModel)]="chatbotKnowledge.knowledgeText"></textarea>

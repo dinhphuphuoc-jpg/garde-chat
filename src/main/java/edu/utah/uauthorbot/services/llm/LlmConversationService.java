@@ -28,6 +28,7 @@ import static dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metad
 public class LlmConversationService {
     private final EmbeddingModel embeddingModel;
     private final EmbeddingStore embeddingStore;
+    private final LlmModelsService llmModelsService;
     private final PersistentChatMemoryStoreService chatMemoryStoreService;
 
     @Value("${uauthorbot.llmserver.ollama.embed-text-model}")
@@ -38,38 +39,15 @@ public class LlmConversationService {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    public LlmConversationService(EmbeddingModel embeddingModel, EmbeddingStore embeddingStore, PersistentChatMemoryStoreService chatMemoryStoreService) {
+    public LlmConversationService(EmbeddingModel embeddingModel, EmbeddingStore embeddingStore, LlmModelsService llmModelsService, PersistentChatMemoryStoreService chatMemoryStoreService) {
         this.embeddingModel = embeddingModel;
         this.embeddingStore = embeddingStore;
+        this.llmModelsService = llmModelsService;
         this.chatMemoryStoreService = chatMemoryStoreService;
     }
 
-    public String questionTheContent(List<String> knowledgeIds, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey) {
-//        String question = "please summarize the content of the text about the blue vw van for me.";
-//
-//        Embedding queryEmbedding = embeddingModel.embed(question).content();
-//
-//        Filter filter = metadataKey("chatbot_knowledge_id").isEqualTo(knowledgeId);
-//        EmbeddingSearchRequest embeddingSearchRequest1 = EmbeddingSearchRequest.builder()
-//                .queryEmbedding(queryEmbedding)
-//                .filter(filter)
-//                .build();
-//
-//        EmbeddingSearchResult<TextSegment> embeddingSearchResult1 = embeddingStore.search(embeddingSearchRequest1);
-//        EmbeddingMatch<TextSegment> embeddingMatch1 = embeddingSearchResult1.matches().get(0);
-//        System.out.println(embeddingMatch1.embedded().text());
-//
-//        return "";
-
-
-//        String question = "Today is Jan 16 2025. What is the sky condition for today in utah?";
-        ChatLanguageModel chatLanguageModel = null;
-        if (modelName.toLowerCase().contains("gpt")) {
-            chatLanguageModel = buildOpenAiChatLanguageModel(modelName, openAiApiKey);
-        } else {
-            chatLanguageModel = buildChatLanguageModel(modelName);
-        }
-
+    public String questionTheContent(List<String> knowledgeIds, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages) {
+        ChatLanguageModel chatLanguageModel =  buildChatLanguageModel(modelName, openAiApiKey, temperature, topP);
         Filter filter = null;
 
         if (knowledgeIds != null && knowledgeIds.size() > 0) {
@@ -101,7 +79,7 @@ public class LlmConversationService {
 
         ChatMemoryProvider chatMemoryProvider = memoryId -> MessageWindowChatMemory.builder()
                 .id(memoryId)
-                .maxMessages(10)
+                .maxMessages(historyMaxMessages)
                 .chatMemoryStore(chatMemoryStoreService)
                 .build();
 
@@ -128,28 +106,31 @@ public class LlmConversationService {
 //        InMemoryEmbeddingStore inMemoryEmbeddingStore = new InMemoryEmbeddingStore();
 //        inMemoryEmbeddingStore.
         String answer = assistant.chat(chatbotSessionId, question);
-        System.out.println("The answer is =======> : " + answer);
+
         return answer;
     }
 
-    private ChatLanguageModel buildChatLanguageModel(String modelName) {
-        return OllamaChatModel.builder()
-                .baseUrl(ollamaServerBaseURL)
-                .modelName(modelName)
-                .temperature(0.5)
-                .logRequests(true)
-                .logResponses(true)
-                .build();
-    }
-
-    private ChatLanguageModel buildOpenAiChatLanguageModel(String modelName, String openAiApiKey) {
-        return OpenAiChatModel.builder()
-                .apiKey(openAiApiKey)
-                .modelName(modelName)
-                .temperature(0.5)
-                .logRequests(true)
-                .logResponses(true)
-                .build();
+    private ChatLanguageModel buildChatLanguageModel(String modelName, String openAiApiKey, Double temperature, Double topP) {
+        if (modelName.toLowerCase().startsWith("openai-")) {
+            String openAiModelName = modelName.substring(7);
+            return OpenAiChatModel.builder()
+                    .apiKey(openAiApiKey)
+                    .modelName(openAiModelName)
+                    .temperature(temperature)
+                    .topP(topP)
+                    .logRequests(true)
+                    .logResponses(true)
+                    .build();
+        } else {
+            return OllamaChatModel.builder()
+                    .baseUrl(ollamaServerBaseURL)
+                    .modelName(modelName)
+                    .temperature(temperature)
+                    .topP(topP)
+                    .logRequests(true)
+                    .logResponses(true)
+                    .build();
+        }
     }
 
 }
