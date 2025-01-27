@@ -169,6 +169,7 @@ public class AssistantService {
         aiAssistant.setLlmModel(aiAssistantDescriptor.getLlmModel());
         aiAssistant.setDescription(aiAssistantDescriptor.getDescription());
         aiAssistant.setKnowledgeReferenceIds(aiAssistantDescriptor.getKnowledgeReferenceIds());
+        aiAssistant.setParameters(aiAssistantDescriptor.getParameters());
 
 
         try {
@@ -186,7 +187,7 @@ public class AssistantService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
-        String response = llmConversationService.questionTheContent(knowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages);
+        String response = llmConversationService.runTheAssistant(knowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages);
         return response;
     }
 }

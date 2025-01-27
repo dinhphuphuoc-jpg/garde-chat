@@ -8,6 +8,7 @@ import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.enums.InputMessageType;
+import edu.utah.uauthorbot.services.llm.LlmConversationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,6 +25,8 @@ public class ConversationService {
     private final ChatbotSessionService chatbotSessionService;
     private final ChatbotMediaService chatbotMediaService;
     private final CallbackService callbackService;
+    private final LlmConversationService llmConversationService;
+
     private final SftpService sftpService;
     private final TranscriptService transcriptService;
     private final AssistantService assistantService;
@@ -48,6 +51,7 @@ public class ConversationService {
             ChatbotSessionService chatbotSessionService,
             ChatbotMediaService chatbotMediaService,
             CallbackService callbackService,
+            LlmConversationService llmConversationService,
             SftpService sftpService,
             TranscriptService transcriptService,
             AssistantService assistantService,
@@ -57,6 +61,7 @@ public class ConversationService {
         this.chatbotSessionService = chatbotSessionService;
         this.chatbotMediaService = chatbotMediaService;
         this.callbackService = callbackService;
+        this.llmConversationService = llmConversationService;
         this.sftpService = sftpService;
         this.transcriptService = transcriptService;
         this.assistantService = assistantService;
@@ -620,30 +625,26 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
     private String sendRequestToTheProperLLMSystem(ChatNode chatNode, ChatbotDescriptor descriptor, String assistantId, String userText, ChatbotSession chatbotSession) {
         String llmResponse = "";
 
-//        String openAiApiKey = chatbotSession.getChatbot().getOpenAiApiKey();
-//
-//        //create a thread for the messages
-//        OpenAiThread openAiThread = getExistingOrCreateIfNeededOpenAiThread(chatbotSession);
-//
-//        // TODO: check if this will bring any benefit. String conversationHistoryContext = buildConversationHistoryText(chatbotSession.getTranscript());
-//
-//        try {
-//            //create a message for the thread
-//            openAiService.appendOpenAiMessageToThread(userText, openAiThread.getId(), openAiApiKey);
-//            String additionalInstructions="";
-//            if (chatNode.getAdditionalInstructions() != null && !chatNode.getAdditionalInstructions().isEmpty())
-//                additionalInstructions = replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
-//            llmResponse = openAiService.runThread(chatbotSession, openAiThread, chatNode.getId(), additionalInstructions, assistantId, openAiApiKey);
-//        } catch (ChatbotException cbex) {
-//            logger.error("Error when running request to LLM processor");
-//            llmResponse = "Error on LLM module to process message message. " + cbex.getChatbotError().getErrorMessage() ;
-//        }
-//        catch (Exception e) {
-//            logger.error("Error when running request to LLM processor", e);
-//            throw new RuntimeException(e);
-//        }
-//
-//        setValueForOpenAiThreadId(openAiThread.getId(), chatbotSession, descriptor);
+        String openAiApiKey = chatbotSession.getChatbot().getOpenAiApiKey();
+
+        //create a thread for the messages
+
+        // TODO: check if this will bring any benefit. String conversationHistoryContext = buildConversationHistoryText(chatbotSession.getTranscript());
+
+        try {
+            //create a message for the thread
+            String additionalInstructions="";
+            if (chatNode.getAdditionalInstructions() != null && !chatNode.getAdditionalInstructions().isEmpty())
+                additionalInstructions = replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
+            llmResponse = llmConversationService.runAssistant(assistantId, descriptor, userText, additionalInstructions, chatbotSession.getId());
+        } catch (ChatbotException cbex) {
+            logger.error("Error when running request to LLM processor");
+            llmResponse = "Error on LLM module to process message message. " + cbex.getChatbotError().getErrorMessage() ;
+        }
+        catch (Exception e) {
+            logger.error("Error when running request to LLM processor", e);
+            throw new RuntimeException(e);
+        }
 
         return llmResponse;
     }

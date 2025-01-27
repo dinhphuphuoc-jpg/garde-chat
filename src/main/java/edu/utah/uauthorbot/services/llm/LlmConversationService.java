@@ -1,6 +1,5 @@
 package edu.utah.uauthorbot.services.llm;
 
-import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatLanguageModel;
@@ -14,13 +13,16 @@ import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.filter.Filter;
 
+import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
+import edu.utah.uauthorbot.model.entities.AiAssistant;
+import edu.utah.uauthorbot.repository.AiAssistantRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Locale;
 
 import static dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metadataKey;
 
@@ -28,8 +30,8 @@ import static dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metad
 public class LlmConversationService {
     private final EmbeddingModel embeddingModel;
     private final EmbeddingStore embeddingStore;
-    private final LlmModelsService llmModelsService;
     private final PersistentChatMemoryStoreService chatMemoryStoreService;
+    private final AiAssistantRepository aiAssistantRepository;
 
     @Value("${uauthorbot.llmserver.ollama.embed-text-model}")
     private String embedTextModel; // Embed text model
@@ -39,14 +41,36 @@ public class LlmConversationService {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    public LlmConversationService(EmbeddingModel embeddingModel, EmbeddingStore embeddingStore, LlmModelsService llmModelsService, PersistentChatMemoryStoreService chatMemoryStoreService) {
+    public LlmConversationService(EmbeddingModel embeddingModel, EmbeddingStore embeddingStore, PersistentChatMemoryStoreService chatMemoryStoreService, AiAssistantRepository aiAssistantRepository) {
         this.embeddingModel = embeddingModel;
         this.embeddingStore = embeddingStore;
-        this.llmModelsService = llmModelsService;
         this.chatMemoryStoreService = chatMemoryStoreService;
+        this.aiAssistantRepository = aiAssistantRepository;
     }
 
-    public String questionTheContent(List<String> knowledgeIds, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages) {
+
+    public String runAssistant(String assistantId, ChatbotDescriptor chatbotDescriptor, String question, String additionalInstructions, String chatbotSessionId) throws ChatbotException
+    {
+        AiAssistant aiAssistant = aiAssistantRepository.findById(assistantId).orElse(null);
+
+
+        String instructions = aiAssistant.getInstructions();
+        if (additionalInstructions != null && !additionalInstructions.isEmpty())
+            instructions = instructions + "\n\n"+ additionalInstructions;
+
+        return runTheAssistant(aiAssistant.getKnowledgeReferenceIds(),
+                aiAssistant.getLlmModel(),
+                question,
+                instructions,
+                chatbotSessionId,
+                chatbotDescriptor.getOpenAiApiKey(),
+                aiAssistant.getParameters().getTemperature(),
+                aiAssistant.getParameters().getTopP(),
+                aiAssistant.getParameters().getMaxMessagesHx() );
+    }
+
+
+    public String runTheAssistant(List<String> knowledgeIds, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages) {
         ChatLanguageModel chatLanguageModel =  buildChatLanguageModel(modelName, openAiApiKey, temperature, topP);
         Filter filter = null;
 
