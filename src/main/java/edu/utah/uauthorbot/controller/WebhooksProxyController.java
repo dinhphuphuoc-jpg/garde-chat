@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @RestController
@@ -54,7 +55,12 @@ public class WebhooksProxyController {
             }
         } catch (ChatbotException ex) {
             MessageContent messageContentError = new MessageContent();
-            messageContentError.setText("Error with chatbot. " + ex.getChatbotError().getErrorMessage());
+            if ("es".equalsIgnoreCase((String) chatbotSession.getDataSlots().get("language"))) {
+                Locale spanishLocale = new Locale("es");
+                messageContentError.setText(ex.getChatbotError().getLocalizedMessage(spanishLocale));
+            } else {
+                messageContentError.setText(ex.getChatbotError().getErrorMessage());
+            }
             MessageContent messageEnd = new MessageContent();
             messageEnd.setText("/end_chat");
 

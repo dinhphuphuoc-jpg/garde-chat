@@ -5,15 +5,29 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public class ControllerUtils {
 
     public static ResponseEntity<Map<String, Object>> generateErrorResponse (ChatbotException chatbotException) {
         Map<String, Object> map = new HashMap<>();
-        map.put("errorMessage", chatbotException.getChatbotError().getErrorMessage());
+        if (chatbotException.getMessage() == null || chatbotException.getMessage().isEmpty()) {
+            map.put("errorMessage", chatbotException.getChatbotError().getErrorMessage());
+        } else {
+            map.put("errorMessage", chatbotException.getMessage());
+        }
+
         return new ResponseEntity<>(map, HttpStatus.BAD_REQUEST);
     }
+
+    public static ResponseEntity<Map<String, Object>> generateErrorResponse (ChatbotException chatbotException, String language) {
+        Map<String, Object> map = new HashMap<>();
+        Locale locale = new Locale(language);
+        map.put("errorMessage", chatbotException.getChatbotError().getLocalizedMessage(locale));
+        return new ResponseEntity<>(map, HttpStatus.BAD_REQUEST);
+    }
+
 
     public static ResponseEntity<Map<String, Object>> generateErrorNotFoundResponse (ChatbotException chatbotException) {
         Map<String, Object> map = new HashMap<>();
