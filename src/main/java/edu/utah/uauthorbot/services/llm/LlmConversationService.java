@@ -85,10 +85,6 @@ public class LlmConversationService {
             }
         }
 
-//        Filter filter = metadataKey("chatbot_knowledge_reference_id").isEqualTo(knowledgeIds.get(0));
-//
-//
-//        filter = filter.or(metadataKey("chatbot_knowledge_reference_id").isEqualTo(knowledgeIds.get(1)) );
         EmbeddingStoreContentRetriever.EmbeddingStoreContentRetrieverBuilder embeddingStoreContentRetrieverBuilder = EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(embeddingStore)
                 .embeddingModel(embeddingModel)
@@ -106,8 +102,6 @@ public class LlmConversationService {
                 .maxMessages(historyMaxMessages)
                 .chatMemoryStore(chatMemoryStoreService)
                 .build();
-
-
 
         Assistant assistant = null;
         if (filter != null) {
@@ -127,11 +121,9 @@ public class LlmConversationService {
         }
 
 
-//        InMemoryEmbeddingStore inMemoryEmbeddingStore = new InMemoryEmbeddingStore();
-//        inMemoryEmbeddingStore.
         String answer = assistant.chat(chatbotSessionId, question);
-
-        return answer;
+        //System.out.println("answer: " + answer);
+        return answer.replaceAll("(?s)<think>.*?</think>", "").trim();
     }
 
     private ChatLanguageModel buildChatLanguageModel(String modelName, String openAiApiKey, Double temperature, Double topP) {
@@ -142,8 +134,8 @@ public class LlmConversationService {
                     .modelName(openAiModelName)
                     .temperature(temperature)
                     .topP(topP)
-                    .logRequests(true)
-                    .logResponses(true)
+                    .logRequests(false)
+                    .logResponses(false)
                     .build();
         } else {
             return OllamaChatModel.builder()
@@ -151,8 +143,8 @@ public class LlmConversationService {
                     .modelName(modelName)
                     .temperature(temperature)
                     .topP(topP)
-                    .logRequests(true)
-                    .logResponses(true)
+                    .logRequests(false)
+                    .logResponses(false)
                     .build();
         }
     }

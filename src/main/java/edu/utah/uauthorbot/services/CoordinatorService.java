@@ -193,8 +193,14 @@ public class CoordinatorService {
         if (chatbotSession == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
 
-        if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED)
+        if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED) {
+            if ("es".equalsIgnoreCase((String)chatbotSession.getDataSlots().get("language"))) {
+                Locale locale = new Locale("es");
+                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_CLOSED, ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_CLOSED.getLocalizedMessage(locale));
+            }
+
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_CLOSED);
+        }
 
         map.put("sessionId", chatbotSession.getId());
         map.put("chatbotDisplayName", computeChatbotDisplayName(chatbotSession));
@@ -208,7 +214,11 @@ public class CoordinatorService {
         map.put("botTypingCharactersPerSecond", chatbotDescriptor.getProperties().getBotTypingCharactersPerSecond());
         map.put("readDelayCharactersPerSecond", chatbotDescriptor.getProperties().getReadDelayCharactersPerSecond() != null ? chatbotDescriptor.getProperties().getReadDelayCharactersPerSecond() : defaultReadDelayCharactersPerSecond);
         map.put("label", chatbotSession.getLabel());
-        map.put("language", slotData != null && slotData.containsKey("language") ? slotData.get("language") : "");
+        if (slotData != null && slotData.containsKey("language")) {
+            map.put("language", slotData.get("language"));
+        } else if (chatbotSession.getDataSlots() != null && chatbotSession.getDataSlots().containsKey("language") && !chatbotSession.getDataSlots().get("language").toString().isBlank() ) {
+            map.put("language", chatbotSession.getDataSlots().get("language"));
+        }
 
         if (chatbotSession.getStatus() == ChatbotSessionStatus.IN_PROGRESS) {//here we will resume the chat
             map.put("transcript", chatbotSession.getTranscript());

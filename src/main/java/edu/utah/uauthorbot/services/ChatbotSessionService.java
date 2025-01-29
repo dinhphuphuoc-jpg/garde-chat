@@ -227,7 +227,7 @@ public class ChatbotSessionService {
 
         //check if the chatbot session is already closed
         if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED)
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_ALREADY_FINISHED);
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_CLOSED);
 
         //start chatbot session if needed
         if (chatbotSession.getStatus() == ChatbotSessionStatus.CREATED) {
@@ -309,7 +309,7 @@ public class ChatbotSessionService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
 
         if (chatbotSession.getStatus() == ChatbotSessionStatus.CLOSED) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_HAS_ALREADY_FINISHED);
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_CLOSED);
         }
 
         chatbotSession.setStatusReason(statusReason);
