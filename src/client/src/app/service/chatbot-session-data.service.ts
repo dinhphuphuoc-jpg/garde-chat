@@ -25,13 +25,14 @@ export class ChatbotSessionDataService {
     }
 
     getChatbotSession(chatbotUrlId: string, chatbotSecret: string, sessionId: string): Observable<any> {
-        let sessionRetrieveUrl = this.baseUrl + "/coordinator/chatbot/" + chatbotUrlId + "/" + chatbotSecret + "/session/" + sessionId;
-        let headers = {
-            headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
-            responseType: 'text' as 'json'
-        };
+        let sessionRetrieveUrl = this.baseUrl + "/coordinator/chatbot/" + chatbotUrlId + "/session/" + sessionId;
 
-        return this.http.get(`${sessionRetrieveUrl}`, headers);
+        const headers = new HttpHeaders({
+            'Chatbot-Secret': chatbotSecret,  // Add the secret to the request header
+            responseType: 'text' as 'json'
+        });
+
+        return this.http.get(`${sessionRetrieveUrl}`, {headers});
     }
 
     registerChatbotSession(registrationDescriptor: RegistrationDescriptor): Observable<any> {

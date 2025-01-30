@@ -11,9 +11,12 @@ export class HttpInterceptorService implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     if (this.authService.isUserSignedin() && this.authService.getToken()) {
+      const chatbotSecret: string | null = req.headers.get('Chatbot-Secret');
       const request = req.clone({
         headers: new HttpHeaders({
-          'Authorization': this.authService.getToken()
+           // ...req.headers,
+          'Authorization': this.authService.getToken(),
+          'Chatbot-Secret': chatbotSecret ? chatbotSecret : '',
         })
       });
       return next.handle(request).pipe(

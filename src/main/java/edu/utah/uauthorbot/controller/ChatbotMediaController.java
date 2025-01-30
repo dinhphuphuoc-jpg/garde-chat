@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.controller;
 
+import edu.utah.uauthorbot.services.ChatbotMediaAccessLogService;
 import edu.utah.uauthorbot.services.ChatbotMediaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,9 +12,11 @@ import java.util.Map;
 @RequestMapping("/media")
 public class ChatbotMediaController {
     private final ChatbotMediaService chatbotMediaService;
+    private final ChatbotMediaAccessLogService chatbotMediaAccessLogService;
 
-    public ChatbotMediaController(ChatbotMediaService chatbotMediaService) {
+    public ChatbotMediaController(ChatbotMediaService chatbotMediaService, ChatbotMediaAccessLogService chatbotMediaAccessLogService) {
         this.chatbotMediaService = chatbotMediaService;
+        this.chatbotMediaAccessLogService = chatbotMediaAccessLogService;
     }
 
     @GetMapping("/{chatbotId}/{mediaName}")
@@ -27,6 +30,7 @@ public class ChatbotMediaController {
         if (returnContent == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
+        this.chatbotMediaAccessLogService.create(mediaName, chatbotId, valuesMap);
         return new ResponseEntity<>(returnContent, HttpStatus.OK);
     }
 }

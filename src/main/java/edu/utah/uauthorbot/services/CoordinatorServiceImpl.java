@@ -35,6 +35,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
     private final CallbackService callbackService;
     private final SftpService sftpService;
     private final ChatbotService chatbotService;
+    private final ChatbotSecretService chatbotSecretService;
     private final ChatbotRepository chatbotRepository;
     private final SmsSessionRepository smsSessionRepository;
     private final DescriptorService descriptorService;
@@ -62,6 +63,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
             CallbackService callbackService,
             SftpService sftpService,
             ChatbotService chatbotService,
+            ChatbotSecretService chatbotSecretService,
             RedcapService redcapService,
             ChatbotRepository chatbotRepository,
             ChatbotSessionRepository chatbotSessionRepository,
@@ -71,6 +73,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         this.callbackService = callbackService;
         this.sftpService = sftpService;
         this.chatbotService = chatbotService;
+        this.chatbotSecretService = chatbotSecretService;
         this.chatbotRepository = chatbotRepository;
         this.smsSessionRepository = smsSessionRepository;
         this.redcapService = redcapService;
@@ -103,7 +106,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
     @Override
     public ChatbotSessionDescriptor getChatbotSessionDescriptor(Long chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
-        Chatbot chatbot = this.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
+        Chatbot chatbot = chatbotSecretService.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
         ChatbotSession chatbotSession = this.chatbotSessionService.getById(chatbotSessionId);
         if (chatbotSession.getChatbot().getId() != chatbot.getId()) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
@@ -113,7 +116,7 @@ public class CoordinatorServiceImpl implements CoordinatorService {
 
     @Override
     public void finishChatbotSession(Long chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
-        Chatbot chatbot = this.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
+        Chatbot chatbot = chatbotSecretService.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
         ChatbotSession chatbotSession = this.chatbotSessionService.getById(chatbotSessionId);
         if (chatbotSession.getChatbot().getId() != chatbot.getId()) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
@@ -121,15 +124,6 @@ public class CoordinatorServiceImpl implements CoordinatorService {
         this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_SYSTEM_REQUEST);
     }
 
-
-    private Chatbot getChatbotValidatingSecret(Long chatbotId, String chatbotSessionSecret) throws ChatbotException{
-        ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(chatbotId, false);
-
-        if (!chatbotDescriptor.getProperties().getCreateSessionSecret().equals(chatbotSessionSecret)) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECRET_INVALID);
-        }
-        return descriptorService.buildChatbot(chatbotDescriptor);
-    }
 
 
     @Override
