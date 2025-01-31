@@ -34,6 +34,7 @@ public class CoordinatorService {
     private final CallbackService callbackService;
     private final SftpService sftpService;
     private final ChatbotService chatbotService;
+    private final ChatbotSecretService chatbotSecretService;
     private final ChatbotRepository chatbotRepository;
     private final SmsSessionRepository smsSessionRepository;
     private final DescriptorService descriptorService;
@@ -55,12 +56,13 @@ public class CoordinatorService {
 
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
-    
+
     public CoordinatorService(
             ChatbotSessionService chatbotSessionService,
             CallbackService callbackService,
             SftpService sftpService,
             ChatbotService chatbotService,
+            ChatbotSecretService chatbotSecretService,
             RedcapService redcapService,
             ChatbotRepository chatbotRepository,
             ChatbotSessionRepository chatbotSessionRepository,
@@ -70,6 +72,7 @@ public class CoordinatorService {
         this.callbackService = callbackService;
         this.sftpService = sftpService;
         this.chatbotService = chatbotService;
+        this.chatbotSecretService = chatbotSecretService;
         this.chatbotRepository = chatbotRepository;
         this.smsSessionRepository = smsSessionRepository;
         this.redcapService = redcapService;
@@ -84,7 +87,6 @@ public class CoordinatorService {
      * @return Chatbot's list that contains id and title
      * @throws ChatbotException
      */
-    
     public List<Map<String, Object>> getChatbotsList() {
         List<Map<String, Object>> mapList = new ArrayList<>();
         Iterable<Chatbot> bots = chatbotRepository.findAll();
@@ -100,9 +102,8 @@ public class CoordinatorService {
         return mapList;
     }
 
-    
     public ChatbotSessionDescriptor getChatbotSessionDescriptor(Long chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
-        Chatbot chatbot = this.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
+        Chatbot chatbot = chatbotSecretService.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
         ChatbotSession chatbotSession = this.chatbotSessionService.getById(chatbotSessionId);
         if (chatbotSession.getChatbot().getId() != chatbot.getId()) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
@@ -110,9 +111,8 @@ public class CoordinatorService {
         return this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession);
     }
 
-    
     public void finishChatbotSession(Long chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
-        Chatbot chatbot = this.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
+        Chatbot chatbot = chatbotSecretService.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
         ChatbotSession chatbotSession = this.chatbotSessionService.getById(chatbotSessionId);
         if (chatbotSession.getChatbot().getId() != chatbot.getId()) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
@@ -120,18 +120,6 @@ public class CoordinatorService {
         this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_SYSTEM_REQUEST);
     }
 
-
-    private Chatbot getChatbotValidatingSecret(Long chatbotId, String chatbotSessionSecret) throws ChatbotException{
-        ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(chatbotId, false);
-
-        if (!chatbotDescriptor.getProperties().getCreateSessionSecret().equals(chatbotSessionSecret)) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECRET_INVALID);
-        }
-        return descriptorService.buildChatbot(chatbotDescriptor);
-    }
-
-
-    
     public Map<String, Object> launchSmsSession(String sessionId) throws ChatbotException {
         ChatbotSession chatbotSession = this.chatbotSessionService.getById(sessionId);
         if (chatbotSession == null)
@@ -149,13 +137,12 @@ public class CoordinatorService {
 
 
     /***
-         * @param chatbotSessionId
-         * @param profile: the profile parameter is only necessary when launching an anonymous session, otherwhise not necessary
-         * @return
-         * @throws ChatbotException if the chatbot session ID is not present or if it has already finished
-         *                          or if for any other motive the chatbot can't be initiated (e.g. outside the time window)
-         */
-    
+     * @param chatbotSessionId
+     * @param profile: the profile parameter is only necessary when launching an anonymous session, otherwhise not necessary
+     * @return
+     * @throws ChatbotException if the chatbot session ID is not present or if it has already finished
+     *                          or if for any other motive the chatbot can't be initiated (e.g. outside the time window)
+     */
     public Map<String, Object> launchChatbotSession(String chatbotSessionId, String profile, String initialIntent, boolean sftpPersist, Map<String, String> slotData) throws ChatbotException {
         ChatbotSession chatbotSession = null;
 
@@ -342,7 +329,6 @@ public class CoordinatorService {
      * @throws ChatbotException if the chatbot id informed does not exist or if the chatbot session id already exists
      */
     @Transactional
-    
     public Map<String, Object> registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException {
         Long chatbotId = this.chatbotService.getChatbotIdByUrlId(registrationDescriptor.getChatbotId());
         ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, false);
