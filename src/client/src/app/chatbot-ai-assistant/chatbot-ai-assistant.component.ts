@@ -116,6 +116,7 @@ export class ChatbotAiAssistantComponent implements OnInit {
                 chatbotAiAssistant: chatbotAiAssistant,
             },
             width: '80%',
+            disableClose: true,
         });
 
         dialogRef.afterClosed().subscribe((knowledge: ChatbotAiAssistant) => {

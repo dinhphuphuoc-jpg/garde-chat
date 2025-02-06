@@ -38,10 +38,6 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
 
   }
 
-  isReadOnly() {
-    return false;
-  }
-
   ngOnInit(): void {
   }
 

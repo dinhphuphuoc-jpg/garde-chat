@@ -22,13 +22,13 @@
 
         <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>Description</mat-label>
-            <input matInput type="text" [(ngModel)]="chatbotAiAssistant.description">
+            <input matInput type="text" [(ngModel)]="chatbotAiAssistant.description" (ngModelChange)="validateAiAssistantName()">
         </mat-form-field>
         <p></p>
 
         <mat-form-field>
             <mat-label>Model</mat-label>
-            <mat-select required [(value)]="chatbotAiAssistant.llmModel">
+            <mat-select required [(value)]="chatbotAiAssistant.llmModel" (selectionChange)="validateAiAssistantName()">
                 <mat-option *ngFor="let modelEntry of supportedModelsMap | keyvalue" [value]="modelEntry.key">
                     {{modelEntry.value}}
                 </mat-option>
@@ -64,7 +64,7 @@
                             step="0.1"
                             thumbLabel
                             tickInterval="0.1"
-                            [(ngModel)]="chatbotAiAssistant.parameters.temperature">
+                            [(ngModel)]="chatbotAiAssistant.parameters.temperature"  (ngModelChange)="validateAiAssistantName()">
                     </mat-slider>
                     <span>Current value: {{ chatbotAiAssistant.parameters.temperature }}</span>
                 </div>
@@ -76,7 +76,7 @@
                             step="0.1"
                             thumbLabel
                             tickInterval="0.1"
-                            [(ngModel)]="chatbotAiAssistant.parameters.topP">
+                            [(ngModel)]="chatbotAiAssistant.parameters.topP"  (ngModelChange)="validateAiAssistantName()">
                     </mat-slider>
                     <span>Current value: {{ chatbotAiAssistant.parameters.topP }}</span>
                 </div>
@@ -88,7 +88,7 @@
                             step="1"
                             thumbLabel
                             tickInterval="10"
-                            [(ngModel)]="chatbotAiAssistant.parameters.maxMessagesHx">
+                            [(ngModel)]="chatbotAiAssistant.parameters.maxMessagesHx"  (ngModelChange)="validateAiAssistantName()">
                     </mat-slider>
                     <span>Current value: {{ chatbotAiAssistant.parameters.maxMessagesHx }}</span>
                 </div>
@@ -99,7 +99,7 @@
 
             <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>Ai Assistant Instructions</mat-label>
-            <textarea [readonly]="isReadOnly()" matInput type="text" [(ngModel)]="chatbotAiAssistant.instructions"></textarea>
+            <textarea [readonly]="isReadOnly()" matInput type="text" [(ngModel)]="chatbotAiAssistant.instructions"  (ngModelChange)="validateAiAssistantName()"></textarea>
         </mat-form-field>
         <p></p>
     </mat-tab>
@@ -112,7 +112,7 @@
                         *ngFor="let message of conversation"
                         [ngClass]="message.sender === 'User' ? 'user-message' : 'system-message'"
                 >
-                    <strong>{{ message.sender }}:</strong>
+                    <strong>{{ message.sender }}<span *ngIf="message.sender === 'System'"> ({{message.responseTime}})</span>:</strong>
                     <div *ngIf="message.sender === 'System'; else plainText">
                         <!-- Use Markdown for system messages -->
                         <markdown [data]="message.message"></markdown>

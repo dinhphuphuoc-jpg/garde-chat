@@ -22,7 +22,7 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
   loading: boolean = false;
   supportedModelsMap: Map<string, string> = new Map();
   public knowledgeList: ChatbotKnowledge[] = [];
-  conversation: { sender: string, message: string }[] = []; // Stores the conversation history
+  conversation: { sender: string, message: string, responseTime: string }[] = []; // Stores the conversation history
   userInput: string = ''; // Holds the user's current message
   testChatSessionId: string = '';
 
@@ -72,7 +72,7 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
     if (this.userInput.trim() === '') return;
 
     // Add user's message to conversation
-    this.conversation.push({ sender: 'User', message: this.userInput });
+    this.conversation.push({ sender: 'User', message: this.userInput, responseTime: ''});
 
     let aiTestRequest = {
       model: this.chatbotAiAssistant.llmModel,
@@ -90,7 +90,11 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
 
       next: (value: any) => {
         const systemResponse = value.response;
-        this.conversation.push({ sender: 'System', message: systemResponse });
+        const responseTimeMillis:number = value.responseTimeMillis;
+        const responseTime:string = this.formatTimeDuration(responseTimeMillis);
+        //transform millis
+
+        this.conversation.push({ sender: 'System', message: systemResponse, responseTime: responseTime });
       },
       error: (err: any) => {
         this.userInput = '';
@@ -105,6 +109,23 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
     // Clear the text input
 
   }
+
+  formatTimeDuration(milliseconds: number): string {
+    // Calculate hours, minutes, and seconds
+    const hours = Math.floor(milliseconds / (1000 * 60 * 60));
+    const minutes = Math.floor((milliseconds % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((milliseconds % (1000 * 60)) / 1000);
+
+
+    // Construct the formatted string, omitting 0s
+    const parts: string[] = [];
+    if (hours > 0) parts.push(`${hours}h`);
+    if (minutes > 0) parts.push(`${minutes}m`);
+    if (seconds > 0) parts.push(`${seconds}s`);
+
+    return parts.length > 0 ? parts.join(':') : '0s';
+  }
+
 
   clearMessages() {
     // Generate a new UUID.
@@ -174,6 +195,7 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
       // @ts-ignore
       this.chatbotAiAssistant.knowledgeReferenceIds.push(knowledgeReferenceId);
     }
+    this.validateAiAssistantName()
   }
 
 

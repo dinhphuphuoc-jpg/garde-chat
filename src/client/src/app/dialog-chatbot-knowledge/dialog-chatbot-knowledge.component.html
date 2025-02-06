@@ -7,7 +7,6 @@
     </mat-form-field>
     <p></p>
 
-
     <mat-form-field class="example-form-field" appearance="fill">
         <mat-label>Name</mat-label>
         <input matInput type="text" [(ngModel)]="chatbotKnowledge.name" (ngModelChange)="validateKnowledgeName()">
@@ -17,7 +16,7 @@
 
         <mat-form-field class="example-form-field" appearance="fill">
         <mat-label>Knowledge Content Text</mat-label>
-        <textarea [readonly]="isReadOnly()" matInput type="text" [(ngModel)]="chatbotKnowledge.knowledgeText"></textarea>
+        <textarea matInput type="text" style="height: 250px" [(ngModel)]="chatbotKnowledge.knowledgeText" (ngModelChange)="validateKnowledgeName()"></textarea>
     </mat-form-field>
     <p></p>
 </div>
