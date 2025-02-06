@@ -226,16 +226,16 @@ public class ChatbotSessionDataService {
                 if (entry.getContent().getPayload()!=null && !entry.getContent().getPayload().isEmpty())
                     sbCsvRow.append( cleanStringForCSV( entry.getContent().getPayload()));
                 //buttons
-                sbCsvRow.append(",");
-                if (!entry.getContent().getButtons().isEmpty()) {
-                    String buttonsString = "";
-                    for (MessageButton button : entry.getContent().getButtons()) {
-                        if (!buttonsString.isEmpty())
-                            buttonsString += ",";
-                        buttonsString += button.getTitle() + "(" + button.getPayload() +")";
-                    }
-                    sbCsvRow.append(cleanStringForCSV(buttonsString));
-                }
+//                sbCsvRow.append(",");
+//                if (!entry.getContent().getButtons().isEmpty()) {
+//                    String buttonsString = "";
+//                    for (MessageButton button : entry.getContent().getButtons()) {
+//                        if (!buttonsString.isEmpty())
+//                            buttonsString += ",";
+//                        buttonsString += button.getTitle() + "(" + button.getPayload() +")";
+//                    }
+//                    sbCsvRow.append(cleanStringForCSV(buttonsString));
+//                }
 
                 //image
                 sbCsvRow.append(",");

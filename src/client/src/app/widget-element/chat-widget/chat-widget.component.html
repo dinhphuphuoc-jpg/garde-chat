@@ -52,8 +52,8 @@
               </div>
 
 
-              <div *ngIf="isFirst">
-                <div *ngFor="let msgButton of message.messageContent.buttons; let i=index">
+              <div *ngIf="isFirst && !botTyping && !videoPlaying && !!buttonsToShow && !!message && buttonsToShow.length > 0 && message.type === 'received'">
+                <div *ngFor="let msgButton of this.buttonsToShow; let i=index">
                   <button #buttonOption *ngIf="!isFreeTextEntry(msgButton) && !videoPlaying"
                           [ngClass]="isPayloadAlreadySent(msgButton) ? 'chat-button-option-visited' : 'chat-button-option'"
                           (click)="messageButtonClick(msgButton)"

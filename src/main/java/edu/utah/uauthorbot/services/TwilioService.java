@@ -4,6 +4,7 @@ import com.twilio.Twilio;
 import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.security.RequestValidator;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.model.ChatbotMessage;
 import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.TwilioAccount;
 import edu.utah.uauthorbot.model.entities.Chatbot;
@@ -126,9 +127,9 @@ public class TwilioService {
             //now we sent the process conversation to the initial intent
             String initialIntent = "/" + launchedSession.get("initialIntent").toString();
 
-            List<MessageContent> processedMessageContent = conversationService.processConversation(initialIntent, initialIntent, chatbotSession);
-            processedMessageContent = Utils.processMessageStringForSMSMessaging(processedMessageContent);
-            sendTwilioTextMessage(processedMessageContent, smsSession, chatbotSession.getChatbot());
+            ChatbotMessage chatbotMessage = conversationService.processConversation(initialIntent, initialIntent, chatbotSession);
+            Utils.processMessageStringForSMSMessaging(chatbotMessage);
+            sendTwilioTextMessage(chatbotMessage.getMessageContentList(), smsSession, chatbotSession.getChatbot());
         } catch (ChatbotException e) {
             logger.error("Executing SMS initial message failed for sms session id " + smsSessionId + ".", e);
         }
@@ -208,9 +209,9 @@ public class TwilioService {
         }
 
         try {
-            final List<MessageContent> messageContents = conversationService.processConversation(messageBody, messageBody, mostRecentChatbotSession);
-            final List<MessageContent> processedMessageContents = Utils.processMessageStringForSMSMessaging(messageContents);
-            sendTwilioTextMessage(processedMessageContents, mostRecentSmsSession, mostRecentChatbotSession.getChatbot());
+            final ChatbotMessage chatbotMessage = conversationService.processConversation(messageBody, messageBody, mostRecentChatbotSession);
+            Utils.processMessageStringForSMSMessaging(chatbotMessage);
+            sendTwilioTextMessage(chatbotMessage.getMessageContentList(), mostRecentSmsSession, mostRecentChatbotSession.getChatbot());
         } catch (ChatbotException e) {
             logger.error("Error processing sms chatbot message: " + messageBody + ".", e);
             return;

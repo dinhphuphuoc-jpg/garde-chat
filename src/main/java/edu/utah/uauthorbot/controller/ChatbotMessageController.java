@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.model.ChatbotMessage;
 import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.services.ChatbotSessionService;
@@ -9,6 +10,8 @@ import edu.utah.uauthorbot.util.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,11 +23,11 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/chat")
-public class WebhooksProxyController {
+public class ChatbotMessageController {
     private final ConversationService conversationService;
     private final ChatbotSessionService chatbotSessionService;
 
-    public WebhooksProxyController(ConversationService conversationService, ChatbotSessionService chatbotSessionService){
+    public ChatbotMessageController(ConversationService conversationService, ChatbotSessionService chatbotSessionService){
         this.conversationService = conversationService;
         this.chatbotSessionService = chatbotSessionService;
     }
@@ -33,7 +36,7 @@ public class WebhooksProxyController {
 
     @PostMapping("/message")
     @ResponseBody
-    public Object mirrorRest(@RequestBody Map<String, Object> body, HttpMethod method, HttpServletRequest request) throws URISyntaxException, ChatbotException
+    public ResponseEntity<ChatbotMessage> message(@RequestBody Map<String, Object> body, HttpMethod method, HttpServletRequest request) throws URISyntaxException, ChatbotException
     {
         String chatbotSessionId = (String)body.get("sender");
         String messagePayloadInput = (String)body.get("message");
@@ -47,11 +50,11 @@ public class WebhooksProxyController {
             chatbotSession.setOfferMappedTransitionsInputUtterance(true);
         }
 
-        List<MessageContent> processedMessageContent = null;
+        ChatbotMessage chatbotMessage = null;
         try {
-            processedMessageContent = conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession);
+            chatbotMessage = conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession);
             if (isSmsMessaging) {
-                processedMessageContent = Utils.processMessageStringForSMSMessaging(processedMessageContent);
+                Utils.processMessageStringForSMSMessaging(chatbotMessage);
             }
         } catch (ChatbotException ex) {
             MessageContent messageContentError = new MessageContent();
@@ -68,8 +71,8 @@ public class WebhooksProxyController {
             messageContents.add(messageContentError);
             messageContents.add(messageEnd);
 
-            processedMessageContent = messageContents;
+            chatbotMessage.setMessageContentList(messageContents);
         }
-        return processedMessageContent;
+        return new ResponseEntity<>(chatbotMessage, HttpStatus.OK);
     }
 }

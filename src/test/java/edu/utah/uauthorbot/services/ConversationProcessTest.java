@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot.services;
 
 import com.google.gson.internal.LinkedTreeMap;
+import edu.utah.uauthorbot.model.ChatbotMessage;
 import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
@@ -82,15 +83,17 @@ public class ConversationProcessTest {
                                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andReturn();
-        List<MessageContent> messageContent = serialization.deserializeListFromJson(mvcResult.getResponse().getContentAsString(), MessageContent.class);
+        ChatbotMessage chatbotMessage = serialization.deserializeFromJson(mvcResult.getResponse().getContentAsString(), ChatbotMessage.class);
+        assertNotNull(chatbotMessage);
+        List<MessageContent> messageContent = chatbotMessage.getMessageContentList();
         assertNotNull(messageContent);
         assertTrue(messageContent.size() == 2);
-        assertTrue(messageContent.get(1).getButtons().size() == 2);
+        assertTrue(chatbotMessage.getButtons().size() == 2);
         checkStatusSessionIs(ChatbotSessionStatus.IN_PROGRESS, sessionId);
 
         //5. Hit the 2nd button and navigate to the intermediate node
         int buttonIndex = 1; //second button
-        String buttonPayload = messageContent.get(1).getButtons().get(buttonIndex).getPayload();
+        String buttonPayload = chatbotMessage.getButtons().get(buttonIndex).getPayload();
         buttonPayload = escapeDoubleQuotes(buttonPayload);
         String content = "{\"sender\": \"" + sessionId + "\", \"message\": \""+ buttonPayload + "\", \"label\": \"Button payload\"}";
         mvcResult = mockMvc.perform(
@@ -101,10 +104,11 @@ public class ConversationProcessTest {
                                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andReturn();
-        messageContent = serialization.deserializeListFromJson(mvcResult.getResponse().getContentAsString(), MessageContent.class);
+        chatbotMessage = serialization.deserializeFromJson(mvcResult.getResponse().getContentAsString(), ChatbotMessage.class);
+        messageContent = chatbotMessage.getMessageContentList();
         assertNotNull(messageContent);
         assertTrue(messageContent.size() == 2);
-        assertTrue(messageContent.get(1).getButtons().size() == 1);
+        assertTrue(chatbotMessage.getButtons().size() == 1);
         checkStatusSessionIs(ChatbotSessionStatus.IN_PROGRESS, sessionId);
 
         //5.1. Check if the dataslot is being set accordingly
@@ -119,7 +123,7 @@ public class ConversationProcessTest {
 
         //6. hit the last button and go to the last node
         buttonIndex = 0; //first button
-        buttonPayload = messageContent.get(1).getButtons().get(buttonIndex).getPayload();
+        buttonPayload = chatbotMessage.getButtons().get(buttonIndex).getPayload();
         mvcResult = mockMvc.perform(
                         MockMvcRequestBuilders
                                 .post("/chat/message")

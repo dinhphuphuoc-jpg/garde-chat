@@ -4,12 +4,17 @@ import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import edu.utah.uauthorbot.model.entities.LlmMessageHistory;
 import edu.utah.uauthorbot.repository.LlmMessageHistoryRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import static dev.langchain4j.data.message.ChatMessageDeserializer.messagesFromJson;
 import static dev.langchain4j.data.message.ChatMessageSerializer.messagesToJson;
 
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -18,6 +23,15 @@ import java.util.UUID;
 @Service
 public class PersistentChatMemoryStoreService  implements ChatMemoryStore {
     private final LlmMessageHistoryRepository llmMessageHistoryRepository;
+    /**
+     * Number of hours to subtract when determining entries to delete.
+     * This value is injected from the `application.properties` file.
+     */
+    @Value("${uauthorbot.persistent-chat-memory.cleanup.older-than-hours:24}") // Default to 24 hours if not set
+    private int olderThanHours;
+
+
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     public PersistentChatMemoryStoreService(LlmMessageHistoryRepository llmMessageHistoryRepository) {
         this.llmMessageHistoryRepository = llmMessageHistoryRepository;
@@ -59,4 +73,22 @@ public class PersistentChatMemoryStoreService  implements ChatMemoryStore {
         }
         llmMessageHistoryRepository.delete(llmMessageHistory);
     }
+
+    /**
+     * This method deletes entries from LlmMessageHistory that are older than 24 hours.
+     * It is executed every hour using a cron expression.
+     */
+    @Transactional
+    @Scheduled(cron = "0 0 * * * ?") // Every hour on the hour
+    public void deleteOldEntries() {
+        // Calculate the date 24 hours ago
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.HOUR, -olderThanHours);
+        Date cutoffDate = calendar.getTime();
+
+        // Delete entries older than the cutoff date
+        llmMessageHistoryRepository.deleteByLastUpdateTsBefore(cutoffDate);
+        logger.info("Cron job info: Deleted all conversation memory entries older than "+olderThanHours+" hours.");
+    }
+
 }

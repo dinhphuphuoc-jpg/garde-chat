@@ -29,11 +29,15 @@ export interface YoutubeVideo {
   mustWatchUntilEnd: boolean;
 }
 
+export interface ChatbotMessage {
+  messageContentList: MessageContent[]
+  buttons: MessageButton[];
+}
+
 export interface MessageContent {
   text?: string;
   userInput?: string;
   image?: string;
-  buttons?: MessageButton[];
   youtubeVideo?: YoutubeVideo;
 }
 
@@ -65,6 +69,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   public videoPlaying: boolean = false;
   public language: string = '';
   public selectedImage: any = null;
+  public buttonsToShow: any;
 
   public botTyping: boolean = false;
 
@@ -235,13 +240,20 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
   loadHistoryConversation(transcript: any) {
-    transcript.entries.forEach((entry: any) => {
+    transcript.entries.forEach((entry: any, index: number) => {
+      if (index === 0) {return;}//we don't process the very first element of the chat.
       let msgContent: MessageContent =  {
-        buttons: entry.content.buttons,
+        // buttons: entry.content.buttons,
         text: entry.content.text,
         userInput: entry.source === "USER" ? entry.content.text : undefined,
         image: entry.content.image
       }
+      this.buttonsToShow = entry.buttons ?
+          entry.buttons.filter(
+              (btn: MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile)
+          )
+          :
+          undefined;
       //entry.content = entry.content.replace("\n", "");
       if (entry.source === "USER") {
         this.addMessage(this.client, msgContent, false, "sent", new Date(entry.datetimeMillis) );
@@ -421,29 +433,29 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     let url = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     url += `${environment.apiUrl}`+'/chat/message';
 
-    this.chatbotApiService.post(url, chatBotData).subscribe( (results:any) => {
+    this.chatbotApiService.post(url, chatBotData).subscribe( (chatbotMessage:ChatbotMessage) => {
       let botTypingDelayMillis: number = 0;
       let previousMessageReadDelayMillis: number = 0;
       let accBotTypingDelayMillis: number = 0;
       let previousReceivedMessage: MessageContent | undefined;
 
       // let charactersPerSecond: number = this.botTypingCharactersPerSecond;
+      let results = chatbotMessage.messageContentList;
       for (let i: number = 0; i < results.length; i++) {
         let result = results[i];
         let isLastMessage: boolean = i+1 === results.length;
 
 
         if (result.text !== null && result.text !== undefined) {
-          let buttonsToShow = result.buttons ?
-              result.buttons.filter(
+          this.buttonsToShow = chatbotMessage.buttons ?
+              chatbotMessage.buttons.filter(
                   (btn: MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile)
               )
               :
               undefined;
           let receivedMessage: MessageContent = {
             text: result.text,
-            image: result.image ? result.image : null,
-            buttons: buttonsToShow
+            image: result.image ? result.image : undefined,
           };
 
           botTypingDelayMillis = receivedMessage.text ? this.computeBotTypingDelayMillis(receivedMessage.text.length) : 0;
