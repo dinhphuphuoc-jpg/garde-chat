@@ -25,6 +25,8 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
   conversation: { sender: string, message: string, responseTime: string }[] = []; // Stores the conversation history
   userInput: string = ''; // Holds the user's current message
   testChatSessionId: string = '';
+  isUserManuallyScrolling: boolean = false;
+  sendEnabled: boolean = true;
 
   @ViewChild('history') private historyContainer!: ElementRef;
 
@@ -60,7 +62,9 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
   ngAfterViewChecked() {
     this.scrollToBottom();
   }
-  private scrollToBottom(): void {
+
+  public scrollToBottom(): void {
+    if (this.isUserManuallyScrolling) return;
     try {
       this.historyContainer.nativeElement.scrollTop = this.historyContainer.nativeElement.scrollHeight;
     } catch (err) {
@@ -71,6 +75,8 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
   sendMessage() {
     if (this.userInput.trim() === '') return;
 
+    this.isUserManuallyScrolling = false;
+    this.sendEnabled = false;
     // Add user's message to conversation
     this.conversation.push({ sender: 'User', message: this.userInput, responseTime: ''});
 
@@ -95,12 +101,15 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
         //transform millis
 
         this.conversation.push({ sender: 'System', message: systemResponse, responseTime: responseTime });
+        this.sendEnabled = true;
       },
       error: (err: any) => {
         this.userInput = '';
+        this.sendEnabled = true;
         console.log(err);
       },
       complete: () => {
+        this.sendEnabled = true;
       },
     });
 

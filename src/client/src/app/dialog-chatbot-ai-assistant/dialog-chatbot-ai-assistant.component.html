@@ -107,7 +107,7 @@
 
         <mat-card class="chat-container">
             <!-- Conversation History (Read-only Area) -->
-            <mat-card-content class="chat-history" #history>
+            <mat-card-content class="chat-history" #history (mouseover)="isUserManuallyScrolling=true">
                 <div
                         *ngFor="let message of conversation"
                         [ngClass]="message.sender === 'User' ? 'user-message' : 'system-message'"
@@ -134,9 +134,10 @@
                             type="text"
                             [(ngModel)]="userInput"
                             (keydown.enter)="sendMessage()"
+                            [disabled]="!sendEnabled"
                     />
                 </mat-form-field>
-                <button mat-raised-button color="primary" (click)="sendMessage()">Send</button>
+                <button mat-raised-button color="primary" (click)="sendMessage()" [disabled]="!sendEnabled">Send</button>
                 <button mat-raised-button (click)="clearMessages()">Clear</button>
             </div>
         </mat-card>

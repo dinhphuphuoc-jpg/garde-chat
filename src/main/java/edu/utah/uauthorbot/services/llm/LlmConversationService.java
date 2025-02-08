@@ -22,6 +22,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.List;
 
 import static dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metadataKey;
@@ -37,6 +38,8 @@ public class LlmConversationService {
     private String embedTextModel; // Embed text model
     @Value("${uauthorbot.llmserver.ollama.url}")
     private String ollamaServerBaseURL;
+    @Value("${uauthorbot.llmserver.chat-timeout:60}")
+    private Long chatTimeoutSeconds;
 
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -103,7 +106,7 @@ public class LlmConversationService {
                 .chatMemoryStore(chatMemoryStoreService)
                 .build();
 
-        Assistant assistant = null;
+        Assistant assistant;
         if (filter != null) {
             embeddingStoreContentRetrieverBuilder.filter(filter);
             assistant = AiServices.builder(Assistant.class)
@@ -120,8 +123,13 @@ public class LlmConversationService {
                     .build();
         }
 
-
-        String answer = assistant.chat(chatbotSessionId, question);
+        String answer = "";
+        try {
+            answer = assistant.chat(chatbotSessionId, question);
+        } catch (Exception e) {
+            answer = "Error running the assistant. Likely exceeded the timeout of " +chatTimeoutSeconds+ " seconds.";
+            logger.error("Error running the assistant.", e);
+        }
         //System.out.println("answer: " + answer);
         return answer.replaceAll("(?s)<think>.*?</think>", "").trim();
     }
@@ -136,6 +144,7 @@ public class LlmConversationService {
                     .topP(topP)
                     .logRequests(false)
                     .logResponses(false)
+                    .timeout(Duration.ofSeconds(chatTimeoutSeconds))
                     .build();
         } else {
             return OllamaChatModel.builder()
@@ -145,6 +154,7 @@ public class LlmConversationService {
                     .topP(topP)
                     .logRequests(false)
                     .logResponses(false)
+                    .timeout(Duration.ofSeconds(chatTimeoutSeconds))
                     .build();
         }
     }

@@ -55,7 +55,7 @@ public class PgVectorStoreConfig {
         // The dimensions should match the embedding model
         int dimensions = 384; // Default dimension
         if (embeddingModel instanceof DimensionAwareEmbeddingModel) {
-            dimensions = ((DimensionAwareEmbeddingModel) embeddingModel).dimension();
+            dimensions = embeddingModel.dimension();
         }
 
         // Create and configure the PgVector embedding store

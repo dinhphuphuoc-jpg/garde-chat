@@ -368,9 +368,8 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
   private wrapMessageWithIntentIfNeeded(message: string): string {
-    let firstMessage = this.messages[0];
-    if (firstMessage?.messageContent?.buttons && firstMessage?.messageContent?.buttons.length > 0) {
-      let freeTextEntryButton = firstMessage.messageContent.buttons.find((button:any) => button.title === freeTextEntry);
+    if (this.buttonsToShow && this.buttonsToShow.length > 0) {
+      let freeTextEntryButton = this.buttonsToShow.find((button:any) => button.title === freeTextEntry);
       if (freeTextEntryButton && freeTextEntryButton.payload)
         return freeTextEntryButton.payload.replace(freeTextEntry, message);
     }
