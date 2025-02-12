@@ -167,13 +167,16 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
   videoFinished(videoViewingEvent: VideoViewingEvent) {
+    console.log("VideoFinihsed")
     if (videoViewingEvent.eventType === 'ended') {
       this.videoPlaying = false;
+      console.log("VideoFinihsed");
     }
 
 
     //send message to server to indicate the video is done playing. We need, mediaId, youtubeVideoId, sessionId,
     this.saveVideoViewingEventLog(videoViewingEvent);
+    console.log("Saved eventLog");
     this.changeDetectorRef.detectChanges();
   }
 

@@ -5,6 +5,7 @@ import {
 } from '@angular/core'
 import {DomSanitizer} from "@angular/platform-browser";
 import {VideoViewingEvent} from "../../models/video-viewing-event.model";
+import {UUID} from "angular2-uuid";
 
 declare var YT: any
 
@@ -24,6 +25,7 @@ export class ChatYoutubePlayerComponent implements OnInit, AfterViewInit {
   public sessionId: string = '';
   public player: any;
   public reframed: Boolean = false;
+  public playerId: string = '';
   @Output()
   videoEventEmitter: EventEmitter<VideoViewingEvent> = new EventEmitter();
 
@@ -44,6 +46,7 @@ export class ChatYoutubePlayerComponent implements OnInit, AfterViewInit {
   /* 2. Initialize method for YT IFrame API */
   init() {
     let tag = document.createElement('script');
+    this.playerId = 'player' + UUID.UUID();
     tag.src = 'https://www.youtube.com/iframe_api';
     let firstScriptTag: any = document.getElementsByTagName('script')[0];
     firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
@@ -56,7 +59,7 @@ export class ChatYoutubePlayerComponent implements OnInit, AfterViewInit {
   startVideo() {
     this.reframed = false;
     // @ts-ignore
-    this.player = new window['YT'].Player('player', {
+    this.player = new window['YT'].Player(this.playerId, {
       videoId: this.videoId,
       playerVars: {
         autoplay: 0,

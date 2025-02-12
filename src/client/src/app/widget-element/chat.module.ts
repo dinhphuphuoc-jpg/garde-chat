@@ -8,7 +8,6 @@ import { BotTypingComponent } from './bot-typing/bot-typing.component'
 import {HttpClientModule} from "@angular/common/http";
 import {MatIconModule} from "@angular/material/icon";
 import {MatTooltipModule} from "@angular/material/tooltip";
-import {RouterModule} from "@angular/router";
 import {ChatYoutubePlayerComponent} from "./chat-youtube-player/chat-youtube-player.component";
 import {MatButtonModule} from "@angular/material/button";
 import {MarkdownModule} from "ngx-markdown";
