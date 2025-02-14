@@ -186,9 +186,68 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
         return chatNode.isStartNode();
     }
 
-    private ChatNode processFreeTextEntry(ChatNode chatNode, String payload, ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession, ChatbotMessage chatbotMessage) throws ChatbotException {
-        if (isStringAnInteger(payload) && chatbotSession.getAllowMappedTransitionInput() != null && chatbotSession.getAllowMappedTransitionInput() ) {
+    private Map<String, List<String>> getListOfCandidateTransitions(ChatNode chatNode, ChatbotDescriptor chatbotDescriptor, String languageCode) {
+        List<NodeTransition> transitionNodes = findOutboundTransitions(chatNode, chatbotDescriptor);
 
+        Map<String, List<String>> candidateTransitions = new HashMap<>();
+        transitionNodes.stream().forEach(transitionNode -> {
+            if (transitionNode.isPassThroughTransition()) return;
+            String chatnodeId = transitionNode.getTargetId();
+            String transitionLabel = getLabelNodeTransitionBasedOnLanguageCode(transitionNode, languageCode);
+            List<String> transitionStrings = new ArrayList<>();
+            transitionStrings.add(transitionLabel);
+
+            ChatNode targetNode = findChatNodeById(chatnodeId, chatbotDescriptor);
+            targetNode.getMatchingExamples().stream().forEach(example -> {
+                transitionStrings.add(example);
+            });
+            candidateTransitions.put(chatnodeId, transitionStrings);
+        });
+        candidateTransitions.put("InvalidOption", List.of("Unrecognized Option"));
+        return candidateTransitions;
+    }
+
+    /**
+     * Retrieves the label for a node transition based on the specified language code.
+     * If an alternate label for the specified language code is available, it returns that label.
+     * Otherwise, it defaults to returning the transition's default text label.
+     *
+     * @param nodeTransition the node transition object containing label information and alternate language entries
+     * @param languageCode the language code used to determine the desired label (e.g., "en", "fr")
+     * @return the label associated with the specified language code, or the default label if no match is found
+     */
+    private String getLabelNodeTransitionBasedOnLanguageCode(NodeTransition nodeTransition, String languageCode) {
+        String defaultLabel = nodeTransition.getText();
+        if (nodeTransition.getAlternateLanguageLabelArray() == null || languageCode == null || nodeTransition.getAlternateLanguageLabelArray().isEmpty() )
+            return defaultLabel;
+
+        AlternateLanguageEntry alternateLanguage = nodeTransition.getAlternateLanguageLabelArray().stream().filter( alternateLanguageEntry -> languageCode.equalsIgnoreCase(alternateLanguageEntry.getCode())).findFirst().orElse(null);
+        if (alternateLanguage == null)
+            return defaultLabel;
+
+        return alternateLanguage.getValue();
+    }
+
+    private ChatNode processFreeTextEntry(ChatNode chatNode, String payload, ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession, ChatbotMessage chatbotMessage) throws ChatbotException {
+        boolean allowMappedTransitionInput = chatbotSession.getAllowMappedTransitionInput() == null ? false : chatbotSession.getAllowMappedTransitionInput();
+
+        String chatnodeClassifiedByLLM = null;
+        boolean isNumericInputAndAllowMappedTransitionInput = isStringAnInteger(payload) && allowMappedTransitionInput;
+        if (!isNumericInputAndAllowMappedTransitionInput) {
+            Map<String, List<String>> candidateTransitions = getListOfCandidateTransitions(chatNode, chatbotDescriptor, getLanguageCodeFromSession(chatbotSession));
+            chatnodeClassifiedByLLM = llmConversationService.classifyUserTextInput(payload, candidateTransitions);
+
+        }
+
+        if (chatnodeClassifiedByLLM != null) {
+            ChatNode targetChatNode = findChatNodeById(chatnodeClassifiedByLLM, chatbotDescriptor);
+            if (targetChatNode != null)
+                processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession, chatbotMessage);
+            else
+                processInvalidTargetNode(chatNode, chatbotSession, chatbotDescriptor, chatbotMessage);
+            return targetChatNode;
+
+        } else if ( isNumericInputAndAllowMappedTransitionInput) {
             //now we want to assess, what free text is. can the free text be mapped to a target node.
             //1. get the list of message buttons from the last chatnode.
             //2. if the payload input is 1, the target node is the node from message button one, 2 the target node is message button 2, and so on.
@@ -212,6 +271,7 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             } else {
                 processInvalidTargetNode(chatNode, chatbotSession, chatbotDescriptor, chatbotMessage);
             }
+
         } else if ( chatNode.isAiAssistantNode() ) { //let's process the AI node
             processTargetAiAssistantNode(chatNode, chatbotDescriptor, payload, chatbotSession, chatbotMessage );
         } else {

@@ -1,5 +1,9 @@
 package edu.utah.uauthorbot.services.llm;
 
+import dev.langchain4j.classification.ClassificationResult;
+import dev.langchain4j.classification.EmbeddingModelTextClassifier;
+import dev.langchain4j.classification.ScoredLabel;
+import dev.langchain4j.classification.TextClassifier;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatLanguageModel;
@@ -14,6 +18,8 @@ import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.filter.Filter;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.model.ChatNode;
+import edu.utah.uauthorbot.model.NodeTransition;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.AiAssistant;
 import edu.utah.uauthorbot.repository.AiAssistantRepository;
@@ -24,6 +30,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metadataKey;
 
@@ -133,6 +142,34 @@ public class LlmConversationService {
         //System.out.println("answer: " + answer);
         return answer.replaceAll("(?s)<think>.*?</think>", "").trim();
     }
+
+    public String classifyUserTextInput(String usertext, Map<String, List<String>> valueMatchingList) {
+        TextClassifier<String> classifier = new EmbeddingModelTextClassifier<>(embeddingModel, valueMatchingList);
+
+        ClassificationResult<String> classificationResult = classifier.classifyWithScores(usertext);
+
+        ScoredLabel<String> highestScored = findHighestScoredLabel( classificationResult.scoredLabels() );
+
+        if (highestScored == null) {
+            return null;
+        }
+
+        if (highestScored.score() < 0.8) {
+            return null;
+        }
+        return highestScored.label();
+    }
+
+    private ScoredLabel findHighestScoredLabel(List<ScoredLabel<String> > scoredLabels) {
+        ScoredLabel highestScored = null;
+        for (ScoredLabel<String> scoredLabel : scoredLabels) {
+            if (highestScored == null || highestScored.score() < scoredLabel.score()) {
+                highestScored = scoredLabel;
+            }
+        }
+        return highestScored;
+    }
+
 
     private ChatLanguageModel buildChatLanguageModel(String modelName, String openAiApiKey, Double temperature, Double topP) {
         if (modelName.toLowerCase().startsWith("openai-")) {
