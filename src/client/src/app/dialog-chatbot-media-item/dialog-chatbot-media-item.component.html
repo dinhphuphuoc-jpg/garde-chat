@@ -33,14 +33,14 @@
     <div *ngIf="isYoutubeVideo() && youtubeVideo">
         <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>Video ID</mat-label>
-            <input matInput type="text" [(ngModel)]="youtubeVideo.videoId">
+            <input matInput type="text" [(ngModel)]="youtubeVideo.videoId" (change)="validateMediaName()">
         </mat-form-field>
         <p></p>
             <label>Allow fast forward</label>
-            <input type="checkbox" [(ngModel)]="youtubeVideo.allowFastForward">
+            <input type="checkbox" [(ngModel)]="youtubeVideo.allowFastForward" (change)="validateMediaName()">
         <p></p>
             <label>Must watch until the end</label>
-            <input type="checkbox" [(ngModel)]="youtubeVideo.mustWatchUntilEnd">
+            <input type="checkbox" [(ngModel)]="youtubeVideo.mustWatchUntilEnd" (change)="validateMediaName()">
 
     </div>
 
@@ -85,11 +85,11 @@
                 <td *ngIf="isYoutubeVideo()">
                     <mat-form-field class="example-form-field" appearance="fill">
                         <mat-label>Youtube Video ID</mat-label>
-                        <input matInput type="text" [(ngModel)]="altLanguage.content">
+                        <input matInput type="text" [(ngModel)]="altLanguage.content" (change)="validateMediaName()">
                     </mat-form-field>
                 </td>
                 <td>
-                    <mat-icon matSuffix (click)="removeAlternateImageLanguage(i)" matTooltip="Delete">remove</mat-icon>
+                    <mat-icon matSuffix (click)="removeAlternateImageLanguage(i);validateMediaName()" matTooltip="Delete">remove</mat-icon>
                 </td>
             </tr>
         </table>

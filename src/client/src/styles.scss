@@ -2,3 +2,8 @@
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* Add this to your global styles if required */
+.transparent-backdrop {
+  background: rgba(0, 0, 0, 0.8); /* Slightly dim the background */
+}

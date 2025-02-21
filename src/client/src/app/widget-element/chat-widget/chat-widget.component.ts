@@ -16,6 +16,10 @@ import {ActivatedRoute} from "@angular/router";
 import {environment} from "../../../environments/environment";
 import {VideoViewingEvent} from "../../models/video-viewing-event.model";
 import {VideoViewingLogService} from "../../service/video-viewing-log.service";
+import {YoutubeDialogComponent} from "../youtube-dialog/youtube-dialog.component";
+import {MatDialog, MatDialogRef} from "@angular/material/dialog";
+import {UserDescriptor} from "../../models/user-descriptor.model";
+import {DialogRef} from "@angular/cdk/dialog";
 
 export interface MessageButton {
   title: string;
@@ -66,10 +70,11 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   private botTypingCharactersPerSecond: number = 0;
   private readDelayCharactersPerSecond: number = 0;
   public label: string ='';
-  public videoPlaying: boolean = false;
+
   public language: string = '';
   public selectedImage: any = null;
   public buttonsToShow: any;
+  public videosPlayedMap: Map<string, boolean> = new Map();
 
   public botTyping: boolean = false;
 
@@ -80,7 +85,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     return this._visible
   }
 
-  constructor(private chatbotApiService: ChatbotHttpApiService, private videoViewingLogService: VideoViewingLogService, private route: ActivatedRoute, private changeDetectorRef: ChangeDetectorRef) {
+  constructor(private chatbotApiService: ChatbotHttpApiService,
+              private dialog: MatDialog,
+              private route: ActivatedRoute,
+              private changeDetectorRef: ChangeDetectorRef) {
   }
 
   toggleImageSize(image: any) {
@@ -125,6 +133,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
       return;
     }
 
+    if (messageContent.youtubeVideo) {
+      this.videosPlayedMap.set(messageContent.youtubeVideo.videoId, false);
+    }
+
     this.messages.unshift({
       from,
       messageContent,
@@ -166,35 +178,6 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     this.operator.status = 'offline';
   }
 
-  videoFinished(videoViewingEvent: VideoViewingEvent) {
-    console.log("VideoFinihsed")
-    if (videoViewingEvent.eventType === 'ended') {
-      this.videoPlaying = false;
-      console.log("VideoFinihsed");
-    }
-
-
-    //send message to server to indicate the video is done playing. We need, mediaId, youtubeVideoId, sessionId,
-    this.saveVideoViewingEventLog(videoViewingEvent);
-    console.log("Saved eventLog");
-    this.changeDetectorRef.detectChanges();
-  }
-
-  saveVideoViewingEventLog(videoViewingEvent: VideoViewingEvent) {
-
-    this.videoViewingLogService.addEvent(videoViewingEvent).subscribe( {
-      next: (v: any) => {
-        //do nothing
-      },
-      error: (e: any) => {
-        // alert(e.error.errorMessage);
-      },
-      complete: () => {/*do nothing*/
-      }
-    } );
-
-  }
-
   launchChatbotFromSessionId(sessionId: string) {
     let launchUrl: string = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     launchUrl +=  `${environment.apiUrl}` + "/coordinator/launch/" + sessionId;
@@ -213,9 +196,14 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
             this.sessionId = result.sessionId;
             if (result.transcript) {
               this.loadHistoryConversation(result.transcript);
+              //setAllVideosWhtched();
+              this.videosPlayedMap.forEach((value, key) => {this.videosPlayedMap.set(key, true);})
             } else {
               this.initialIntent = result.initialIntent;
             }
+
+            //setAllVideosWhtched(); we will update this so we can get the list of played videos from launch of the session.
+            this.videosPlayedMap.forEach((value, key) => {this.videosPlayedMap.set(key, true);})
 
             this.operator.avatar = result.chatbotDisplayAvatar;
             this.client.avatar = result.userDisplayAvatar;
@@ -242,6 +230,21 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
         });
   }
 
+  public allVideosPlayed(): boolean {
+    for (const value of this.videosPlayedMap.values()) {
+      if (!value) {
+        return false; // Exit early if a video is not played
+      }
+    }
+    return true; // All videos have been played
+  }
+
+  public isVideoAlreadyPlayed(youtubeVideo: YoutubeVideo): boolean {
+    return this.videosPlayedMap.get(youtubeVideo.videoId) === true;
+  }
+
+
+
   loadHistoryConversation(transcript: any) {
     transcript.entries.forEach((entry: any, index: number) => {
       if (index === 0) {return;}//we don't process the very first element of the chat.
@@ -249,7 +252,8 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
         // buttons: entry.content.buttons,
         text: entry.content.text,
         userInput: entry.source === "USER" ? entry.content.text : undefined,
-        image: entry.content.image
+        image: entry.content.image,
+        youtubeVideo: entry.content.youtubeVideo ? entry.content.youtubeVideo : undefined
       }
       this.buttonsToShow = entry.buttons ?
           entry.buttons.filter(
@@ -293,6 +297,35 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
   public focusMessage() {
     this.focus.next(true)
+  }
+
+  public openYoutubeDialog(index: number, youtubeVideos: YoutubeVideo[] | YoutubeVideo ) {
+      let youtubeVideo: YoutubeVideo = Array.isArray(youtubeVideos)? youtubeVideos[index] : youtubeVideos;
+      const videoAlreadyPlayed: boolean = this.videosPlayedMap.get(youtubeVideo.videoId) !== undefined ? this.videosPlayedMap.get(youtubeVideo.videoId) === true : false;
+      const dialogRef: MatDialogRef<YoutubeDialogComponent> = this.dialog.open(YoutubeDialogComponent, {
+        data: {
+          chatbotSessionId: this.sessionId,
+          youtubeVideoId: youtubeVideo.videoId,
+          enforceWatchUntilEnd: videoAlreadyPlayed ? false : youtubeVideo.mustWatchUntilEnd, // or false
+          canFastForward: youtubeVideo.allowFastForward, // or true
+        },
+        panelClass: 'youtube-dialog', // Custom class for full screen styling
+        width: '100vw',
+        height: '100vh',
+        maxWidth: '100vw', // Explicitly set max width
+        maxHeight: '100vh', // Explicitly set max height
+        hasBackdrop: true,  // Optional to keep backdrop
+        backdropClass: 'transparent-backdrop' // Optional class for a transparent backdrop
+
+
+      });
+
+      dialogRef.afterClosed().subscribe(() => {
+        this.videosPlayedMap.set(youtubeVideo.videoId, true);
+        if (Array.isArray(youtubeVideos) && index+1 < youtubeVideos.length) {
+          this.openYoutubeDialog(index+1, youtubeVideos);
+        }
+      });
   }
 
   ngOnInit() {
@@ -435,66 +468,78 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     let url = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     url += `${environment.apiUrl}`+'/chat/message';
 
-    this.chatbotApiService.post(url, chatBotData).subscribe( (chatbotMessage:ChatbotMessage) => {
-      let botTypingDelayMillis: number = 0;
-      let previousMessageReadDelayMillis: number = 0;
-      let accBotTypingDelayMillis: number = 0;
-      let previousReceivedMessage: MessageContent | undefined;
 
-      // let charactersPerSecond: number = this.botTypingCharactersPerSecond;
-      let results = chatbotMessage.messageContentList;
-      for (let i: number = 0; i < results.length; i++) {
-        let result = results[i];
-        let isLastMessage: boolean = i+1 === results.length;
+    this.chatbotApiService.post(url, chatBotData).subscribe( {
+      next: (chatbotMessage: ChatbotMessage) => {
+        let botTypingDelayMillis: number = 0;
+        let previousMessageReadDelayMillis: number = 0;
+        let accBotTypingDelayMillis: number = 0;
+        let previousReceivedMessage: MessageContent | undefined;
+
+        // let charactersPerSecond: number = this.botTypingCharactersPerSecond;
+        let results = chatbotMessage.messageContentList;
+        let videosToPlay: YoutubeVideo[] = [];
+        for (let i: number = 0; i < results.length; i++) {
+          let result = results[i];
+          let isLastMessage: boolean = i+1 === results.length;
 
 
-        if (result.text !== null && result.text !== undefined) {
-          this.buttonsToShow = chatbotMessage.buttons ?
-              chatbotMessage.buttons.filter(
-                  (btn: MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile)
-              )
-              :
-              undefined;
-          let receivedMessage: MessageContent = {
-            text: result.text,
-            image: result.image ? result.image : undefined,
-          };
+          if (result.text !== null && result.text !== undefined) {
+            this.buttonsToShow = chatbotMessage.buttons ?
+                chatbotMessage.buttons.filter(
+                    (btn: MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile)
+                )
+                :
+                undefined;
+            let receivedMessage: MessageContent = {
+              text: result.text,
+              image: result.image ? result.image : undefined,
+            };
 
-          botTypingDelayMillis = receivedMessage.text ? this.computeBotTypingDelayMillis(receivedMessage.text.length) : 0;
-          previousMessageReadDelayMillis = previousReceivedMessage && previousReceivedMessage.text ? this.computeReadDelayMillis(previousReceivedMessage.text.length) : 0;
-          accBotTypingDelayMillis += (botTypingDelayMillis + previousMessageReadDelayMillis);
+            botTypingDelayMillis = receivedMessage.text ? this.computeBotTypingDelayMillis(receivedMessage.text.length) : 0;
+            previousMessageReadDelayMillis = previousReceivedMessage && previousReceivedMessage.text ? this.computeReadDelayMillis(previousReceivedMessage.text.length) : 0;
+            accBotTypingDelayMillis += (botTypingDelayMillis + previousMessageReadDelayMillis);
 
-          if (result.youtubeVideo) {
-            receivedMessage.youtubeVideo = result.youtubeVideo,
-            this.videoPlaying = true;
+            if (result.youtubeVideo) {
+              receivedMessage.youtubeVideo = result.youtubeVideo;
+              videosToPlay.push(result.youtubeVideo);
+            }
+
+
+
+            this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
+            previousReceivedMessage = receivedMessage;
+
           }
 
-
-
-          this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
-          previousReceivedMessage = receivedMessage;
-
-        // } else if (result.custom && result.custom.youtubeVideo) {
-        //   let youtubeVideo: any = result.custom.youtubeVideo;
-        //
-        //   let receivedMessage: MessageContent = {
-        //     text: youtubeVideo.text,
-        //     youtubeVideo: {
-        //       videoId: youtubeVideo.videoId,
-        //       allowFastForward: youtubeVideo.allowFastForward,
-        //       mustWatchUntilEnd: youtubeVideo.mustWatchUntilEnd
-        //     }
-        //
-        //   };
-        //   this.videoPlaying = true;
-        //
-        //   this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
-        //   previousReceivedMessage = receivedMessage;
         }
-
-      }
-    });
+        if (videosToPlay.length > 0) {
+          this.openYoutubeDialog(0, videosToPlay);
+        }
+      },
+      error: (error: any) => {},
+      complete: () => {
+        // this.playVideosAutomatically();
+      }} );
   }
+
+  // private playVideosAutomatically() {
+  //   let youtubeVideos: YoutubeVideo[] = [];
+  //
+  //   for (const message of this.messages) {
+  //     if (message.messageContent.youtubeVideo) {
+  //       if (this.isVideoAlreadyPlayed(message.messageContent.youtubeVideo)) {
+  //         continue;
+  //       }
+  //       youtubeVideos.push(message.messageContent.youtubeVideo);
+  //     }
+  //   }
+  //
+  //   if (youtubeVideos.length > 0) {
+  //     this.openYoutubeDialog(0, youtubeVideos);
+  //   }
+  //
+  // }
 
   computeBotTypingDelayMillis(messageLength: number): number {
     let charactersPerSecond: number = this.botTypingCharactersPerSecond;
@@ -507,7 +552,6 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     let waitDelay: number = charactersPerSecond === 0 ? 0 : ((messageLength / charactersPerSecond) * 1000);
     return waitDelay;
   }
-
 
   inputDisabled(): boolean {
     let firstMessage = this.messages[0];
