@@ -38,7 +38,7 @@ export class DialogViewTranscriptComponent implements OnInit {
     if (this.chatbot && this.chatbot.properties.createSessionSecret && this.sessionId) {
       this.chatbotSessionService.getChatbotSession(this.chatbot.urlId, this.chatbot.properties.createSessionSecret, this.sessionId).subscribe({
         next: (value: any) => {
-          this.chatbotSession = JSON.parse(value);
+          this.chatbotSession = value;//JSON.parse(value);
         },
         error: (err: any) => {
           let errorMessage: string = 'Error loading the chatbot Session';

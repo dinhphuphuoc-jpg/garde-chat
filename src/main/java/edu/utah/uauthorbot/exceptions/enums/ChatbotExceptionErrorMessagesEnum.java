@@ -1,5 +1,8 @@
 package edu.utah.uauthorbot.exceptions.enums;
 
+import java.util.Locale;
+import java.util.ResourceBundle;
+
 public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_DOES_NOT_EXIST("Chatbot does not exist or it is not available for the user."),
 
@@ -8,15 +11,12 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_SECRET_INVALID("Chatbot secret is invalid."),
     CHATBOT_SESSION_DOES_NOT_EXIST("Chatbot session does not exist."),
     CHATBOT_SESSION_HAS_ALREADY_STARTED_OR_ALREADY_FINISHED("Chatbot session has already started or already finished."),
-    CHATBOT_SESSION_HAS_ALREADY_FINISHED("Chatbot session has already finished."),
     CHATBOT_SESSION_CLOSED("Chatbot session has already finished."),
     CHATBOT_SESSION_NOT_FOUND("Chatbot session not found."),
     CHATBOT_SESSION_HAS_NOT_STARTED_OR_ALREADY_FINISHED("Chatbot session has not started or already finished."),
     CHATBOT_SESSION_ANONYMOUS_NOT_AVAILABLE("Unable to create anonymous chatbot session."),
     CHATBOT_SESSION_REDCAP_RECORD_ID_NOT_FOUND("Unable to create anonymous chatbot session. Redcap Record ID not found"),
     CHATBOT_REDCAP_ACCOUNT_NOT_CONFIGURED("REDCap account not configured for the chatbot"),
-
-
 
     CHATBOT_REGISTRATION_INVALID_START_BY_DATE("Registration start date is invalid. Possibly is in the past."),
     CHATBOT_REGISTRATION_INVALID_FINISH_BY_DATE("Registration finisht date is invalid. Possibly is in the past."),
@@ -50,19 +50,32 @@ public enum ChatbotExceptionErrorMessagesEnum {
 
     INVALID_SMS_PHONE_NUMBER("Invalid phone number. The format should be +15554441122"),
     INVALID_US_MOBILE_PHONE_NUMBER("Invalid mobile phone number. The informed phone is not listed as a US mobile phone number")
-
     ;
 
 
-
-
-    private String errorMessage;
+    private final String defaultMessage;
 
     ChatbotExceptionErrorMessagesEnum(String errorMessage) {
-        this.errorMessage = errorMessage;
+        this.defaultMessage = errorMessage;
     }
 
     public String getErrorMessage() {
-        return errorMessage;
+        return defaultMessage;
+    }
+
+    // Added method: Retrieve localized error messages.
+    public String getLocalizedMessage(Locale locale) {
+        try {
+            ResourceBundle bundle = ResourceBundle.getBundle("messages", locale);
+            return bundle.getString(this.name());
+        } catch (Exception e) {
+            // Fallback to default message in case of missing translation or other errors
+            return defaultMessage;
+        }
+    }
+
+    // Default to system's locale
+    public String getLocalizedMessage() {
+        return getLocalizedMessage(Locale.getDefault());
     }
 }

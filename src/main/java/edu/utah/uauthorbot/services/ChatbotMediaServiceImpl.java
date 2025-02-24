@@ -49,13 +49,9 @@ public class ChatbotMediaServiceImpl implements ChatbotMediaService {
 
 
     private List<ChatbotMediaDescriptor> getAllMediaByChatbot(Long chatbotId) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
-        Chatbot chatbot = descriptorService.buildChatbot(chatbotDescriptor);
+        Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
         if (chatbot == null)
             return null;
-//        if (enforceCustodianshipVerification)
-//            chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
-
         List<ChatbotMediaDescriptor> chatbotMediaDescriptors = new ArrayList<>();
         chatbotMediaRepository.findAllByChatbot(chatbot).stream().forEach( chatbotMedia -> {
             chatbotMediaDescriptors.add(new ChatbotMediaDescriptor(chatbotMedia));

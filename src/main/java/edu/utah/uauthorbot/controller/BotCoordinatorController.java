@@ -5,6 +5,7 @@ import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.descriptors.VideoViewingEventLogDescriptor;
+import edu.utah.uauthorbot.services.ChatbotMediaAccessLogService;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.CoordinatorService;
 import edu.utah.uauthorbot.services.VideoViewingEventLogService;
@@ -13,8 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -27,11 +26,13 @@ public class BotCoordinatorController {
     private final CoordinatorService coordinatorService;
     private final ChatbotService chatbotService;
     private final VideoViewingEventLogService videoViewingEventLogService;
+    private final ChatbotMediaAccessLogService chatbotMediaAccessLogService;
 
-    public BotCoordinatorController(CoordinatorService coordinatorService, ChatbotService chatbotService, VideoViewingEventLogService videoViewingEventLogService) {
+    public BotCoordinatorController(CoordinatorService coordinatorService, ChatbotService chatbotService, VideoViewingEventLogService videoViewingEventLogService, ChatbotMediaAccessLogService chatbotMediaAccessLogService) {
         this.coordinatorService = coordinatorService;
         this.chatbotService = chatbotService;
         this.videoViewingEventLogService = videoViewingEventLogService;
+        this.chatbotMediaAccessLogService = chatbotMediaAccessLogService;
     }
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -95,16 +96,16 @@ public class BotCoordinatorController {
         }
     }
 
-    @GetMapping("/chatbot/{chatbotUrlId}/{chatbotSecret}")
-    public ResponseEntity<Map<String, Object>> chatbotServerStatus(@PathVariable String chatbotUrlId, @PathVariable String chatbotSecret, HttpServletRequest request) {
+    @GetMapping("/chatbot/{chatbotUrlId}")
+    public ResponseEntity<Map<String, Object>> chatbotServerStatus(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret) {
         Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
         if (chatbotId > 0L)
             return new ResponseEntity<>(new HashMap<>(), HttpStatus.OK);
         return ControllerUtils.generateErrorNotFoundResponse(new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST));
     }
 
-    @GetMapping("/chatbot/{chatbotUrlId}/{chatbotSecret}/session/{sessionId}")
-    public ResponseEntity<ChatbotSessionDescriptor> retrieveChatbotSession(@PathVariable String chatbotUrlId, @PathVariable String chatbotSecret, @PathVariable String sessionId, HttpServletRequest request) {
+    @GetMapping("/chatbot/{chatbotUrlId}/session/{sessionId}")
+    public ResponseEntity<ChatbotSessionDescriptor> retrieveChatbotSession(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @PathVariable String sessionId) {
         try {
             Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
             return new ResponseEntity<>(this.coordinatorService.getChatbotSessionDescriptor(chatbotId, chatbotSecret, sessionId), HttpStatus.OK );
@@ -113,9 +114,19 @@ public class BotCoordinatorController {
         }
     }
 
-    @DeleteMapping("/chatbot/{chatbotId}/{chatbotSecret}/session/{sessionId}")
-    public ResponseEntity<Void> finishChatbotSession(@PathVariable Long chatbotId, @PathVariable String chatbotSecret, @PathVariable String sessionId, HttpServletRequest request) {
+    @GetMapping(value = "/chatbot/{chatbotUrlId}/mediareport/{name}", produces = "application/json")
+    public ResponseEntity<List<Map<String, Object>>> retrieveMediaAccessReport(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @PathVariable String name, @RequestParam(required = false) Map<String, String> filter) {
         try {
+            return new ResponseEntity<>(this.chatbotMediaAccessLogService.getMediaAccessReport(name, chatbotUrlId, chatbotSecret, filter), HttpStatus.OK );
+        } catch (ChatbotException ex) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
+    }
+
+    @DeleteMapping("/chatbot/{chatbotUrlId}/session/{sessionId}")
+    public ResponseEntity<Void> finishChatbotSession(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @PathVariable String sessionId) {
+        try {
+            Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
             this.coordinatorService.finishChatbotSession(chatbotId, chatbotSecret, sessionId);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (ChatbotException ex) {
