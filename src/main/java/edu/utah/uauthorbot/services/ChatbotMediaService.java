@@ -86,9 +86,8 @@ public class ChatbotMediaService {
 
         return new ChatbotMediaDescriptor(chatbotMedia);
     }
-
     
-    public Object getMediaContentByName(String name, Long chatbotId, String language)  {
+    public Map<String,Object> getMediaContentByName(String name, Long chatbotId, String language) throws ChatbotException {
         List<ChatbotMediaDescriptor> chatbotMediaList = null;
         try {
             chatbotMediaList = this.getAllMediaByChatbot(chatbotId);
@@ -103,16 +102,20 @@ public class ChatbotMediaService {
 
         switch (chatbotMediaDescriptor.getMediaType()) {
             case IMAGE:
-                String mediaContent = (String)chatbotMediaDescriptor.getMediaContent().getDefaultContent();
+                String mediaContentRaw = (String)chatbotMediaDescriptor.getMediaContent().getDefaultContent();
                 if (language != null && !language.isEmpty() && !language.isBlank()) {
                     //check if the media has the content on the languange if not return the default content.
                     Optional<AlternateLanguageMediaContent> alternateLanguageMediaContentOptional = chatbotMediaDescriptor.getMediaContent().getAlternateLanguageMediaContentList().stream().filter(md -> md.getLanguage().equals(language)).findFirst();
                     if (alternateLanguageMediaContentOptional.isPresent()) {
-                        mediaContent = (String)alternateLanguageMediaContentOptional.get().getContent();
+                        mediaContentRaw = (String)alternateLanguageMediaContentOptional.get().getContent();
                     }
                 }
-                mediaContent = mediaContent.substring( mediaContent.indexOf(",") );
-                return Base64.decodeBase64( mediaContent );
+                String mediaContent = mediaContentRaw.substring( mediaContentRaw.indexOf(",") );
+                String mimeType = this.getMimeType(mediaContentRaw);
+                Map<String,Object> mediaContentMap = new HashMap<>();
+                mediaContentMap.put("mimeType",  mimeType);
+                mediaContentMap.put("content", Base64.decodeBase64(mediaContent));
+                return mediaContentMap;
 //            break;
             case YOUTUBE_VIDEO:
                 //do nothing, because we don't provide de video itself, that is streamed straight from youtube
@@ -128,7 +131,27 @@ public class ChatbotMediaService {
         return null;
     }
 
-    
+
+    /**
+     * Determines the MIME type from a given Base64-encoded string. If the Base64 string
+     * contains a "data:" prefix, it extracts the MIME type; otherwise, it defaults to
+     * "application/octet-stream".
+     *
+     * @param base64String the Base64-encoded string potentially containing a MIME type
+     *                     in the "data:" prefix
+     * @return the MIME type extracted from the Base64 string, or "application/octet-stream"
+     *         if no valid "data:" prefix is found
+     */
+    private String getMimeType(String base64String) {
+        String mimeType = "application/octet-stream"; //default mime Type
+        if (base64String.startsWith("data:")) {
+            mimeType = base64String.substring(5, base64String.indexOf(';'));
+        }
+        return mimeType;
+    }
+
+
+
     public void create(ChatbotMediaDescriptor chatbotMediaDescriptor, Long chatbotId, boolean enforceCustodianshipCheck) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)

@@ -21,7 +21,7 @@
     <p></p>
 
     <div *ngIf="isImage()">
-        <input type="file" class="file-upload" accept=".png,.jpg,.jpeg,.bmp" (change)="handleFileSelect(-1, $event)">
+        <input type="file" class="file-upload" accept=".png,.jpg,.jpeg,.bmp,.mp4" (change)="handleFileSelect(-1, $event)">
         <p>
         </p>
 
@@ -75,7 +75,7 @@
                 <td>
                     <mat-icon matPrefix svgIcon="{{getFlagIconBasedOnLanguage(altLanguage.language)}}"></mat-icon></td>
                 <td *ngIf="!isYoutubeVideo()">
-                    <input type="file" [id]="getFileInputId(i)" class="file-upload" accept=".png,.jpg,.jpeg,.bmp" (change)="handleFileSelect(i, $event)" title="image upload">
+                    <input type="file" [id]="getFileInputId(i)" class="file-upload" accept=".png,.jpg,.jpeg,.bmp,.mp4" (change)="handleFileSelect(i, $event)" title="image upload">
                 </td>
                 <td *ngIf="!isYoutubeVideo()">
                     <div *ngIf="altLanguage.content">

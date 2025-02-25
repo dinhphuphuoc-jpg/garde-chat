@@ -52,13 +52,6 @@ export class ChatbotMediaLibraryComponent implements OnInit {
     }
 
 
-    tableHasDataToShow(): boolean {
-        if (this.chatbotMediaList.length > 0 && this.tableObj.displayedColumns.length > 0 )
-            return true;
-        return false;
-    }
-
-
     addImageMedia() {
         if (this.chatbotId) {
             let chatbotMedia: ChatbotMedia = this.buildMedia(this.chatbotId, "IMAGE");

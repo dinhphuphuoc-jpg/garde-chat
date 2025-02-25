@@ -15,13 +15,14 @@ import {MatPaginatorModule} from "@angular/material/paginator";
 import {MatSortModule} from "@angular/material/sort";
 import {FormsModule} from "@angular/forms";
 import {YoutubeDialogComponent} from "./youtube-dialog/youtube-dialog.component";
+import {ChatViewMediaComponent} from "./chat-view-media/chat-view-media.component";
 
 
 @NgModule({
     imports: [CommonModule, HttpClientModule, MatIconModule, MatButtonModule, MatIconModule, MatTooltipModule, MarkdownModule.forRoot(), MatSortModule,
         MatTableModule,MatPaginatorModule, FormsModule],
-    declarations: [ChatAvatarComponent, ChatWidgetComponent, ChatInputComponent, ChatConfigComponent, BotTypingComponent, YoutubeDialogComponent],
-    exports: [ChatWidgetComponent, ChatConfigComponent, YoutubeDialogComponent],
+    declarations: [ChatAvatarComponent, ChatWidgetComponent, ChatViewMediaComponent, ChatInputComponent, ChatConfigComponent, BotTypingComponent, YoutubeDialogComponent],
+    exports: [ChatWidgetComponent, ChatViewMediaComponent, ChatConfigComponent, YoutubeDialogComponent],
     providers: [{ provide: Window, useValue: window }]
 })
 export class ChatModule {}
