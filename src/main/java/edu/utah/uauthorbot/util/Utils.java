@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.util;
 
+import edu.utah.uauthorbot.model.ChatbotMessage;
 import edu.utah.uauthorbot.model.MessageContent;
 
 import java.text.SimpleDateFormat;
@@ -24,13 +25,19 @@ public class Utils {
         return Date.from( Instant.now() );
     }
 
+
     /**
-     * This methode parses the text of each message content list replaces HTML tags like <br> by %0a and removes all markdown annotations. This way when the phone gets an sms, the text should be clear.
-     * @param messageContentList The list of message contents to process.
-     * @return The processed list of message contents.
+     * Processes the message content within a ChatbotMessage object by replacing any occurrences of HTML line break tags
+     * such as '<br>' or '<br/>' with newline characters ('\n'). This ensures that the text is properly formatted for SMS
+     * messaging without HTML tags.
+     *
+     * The method iterates over each MessageContent in the ChatbotMessage's message content list, performs the replacement,
+     * and then updates the message content list with the processed text.
+     *
+     * @param chatbotMessage The ChatbotMessage object whose message content list will be processed and modified.
      */
-    public static List<MessageContent> processMessageStringForSMSMessaging(List<MessageContent> messageContentList) {
-        return messageContentList.stream()
+    public static void processMessageStringForSMSMessaging(ChatbotMessage chatbotMessage) {
+        chatbotMessage.setMessageContentList( chatbotMessage.getMessageContentList().stream()
                 .map(messageContent -> {
                     final String text = messageContent.getText();
 
@@ -44,6 +51,7 @@ public class Utils {
                     messageContent.setText(modifiedText);
                     return messageContent;
                 })
-                .collect(Collectors.toList());
+                .collect(Collectors.toList())
+        );
     }
 }

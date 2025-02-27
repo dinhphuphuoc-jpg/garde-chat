@@ -25,6 +25,8 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.matIconRegistry.addSvgIcon("brazilFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/br.svg"));
     this.matIconRegistry.addSvgIcon("spainFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/es.svg"));
     this.matIconRegistry.addSvgIcon("franceFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/fr.svg"));
+
+    this.matIconRegistry.addSvgIcon("playCircleLogo", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/play-circle.svg"));
   }
 
   ngOnInit(): void {
@@ -103,6 +105,10 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
   manageUsersClick() {
     this.router.navigateByUrl('clientManageUsers');
+    return;
+  }
+  manageLlmModelsClick() {
+    this.router.navigateByUrl('clientManageLlmModels');
     return;
   }
   botsClick() {

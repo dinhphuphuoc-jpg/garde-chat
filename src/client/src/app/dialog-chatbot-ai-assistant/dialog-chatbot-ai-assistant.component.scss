@@ -20,3 +20,55 @@
 td {
   padding-right: 8px;
 }
+
+
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 400px;
+  //max-width: 600px;
+  width: 90%;
+  margin: auto;
+  padding: 10px;
+  font-family: Arial, sans-serif;
+}
+
+.chat-history {
+  flex: 1;
+  overflow-y: auto;
+  margin: 10px 0;
+  padding: 10px;
+  background-color: #f9f9f9;
+  border-radius: 4px;
+  height: 300px; /* Ensures consistent height */
+}
+
+.chat-input {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.input-field {
+  flex: 1;
+}
+
+/* Style for system messages */
+.system-message {
+  padding: 5px 10px;
+  margin: 5px 0;
+  border-radius: 8px;
+  background-color: #e0e0e0; /* Light gray background for system messages */
+  color: #333; /* Darker text color for better readability */
+}
+
+/* Style for user messages */
+.user-message {
+  padding: 5px 10px;
+  margin: 5px 0;
+  border-radius: 8px;
+  background-color: #cdcdcd; /* Light gray background for system messages */
+  color: #333; /* Darker text color for better readability */
+  //color: white; /* White text for contrast */
+  //text-align: right; /* Align text to the right */
+}

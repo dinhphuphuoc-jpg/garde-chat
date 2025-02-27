@@ -1,4 +1,4 @@
-FROM postgres
+FROM pgvector/pgvector:pg17
 
 MAINTAINER Emerson Borsato <emerson.borsato@utah.edu>
 

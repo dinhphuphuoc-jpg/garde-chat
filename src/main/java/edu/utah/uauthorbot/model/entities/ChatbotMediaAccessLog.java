@@ -2,7 +2,6 @@ package edu.utah.uauthorbot.model.entities;
 
 import edu.utah.uauthorbot.config.ApplicationContextProvider;
 import edu.utah.uauthorbot.services.Serialization;
-import edu.utah.uauthorbot.services.SerializationImpl;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
@@ -58,12 +57,12 @@ public class ChatbotMediaAccessLog {
     public Map<String,String> getMediaAccessParameters() {
         if (this.mediaAccessParameters == null || this.mediaAccessParameters.isBlank() )
             return null;
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         return serialization.deserializeFromJson(this.mediaAccessParameters, Map.class);
     }
 
     public void setMediaAccessParameters(Map<String, String> mediaAccessParameters) {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.mediaAccessParameters = serialization.serializePojo(mediaAccessParameters);
     }
 }

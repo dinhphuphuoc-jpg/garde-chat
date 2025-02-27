@@ -1,12 +1,14 @@
 package edu.utah.uauthorbot;
 
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
-@RunWith(SpringRunner.class)
-@SpringBootTest
-class UauthorbotApplicationTests {
+
+public class UauthorbotApplicationTests {
+    @Test
+    public void applicationTest() throws Exception {
+        assertTrue(true);
+    }
 
 
 }

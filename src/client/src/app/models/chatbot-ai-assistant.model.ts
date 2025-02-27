@@ -1,16 +1,12 @@
-export interface ChatbotAiAssistant {
+import {ChatbotAiAssistantParameters} from "./chatbot-ai-assistant-parameters.model";
 
+export interface ChatbotAiAssistant {
     id?: string;
     chatbotId: number;
-    openaiId?: string;
-    openaiObject?: string;//this should be always set to assistant
-    openaiCreatedAt?: number;
-    openaiName: string;
-    openaiModel: string;
-    openaiDescription?: string;
-    openaiInstructions?: string;
-    openaiTools: any[];
+    name: string;
+    llmModel: string;
+    description?: string;
+    instructions?: string;
     knowledgeReferenceIds?: string[];
-    openaiMetadataJson?: string;
-
+    parameters: ChatbotAiAssistantParameters;
 }

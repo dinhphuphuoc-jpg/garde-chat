@@ -48,13 +48,4 @@ public class ControllerUtils {
         return new ResponseEntity<>(map, HttpStatus.OK);
     }
 
-
-//    public static ResponseEntity<String> generateErrorStringResponse (ChatbotException chatbotException) {
-//        return ResponseEntity.badRequest().body(chatbotException.getChatbotError().getErrorMessage());
-//    }
-
-//    public static ResponseEntity<String> generateSuccessStringResponse (String message) {
-//        return ResponseEntity.ok(message);
-//    }
-
 }

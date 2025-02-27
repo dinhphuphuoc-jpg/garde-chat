@@ -1,7 +1,7 @@
+
 package edu.utah.uauthorbot.model.entities;
 
 import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
-import edu.utah.uauthorbot.model.enums.OpenaiFilePurpose;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -28,24 +28,8 @@ public class ChatbotKnowledge {
     @Column(columnDefinition="TEXT")
     private String knowledgeText;
 
-    @Column
-    private String openaiFileId;
-
-    @Column
-    private String openaiFileName;
-
-    @Column
-    @Enumerated(EnumType.STRING)
-    private OpenaiFilePurpose openaiPurpose; //this should be assistants or assistants_output.
-
-    @Column
-    private Long openaiCreatedAt;
-
-    @Column
-    private Long openaiBytes;
-
-    @Column
-    private Boolean synchronizedWithOpenai;
+    @Column(columnDefinition="TEXT")
+    private String embeddingsIdList;
 
     public ChatbotKnowledge() {
     }
@@ -81,6 +65,14 @@ public class ChatbotKnowledge {
         this.referenceId = referenceId;
     }
 
+    public String getEmbeddingsIdList() {
+        return embeddingsIdList;
+    }
+
+    public void setEmbeddingsIdList(String embeddingsIdList) {
+        this.embeddingsIdList = embeddingsIdList;
+    }
+
     public String getName() {
         return name;
     }
@@ -95,53 +87,5 @@ public class ChatbotKnowledge {
 
     public void setKnowledgeText(String knowledgeText) {
         this.knowledgeText = knowledgeText;
-    }
-
-    public String getOpenaiFileId() {
-        return openaiFileId;
-    }
-
-    public void setOpenaiFileId(String openaiFileId) {
-        this.openaiFileId = openaiFileId;
-    }
-
-    public String getOpenaiFileName() {
-        return openaiFileName;
-    }
-
-    public void setOpenaiFileName(String openaiFileName) {
-        this.openaiFileName = openaiFileName;
-    }
-
-    public OpenaiFilePurpose getOpenaiPurpose() {
-        return openaiPurpose;
-    }
-
-    public void setOpenaiPurpose(OpenaiFilePurpose openaiPurpose) {
-        this.openaiPurpose = openaiPurpose;
-    }
-
-    public Long getOpenaiCreatedAt() {
-        return openaiCreatedAt;
-    }
-
-    public void setOpenaiCreatedAt(Long openaiCreatedAt) {
-        this.openaiCreatedAt = openaiCreatedAt;
-    }
-
-    public Long getOpenaiBytes() {
-        return openaiBytes;
-    }
-
-    public void setOpenaiBytes(Long openaiBytes) {
-        this.openaiBytes = openaiBytes;
-    }
-
-    public Boolean getSynchronizedWithOpenai() {
-        return synchronizedWithOpenai;
-    }
-
-    public void setSynchronizedWithOpenai(Boolean synchronizedWithOpenai) {
-        this.synchronizedWithOpenai = synchronizedWithOpenai;
     }
 }

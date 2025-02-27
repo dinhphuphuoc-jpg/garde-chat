@@ -36,25 +36,21 @@
           <div>
             <chat-avatar [image]="message.from.avatar" [displayName]="message.from.name" class="chat-message-from-avatar"></chat-avatar>
             <div [ngClass]="message.isRedbackground ? 'chat-message-text-redbackground' : 'chat-message-text'" >
-<!--              <span *ngIf="message.messageContent.text">{{message.messageContent.text}}</span>-->
+
               <markdown *ngIf="message.messageContent.text" emoji [data]="message.messageContent.text"></markdown>
 
-              <img *ngIf="message.messageContent.image" [src]="environment.apiUrl + message.messageContent.image" style="width: 100%;object-fit: fill" (click)="toggleImageSize(message.messageContent.image)"/>
+              <chat-view-media *ngIf="message.messageContent.image" [url]="message.messageContent.image" (click)="toggleImageSize(message.messageContent.image)"></chat-view-media>
 
-              <chat-youtube-player *ngIf="videoPlaying && sessionId && message.messageContent.youtubeVideo" [sessionId]="sessionId" [videoId]="message.messageContent.youtubeVideo.videoId" (videoEventEmitter)="videoFinished($event)"></chat-youtube-player>
-
-              <div *ngIf="!videoPlaying && message.messageContent.youtubeVideo">
-                <a href="{{'https://youtu.be/'+message.messageContent.youtubeVideo.videoId}}" target="_blank">
-              <button [ngClass]="'chat-button-option'">
-                Replay
-              </button>
-                </a>
-              </div>
+                <button *ngIf="sessionId && message.messageContent.youtubeVideo"
+                        (click)="openYoutubeDialog(0, message.messageContent.youtubeVideo)"
+                        [ngClass]="isVideoAlreadyPlayed(message.messageContent.youtubeVideo) ? 'chat-button-option-visited' : 'chat-button-option'" matTooltip="Play">
+                    <mat-icon svgIcon="playCircleLogo"></mat-icon>
+                </button>
 
 
-              <div *ngIf="isFirst">
-                <div *ngFor="let msgButton of message.messageContent.buttons; let i=index">
-                  <button #buttonOption *ngIf="!isFreeTextEntry(msgButton) && !videoPlaying"
+                <div *ngIf="isFirst && !botTyping && !!buttonsToShow && !!message && buttonsToShow.length > 0 && message.type === 'received' && allVideosPlayed()" >
+                <div *ngFor="let msgButton of this.buttonsToShow; let i=index">
+                  <button #buttonOption *ngIf="!isFreeTextEntry(msgButton)"
                           [ngClass]="isPayloadAlreadySent(msgButton) ? 'chat-button-option-visited' : 'chat-button-option'"
                           (click)="messageButtonClick(msgButton)"
                   >

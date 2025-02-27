@@ -51,8 +51,8 @@
         <mat-form-field *ngIf="chatNode.aiAssistantNode">
             <mat-label>AI Assistants</mat-label>
             <mat-select required [(value)]="chatNode.aiAssistantName">
-                <mat-option *ngFor="let aiAssistant of chatbotAiAssistantList" [value]="aiAssistant.openaiName">
-                    {{aiAssistant.openaiName}}
+                <mat-option *ngFor="let aiAssistant of chatbotAiAssistantList" [value]="aiAssistant.name">
+                    {{aiAssistant.name}}
                 </mat-option>
             </mat-select>
         </mat-form-field>

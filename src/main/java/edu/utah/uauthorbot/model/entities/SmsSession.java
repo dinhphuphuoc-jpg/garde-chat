@@ -2,16 +2,13 @@ package edu.utah.uauthorbot.model.entities;
 
 
 import edu.utah.uauthorbot.config.ApplicationContextProvider;
-import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.enums.SmsSessionStatus;
 import edu.utah.uauthorbot.services.Serialization;
-import edu.utah.uauthorbot.services.SerializationImpl;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import jakarta.persistence.*;
 import java.util.Date;
-import java.util.Map;
 
 @Entity
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
@@ -116,12 +113,12 @@ public class SmsSession {
     public Object getTwilioValidationObject() {
         if (this.twilioValidationObject == null )
             return null;
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         return serialization.deserializeFromJson(this.twilioValidationObject, Object.class);
     }
 
     public void setTwilioValidationObject(Object twilioValidationObject) {
-        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(SerializationImpl.class);
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.twilioValidationObject = serialization.serializePojo(twilioValidationObject);
     }
 }

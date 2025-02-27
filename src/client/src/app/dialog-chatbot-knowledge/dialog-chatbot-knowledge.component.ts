@@ -10,8 +10,6 @@ import {ChatbotKnowledgeService} from "../service/chatbot-knowledge.service";
 })
 export class DialogChatbotKnowledgeComponent implements OnInit {
   chatbotKnowledge: ChatbotKnowledge;
-  tempType: string = '';
-  tempIndex: number = -1;
   isValidKnowledgeName: boolean = true;
   okButtonEnabled: boolean = false;
   loading: boolean = false;
@@ -40,11 +38,6 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
 
   }
 
-  isReadOnly() {
-    if (this.loading || this.chatbotKnowledge.id) { return true;}
-    return false;
-  }
-
   ngOnInit(): void {
   }
 
@@ -63,18 +56,7 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
   }
 
   onOkClick(): void {
-    let shouldConfirm: boolean = false;
-    if (!this.chatbotKnowledge.id) //if new chatbot knowledge, we send a prompt {
-      shouldConfirm = true;
-
-    if (shouldConfirm) {
-      if (confirm("After clicking okay, you can't change the content of the knowledge!\nEither OK or Cancel.")) {
-        this.dialogRef.close(this.chatbotKnowledge);
-      }
-    }
-    else {
       this.dialogRef.close(this.chatbotKnowledge);
-    }
   }
 
   unixToDate(unix_timestamp?: number): Date|null {

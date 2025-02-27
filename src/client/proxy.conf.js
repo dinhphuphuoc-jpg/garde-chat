@@ -4,6 +4,7 @@ const PROXY_CONFIG = [
             "/action",
             // "/sessiondata/test",
             "/bots",
+            "/llm-models",
             // "/sessiondata",
             "/coordinator",
             "/coordinator/registerSession",

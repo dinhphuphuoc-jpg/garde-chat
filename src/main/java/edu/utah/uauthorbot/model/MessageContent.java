@@ -4,12 +4,10 @@ import java.util.LinkedList;
 import java.util.List;
 
 public class MessageContent {
-    private String recipient_id;
     private String text;
     private String image;
     private String payload;
     private YoutubeVideo youtubeVideo;
-    private List<MessageButton> buttons;
 
     public MessageContent() {
     }
@@ -23,30 +21,12 @@ public class MessageContent {
         this.payload = payload;
     }
 
-    public String getRecipient_id() {
-        return recipient_id;
-    }
-
-    public void setRecipient_id(String recipient_id) {
-        this.recipient_id = recipient_id;
-    }
-
     public String getText() {
         return text;
     }
 
     public void setText(String text) {
         this.text = text;
-    }
-
-    public List<MessageButton> getButtons() {
-        if (this.buttons == null)
-            this.buttons = new LinkedList<>();
-        return buttons;
-    }
-
-    public void setButtons(List<MessageButton> buttons) {
-        this.buttons = buttons;
     }
 
     public String getPayload() {

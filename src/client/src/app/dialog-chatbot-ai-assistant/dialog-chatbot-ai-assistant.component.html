@@ -1,71 +1,149 @@
 <h1 mat-dialog-title>AI Assistant</h1>
 <mat-spinner *ngIf="loading">Loading...</mat-spinner>
 <div *ngIf="!loading" mat-dialog-content>
-    <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>Id</mat-label>
-        <input matInput type="text" placeholder="Automatically generated" [(ngModel)]="chatbotAiAssistant.id" readonly>
-    </mat-form-field>
-    <p></p>
+
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+        <mat-tab label="Edit">
 
 
-    <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>Name</mat-label>
-        <input matInput type="text" [(ngModel)]="chatbotAiAssistant.openaiName" (ngModelChange)="validateAiAssistantName()">
-        <div *ngIf="!isValidAiAssistantName" style="color: red">Invalid name</div>
-    </mat-form-field>
-    <p></p>
-
-    <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>Description</mat-label>
-        <input matInput type="text" [(ngModel)]="chatbotAiAssistant.openaiDescription">
-    </mat-form-field>
-    <p></p>
-
-    <mat-form-field>
-        <mat-label>Model</mat-label>
-        <mat-select required [(value)]="chatbotAiAssistant.openaiModel">
-            <mat-option *ngFor="let modelEntry of supportedModelsMap | keyvalue" [value]="modelEntry.key">
-                {{modelEntry.value}}
-            </mat-option>
-        </mat-select>
-    </mat-form-field>
-    <p></p>
-
-    <fieldset *ngIf = "chatbotAiAssistant.openaiId">
-        <legend>OpenAi Generated properties (read only)</legend>
-        <table>
-            <tr>
-                <td>OpenAI Id</td>
-                <td>{{chatbotAiAssistant.openaiId}}</td>
-            </tr>
-            <tr>
-                <td>OpenAi Name</td>
-                <td>{{chatbotAiAssistant.openaiName}}</td>
-            </tr>
-            <tr>
-                <td>Created at</td>
-                <td>{{unixToDate(chatbotAiAssistant.openaiCreatedAt)}}</td>
-            </tr>
-        </table>
-    </fieldset>
-    <p></p>
-
-    <fieldset *ngIf="knowledgeList">
-        <legend>Select knowledge to be used with this assistant</legend>
-        <mat-chip-list>
-            <mat-chip *ngFor="let knowledgeFile of knowledgeList" mat-raised-button (click)="toggleSelectedColumn(knowledgeFile.referenceId)">
-                <mat-icon *ngIf="isKnowledgeFileSelected(knowledgeFile.referenceId)">done</mat-icon>
-                <label for="colname{{knowledgeFile.referenceId}}">{{knowledgeFile.name}}</label>
-            </mat-chip>
-        </mat-chip-list>
-    </fieldset>
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>Id</mat-label>
+            <input matInput type="text" placeholder="Automatically generated" [(ngModel)]="chatbotAiAssistant.id" readonly>
+        </mat-form-field>
+        <p></p>
 
 
-    <mat-form-field class="example-form-field" appearance="fill">
-        <mat-label>Ai Assistant Instructions</mat-label>
-        <textarea [readonly]="isReadOnly()" matInput type="text" [(ngModel)]="chatbotAiAssistant.openaiInstructions"></textarea>
-    </mat-form-field>
-    <p></p>
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>Name</mat-label>
+            <input matInput type="text" [(ngModel)]="chatbotAiAssistant.name" (ngModelChange)="validateAiAssistantName()">
+            <div *ngIf="!isValidAiAssistantName" style="color: red">Invalid name</div>
+        </mat-form-field>
+        <p></p>
+
+        <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>Description</mat-label>
+            <input matInput type="text" [(ngModel)]="chatbotAiAssistant.description" (ngModelChange)="validateAiAssistantName()">
+        </mat-form-field>
+        <p></p>
+
+        <mat-form-field>
+            <mat-label>Model</mat-label>
+            <mat-select required [(value)]="chatbotAiAssistant.llmModel" (selectionChange)="validateAiAssistantName()">
+                <mat-option *ngFor="let modelEntry of supportedModelsMap | keyvalue" [value]="modelEntry.key">
+                    {{modelEntry.value}}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+        <p></p>
+
+
+        <fieldset *ngIf="knowledgeList">
+            <legend>Select knowledge to be used with this assistant</legend>
+            <mat-chip-list>
+                <mat-chip *ngFor="let knowledgeFile of knowledgeList" mat-raised-button (click)="toggleSelectedColumn(knowledgeFile.referenceId)">
+                    <mat-icon *ngIf="isKnowledgeFileSelected(knowledgeFile.referenceId)">done</mat-icon>
+                    <label for="colname{{knowledgeFile.referenceId}}">{{knowledgeFile.name}}</label>
+                </mat-chip>
+            </mat-chip-list>
+        </fieldset>
+
+            <!-- Expandable/collapsible section for parameters -->
+            <mat-expansion-panel>
+                <mat-expansion-panel-header>
+                    <mat-panel-title>
+                        AI Assistant Parameters
+                    </mat-panel-title>
+                </mat-expansion-panel-header>
+
+                <!-- Sliders for temperature, topP, and maxHistoryMessages -->
+                <div>
+                    <p>Temperature</p>
+                    <mat-slider
+                            min="0"
+                            max="1"
+                            step="0.1"
+                            thumbLabel
+                            tickInterval="0.1"
+                            [(ngModel)]="chatbotAiAssistant.parameters.temperature"  (ngModelChange)="validateAiAssistantName()">
+                    </mat-slider>
+                    <span>Current value: {{ chatbotAiAssistant.parameters.temperature }}</span>
+                </div>
+                <div>
+                    <p>Top-P</p>
+                    <mat-slider
+                            min="0"
+                            max="1"
+                            step="0.1"
+                            thumbLabel
+                            tickInterval="0.1"
+                            [(ngModel)]="chatbotAiAssistant.parameters.topP"  (ngModelChange)="validateAiAssistantName()">
+                    </mat-slider>
+                    <span>Current value: {{ chatbotAiAssistant.parameters.topP }}</span>
+                </div>
+                <div>
+                    <p>Max History Messages</p>
+                    <mat-slider
+                            min="1"
+                            max="30"
+                            step="1"
+                            thumbLabel
+                            tickInterval="10"
+                            [(ngModel)]="chatbotAiAssistant.parameters.maxMessagesHx"  (ngModelChange)="validateAiAssistantName()">
+                    </mat-slider>
+                    <span>Current value: {{ chatbotAiAssistant.parameters.maxMessagesHx }}</span>
+                </div>
+
+            </mat-expansion-panel>
+
+
+
+            <mat-form-field class="example-form-field" appearance="fill">
+            <mat-label>Ai Assistant Instructions</mat-label>
+            <textarea [readonly]="isReadOnly()" matInput type="text" [(ngModel)]="chatbotAiAssistant.instructions"  (ngModelChange)="validateAiAssistantName()"></textarea>
+        </mat-form-field>
+        <p></p>
+    </mat-tab>
+    <mat-tab label="Test chat">
+
+        <mat-card class="chat-container">
+            <!-- Conversation History (Read-only Area) -->
+            <mat-card-content class="chat-history" #history (mouseover)="isUserManuallyScrolling=true">
+                <div
+                        *ngFor="let message of conversation"
+                        [ngClass]="message.sender === 'User' ? 'user-message' : 'system-message'"
+                >
+                    <strong>{{ message.sender }}<span *ngIf="message.sender === 'System'"> ({{message.responseTime}})</span>:</strong>
+                    <div *ngIf="message.sender === 'System'; else plainText">
+                        <!-- Use Markdown for system messages -->
+                        <markdown [data]="message.message"></markdown>
+                    </div>
+                    <ng-template #plainText>
+                        <!-- Plain text for user messages -->
+                        {{ message.message }}
+                    </ng-template>
+                </div>
+            </mat-card-content>
+
+            <!-- Message Input and Send Button -->
+            <mat-divider></mat-divider>
+            <div class="chat-input">
+                <mat-form-field class="input-field" appearance="outline">
+                    <mat-label>Type a message...</mat-label>
+                    <input
+                            matInput
+                            type="text"
+                            [(ngModel)]="userInput"
+                            (keydown.enter)="sendMessage()"
+                            [disabled]="!sendEnabled"
+                    />
+                </mat-form-field>
+                <button mat-raised-button color="primary" (click)="sendMessage()" [disabled]="!sendEnabled">Send</button>
+                <button mat-raised-button (click)="clearMessages()">Clear</button>
+            </div>
+        </mat-card>
+    </mat-tab>
+
+    </mat-tab-group>
 </div>
 
 <div mat-dialog-actions>

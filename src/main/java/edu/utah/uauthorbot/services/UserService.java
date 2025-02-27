@@ -1,23 +1,282 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.UserDescriptor;
+import edu.utah.uauthorbot.model.entities.Chatbot;
+import edu.utah.uauthorbot.model.entities.ChatbotCustodian;
 import edu.utah.uauthorbot.model.entities.User;
+import edu.utah.uauthorbot.model.entities.UserRole;
+import edu.utah.uauthorbot.model.enums.Role;
+import edu.utah.uauthorbot.repository.ChatbotCustodianRepository;
+import edu.utah.uauthorbot.repository.ChatbotRepository;
+import edu.utah.uauthorbot.repository.UserRepository;
+import edu.utah.uauthorbot.repository.UserRoleRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+@Service
+public class UserService {
+
+    private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
+    private final UserRoleRepository userRoleRepository;
+    private final ChatbotRepository chatbotRepository;
+    private final ChatbotCustodianRepository chatbotCustodianRepository;
+
+    public UserService(
+            PasswordEncoder passwordEncoder,
+            UserRepository userRepository,
+            UserRoleRepository userRoleRepository,
+            ChatbotRepository chatbotRepository,
+            ChatbotCustodianRepository chatbotCustodianRepository) {
+        this.passwordEncoder = passwordEncoder;
+        this.userRepository = userRepository;
+        this.userRoleRepository = userRoleRepository;
+        this.chatbotRepository = chatbotRepository;
+        this.chatbotCustodianRepository = chatbotCustodianRepository;
+    }
+
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
 
-public interface UserService {
-    List<UserDescriptor> getAll();
-    void saveFirstUserFromSignUp(UserDescriptor userDescriptor) throws ChatbotException;
-    void saveNewUser(UserDescriptor userDescriptor) throws ChatbotException;
-    void changeUserPassword(String newPassword) throws ChatbotException;
-    void changeUserPassword(Integer id, String newPassword) throws ChatbotException;
-    void updateUser(Integer id, UserDescriptor userDescriptor) throws ChatbotException;
-    void updateUserCustodianshipSet(Integer id, Set<Long> custodianshipSet) throws ChatbotException;
-    UserDescriptor getById(Integer id);
-    UserDescriptor getByUsername(String username);
-    String getUsernameFromLoggedUser();
-    User getUserFromUsername(String username);
+    
+    public List<UserDescriptor> getAll() {
+        List<User> users = userRepository.findAll();
+        List<UserDescriptor> usersReturn = new ArrayList<>();
+
+        users.forEach( user -> {
+            usersReturn.add( buildUserDescriptor(user) );
+        });
+        return usersReturn;
+    }
+
+    
+    public UserDescriptor getById(Integer id) {
+        Optional<User> optionalUser = userRepository.findById(id);
+        if (!optionalUser.isPresent())
+            return null;
+        User user = optionalUser.get();
+        return buildUserDescriptor(user);
+    }
+
+    
+    public UserDescriptor getByUsername(String username) {
+        Optional<User> optionalUser = userRepository.findByUserName(username);
+        if (!optionalUser.isPresent())
+            return null;
+        User user = optionalUser.get();
+        return buildUserDescriptor(user);
+    }
+
+    private UserDescriptor buildUserDescriptor(User user) {
+        UserDescriptor userDescriptor = new UserDescriptor();
+        userDescriptor.setId(user.getId());
+        userDescriptor.setUserName(user.getUserName());
+        userDescriptor.setEnabled(user.isEnabled());
+        userDescriptor.setRoles(user.getUserRoles().stream().map(r -> r.getRole().name()).collect(Collectors.toSet()));
+        userDescriptor.setChatbotCustodianSet(user.getChatbotCustodianSet().stream().map(custodian -> custodian.getChatbot().getId()).collect(Collectors.toSet()));
+        return userDescriptor;
+    }
+
+
+    
+    public void saveFirstUserFromSignUp(UserDescriptor userDescriptor) throws ChatbotException{
+        if (userRepository.findAll().stream().findAny().isPresent()) {
+            throw new ChatbotException (ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_SIGNUP_UNAVAILABLE);
+        }
+        userDescriptor.getRoles().add(Role.ROLE_ADMIN.name());
+        this.saveNewUser(userDescriptor);
+    }
+
+
+    
+    public void saveNewUser(UserDescriptor userDescriptor) throws ChatbotException{
+        if (userRepository.findByUserName(userDescriptor.getUserName()).isPresent()) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_ALREADY_EXISTS);
+        }
+
+        User user = new User();
+        user.setUserName(userDescriptor.getUserName());
+        enforceStrongPassword(userDescriptor.getUserPwd());
+        user.setUserPass(passwordEncoder.encode(userDescriptor.getUserPwd()));
+        user.setEnabled(true); //when a new users is created is always active
+
+        user.setUserRoles(userDescriptor.getRoles().stream().map(r -> {
+            UserRole userRole = new UserRole();
+            userRole.setRole(Role.valueOf(r));
+            return userRole;
+        }).collect(Collectors.toSet()));
+
+        userRepository.save(user);
+    }
+
+    public void enforceStrongPassword(String password) throws ChatbotException {
+        int minLength = 8;
+        String lowercasePattern = ".*[a-z].*";
+        String uppercasePattern = ".*[A-Z].*";
+        String digitPattern = ".*[0-9].*";
+        String specialCharPattern = ".*[!@#$%^&*(),.?\":{}|<>].*";
+        boolean isStrongPassword = true;
+
+        if (password.length() < minLength) {
+            isStrongPassword = false;
+        }
+
+        if (!Pattern.compile(lowercasePattern).matcher(password).matches()) {
+            isStrongPassword = false;
+        }
+
+        if (!Pattern.compile(uppercasePattern).matcher(password).matches()) {
+            isStrongPassword = false;
+        }
+
+        if (!Pattern.compile(digitPattern).matcher(password).matches()) {
+            isStrongPassword = false;
+        }
+
+        if (!Pattern.compile(specialCharPattern).matcher(password).matches()) {
+            isStrongPassword = false;
+        }
+
+        if (!isStrongPassword) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_PASSWORD_NOT_STRONG);
+        }
+
+    }
+
+    
+    public void changeUserPassword(String newPassword) throws ChatbotException{
+        try {
+            String username = getUsernameFromLoggedUser();
+            User user = this.userRepository.findByUserName(username).get();
+            enforceStrongPassword(newPassword);
+            user.setUserPass(passwordEncoder.encode(newPassword));
+            userRepository.save(user);
+        } catch (ChatbotException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            logger.error("problem changing user password.", ex);
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_ERROR_CHANGE_PASSWORD);
+        }
+    }
+
+    
+    public void changeUserPassword(Integer id, String newPassword) throws ChatbotException{
+        try {
+            User user = this.userRepository.findById(id).get();
+            enforceStrongPassword(newPassword);
+            user.setUserPass(passwordEncoder.encode(newPassword));
+            userRepository.save(user);
+        } catch (ChatbotException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            logger.error("problem changing user password.", ex);
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_ERROR_CHANGE_PASSWORD);
+        }
+    }
+
+
+    /***
+     * Updates a user, but does not touch the password, neither username nor the custodianship set. to update password use method changeUserPassword
+     * @param id
+     * @param userDescriptor
+     * @throws ChatbotException
+     */
+    
+    public void updateUser(Integer id, UserDescriptor userDescriptor) throws ChatbotException{
+        try {
+            User user = this.userRepository.findById(id).get();
+            String username = this.getUsernameFromLoggedUser();
+
+            if (username.equals(user.getUserName())) {
+                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_YOU_CANT_CHANGE_OWN_USER);
+            }
+
+            // Set user roles
+            List<UserRole> userRoles = this.userRoleRepository.findAllByUser(user);
+            this.userRoleRepository.deleteAllInBatch(userRoles);
+            user.setUserRoles(userDescriptor.getRoles().stream().map(r -> {
+                UserRole userRole = new UserRole();
+                userRole.setRole(Role.valueOf(r));
+                return userRole;
+            }).collect(Collectors.toSet()));
+            user.setEnabled(userDescriptor.isEnabled());
+            userRepository.save(user);
+        } catch (Exception ex) {
+            logger.error("problem updating user.", ex);
+            if (ex instanceof ChatbotException)
+                throw ex;
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_ERROR_USER_NOT_FOUND);
+        }
+    }
+
+
+    /***
+     * updates a list of custodianship of chatbots for a user
+     * @param id
+     * @param custodianshipSet
+     * @throws ChatbotException
+     */
+    
+    public void updateUserCustodianshipSet(Integer id, Set<Long> custodianshipSet) throws ChatbotException{
+        try {
+            User user = this.userRepository.findById(id).get();
+
+            //Set chatbot custodians for the user
+            List<ChatbotCustodian> chatbotCustodianList = this.chatbotCustodianRepository.findAllByUser(user);
+            this.chatbotCustodianRepository.deleteAllInBatch(chatbotCustodianList);
+            if (custodianshipSet != null && !custodianshipSet.isEmpty()) {
+                user.setChatbotCustodianSet(custodianshipSet.stream().map(r -> {
+                    ChatbotCustodian chatbotCustodian = new ChatbotCustodian();
+                    Optional<Chatbot> optionalChatbot = chatbotRepository.findById(r);
+                    if (optionalChatbot.isPresent()) {
+                        Chatbot cb = optionalChatbot.get();
+                        chatbotCustodian.setChatbot(cb);
+                        chatbotCustodian.setUser(user);
+                        return chatbotCustodian;
+                    }
+                    return null;
+                }).collect(Collectors.toSet()));
+            }
+
+            userRepository.save(user);
+        } catch (Exception ex) {
+            logger.error("problem updating user custodianship set.", ex);
+            if (ex instanceof ChatbotException)
+                throw ex;
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_ERROR_USER_NOT_FOUND);
+        }
+    }
+
+    
+    public String getUsernameFromLoggedUser() {
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String username = ((org.springframework.security.core.userdetails.User) authentication.getPrincipal()).getUsername();
+            return username;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    public User getUserFromUsername(String username) {
+        Optional<User> userOptional = userRepository.findByUserName(username);
+        if (!userOptional.isPresent())
+            return null;
+        return userOptional.get();
+    }
+
+
 }
