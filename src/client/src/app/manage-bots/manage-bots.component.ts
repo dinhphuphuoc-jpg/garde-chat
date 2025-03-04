@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, OnInit, ViewChild} from '@angular/core';
 import {MatDialog} from "@angular/material/dialog";
 import {Chatbot} from "../models/chatbot.model";
 import {ChatbotService} from "../service/chatbot.service";
@@ -14,6 +14,7 @@ import {MatSort, Sort} from "@angular/material/sort";
 import {LiveAnnouncer} from "@angular/cdk/a11y";
 import {MatTableDataSource} from "@angular/material/table";
 import {MatPaginator} from "@angular/material/paginator";
+import {MatSnackBar} from "@angular/material/snack-bar";
 
 @Component({
     selector: 'app-manage-bots',
@@ -47,8 +48,10 @@ export class ManageBotsComponent implements OnInit {
 
     constructor(private chatbotService: ChatbotService,
                 private dialog: MatDialog,
+                private changeDetectorRef: ChangeDetectorRef,
                 public chatbotSessionDataService: ChatbotSessionDataService,
                 public router: Router,
+                private snackBar: MatSnackBar,
                 private _liveAnnouncer: LiveAnnouncer,
     ) {
     }
@@ -137,19 +140,24 @@ export class ManageBotsComponent implements OnInit {
 
     toggleCheckOut(event: MouseEvent, bot: Chatbot) {
         event.stopPropagation();
+        // console.log('VALUE IS', bot.editable);
+        // console.log(
+        //     'EVENT IS',
+        //     event
+        // );
         if (!bot || !bot.id) return;
         if (!!bot.editable) {
             //check in
             this.chatbotService.checkinEdit(bot.id).subscribe({
                 next: (data: any) => {
-                    this.loadBots();
+                    bot.editable = !bot.editable;
                 },
                 error: (err: any) => {
                     if (err.headers.get('Chatbot-Error-Message'))
-                        alert(err.headers.get('Chatbot-Error-Message'));
+                        this.showError(err.headers.get('Chatbot-Error-Message'));
                     else
-                        alert('Error checking in the bot. Please try again later.');
-                    this.loadBots();
+                        this.showError('Error checking in the bot. Please try again later.');
+                    event.preventDefault();
                 },
                 complete: () => {
 
@@ -159,14 +167,14 @@ export class ManageBotsComponent implements OnInit {
             //check out
             this.chatbotService.checkoutEdit(bot.id).subscribe( {
                 next: (data: any) => {
-                    this.loadBots();
+                    bot.editable = !bot.editable;
                 },
                 error: (err: any) => {
                     if (err.headers.get('Chatbot-Error-Message'))
-                        alert(err.headers.get('Chatbot-Error-Message'));
+                        this.showError(err.headers.get('Chatbot-Error-Message'));
                     else
-                        alert('Error checking out the bot. Please try again later.');
-                    this.loadBots();
+                        this.showError('Error checking out the bot. Please try again later.');
+                    event.preventDefault();
                 },
                 complete: () => {
 
@@ -174,6 +182,13 @@ export class ManageBotsComponent implements OnInit {
             });
         }
 
+
+
+    }
+
+    showError(err: string) {
+        this.snackBar.open(err, 'Close', {duration: 3000});
+        this.changeDetectorRef.detectChanges();
     }
 
 
