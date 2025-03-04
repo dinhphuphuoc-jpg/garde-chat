@@ -117,8 +117,10 @@
     <p></p>
     <mat-form-field class="example-chip-list" appearance="fill">
         <mat-label>Bot responses (Utterances)</mat-label>
-        <mat-chip-list #chipListUtterances aria-label="Bot responses selection">
-            <mat-chip *ngFor="let utterance of chatNode.utterances; last as isLast" >
+        <mat-chip-list #chipListUtterances aria-label="Bot responses selection" cdkDropList
+                       cdkDropListOrientation="vertical"
+                       (cdkDropListDropped)="utteranceDrop($event)" >
+            <mat-chip cdkDrag *ngFor="let utterance of chatNode.utterances; last as isLast" >
                 {{utterance.utteranceText}}
 
                 <button *ngFor="let alternateLanguageEntry of utterance.alternateLanguageArray" [matTooltip]="alternateLanguageEntry.value" matChipRemove>

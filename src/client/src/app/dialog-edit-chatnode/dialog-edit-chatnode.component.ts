@@ -313,6 +313,22 @@ export class DialogEditChatnodeComponent implements OnInit {
     // console.log(this.outboundTransitions);
   }
 
+  utteranceDrop(event: CdkDragDrop<any[]>) {
+    moveItemInArray(this.chatNode.utterances, event.previousIndex, event.currentIndex);
+
+    // for(let i=0; i< this.chatNode.utterances.length; i++) {
+    //   let utterance = this.chatNode.utterances[i];
+    //   let nodeTransition: NodeTransition | null = this.authoringUtilsService.getNodeTransitionFromJson(utterance.nodeTransition);
+    //   if (!nodeTransition)
+    //     continue;
+    //   nodeTransition.sequence = i+1;
+    //   utterance.nodeTransition = this.authoringUtilsService.getJsonStringFromNodeTransition(nodeTransition);
+    // }
+
+    // console.log(this.outboundTransitions);
+  }
+
+
   getEdgeLanguagesArray(edge: any): AlternateLanguageEntry[] {
     let nodeTransition: NodeTransition | null = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
     if (!nodeTransition || !nodeTransition.alternateLanguageLabelArray)

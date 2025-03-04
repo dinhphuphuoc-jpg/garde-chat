@@ -17,6 +17,7 @@ public class ChatbotDescriptor {
     private List<NodeTransition> nodeTransitions;
     private TwilioAccount twilioAccount;
     private RedcapAccount redcapAccount;
+    private String description;
 
     private boolean editable;
     private String editCheckoutInfo;
@@ -131,5 +132,13 @@ public class ChatbotDescriptor {
 
     public void setEditCheckoutDate(Date editCheckoutDate) {
         this.editCheckoutDate = editCheckoutDate;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

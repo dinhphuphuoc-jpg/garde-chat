@@ -1,19 +1,19 @@
-import {Component, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatDialog} from "@angular/material/dialog";
 import {Chatbot} from "../models/chatbot.model";
 import {ChatbotService} from "../service/chatbot.service";
-import {ChatNode} from "../models/chat-node.model";
-import {NodeTransition} from "../models/node-transition.model";
-import {Properties} from "../models/properties.model";
 import {DialogEditBotComponent} from "../dialog-edit-bot/dialog-edit-bot.component";
-import {ActivatedRoute, Event, Router} from "@angular/router";
+import {Router} from "@angular/router";
 import {ChatbotSessionDataService} from "../service/chatbot-session-data.service";
 import {HttpResponse} from "@angular/common/http";
-import {Observer} from "rxjs";
 import { saveAs } from 'file-saver';
 import {
     DialogImportExportChatbotComponent
 } from "../dialog-import-export-chatbot/dialog-import-export-chatbot.component";
+import {MatSort, Sort} from "@angular/material/sort";
+import {LiveAnnouncer} from "@angular/cdk/a11y";
+import {MatTableDataSource} from "@angular/material/table";
+import {MatPaginator} from "@angular/material/paginator";
 
 @Component({
     selector: 'app-manage-bots',
@@ -22,21 +22,85 @@ import {
 })
 export class ManageBotsComponent implements OnInit {
 
-    public bots: Chatbot[] = [];
-    displayedColumns: string[] = ['id', 'title', 'actions'];
+    bots: Chatbot[] = [];
     loading: boolean = false;
-    userAuthorized = false;
+
+    tableObj={
+        "displayedColumns":[],
+        "dataSource":new MatTableDataSource()
+    }
+
+    public keysOfTableDataArray: Array<{ columnName: string, isDisplayed: boolean, columnTitle: string }> = [
+        { columnName: "id", isDisplayed: true, columnTitle: "ID" },
+        { columnName: "title", isDisplayed: true, columnTitle: "Title" },
+        { columnName: "actions", isDisplayed: true, columnTitle: "Actions" }
+    ];
+
+
+    @ViewChild(MatSort) sort!: MatSort;
+    @ViewChild(MatPaginator) paginator!: MatPaginator;
+
+    @ViewChild(MatSort, {static: false}) set content(sort: MatSort) {
+        this.tableObj.dataSource.sort = sort;
+    }
+
 
     constructor(private chatbotService: ChatbotService,
                 private dialog: MatDialog,
                 public chatbotSessionDataService: ChatbotSessionDataService,
-                private route: ActivatedRoute,
                 public router: Router,
+                private _liveAnnouncer: LiveAnnouncer,
     ) {
     }
 
     ngOnInit(): void {
-        this.loadBots();
+
+            this.loadBots();
+            this.resetDisplayColumns();
+
+    }
+
+    getColumnTitle(columnName: string): string {
+        let arrayItem = this.keysOfTableDataArray.find(r => r.columnName === columnName);
+        if (arrayItem)
+            return arrayItem.columnTitle;
+        return "";
+    }
+
+    formatDataIfNeeded(columnData: any, columnName: string): string | undefined {
+        let formattedData: string = '';
+        switch (columnName) {
+            case "create_ts":
+            case "finish_by":
+            case "finish_ts":
+            case "last_iteraction_ts":
+            case "start_by":
+            case "start_ts":
+            case "callback_create_ts":
+                if (!!!columnData)
+                    return undefined;
+                const date = new Date(columnData);
+                formattedData = date.toLocaleString();
+                break;
+            default:
+                formattedData = columnData;
+                break
+        }
+        return formattedData;
+    }
+
+
+    /** Announce the change in sort state for assistive technology. */
+    announceSortChange(sortState: Sort) {
+        // This example uses English messages. If your application supports
+        // multiple language, you would internationalize these strings.
+        // Furthermore, you can customize the message to add additional
+        // details about the values being sorted.
+        if (sortState.direction) {
+            this._liveAnnouncer.announce(`Sorted ${sortState.direction}ending`);
+        } else {
+            this._liveAnnouncer.announce('Sorting cleared');
+        }
     }
 
     loadBots() {
@@ -47,11 +111,13 @@ export class ManageBotsComponent implements OnInit {
                 next: (v: any) => {
                     this.bots = v;
                     this.loading = false;
-                    this.userAuthorized = true;
+                    // @ts-ignore
+                    this.tableObj.dataSource = new MatTableDataSource(this.bots);
+                    this.tableObj.dataSource.sort = this.sort;
+                    this.tableObj.dataSource.paginator = this.paginator;
                 },
                 error: (e: Error) => {
                     this.loading = false;
-                    this.userAuthorized = false;
                 },
                 complete: () => {/*do nothing*/
                 }
@@ -69,6 +135,57 @@ export class ManageBotsComponent implements OnInit {
         this.router.navigateByUrl('clientManageBots/' + bot.id +'/sessions');
     }
 
+    toggleCheckOut(event: MouseEvent, bot: Chatbot) {
+        event.stopPropagation();
+        if (!bot || !bot.id) return;
+        if (!!bot.editable) {
+            //check in
+            this.chatbotService.checkinEdit(bot.id).subscribe({
+                next: (data: any) => {
+                    this.loadBots();
+                },
+                error: (err: any) => {
+                    if (err.headers.get('Chatbot-Error-Message'))
+                        alert(err.headers.get('Chatbot-Error-Message'));
+                    else
+                        alert('Error checking in the bot. Please try again later.');
+                    this.loadBots();
+                },
+                complete: () => {
+
+                }
+            });
+        } else {
+            //check out
+            this.chatbotService.checkoutEdit(bot.id).subscribe( {
+                next: (data: any) => {
+                    this.loadBots();
+                },
+                error: (err: any) => {
+                    if (err.headers.get('Chatbot-Error-Message'))
+                        alert(err.headers.get('Chatbot-Error-Message'));
+                    else
+                        alert('Error checking out the bot. Please try again later.');
+                    this.loadBots();
+                },
+                complete: () => {
+
+                }
+            });
+        }
+
+    }
+
+
+    resetDisplayColumns() {
+        this.tableObj.displayedColumns = [];
+
+        for (let item of this.keysOfTableDataArray) {
+            if (item.isDisplayed === true)
+                // @ts-ignore
+                this.tableObj.displayedColumns.push(item.columnName);
+        }
+    }
 
 
     newClick() {

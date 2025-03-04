@@ -40,6 +40,10 @@ public class Chatbot {
     @Column(name="redcap_account_json", columnDefinition="TEXT")
     private String redcapAccount;
 
+    @Column(columnDefinition="TEXT")
+    private String description;
+
+
 
 
     public Chatbot() {
@@ -135,5 +139,11 @@ public class Chatbot {
         this.redcapAccount = serialization.serializePojo(redcapAccount);
     }
 
+    public String getDescription() {
+        return description;
+    }
 
+    public void setDescription(String description) {
+        this.description = description;
+    }
 }

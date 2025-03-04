@@ -42,6 +42,7 @@ public class DescriptorService {
             });
             chatbotDescriptor.setNodeTransitions(nodeTransitions);
         }
+        chatbotDescriptor.setDescription( chatbot.getDescription());
 
         return  chatbotDescriptor;
     }
@@ -62,6 +63,7 @@ public class DescriptorService {
         chatbot.setNodeTransitions(chatbotDescriptor.getNodeTransitions());
         chatbot.setTwilioAccount(chatbotDescriptor.getTwilioAccount());
         chatbot.setRedcapAccount(chatbotDescriptor.getRedcapAccount());
+        chatbot.setDescription(chatbotDescriptor.getDescription());
 
         return chatbot;
     }

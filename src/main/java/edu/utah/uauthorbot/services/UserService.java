@@ -84,6 +84,11 @@ public class UserService {
         UserDescriptor userDescriptor = new UserDescriptor();
         userDescriptor.setId(user.getId());
         userDescriptor.setUserName(user.getUserName());
+        userDescriptor.setFirstName(user.getFirstName());
+        userDescriptor.setLastName(user.getLastName());
+        userDescriptor.setEmail(user.getEmail());
+        userDescriptor.setPhone(user.getPhone());
+        userDescriptor.setComments(user.getComments());
         userDescriptor.setEnabled(user.isEnabled());
         userDescriptor.setRoles(user.getUserRoles().stream().map(r -> r.getRole().name()).collect(Collectors.toSet()));
         userDescriptor.setChatbotCustodianSet(user.getChatbotCustodianSet().stream().map(custodian -> custodian.getChatbot().getId()).collect(Collectors.toSet()));
@@ -213,6 +218,11 @@ public class UserService {
                 return userRole;
             }).collect(Collectors.toSet()));
             user.setEnabled(userDescriptor.isEnabled());
+            user.setFirstName(userDescriptor.getFirstName());
+            user.setLastName(userDescriptor.getLastName());
+            user.setEmail(userDescriptor.getEmail());
+            user.setPhone(userDescriptor.getPhone());
+            user.setComments(userDescriptor.getComments());
             userRepository.save(user);
         } catch (Exception ex) {
             logger.error("problem updating user.", ex);
