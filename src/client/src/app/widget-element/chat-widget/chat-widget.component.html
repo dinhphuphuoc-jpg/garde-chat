@@ -39,7 +39,7 @@
 
               <markdown *ngIf="message.messageContent.text" emoji [data]="message.messageContent.text"></markdown>
 
-              <chat-view-media *ngIf="message.messageContent.image" [url]="message.messageContent.image" (click)="toggleImageSize(message.messageContent.image)"></chat-view-media>
+              <chat-view-media *ngIf="message.messageContent.image" [url]="environment.apiUrl + message.messageContent.image" (click)="toggleImageSize(message.messageContent.image)"></chat-view-media>
 
                 <button *ngIf="sessionId && message.messageContent.youtubeVideo"
                         (click)="openYoutubeDialog(0, message.messageContent.youtubeVideo)"

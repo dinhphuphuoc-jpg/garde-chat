@@ -88,6 +88,10 @@ public class ChatbotService {
             chatbotDescriptor.setOpenAiApiKey(null);
             chatbotDescriptor.setChatNodes(null);
             chatbotDescriptor.setNodeTransitions(null);
+
+            //decorate the descriptor to check if the chatbot is editable.
+            chatbotCustodianService.decorateChatbotDescriptorForEditableChatbot(chatbotDescriptor);
+
             chatbotDescriptors.add(chatbotDescriptor);
         } );
 

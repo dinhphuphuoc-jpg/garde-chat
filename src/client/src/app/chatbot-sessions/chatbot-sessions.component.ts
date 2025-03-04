@@ -227,7 +227,6 @@ export class ChatbotSessionsComponent implements OnInit {
           // @ts-ignore
         this.tableObj.displayedColumns.push(item.columnName);
     }
-
   }
 
   tableHasDataToShow(): boolean {

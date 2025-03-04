@@ -18,4 +18,5 @@ export interface Chatbot {
     editable?: boolean;
     editCheckoutInfo?: string;
     editCheckoutDate?: Date;
+    description?: string;
 }

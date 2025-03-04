@@ -2,13 +2,12 @@ package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
-import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
-import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
-import edu.utah.uauthorbot.model.descriptors.VideoViewingEventLogDescriptor;
+import edu.utah.uauthorbot.model.descriptors.*;
 import edu.utah.uauthorbot.services.ChatbotMediaAccessLogService;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.CoordinatorService;
 import edu.utah.uauthorbot.services.VideoViewingEventLogService;
+import edu.utah.uauthorbot.services.llm.LlmConversationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -27,12 +26,14 @@ public class BotCoordinatorController {
     private final ChatbotService chatbotService;
     private final VideoViewingEventLogService videoViewingEventLogService;
     private final ChatbotMediaAccessLogService chatbotMediaAccessLogService;
+    private final LlmConversationService llmConversationService;
 
-    public BotCoordinatorController(CoordinatorService coordinatorService, ChatbotService chatbotService, VideoViewingEventLogService videoViewingEventLogService, ChatbotMediaAccessLogService chatbotMediaAccessLogService) {
+    public BotCoordinatorController(CoordinatorService coordinatorService, ChatbotService chatbotService, VideoViewingEventLogService videoViewingEventLogService, ChatbotMediaAccessLogService chatbotMediaAccessLogService, LlmConversationService llmConversationService) {
         this.coordinatorService = coordinatorService;
         this.chatbotService = chatbotService;
         this.videoViewingEventLogService = videoViewingEventLogService;
         this.chatbotMediaAccessLogService = chatbotMediaAccessLogService;
+        this.llmConversationService = llmConversationService;
     }
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -133,4 +134,30 @@ public class BotCoordinatorController {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
     }
+
+    /**
+     * Handles the classification of user text input by interacting with the chatbot server.
+     *
+     * @param chatbotUrlId the unique URL identifier for the chatbot
+     * @param chatbotSecret the secret key associated with the chatbot for authorization
+     * @param classificationRequestDescriptor the request body containing the user input text and the categories for classification
+     * @return a ResponseEntity containing a map with classification results and HTTP status OK if successful;
+     *         otherwise, a ResponseEntity with HTTP status UNAUTHORIZED in case of errors or failed authorization
+     */
+    @PostMapping("/chatbot/{chatbotUrlId}/classifyTextInput")
+    public ResponseEntity<Map<String, Object>> chatbotServerStatus(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @RequestBody ClassificationRequestDescriptor classificationRequestDescriptor) {
+        try {
+            Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
+            if (chatbotId == null)
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, false);
+            if (!chatbotDescriptor.getProperties().getCreateSessionSecret().equals(chatbotSecret)) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+            return new ResponseEntity<>(this.llmConversationService.classifyAndScoreUserTextInput(classificationRequestDescriptor.getText(), classificationRequestDescriptor.getCategories()), HttpStatus.OK);
+        } catch (ChatbotException ex) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
+    }
+
 }

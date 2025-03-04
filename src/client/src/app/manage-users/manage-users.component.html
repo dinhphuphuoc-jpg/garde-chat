@@ -9,42 +9,28 @@
 <h3 style="color: red" *ngIf="!loading && !userAuthorized">Ooops... It seems you're not authorized to manage users.</h3>
 
 
-<table *ngIf="!loading && userAuthorized" mat-table [dataSource]="users" class="mat-elevation-z8">
+<table *ngIf="!loading && userAuthorized" mat-table matSort [dataSource]="tableObj.dataSource" class="mat-elevation-z8" (matSortChange)="announceSortChange($event)">
 
-
-    <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef> ID </th>
-        <td mat-cell *matCellDef="let user"> {{user.id}} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef> Username </th>
-        <td mat-cell *matCellDef="let user"> {{user.userName}} </td>
-    </ng-container>
-
-    <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef> Status </th>
+    <ng-container *ngFor="let keyColumn of tableObj.displayedColumns" [matColumnDef]="keyColumn">
+        <th mat-header-cell *matHeaderCellDef  mat-sort-header sortActionDescription="Sort by {{keyColumn}}">{{getColumnTitle(keyColumn)}}</th>
         <td mat-cell *matCellDef="let user">
-            <span *ngIf="!user.enabled" style="color: red">Disabled </span>
-            <span *ngIf="user.enabled" style="color: green">Enabled </span>
+            <span *ngIf="keyColumn!=='actions'">{{formatDataIfNeeded(user[keyColumn], keyColumn)}}</span>
 
-            <mat-slide-toggle class="rowSlideToggle" (change)="toggleUser($event, user)" [checked]="user.enabled"></mat-slide-toggle>
+
+            <span *ngIf="keyColumn==='actions'">
+                 <mat-slide-toggle class="rowSlideToggle" (change)="toggleUser($event, user)" [checked]="user.enabled" matTooltip="Enable/disable toggle"></mat-slide-toggle>
+                            <button class="rowButton" mat-icon-button (click)="resetPasswordClick(user)" matTooltip="Reset password"><mat-icon>password</mat-icon></button>
+                            <button class="rowButton" mat-icon-button (click)="editUserClick(user.id)" matTooltip="Edit user roles"><mat-icon>edit</mat-icon></button>
+                            <button class="rowButton" mat-icon-button (click)="editUserChatbotCustodianshipClick(user.id)" matTooltip="Edit chatbot custidianship"><mat-icon>admin_panel_settings</mat-icon></button>
+                </span>
         </td>
     </ng-container>
-
-
-    <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef> Actions </th>
-        <td mat-cell *matCellDef="let user">
-            <button class="rowButton" mat-icon-button (click)="resetPasswordClick(user)" matTooltip="Reset password"><mat-icon>password</mat-icon></button>
-            <button class="rowButton" mat-icon-button (click)="editUserClick(user.id)" matTooltip="Edit user roles"><mat-icon>edit</mat-icon></button>
-            <button class="rowButton" mat-icon-button (click)="editUserChatbotCustodianshipClick(user.id)" matTooltip="Edit chatbot custidianship"><mat-icon>admin_panel_settings</mat-icon></button>
-        </td>
-    </ng-container>
-
-
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    <tr mat-header-row *matHeaderRowDef="tableObj.displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: tableObj.displayedColumns;"></tr>
 </table>
+
+<mat-paginator [pageSizeOptions]="[10, 20, 50, 100, 500, 1000]"
+               showFirstLastButtons
+               aria-label="Select page">
+</mat-paginator>
 
