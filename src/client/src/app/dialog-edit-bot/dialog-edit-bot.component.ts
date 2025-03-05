@@ -2,6 +2,9 @@ import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {Chatbot} from "../models/chatbot.model";
 import {RedcapSessionCardinalityType} from "../models/redcap-account.model";
+import {ChatbotService} from "../service/chatbot.service";
+import {MatSnackBar} from "@angular/material/snack-bar";
+import {UserDescriptor} from "../models/user-descriptor.model";
 
 @Component({
   selector: 'app-dialog-edit-bot',
@@ -15,6 +18,8 @@ export class DialogEditBotComponent implements OnInit {
 
   constructor(
       public dialogRef: MatDialogRef<DialogEditBotComponent>,
+      private chatbotService: ChatbotService,
+      private snackBar: MatSnackBar,
       @Inject(MAT_DIALOG_DATA) private data: Chatbot,
   ) {
     this.bot = data;
@@ -56,4 +61,55 @@ export class DialogEditBotComponent implements OnInit {
         return '';
     }
   }
+
+  isBotEditable(): boolean {
+    if (!this.bot.id) return true;
+
+    return !!this.bot.editable;
+  }
+
+  toggleCheckOut() {
+    if (!this.bot || !this.bot.id) return;
+    if (!!this.bot.editable) {
+      //check in
+      this.chatbotService.checkinEdit(this.bot.id).subscribe({
+        next: (data: any) => {
+          this.bot.editable = false;
+        },
+        error: (err: any) => {
+          if (err.headers.get('Chatbot-Error-Message'))
+            this.showError(err.headers.get('Chatbot-Error-Message'));
+          else
+            this.showError('Error checking in the bot. Please try again later.');
+
+        },
+        complete: () => {
+
+        }
+      });
+    } else {
+      //check out
+      this.chatbotService.checkoutEdit(this.bot.id).subscribe( {
+        next: (data: any) => {
+          this.bot.editable = true;
+        },
+        error: (err: any) => {
+          if (err.headers.get('Chatbot-Error-Message'))
+            this.showError(err.headers.get('Chatbot-Error-Message'));
+          else
+            this.showError('Error checking out the bot. Please try again later.');
+
+        },
+        complete: () => {
+
+        }
+      });
+    }
+
+  }
+
+  showError(err: string) {
+    this.snackBar.open(err, 'Close', {duration: 3000});
+  }
+
 }

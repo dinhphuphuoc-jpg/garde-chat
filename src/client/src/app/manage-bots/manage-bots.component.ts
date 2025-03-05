@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectorRef, Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatDialog} from "@angular/material/dialog";
 import {Chatbot} from "../models/chatbot.model";
 import {ChatbotService} from "../service/chatbot.service";
@@ -14,7 +14,6 @@ import {MatSort, Sort} from "@angular/material/sort";
 import {LiveAnnouncer} from "@angular/cdk/a11y";
 import {MatTableDataSource} from "@angular/material/table";
 import {MatPaginator} from "@angular/material/paginator";
-import {MatSnackBar} from "@angular/material/snack-bar";
 
 @Component({
     selector: 'app-manage-bots',
@@ -48,10 +47,8 @@ export class ManageBotsComponent implements OnInit {
 
     constructor(private chatbotService: ChatbotService,
                 private dialog: MatDialog,
-                private changeDetectorRef: ChangeDetectorRef,
                 public chatbotSessionDataService: ChatbotSessionDataService,
                 public router: Router,
-                private snackBar: MatSnackBar,
                 private _liveAnnouncer: LiveAnnouncer,
     ) {
     }
@@ -137,60 +134,6 @@ export class ManageBotsComponent implements OnInit {
         event.stopPropagation();
         this.router.navigateByUrl('clientManageBots/' + bot.id +'/sessions');
     }
-
-    toggleCheckOut(event: MouseEvent, bot: Chatbot) {
-        event.stopPropagation();
-        // console.log('VALUE IS', bot.editable);
-        // console.log(
-        //     'EVENT IS',
-        //     event
-        // );
-        if (!bot || !bot.id) return;
-        if (!!bot.editable) {
-            //check in
-            this.chatbotService.checkinEdit(bot.id).subscribe({
-                next: (data: any) => {
-                    bot.editable = !bot.editable;
-                },
-                error: (err: any) => {
-                    if (err.headers.get('Chatbot-Error-Message'))
-                        this.showError(err.headers.get('Chatbot-Error-Message'));
-                    else
-                        this.showError('Error checking in the bot. Please try again later.');
-                    event.preventDefault();
-                },
-                complete: () => {
-
-                }
-            });
-        } else {
-            //check out
-            this.chatbotService.checkoutEdit(bot.id).subscribe( {
-                next: (data: any) => {
-                    bot.editable = !bot.editable;
-                },
-                error: (err: any) => {
-                    if (err.headers.get('Chatbot-Error-Message'))
-                        this.showError(err.headers.get('Chatbot-Error-Message'));
-                    else
-                        this.showError('Error checking out the bot. Please try again later.');
-                    event.preventDefault();
-                },
-                complete: () => {
-
-                }
-            });
-        }
-
-
-
-    }
-
-    showError(err: string) {
-        this.snackBar.open(err, 'Close', {duration: 3000});
-        this.changeDetectorRef.detectChanges();
-    }
-
 
     resetDisplayColumns() {
         this.tableObj.displayedColumns = [];
@@ -315,8 +258,9 @@ export class ManageBotsComponent implements OnInit {
 
 
     private openEditDialog(chatbot: Chatbot) {
+        const clonedBot = JSON.parse(JSON.stringify(chatbot));
         const dialogRef = this.dialog.open(DialogEditBotComponent, {
-            data: chatbot,
+            data: clonedBot,
             width: '80%',
             height: '80%',
             disableClose: true,
@@ -341,9 +285,8 @@ export class ManageBotsComponent implements OnInit {
                     }
                 );
             } else {
-                // console.log('Clicked cancel');
+                //do nothing
             }
-            this.loadBots()
         });
     }
 
