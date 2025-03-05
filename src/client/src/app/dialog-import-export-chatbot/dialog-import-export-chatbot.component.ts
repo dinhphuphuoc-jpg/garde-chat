@@ -5,6 +5,7 @@ import {HttpResponse} from "@angular/common/http";
 import {ChatbotService} from "../service/chatbot.service";
 import {saveAs} from "file-saver";
 import {DialogErrorMessageComponent} from "../dialog-error-message/dialog-error-message.component";
+import {MatSnackBar} from "@angular/material/snack-bar";
 
 
 @Component({
@@ -27,6 +28,7 @@ export class DialogImportExportChatbotComponent implements OnInit {
       private chatbotService: ChatbotService,
       @Inject(MAT_DIALOG_DATA) private data: Chatbot,
       private dialog: MatDialog,
+      private snackBar: MatSnackBar,
   ) {
     this.bot = this.data;
   }
@@ -139,4 +141,49 @@ export class DialogImportExportChatbotComponent implements OnInit {
       saveAs(blob, filename);
     }
   }
+
+  toggleCheckOut() {
+    if (!this.bot || !this.bot.id) return;
+    if (!!this.bot.editable) {
+      //check in
+      this.chatbotService.checkinEdit(this.bot.id).subscribe({
+        next: (data: any) => {
+          this.bot.editable = false;
+        },
+        error: (err: any) => {
+          if (err.headers.get('Chatbot-Error-Message'))
+            this.showError(err.headers.get('Chatbot-Error-Message'));
+          else
+            this.showError('Error checking in the bot. Please try again later.');
+
+        },
+        complete: () => {
+
+        }
+      });
+    } else {
+      //check out
+      this.chatbotService.checkoutEdit(this.bot.id).subscribe( {
+        next: (data: any) => {
+          this.bot.editable = true;
+        },
+        error: (err: any) => {
+          if (err.headers.get('Chatbot-Error-Message'))
+            this.showError(err.headers.get('Chatbot-Error-Message'));
+          else
+            this.showError('Error checking out the bot. Please try again later.');
+
+        },
+        complete: () => {
+
+        }
+      });
+    }
+
+  }
+
+  showError(err: string) {
+    this.snackBar.open(err, 'Close', {duration: 3000});
+  }
+
 }

@@ -14,10 +14,9 @@
         <td mat-cell *matCellDef="let bot">
             <span *ngIf="keyColumn!=='actions'">{{formatDataIfNeeded(bot[keyColumn], keyColumn)}}</span>
             <span *ngIf="keyColumn==='actions'">
-            <mat-slide-toggle class="rowSlideToggle" (click)="toggleCheckOut($event, bot)" [checked]="bot.editable" matTooltip="Enable/disable toggle"></mat-slide-toggle>
             <button class="rowButton" mat-icon-button (click)="chatbotSessionsClick($event, bot)" matTooltip="Conversation Sessions"><mat-icon>question_answer</mat-icon></button>
             <button class="rowButton" mat-icon-button (click)="authorCanvasClick($event, bot)" matTooltip="Canvas"><mat-icon>construction</mat-icon></button>
-            <button class="rowButton" mat-icon-button (click)="editClick($event, bot)" matTooltip="Edit bot" [disabled]="!bot.editable"><mat-icon>edit</mat-icon></button>
+            <button class="rowButton" mat-icon-button (click)="editClick($event, bot)" matTooltip="Edit bot"><mat-icon>edit</mat-icon></button>
             <button class="rowButton" mat-icon-button (click)="dataDownloadClick($event, bot)" matTooltip="Data session download"><mat-icon>download</mat-icon></button>
             <button class="rowButton" mat-icon-button (click)="importExportBotClick($event, bot)" matTooltip="Import/Export chatbot"><mat-icon>sync</mat-icon></button>
             </span>

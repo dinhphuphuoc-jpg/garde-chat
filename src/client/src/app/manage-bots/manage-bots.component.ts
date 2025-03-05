@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatDialog} from "@angular/material/dialog";
 import {Chatbot} from "../models/chatbot.model";
 import {ChatbotService} from "../service/chatbot.service";
@@ -135,48 +135,6 @@ export class ManageBotsComponent implements OnInit {
         this.router.navigateByUrl('clientManageBots/' + bot.id +'/sessions');
     }
 
-    toggleCheckOut(event: MouseEvent, bot: Chatbot) {
-        event.stopPropagation();
-        if (!bot || !bot.id) return;
-        if (!!bot.editable) {
-            //check in
-            this.chatbotService.checkinEdit(bot.id).subscribe({
-                next: (data: any) => {
-                    this.loadBots();
-                },
-                error: (err: any) => {
-                    if (err.headers.get('Chatbot-Error-Message'))
-                        alert(err.headers.get('Chatbot-Error-Message'));
-                    else
-                        alert('Error checking in the bot. Please try again later.');
-                    this.loadBots();
-                },
-                complete: () => {
-
-                }
-            });
-        } else {
-            //check out
-            this.chatbotService.checkoutEdit(bot.id).subscribe( {
-                next: (data: any) => {
-                    this.loadBots();
-                },
-                error: (err: any) => {
-                    if (err.headers.get('Chatbot-Error-Message'))
-                        alert(err.headers.get('Chatbot-Error-Message'));
-                    else
-                        alert('Error checking out the bot. Please try again later.');
-                    this.loadBots();
-                },
-                complete: () => {
-
-                }
-            });
-        }
-
-    }
-
-
     resetDisplayColumns() {
         this.tableObj.displayedColumns = [];
 
@@ -300,8 +258,9 @@ export class ManageBotsComponent implements OnInit {
 
 
     private openEditDialog(chatbot: Chatbot) {
+        const clonedBot = JSON.parse(JSON.stringify(chatbot));
         const dialogRef = this.dialog.open(DialogEditBotComponent, {
-            data: chatbot,
+            data: clonedBot,
             width: '80%',
             height: '80%',
             disableClose: true,
@@ -326,9 +285,8 @@ export class ManageBotsComponent implements OnInit {
                     }
                 );
             } else {
-                // console.log('Clicked cancel');
+                //do nothing
             }
-            this.loadBots()
         });
     }
 
