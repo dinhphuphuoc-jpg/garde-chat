@@ -38,7 +38,11 @@ public class Utils {
      */
     public static void processMessageStringForSMSMessaging(ChatbotMessage chatbotMessage) {
         chatbotMessage.setMessageContentList( chatbotMessage.getMessageContentList().stream()
-                .map(messageContent -> {
+                .map(iMessageContent -> {
+                    if (!(iMessageContent instanceof MessageContent)) {
+                        return null;
+                    }
+                    MessageContent messageContent = (MessageContent) iMessageContent;
                     final String text = messageContent.getText();
 
                     Pattern pattern = Pattern.compile("<br/?>", Pattern.CASE_INSENSITIVE);

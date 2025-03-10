@@ -118,6 +118,12 @@ public class UserService {
         user.setUserPass(passwordEncoder.encode(userDescriptor.getUserPwd()));
         user.setEnabled(true); //when a new users is created is always active
 
+        user.setFirstName(userDescriptor.getFirstName());
+        user.setLastName(userDescriptor.getLastName());
+        user.setEmail(userDescriptor.getEmail());
+        user.setPhone(userDescriptor.getPhone());
+        user.setComments(userDescriptor.getComments());
+
         user.setUserRoles(userDescriptor.getRoles().stream().map(r -> {
             UserRole userRole = new UserRole();
             userRole.setRole(Role.valueOf(r));

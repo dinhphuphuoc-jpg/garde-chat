@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.ChatbotMessage;
+import edu.utah.uauthorbot.model.IMessageContent;
 import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.services.ChatbotSessionService;
@@ -67,7 +68,7 @@ public class ChatbotMessageController {
             MessageContent messageEnd = new MessageContent();
             messageEnd.setText("/end_chat");
 
-            List<MessageContent> messageContents = new ArrayList<>();
+            List<IMessageContent> messageContents = new ArrayList<>();
             messageContents.add(messageContentError);
             messageContents.add(messageEnd);
 

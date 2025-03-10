@@ -151,19 +151,14 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
 
   initSupportedModelsMap(){
 
-    this.llmModelsService.getAll().subscribe({
+    this.llmModelsService.getAllByChatbot(this.chatbotAiAssistant.chatbotId).subscribe({
 
       next: (value: any) => {
-        this.supportedModelsMap  = new Map([
-          ["openai-gpt-4o", "GPT-4o"],
-          ["openai-gpt-4o-mini", "GPT-4o Mini"],
-          // ["gpt-3.5-turbo-1106", "GPT3 Turbo"],
-        ]);
-
+        this.supportedModelsMap  = new Map();
         let modelDescriptorList = value.models;
 
-
         modelDescriptorList.forEach( (modelDescriptor: LlmModelDescriptor) => {
+          if (modelDescriptor.model.startsWith('nomic-embed')) return;
           this.supportedModelsMap.set(modelDescriptor.model, modelDescriptor.name);
         });
       },
@@ -172,10 +167,6 @@ export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewCheck
       },
       complete: () => {}
     })
-
-
-
-
   }
 
   initKnowledgeFiles() {

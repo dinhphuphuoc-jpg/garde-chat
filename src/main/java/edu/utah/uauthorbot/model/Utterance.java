@@ -12,6 +12,7 @@ public class Utterance {
     private List<AlternateLanguageEntry> alternateLanguageArray;
     private String mediaName;
     private String profile;
+    private Boolean userPause;
 
     public Utterance() {
     }
@@ -56,5 +57,15 @@ public class Utterance {
 
     public void setProfile(String profile) {
         this.profile = profile;
+    }
+
+    public Boolean getUserPause() {
+        if (userPause == null) return false;
+        return userPause;
+    }
+
+    public void setUserPause(Boolean userPause) {
+        if (userPause == null) userPause = false;
+        this.userPause = userPause;
     }
 }

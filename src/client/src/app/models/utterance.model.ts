@@ -8,6 +8,7 @@ export class Utterance {
     alternateLanguageArray?: AlternateLanguageEntry[];
     mediaName: string | undefined;
     profile?: string;
+    userPause?: boolean;
 
     constructor() {
     }

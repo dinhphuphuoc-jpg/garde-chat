@@ -120,7 +120,7 @@
         <mat-chip-list #chipListUtterances aria-label="Bot responses selection" cdkDropList
                        cdkDropListOrientation="vertical"
                        (cdkDropListDropped)="utteranceDrop($event)" >
-            <mat-chip cdkDrag *ngFor="let utterance of chatNode.utterances; last as isLast" >
+            <mat-chip cdkDrag *ngFor="let utterance of chatNode.utterances;" [ngClass]="utterance.userPause ? 'chip-pause' : 'chip-utterance'">
                 {{utterance.utteranceText}}
 
                 <button *ngFor="let alternateLanguageEntry of utterance.alternateLanguageArray" [matTooltip]="alternateLanguageEntry.value" matChipRemove>
@@ -134,6 +134,10 @@
 
                 <button *ngIf="utterance.mediaName" [matTooltip]="utterance.mediaName" matChipRemove>
                     <mat-icon>{{getMediaIcon(utterance.mediaName)}}</mat-icon>
+                </button>
+
+                <button *ngIf="utterance.userPause" matTooltip="User pause" matChipRemove>
+                    <mat-icon>pause</mat-icon>
                 </button>
 
 
@@ -152,7 +156,7 @@
                         Set media
                     </button>
 
-
+                    <button mat-menu-item (click)="userPauseToggleClick(utterance)"><mat-icon>pause</mat-icon>User pause</button>
                     <button mat-menu-item (click)="editUtteranceTextClick(utterance)"><mat-icon>edit</mat-icon>Edit text</button>
                     <button mat-menu-item (click)="editUtteranceProfileClick(utterance)"><mat-icon>style</mat-icon>Profile</button>
                 </mat-menu>
@@ -174,12 +178,7 @@
                         <mat-icon>hide_source</mat-icon>
                         Clear media
                     </button>
-
-
                 </mat-menu>
-
-
-
 
                 <button matChipRemove (click)="removeUtterance(utterance)">
                     <mat-icon>cancel</mat-icon>

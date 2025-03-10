@@ -5,6 +5,7 @@ import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.security.RequestValidator;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.ChatbotMessage;
+import edu.utah.uauthorbot.model.IMessageContent;
 import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.TwilioAccount;
 import edu.utah.uauthorbot.model.entities.Chatbot;
@@ -277,7 +278,7 @@ public class TwilioService {
         return requestUrl;
     }
 
-    private void sendTwilioTextMessage(List<MessageContent> processedMessageContent, SmsSession smsSession, Chatbot chatbot) {
+    private void sendTwilioTextMessage(List<IMessageContent> processedMessageContent, SmsSession smsSession, Chatbot chatbot) {
         if (chatbot.getTwilioAccount() == null) {
             logger.info("Twilio account not found for chatbot id: " + chatbot.getId());
             return;
@@ -295,10 +296,11 @@ public class TwilioService {
         smsMessageLogService.addSmsMessageLog(smsSession, chatbot.getTwilioAccount().getPhoneNumber(), smsSession.getPhoneNumber(), textMessageString, message);
     }
 
-    private String buildCombinedString (List<MessageContent> messageContents) {
+    private String buildCombinedString (List<IMessageContent> messageContents) {
         StringBuilder stringBuilder = new StringBuilder();
         for (int i=0; i< messageContents.size(); i++) {
-            MessageContent messageContent = messageContents.get(i);
+            if (!(messageContents.get(i) instanceof MessageContent) ) continue;
+            MessageContent messageContent = (MessageContent) messageContents.get(i);
             if (messageContent.getText().startsWith("/end_chat"))
                 continue;
             if (i>0)

@@ -4,19 +4,19 @@ import java.util.LinkedList;
 import java.util.List;
 
 public class ChatbotMessage {
-    private List<MessageContent> messageContentList;
+    private List<IMessageContent> messageContentList;
     private List<MessageButton> buttons;
 
     public ChatbotMessage() {
     }
 
-    public List<MessageContent> getMessageContentList() {
+    public List<IMessageContent> getMessageContentList() {
         if (messageContentList == null)
             messageContentList = new LinkedList<>();
         return messageContentList;
     }
 
-    public void setMessageContentList(List<MessageContent> messageContentList) {
+    public void setMessageContentList(List<IMessageContent> messageContentList) {
         this.messageContentList = messageContentList;
     }
 

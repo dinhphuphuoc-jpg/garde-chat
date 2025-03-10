@@ -143,7 +143,10 @@ public class ConversationService {
         }
 
         //now let's process the target node
-        if (processFreeText) {
+        if (processFreeText || targetChatNode == null) {
+            if (targetChatNode == null) {
+                targetChatNode = lastChatNode;
+            }
             targetChatNode = this.processFreeTextEntry(targetChatNode, payloadInput, chatbotDescriptor, chatbotSession, chatbotMessage);
         } else {
             processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession, chatbotMessage);
@@ -496,7 +499,6 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
 
 
     private void processTargetNode(ChatNode targetChatNode, ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession, ChatbotMessage chatbotMessage) throws ChatbotException {
-
         //set the slots that are defined in the target node.
         this.setDataSlotSession(chatbotSession, chatbotDescriptor, targetChatNode.getSlotDataEntries());
         String languageCode = getLanguageCodeFromSession(chatbotSession);
@@ -506,10 +508,18 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
         Iterator<Utterance> iterator = targetChatNode.getUtterances().stream().iterator();
         while (iterator.hasNext()) {
             Utterance utterance = iterator.next();
-            MessageContent messageContent = new MessageContent();
             if (!profileMatch(utterance.getProfile(), chatbotSession.getProfile())) {
                 continue;
             }
+
+            if (utterance.getUserPause()) {
+                MessageContentPause messageContentPause = new MessageContentPause();
+                messageContentPause.setPauseText( getUtteranceTextBasedOnLanguageSlotSelection(utterance, languageCode));
+                chatbotMessage.getMessageContentList().add(messageContentPause);
+                continue;
+            }
+
+            MessageContent messageContent = new MessageContent();
             messageContent.setText(getUtteranceTextBasedOnLanguageSlotSelection(utterance, languageCode));
 
             //add image if needed
@@ -631,7 +641,11 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
 
     private void processMessageContentsSlots(ChatbotMessage chatbotMessage, ChatbotSession chatbotSession) {
 
-        for (MessageContent messageContent : chatbotMessage.getMessageContentList()) {
+        for (IMessageContent imessageContent : chatbotMessage.getMessageContentList()) {
+            if (!(imessageContent instanceof MessageContent)) {
+                continue;
+            }
+            MessageContent messageContent = (MessageContent) imessageContent;
             if (messageContent.getText() != null)
                 messageContent.setText( replaceStringWithSlotValue(messageContent.getText(), chatbotSession) );
         }
