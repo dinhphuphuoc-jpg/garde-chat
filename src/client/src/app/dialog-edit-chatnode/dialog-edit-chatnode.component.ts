@@ -153,6 +153,13 @@ export class DialogEditChatnodeComponent implements OnInit {
     });
   }
 
+  userPauseToggleClick(utterance: Utterance) {
+    utterance.userPause = !utterance.userPause;
+    if (utterance.userPause && (utterance.mediaName)) {
+      alert("Media will not be displayed when user pause is present");
+    }
+  }
+
 
   editText(textToEdit: string, label: string): Promise<string> {
     return new Promise<string>((resolve, reject) => {

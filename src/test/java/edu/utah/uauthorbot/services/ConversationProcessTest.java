@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.services;
 
 import com.google.gson.internal.LinkedTreeMap;
 import edu.utah.uauthorbot.model.ChatbotMessage;
+import edu.utah.uauthorbot.model.IMessageContent;
 import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
@@ -85,7 +86,7 @@ public class ConversationProcessTest {
                 .andReturn();
         ChatbotMessage chatbotMessage = serialization.deserializeFromJson(mvcResult.getResponse().getContentAsString(), ChatbotMessage.class);
         assertNotNull(chatbotMessage);
-        List<MessageContent> messageContent = chatbotMessage.getMessageContentList();
+        List<IMessageContent> messageContent = chatbotMessage.getMessageContentList();
         assertNotNull(messageContent);
         assertTrue(messageContent.size() == 2);
         assertTrue(chatbotMessage.getButtons().size() == 2);
@@ -132,10 +133,10 @@ public class ConversationProcessTest {
                                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andReturn();
-        messageContent = serialization.deserializeListFromJson(mvcResult.getResponse().getContentAsString(), MessageContent.class);
+        messageContent = serialization.deserializeListFromJson(mvcResult.getResponse().getContentAsString(), IMessageContent.class);
         assertNotNull(messageContent);
         assertTrue(messageContent.size() == 3);
-        assertEquals("/end_chat", messageContent.get(2).getText());
+        assertEquals("/end_chat", ((MessageContent)messageContent.get(2)).getText());
 
         //6.1. Check if the dataslot is being set accordingly
         session = chatbotSessionService.getById(sessionId);

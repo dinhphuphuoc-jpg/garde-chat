@@ -3,7 +3,7 @@ package edu.utah.uauthorbot.model;
 import java.util.LinkedList;
 import java.util.List;
 
-public class MessageContent {
+public class MessageContent implements IMessageContent{
     private String text;
     private String image;
     private String payload;

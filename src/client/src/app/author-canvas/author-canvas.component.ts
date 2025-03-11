@@ -372,16 +372,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       this.chatbot.properties.dataSlots.push(openChatTextDataSlot);
     }
 
-    if (!this.chatbot.properties.dataSlots.find( (ds) => ds.name === 'openai_thread_id' )) {
-      let openAiThreadIdDataSlot: DataSlot = {
-        name: 'openai_thread_id',
-        dataType: "TEXT",
-        initialValue: undefined
-      };
-      this.chatbot.properties.dataSlots.push(openAiThreadIdDataSlot);
-    }
-
-
     if (!this.chatbot.properties.dataSlots.find( (ds) => ds.name === 'llm_utterance_reference' )) {
       let llmUtteranceSlotReferenceTextDataSlot: DataSlot = {
         name: 'llm_utterance_reference',

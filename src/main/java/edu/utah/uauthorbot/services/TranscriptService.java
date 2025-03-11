@@ -44,11 +44,13 @@ public class TranscriptService {
         transcript.getEntries().add(userConversationEntry);
 
         /*Enter conversation entries from the bot*/
-        List<MessageContent> messageContentList = chatbotMessage.getMessageContentList();
+        List<IMessageContent> messageContentList = chatbotMessage.getMessageContentList();
         int lastIndex = messageContentList.size() - 1;
 
         for (int i = 0; i < messageContentList.size(); i++) {
-            MessageContent botMessageContent = messageContentList.get(i);
+            if (!(messageContentList.get(i) instanceof MessageContent))
+                continue;
+            MessageContent botMessageContent = (MessageContent) messageContentList.get(i);
 
             ConversationEntry botConversationEntry = new ConversationEntry();
             botConversationEntry.setChatNodeId(chatNode.getId());

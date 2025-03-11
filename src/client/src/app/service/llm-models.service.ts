@@ -23,6 +23,13 @@ export class LlmModelsService {
     return this.http.get<LlmModelsDescriptor[]>(this.baseUrl , headersParam);
   }
 
+  getAllByChatbot(chatbotId:number): Observable<LlmModelsDescriptor[]> {
+    let headersParam =
+        {headers: new HttpHeaders({ 'Content-Type': 'application/json' })}
+    return this.http.get<LlmModelsDescriptor[]>(this.baseUrl + "/"+chatbotId , headersParam);
+  }
+
+
   installModel(model: string): Observable<any> {
     let headersParam =
         {headers: new HttpHeaders({ 'Content-Type': 'application/json' })}

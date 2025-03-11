@@ -25,6 +25,7 @@ export interface MessageButton {
   title: string;
   profile: string;
   payload: string;
+  localPause? : boolean;
 }
 
 export interface YoutubeVideo {
@@ -43,6 +44,7 @@ export interface MessageContent {
   userInput?: string;
   image?: string;
   youtubeVideo?: YoutubeVideo;
+  pauseText?: string;
 }
 
 const rand = (max:any) => Math.floor(Math.random() * max)
@@ -75,9 +77,8 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   public selectedImage: any = null;
   public buttonsToShow: any;
   public videosPlayedMap: Map<string, boolean> = new Map();
-
   public botTyping: boolean = false;
-
+  private chatbotMessageToRenderQueue: ChatbotMessage[] = [];
 
   public _visible = false
 
@@ -464,6 +465,57 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
 
+  private renderChatbotMessageNextItemOnQueue() {
+    let chatbotMessage: ChatbotMessage | any = this.chatbotMessageToRenderQueue.shift();
+    if (!chatbotMessage) {
+      return;
+    }
+    let botTypingDelayMillis: number = 0;
+    let previousMessageReadDelayMillis: number = 0;
+    let accBotTypingDelayMillis: number = 0;
+    let previousReceivedMessage: MessageContent | undefined;
+
+    // let charactersPerSecond: number = this.botTypingCharactersPerSecond;
+    let results = chatbotMessage.messageContentList;
+    let videosToPlay: YoutubeVideo[] = [];
+    for (let i: number = 0; i < results.length; i++) {
+      let result = results[i];
+
+      let isLastMessage: boolean = i+1 === results.length;
+
+
+      if (result.text !== null && result.text !== undefined) {
+        this.buttonsToShow = chatbotMessage.buttons ?
+            chatbotMessage.buttons.filter(
+                (btn: MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile)
+            )
+            :
+            undefined;
+        let receivedMessage: MessageContent = {
+          text: result.text,
+          image: result.image ? result.image : undefined,
+        };
+
+        botTypingDelayMillis = receivedMessage.text ? this.computeBotTypingDelayMillis(receivedMessage.text.length) : 0;
+        previousMessageReadDelayMillis = previousReceivedMessage && previousReceivedMessage.text ? this.computeReadDelayMillis(previousReceivedMessage.text.length) : 0;
+        accBotTypingDelayMillis += (botTypingDelayMillis + previousMessageReadDelayMillis);
+
+        if (result.youtubeVideo) {
+          receivedMessage.youtubeVideo = result.youtubeVideo;
+          videosToPlay.push(result.youtubeVideo);
+        }
+        this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
+        previousReceivedMessage = receivedMessage;
+
+      }
+
+    }
+    if (videosToPlay.length > 0) {
+      this.openYoutubeDialog(0, videosToPlay);
+    }
+  }
+
+
   private postMessageAndPrintBotResponse (chatBotData: any) {
     let url = this.chatbotCoordinatorUrl ? this.chatbotCoordinatorUrl : '';
     url += `${environment.apiUrl}`+'/chat/message';
@@ -471,75 +523,57 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
     this.chatbotApiService.post(url, chatBotData).subscribe( {
       next: (chatbotMessage: ChatbotMessage) => {
-        let botTypingDelayMillis: number = 0;
-        let previousMessageReadDelayMillis: number = 0;
-        let accBotTypingDelayMillis: number = 0;
-        let previousReceivedMessage: MessageContent | undefined;
-
-        // let charactersPerSecond: number = this.botTypingCharactersPerSecond;
-        let results = chatbotMessage.messageContentList;
-        let videosToPlay: YoutubeVideo[] = [];
-        for (let i: number = 0; i < results.length; i++) {
-          let result = results[i];
-          let isLastMessage: boolean = i+1 === results.length;
-
-
-          if (result.text !== null && result.text !== undefined) {
-            this.buttonsToShow = chatbotMessage.buttons ?
-                chatbotMessage.buttons.filter(
-                    (btn: MessageButton) => !btn.profile || this.isProfileAccepted(btn.profile)
-                )
-                :
-                undefined;
-            let receivedMessage: MessageContent = {
-              text: result.text,
-              image: result.image ? result.image : undefined,
-            };
-
-            botTypingDelayMillis = receivedMessage.text ? this.computeBotTypingDelayMillis(receivedMessage.text.length) : 0;
-            previousMessageReadDelayMillis = previousReceivedMessage && previousReceivedMessage.text ? this.computeReadDelayMillis(previousReceivedMessage.text.length) : 0;
-            accBotTypingDelayMillis += (botTypingDelayMillis + previousMessageReadDelayMillis);
-
-            if (result.youtubeVideo) {
-              receivedMessage.youtubeVideo = result.youtubeVideo;
-              videosToPlay.push(result.youtubeVideo);
-            }
-
-
-
-            this.postMessage(receivedMessage, isLastMessage, accBotTypingDelayMillis);
-            previousReceivedMessage = receivedMessage;
-
-          }
-
-        }
-        if (videosToPlay.length > 0) {
-          this.openYoutubeDialog(0, videosToPlay);
-        }
+        this.prepareChatbotMessageQueueBasedOnUserPauses(chatbotMessage);
+        this.renderChatbotMessageNextItemOnQueue();
       },
       error: (error: any) => {},
       complete: () => {
-        // this.playVideosAutomatically();
+
       }} );
   }
 
-  // private playVideosAutomatically() {
-  //   let youtubeVideos: YoutubeVideo[] = [];
-  //
-  //   for (const message of this.messages) {
-  //     if (message.messageContent.youtubeVideo) {
-  //       if (this.isVideoAlreadyPlayed(message.messageContent.youtubeVideo)) {
-  //         continue;
-  //       }
-  //       youtubeVideos.push(message.messageContent.youtubeVideo);
-  //     }
-  //   }
-  //
-  //   if (youtubeVideos.length > 0) {
-  //     this.openYoutubeDialog(0, youtubeVideos);
-  //   }
-  //
-  // }
+
+  /**
+   * Prepares a queue of chatbot message objects based on user-defined pauses within the message content.
+   * Splits the chatbot message into smaller segments whenever a pause text is encountered
+   * and creates corresponding button interactions.
+   *
+   * @param {ChatbotMessage} chatbotMessage - The chatbot message object to be processed, containing the content list and buttons.
+   * @return {void} - This method does not return any value but populates the chatbotMessageToRenderQueue property.
+   */
+  prepareChatbotMessageQueueBasedOnUserPauses(chatbotMessage: ChatbotMessage) {
+
+    let messageContentList: MessageContent[] = [];
+    for(let i: number = 0; i < chatbotMessage.messageContentList.length; i++) {
+      let messageContent: MessageContent = chatbotMessage.messageContentList[i];
+      if (messageContent.pauseText) {
+        const messageButton: MessageButton = {
+          title: messageContent.pauseText,
+          profile: '',
+          payload: '',
+          localPause: true
+        }
+        const messageButtonSingle: MessageButton[] = [messageButton];
+        this.chatbotMessageToRenderQueue.push({
+          messageContentList: messageContentList,
+          buttons: messageButtonSingle,
+        });
+        messageContentList = [];
+      }
+      messageContentList.push(messageContent);
+    }
+
+    this.chatbotMessageToRenderQueue.push(
+        {
+          messageContentList: messageContentList,
+          buttons: chatbotMessage.buttons,
+        }
+    );
+
+
+  }
+
+
 
   computeBotTypingDelayMillis(messageLength: number): number {
     let charactersPerSecond: number = this.botTypingCharactersPerSecond;
@@ -554,6 +588,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
   inputDisabled(): boolean {
+    if (this.chatbotMessageToRenderQueue.length > 0) {
+      return true;
+    }
+    return false;
     let firstMessage = this.messages[0];
     if (this.botTyping || this.operator.status !== 'online')
       return true;
@@ -567,6 +605,11 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
   messageButtonClick(messageButton: MessageButton) {
+    if (messageButton.localPause) {
+      this.renderChatbotMessageNextItemOnQueue();
+      return;
+    }
+
     this.sendMessage(messageButton.payload, messageButton.title);
   }
 
