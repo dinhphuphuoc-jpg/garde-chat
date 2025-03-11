@@ -17,6 +17,7 @@ const PROXY_CONFIG = [
             "/greet/anonymous",
             "/media",
             "/user",
+            "/user/",
             "/chat",
             "/signin",
             "/signup",

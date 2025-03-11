@@ -588,6 +588,10 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
   inputDisabled(): boolean {
+    if (this.chatbotMessageToRenderQueue.length > 0) {
+      return true;
+    }
+    return false;
     let firstMessage = this.messages[0];
     if (this.botTyping || this.operator.status !== 'online')
       return true;
