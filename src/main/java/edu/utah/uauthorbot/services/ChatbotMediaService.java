@@ -42,12 +42,12 @@ public class ChatbotMediaService {
 
 
     
-    public List<ChatbotMediaDescriptor> getAll(Long chatbotId) throws ChatbotException {
+    public List<ChatbotMediaDescriptor> getAll(String chatbotId) throws ChatbotException {
         return this.getAllMediaByChatbot(chatbotId);
     }
 
 
-    private List<ChatbotMediaDescriptor> getAllMediaByChatbot(Long chatbotId) throws ChatbotException {
+    private List<ChatbotMediaDescriptor> getAllMediaByChatbot(String chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         Chatbot chatbot = descriptorService.buildChatbot(chatbotDescriptor);
         if (chatbot == null)
@@ -67,12 +67,12 @@ public class ChatbotMediaService {
 
     
     public ChatbotMediaDescriptor getByUrlId(String id, String chatbotUrlId) {
-        Long chatbotId = this.chatbotRepository.findChatbotByUrlId(chatbotUrlId).get().getId();
+        String chatbotId = this.chatbotRepository.findChatbotByUrlId(chatbotUrlId).get().getId();
         return this.getById(id, chatbotId);
     }
 
     
-    public ChatbotMediaDescriptor getById(String id, Long chatbotId) {
+    public ChatbotMediaDescriptor getById(String id, String chatbotId) {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             return null;
@@ -87,7 +87,7 @@ public class ChatbotMediaService {
         return new ChatbotMediaDescriptor(chatbotMedia);
     }
     
-    public Map<String,Object> getMediaContentByName(String name, Long chatbotId, String language) throws ChatbotException {
+    public Map<String,Object> getMediaContentByName(String name, String chatbotId, String language) throws ChatbotException {
         List<ChatbotMediaDescriptor> chatbotMediaList = null;
         try {
             chatbotMediaList = this.getAllMediaByChatbot(chatbotId);
@@ -152,7 +152,7 @@ public class ChatbotMediaService {
 
 
 
-    public void create(ChatbotMediaDescriptor chatbotMediaDescriptor, Long chatbotId, boolean enforceCustodianshipCheck) throws ChatbotException {
+    public void create(ChatbotMediaDescriptor chatbotMediaDescriptor, String chatbotId, boolean enforceCustodianshipCheck) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
@@ -180,7 +180,7 @@ public class ChatbotMediaService {
     }
 
     
-    public void update(ChatbotMediaDescriptor chatbotMediaDescriptor, Long chatbotId) throws ChatbotException {
+    public void update(ChatbotMediaDescriptor chatbotMediaDescriptor, String chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
@@ -204,7 +204,7 @@ public class ChatbotMediaService {
     }
 
     
-    public void delete(String id, Long chatbotId) throws ChatbotException {
+    public void delete(String id, String chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
 
         if (chatbotDescriptor == null)

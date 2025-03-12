@@ -69,7 +69,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
   chatbotMediaList: ChatbotMedia[] = [];
   chatbotAiAssistantList: ChatbotAiAssistant[] = [];
   signedinUser: string = '';
-  chatbotId: number = -1;
+  chatbotId: string = '';
   chatbotEditable: boolean = false;
 
 
@@ -139,7 +139,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
   }
 
 
-  loadChatbotMedia(chatbotId: number) {
+  loadChatbotMedia(chatbotId: string) {
     this.isLoadingMedia = true;
     this.mediaService.getChatbotMediaLibrary(chatbotId).subscribe(
         {
@@ -157,7 +157,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
   }
 
 
-  loadChatbotAiAssistants(chatbotId: number) {
+  loadChatbotAiAssistants(chatbotId: string) {
     this.isLoadingAiAssistants = true;
     this.aiAssistantService.getChatbotAiAssistant(chatbotId).subscribe(
         {

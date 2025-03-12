@@ -15,7 +15,7 @@ import {DialogErrorMessageComponent} from "../dialog-error-message/dialog-error-
     styleUrls: ['./chatbot-media-library.component.scss']
 })
 export class ChatbotMediaLibraryComponent implements OnInit {
-    chatbotId: number = -1;
+    chatbotId: string = '';
     isLoading: boolean = false;
     chatbotMediaList: ChatbotMedia[] = [];
 
@@ -95,7 +95,7 @@ export class ChatbotMediaLibraryComponent implements OnInit {
         }
     }
 
-    buildMedia(chatbotId: number, mediaType:MediaType): ChatbotMedia {
+    buildMedia(chatbotId: string, mediaType:MediaType): ChatbotMedia {
         let chatbotMedia: ChatbotMedia = {
             chatbotId: chatbotId,
             name: '',
@@ -197,7 +197,7 @@ export class ChatbotMediaLibraryComponent implements OnInit {
     }
 
 
-    loadChatbotMedia(chatbotId: number) {
+    loadChatbotMedia(chatbotId: string) {
         this.isLoading = true;
         this.mediaService.getChatbotMediaLibrary(chatbotId).subscribe(
             {

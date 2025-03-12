@@ -102,7 +102,7 @@ public class CoordinatorService {
         return mapList;
     }
 
-    public ChatbotSessionDescriptor getChatbotSessionDescriptor(Long chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
+    public ChatbotSessionDescriptor getChatbotSessionDescriptor(String chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
         Chatbot chatbot = chatbotSecretService.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
         ChatbotSession chatbotSession = this.chatbotSessionService.getById(chatbotSessionId);
         if (chatbotSession.getChatbot().getId() != chatbot.getId()) {
@@ -111,7 +111,7 @@ public class CoordinatorService {
         return this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession);
     }
 
-    public void finishChatbotSession(Long chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
+    public void finishChatbotSession(String chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
         Chatbot chatbot = chatbotSecretService.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
         ChatbotSession chatbotSession = this.chatbotSessionService.getById(chatbotSessionId);
         if (chatbotSession.getChatbot().getId() != chatbot.getId()) {
@@ -148,7 +148,7 @@ public class CoordinatorService {
 
         //check if this chatbot session will be anonymous or a redcap session, basically a redcap session is anonymous session that contains a parameter redcapRecordId
         if (chatbotSessionId.startsWith("chatbot-")) {
-            Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotSessionId.substring(8));
+            String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotSessionId.substring(8));
             ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, false);
 
             //first is to identify if this is a anonymous session, a anomymou session does not include redcapRecordId
@@ -330,7 +330,7 @@ public class CoordinatorService {
      */
     @Transactional
     public Map<String, Object> registerChatbotSession(RegistrationDescriptor registrationDescriptor) throws ChatbotException {
-        Long chatbotId = this.chatbotService.getChatbotIdByUrlId(registrationDescriptor.getChatbotId());
+        String chatbotId = this.chatbotService.getChatbotIdByUrlId(registrationDescriptor.getChatbotId());
         ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, false);
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST, "Chatbot url id: " + registrationDescriptor.getChatbotId());

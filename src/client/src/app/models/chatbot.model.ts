@@ -5,7 +5,7 @@ import {TwilioAccount} from "./twilio-account.model";
 import {RedcapAccount} from "./redcap-account.model";
 
 export interface Chatbot {
-    id?: number;
+    id?: string;
     urlId: string;
     openAiApiKey?: string;
     title: string;

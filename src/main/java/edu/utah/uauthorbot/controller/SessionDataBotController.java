@@ -29,7 +29,7 @@ public class SessionDataBotController {
 
 
     @GetMapping("/bots/{id}/sessiondata/")
-    public ResponseEntity<List<Map<String, Object>>> getDataTest(@PathVariable("id") Long id) {
+    public ResponseEntity<List<Map<String, Object>>> getDataTest(@PathVariable("id") String id) {
         //if user is admin all bots will be retrieved.
         try {
             return new ResponseEntity<>(this.chatbotSessionDataService.getChatbotSessionData(id), HttpStatus.OK);
@@ -44,7 +44,7 @@ public class SessionDataBotController {
             produces = MediaType.APPLICATION_OCTET_STREAM_VALUE
 
     )
-    public ResponseEntity<byte[]> getDataTest(@PathVariable("id") Long id, @PathVariable("filterId") String filterId ) {
+    public ResponseEntity<byte[]> getDataTest(@PathVariable("id") String id, @PathVariable("filterId") String filterId ) {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             try (ZipOutputStream zipOut = new ZipOutputStream(baos)) {

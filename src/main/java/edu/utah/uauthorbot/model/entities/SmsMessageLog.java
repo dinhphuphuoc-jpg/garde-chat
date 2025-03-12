@@ -18,7 +18,7 @@ public class SmsMessageLog {
     private String id;
 
     @ManyToOne(optional = true)
-    @JoinColumn(name="sms_session_id")
+    @JoinColumn(name="sms_session_id", foreignKey = @ForeignKey(name = "FK_sms_session_message_log", foreignKeyDefinition=""))
     private SmsSession resolvedSmsSession;
     @Column
     private String direction;

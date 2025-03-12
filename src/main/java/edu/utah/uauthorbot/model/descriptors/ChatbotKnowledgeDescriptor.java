@@ -8,7 +8,7 @@ import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
 public class ChatbotKnowledgeDescriptor {
     private String id; //UUID that identifies the media id
     private String referenceId;
-    private Long chatbotId;
+    private String chatbotId;
     private String name;
     private String knowledgeText;
 
@@ -45,11 +45,11 @@ public class ChatbotKnowledgeDescriptor {
         this.referenceId = referenceId;
     }
 
-    public Long getChatbotId() {
+    public String getChatbotId() {
         return chatbotId;
     }
 
-    public void setChatbotId(Long chatbotId) {
+    public void setChatbotId(String chatbotId) {
         this.chatbotId = chatbotId;
     }
 

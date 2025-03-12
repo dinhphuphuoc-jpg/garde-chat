@@ -15,7 +15,7 @@ import {ChatbotKnowledge} from "../models/chatbot-knowledge.model";
     styleUrls: ['./chatbot-knowledge-library.component.scss']
 })
 export class ChatbotKnowledgeLibraryComponent implements OnInit {
-    chatbotId: number = -1;
+    chatbotId: string = '';
     isLoading: boolean = false;
     chatbotKnowledgeList: ChatbotKnowledge[] = [];
 
@@ -91,7 +91,7 @@ export class ChatbotKnowledgeLibraryComponent implements OnInit {
         this.router.navigateByUrl("/authorcanvas/" + this.chatbotId);
     }
 
-    buildKnowledge(chatbotId: number): ChatbotKnowledge {
+    buildKnowledge(chatbotId: string): ChatbotKnowledge {
         let chatbotKnowledge: ChatbotKnowledge = {
             chatbotId: chatbotId,
             name: '',
@@ -173,7 +173,7 @@ export class ChatbotKnowledgeLibraryComponent implements OnInit {
     }
 
 
-    loadChatbotKnowledge(chatbotId: number) {
+    loadChatbotKnowledge(chatbotId: string) {
         this.isLoading = true;
         this.knowledgeService.getChatbotKnowledge(chatbotId).subscribe(
             {

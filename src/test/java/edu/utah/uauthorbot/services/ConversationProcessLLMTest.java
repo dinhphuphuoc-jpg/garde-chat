@@ -55,7 +55,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 //    @Test
 //    public void conversationIntegrationLLMTest() throws Exception {
 //        //1. verify the bot is loaded
-//        Long chatbotId = chatbotService.getChatbotIdByUrlId("testbot");
+//        String chatbotId = chatbotService.getChatbotIdByUrlId("testbot");
 //        ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, false);
 //        assertNotNull(chatbotDescriptor);
 //        assertEquals("testbottitle", chatbotDescriptor.getTitle());

@@ -19,10 +19,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -63,7 +60,7 @@ public class UserService {
     }
 
     
-    public UserDescriptor getById(Integer id) {
+    public UserDescriptor getById(String id) {
         Optional<User> optionalUser = userRepository.findById(id);
         if (!optionalUser.isPresent())
             return null;
@@ -113,6 +110,7 @@ public class UserService {
         }
 
         User user = new User();
+        user.setId(UUID.randomUUID().toString());
         user.setUserName(userDescriptor.getUserName());
         enforceStrongPassword(userDescriptor.getUserPwd());
         user.setUserPass(passwordEncoder.encode(userDescriptor.getUserPwd()));
@@ -126,6 +124,7 @@ public class UserService {
 
         user.setUserRoles(userDescriptor.getRoles().stream().map(r -> {
             UserRole userRole = new UserRole();
+            userRole.setId(UUID.randomUUID().toString());
             userRole.setRole(Role.valueOf(r));
             return userRole;
         }).collect(Collectors.toSet()));
@@ -184,7 +183,7 @@ public class UserService {
     }
 
     
-    public void changeUserPassword(Integer id, String newPassword) throws ChatbotException{
+    public void changeUserPassword(String id, String newPassword) throws ChatbotException{
         try {
             User user = this.userRepository.findById(id).get();
             enforceStrongPassword(newPassword);
@@ -206,7 +205,7 @@ public class UserService {
      * @throws ChatbotException
      */
     
-    public void updateUser(Integer id, UserDescriptor userDescriptor) throws ChatbotException{
+    public void updateUser(String id, UserDescriptor userDescriptor) throws ChatbotException{
         try {
             User user = this.userRepository.findById(id).get();
             String username = this.getUsernameFromLoggedUser();
@@ -220,6 +219,7 @@ public class UserService {
             this.userRoleRepository.deleteAllInBatch(userRoles);
             user.setUserRoles(userDescriptor.getRoles().stream().map(r -> {
                 UserRole userRole = new UserRole();
+                userRole.setId(UUID.randomUUID().toString());
                 userRole.setRole(Role.valueOf(r));
                 return userRole;
             }).collect(Collectors.toSet()));
@@ -246,7 +246,7 @@ public class UserService {
      * @throws ChatbotException
      */
     
-    public void updateUserCustodianshipSet(Integer id, Set<Long> custodianshipSet) throws ChatbotException{
+    public void updateUserCustodianshipSet(String id, Set<String> custodianshipSet) throws ChatbotException{
         try {
             User user = this.userRepository.findById(id).get();
 
@@ -256,6 +256,7 @@ public class UserService {
             if (custodianshipSet != null && !custodianshipSet.isEmpty()) {
                 user.setChatbotCustodianSet(custodianshipSet.stream().map(r -> {
                     ChatbotCustodian chatbotCustodian = new ChatbotCustodian();
+                    chatbotCustodian.setId(UUID.randomUUID().toString());
                     Optional<Chatbot> optionalChatbot = chatbotRepository.findById(r);
                     if (optionalChatbot.isPresent()) {
                         Chatbot cb = optionalChatbot.get();

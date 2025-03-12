@@ -21,7 +21,7 @@ public class ChatbotKnowledgeController {
     }
 
     @GetMapping("/{chatbotId}/knowledge/")
-    public ResponseEntity<List<ChatbotKnowledgeDescriptor>> getChatbotKnowledges(@PathVariable("chatbotId") Long id) {
+    public ResponseEntity<List<ChatbotKnowledgeDescriptor>> getChatbotKnowledges(@PathVariable("chatbotId") String id) {
         try {
             return new ResponseEntity<>(chatbotKnowledgeService.getAll(id, false), HttpStatus.OK);
         } catch (ChatbotException ex) {
@@ -33,12 +33,12 @@ public class ChatbotKnowledgeController {
     }
 
     @GetMapping("/{chatbotId}/knowledge/{id}")
-    public ResponseEntity<ChatbotKnowledgeDescriptor> getBot(@PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
+    public ResponseEntity<ChatbotKnowledgeDescriptor> getBot(@PathVariable("chatbotId") String chatbotId, @PathVariable("id") String id) {
         return new ResponseEntity<>(chatbotKnowledgeService.getById(id, chatbotId), HttpStatus.OK);
     }
 
     @PostMapping("/{chatbotId}/knowledge/")
-    public ResponseEntity<String> addKnowledge(@RequestBody ChatbotKnowledgeDescriptor chatbotKnowledgeDescriptor, @PathVariable("chatbotId") Long chatbotId) {
+    public ResponseEntity<String> addKnowledge(@RequestBody ChatbotKnowledgeDescriptor chatbotKnowledgeDescriptor, @PathVariable("chatbotId") String chatbotId) {
         try {
             chatbotKnowledgeService.create(chatbotKnowledgeDescriptor, chatbotId, true);
             return new ResponseEntity<>(chatbotKnowledgeDescriptor.getId(), HttpStatus.CREATED);
@@ -53,7 +53,7 @@ public class ChatbotKnowledgeController {
     }
 
     @PutMapping("/{chatbotId}/knowledge/{id}")
-    public ResponseEntity<String> updateKnowledge(@RequestBody ChatbotKnowledgeDescriptor chatbotKnowledgeDescriptor, @PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
+    public ResponseEntity<String> updateKnowledge(@RequestBody ChatbotKnowledgeDescriptor chatbotKnowledgeDescriptor, @PathVariable("chatbotId") String chatbotId, @PathVariable("id") String id) {
         try {
             chatbotKnowledgeService.update(chatbotKnowledgeDescriptor, chatbotId);
             return new ResponseEntity<>(chatbotKnowledgeDescriptor.getId(), HttpStatus.OK);
@@ -66,7 +66,7 @@ public class ChatbotKnowledgeController {
     }
 
     @DeleteMapping("/{chatbotId}/knowledge/{id}")
-    public ResponseEntity<String> deleteKnowledge( @PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String mediaId) {
+    public ResponseEntity<String> deleteKnowledge( @PathVariable("chatbotId") String chatbotId, @PathVariable("id") String mediaId) {
         try {
             chatbotKnowledgeService.delete(mediaId, chatbotId);
             return new ResponseEntity<>(HttpStatus.OK);

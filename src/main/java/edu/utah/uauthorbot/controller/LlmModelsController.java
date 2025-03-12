@@ -48,7 +48,7 @@ public class LlmModelsController {
     }
 
     @GetMapping("/{chatbotId}")
-    public HttpEntity<LlmModelsDescriptor> getLlmModelsPerChatbot(@PathVariable("chatbotId") Long chatbotId) {
+    public HttpEntity<LlmModelsDescriptor> getLlmModelsPerChatbot(@PathVariable("chatbotId") String chatbotId) {
         try {
             ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, true);
             if (chatbotDescriptor == null) {
