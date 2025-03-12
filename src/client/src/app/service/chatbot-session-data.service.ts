@@ -19,7 +19,7 @@ export class ChatbotSessionDataService {
     }
 
 
-    getChatbotSessionData(chatbotId: number): Observable<any> {
+    getChatbotSessionData(chatbotId: string): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         return this.http.get(idEdUrl + '/');
     }
@@ -48,7 +48,7 @@ export class ChatbotSessionDataService {
     }
 
 
-    getChatbotSessionDataComboZip(chatbotId: number): Observable<HttpResponse<Blob>> {
+    getChatbotSessionDataComboZip(chatbotId: string): Observable<HttpResponse<Blob>> {
         let dummyFilterId: string = "AAAAA";
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         return this.http.get(idEdUrl + '/csv/'+ dummyFilterId, {

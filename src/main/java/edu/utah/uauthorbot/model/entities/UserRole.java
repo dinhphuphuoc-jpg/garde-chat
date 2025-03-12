@@ -12,22 +12,21 @@ import jakarta.persistence.*;
 public class UserRole {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private String id;
 
     @Column
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", foreignKey = @ForeignKey(name = "FK_chatbot_user_user_role", foreignKeyDefinition=""))
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private User user;
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
     }
 

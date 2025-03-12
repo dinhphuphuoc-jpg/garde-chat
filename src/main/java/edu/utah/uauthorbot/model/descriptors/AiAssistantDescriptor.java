@@ -8,7 +8,7 @@ import java.util.List;
 
 public class AiAssistantDescriptor {
     private String id;
-    private Long chatbotId;
+    private String chatbotId;
     private String name;
     private String llmModel;
     private String description;
@@ -27,11 +27,11 @@ public class AiAssistantDescriptor {
         this.id = id;
     }
 
-    public Long getChatbotId() {
+    public String getChatbotId() {
         return chatbotId;
     }
 
-    public void setChatbotId(Long chatbotId) {
+    public void setChatbotId(String chatbotId) {
         this.chatbotId = chatbotId;
     }
 

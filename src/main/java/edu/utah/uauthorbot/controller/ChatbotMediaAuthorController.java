@@ -21,7 +21,7 @@ public class ChatbotMediaAuthorController {
 
 
     @GetMapping("/{chatbotId}/media")
-    public ResponseEntity<List<ChatbotMediaDescriptor>> getChatbotMedias(@PathVariable("chatbotId") Long id) {
+    public ResponseEntity<List<ChatbotMediaDescriptor>> getChatbotMedias(@PathVariable("chatbotId") String id) {
         try {
             return new ResponseEntity<>(chatbotMediaService.getAll(id), HttpStatus.OK);
         } catch (ChatbotException ex) {
@@ -33,12 +33,12 @@ public class ChatbotMediaAuthorController {
     }
 
     @GetMapping("/{chatbotId}/media/{id}")
-    public ResponseEntity<ChatbotMediaDescriptor> getMediaByBotIdAndMediaId(@PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
+    public ResponseEntity<ChatbotMediaDescriptor> getMediaByBotIdAndMediaId(@PathVariable("chatbotId") String chatbotId, @PathVariable("id") String id) {
         return new ResponseEntity<>(chatbotMediaService.getById(id, chatbotId), HttpStatus.OK);
     }
 
     @PostMapping("/{chatbotId}/media/")
-    public ResponseEntity<String> addMedia(@RequestBody ChatbotMediaDescriptor chatbotMediaDescriptor, @PathVariable("chatbotId") Long chatbotId) {
+    public ResponseEntity<String> addMedia(@RequestBody ChatbotMediaDescriptor chatbotMediaDescriptor, @PathVariable("chatbotId") String chatbotId) {
         try {
             chatbotMediaService.create(chatbotMediaDescriptor, chatbotId, true);
             return new ResponseEntity<>(chatbotMediaDescriptor.getId(), HttpStatus.CREATED);
@@ -53,7 +53,7 @@ public class ChatbotMediaAuthorController {
     }
 
     @PutMapping("/{chatbotId}/media/{id}")
-    public ResponseEntity<String> updateMedia(@RequestBody ChatbotMediaDescriptor chatbotMediaDescriptor, @PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
+    public ResponseEntity<String> updateMedia(@RequestBody ChatbotMediaDescriptor chatbotMediaDescriptor, @PathVariable("chatbotId") String chatbotId, @PathVariable("id") String id) {
         try {
             chatbotMediaService.update(chatbotMediaDescriptor, chatbotId);
             return new ResponseEntity<>(chatbotMediaDescriptor.getId(), HttpStatus.OK);
@@ -66,7 +66,7 @@ public class ChatbotMediaAuthorController {
     }
 
     @DeleteMapping("/{chatbotId}/media/{id}")
-    public ResponseEntity<String> deleteMedia( @PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String mediaId) {
+    public ResponseEntity<String> deleteMedia( @PathVariable("chatbotId") String chatbotId, @PathVariable("id") String mediaId) {
         try {
             chatbotMediaService.delete(mediaId, chatbotId);
             return new ResponseEntity<>(HttpStatus.OK);

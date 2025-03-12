@@ -49,7 +49,7 @@ export class DialogEditUserBotCustodianship implements OnInit {
     // });
   }
 
-  isUserCustodian(chatbotId: number|undefined): boolean {
+  isUserCustodian(chatbotId: string|undefined): boolean {
     if (!!!this.user.chatbotCustodianSet || !!!chatbotId) {
       return false;
     }
@@ -57,7 +57,7 @@ export class DialogEditUserBotCustodianship implements OnInit {
     return isCustodian;
   }
 
-  toogleCustodianshipClick(chatbotId: number|undefined) {
+  toogleCustodianshipClick(chatbotId: string|undefined) {
     if (!!!chatbotId) {
       return;
     }

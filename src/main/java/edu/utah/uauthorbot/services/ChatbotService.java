@@ -100,7 +100,7 @@ public class ChatbotService {
     }
 
     
-    public ChatbotExportImportDescriptor generateChatbotExport(Long chatbotId) throws ChatbotException{
+    public ChatbotExportImportDescriptor generateChatbotExport(String chatbotId) throws ChatbotException{
         Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
         if (chatbot == null) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
@@ -152,7 +152,7 @@ public class ChatbotService {
      */
     @Transactional
     
-    public void importChatbot(Long chatbotId, ChatbotExportImportDescriptor descriptor, boolean enforceCustodianshipCheck) throws ChatbotException {
+    public void importChatbot(String chatbotId, ChatbotExportImportDescriptor descriptor, boolean enforceCustodianshipCheck) throws ChatbotException {
         //step 1.
         Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
         if (chatbot == null) {
@@ -221,7 +221,7 @@ public class ChatbotService {
     }
 
     
-    public ChatbotDescriptor getChatbotById(Long id, boolean enforceCustodianshipCheck) throws ChatbotException{
+    public ChatbotDescriptor getChatbotById(String id, boolean enforceCustodianshipCheck) throws ChatbotException{
         if (id == null)
             return null;
         Chatbot chatbot = chatbotRepository.findById(id).orElse(null);
@@ -241,9 +241,9 @@ public class ChatbotService {
     }
 
     
-    public Long getChatbotIdByUrlId(String urlId) {
+    public String getChatbotIdByUrlId(String urlId) {
         try {
-            Long chatbotId = jdbcTemplate.queryForObject("select id from chatbot where url_id = ? ", Long.class, urlId);
+            String chatbotId = jdbcTemplate.queryForObject("select id from chatbot where url_id = ? ", String.class, urlId);
             return chatbotId;
         } catch (EmptyResultDataAccessException ex) {
             return null;
@@ -252,24 +252,26 @@ public class ChatbotService {
 
     //a chatbot can only be created if the user is a admin
     
-    public Long createChatbot(ChatbotDescriptor bot) throws ChatbotException {
+    public String createChatbot(ChatbotDescriptor bot) throws ChatbotException {
         User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
         if (!isUserAdmin(user)) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_ADMIN_TO_CREATE_CHATBOT);
         }
 
         Chatbot chatbot = descriptorService.buildChatbot(bot);
+        String newChatbotId = UUID.randomUUID().toString();
+        chatbot.setId(newChatbotId);
 
         Chatbot savedChatbot = chatbotRepository.saveAndFlush(chatbot);
 
         //now make the user who create the bot with custodian privileges
-        Set<Long> userSet = new HashSet<>();
+        Set<String> userSet = new HashSet<>();
         Set<ChatbotCustodian> custodianSet = userService.getUserFromUsername(user.getUserName()).getChatbotCustodianSet();
         custodianSet.forEach( chatbotCustodian -> userSet.add(chatbotCustodian.getChatbot().getId()) );
         userSet.add(savedChatbot.getId());
         userService.updateUserCustodianshipSet(user.getId(), userSet );
 
-        return savedChatbot.getId();
+        return newChatbotId;
     }
 
     //a bot can only be updated if the user is listed as the custodian of the bot

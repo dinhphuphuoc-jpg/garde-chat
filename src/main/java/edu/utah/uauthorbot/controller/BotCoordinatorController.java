@@ -99,8 +99,8 @@ public class BotCoordinatorController {
 
     @GetMapping("/chatbot/{chatbotUrlId}")
     public ResponseEntity<Map<String, Object>> chatbotServerStatus(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret) {
-        Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
-        if (chatbotId > 0L)
+        String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
+        if (!chatbotId.isEmpty())
             return new ResponseEntity<>(new HashMap<>(), HttpStatus.OK);
         return ControllerUtils.generateErrorNotFoundResponse(new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST));
     }
@@ -108,7 +108,7 @@ public class BotCoordinatorController {
     @GetMapping("/chatbot/{chatbotUrlId}/session/{sessionId}")
     public ResponseEntity<ChatbotSessionDescriptor> retrieveChatbotSession(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @PathVariable String sessionId) {
         try {
-            Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
+            String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
             return new ResponseEntity<>(this.coordinatorService.getChatbotSessionDescriptor(chatbotId, chatbotSecret, sessionId), HttpStatus.OK );
         } catch (ChatbotException ex) {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
@@ -127,7 +127,7 @@ public class BotCoordinatorController {
     @DeleteMapping("/chatbot/{chatbotUrlId}/session/{sessionId}")
     public ResponseEntity<Void> finishChatbotSession(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @PathVariable String sessionId) {
         try {
-            Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
+            String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
             this.coordinatorService.finishChatbotSession(chatbotId, chatbotSecret, sessionId);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (ChatbotException ex) {
@@ -147,7 +147,7 @@ public class BotCoordinatorController {
     @PostMapping("/chatbot/{chatbotUrlId}/classifyTextInput")
     public ResponseEntity<Map<String, Object>> chatbotServerStatus(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @RequestBody ClassificationRequestDescriptor classificationRequestDescriptor) {
         try {
-            Long chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
+            String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
             if (chatbotId == null)
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, false);

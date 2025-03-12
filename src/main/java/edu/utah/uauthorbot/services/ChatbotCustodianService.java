@@ -32,7 +32,7 @@ public class ChatbotCustodianService {
 
     
     public boolean isUserCustodianOfChatbot(User user, ChatbotDescriptor chatbotDescriptor) {
-        return user.getChatbotCustodianSet().stream().filter( chatbotCustodian -> chatbotCustodian.getChatbot().getId() == chatbotDescriptor.getId()).findAny().isPresent();
+        return user.getChatbotCustodianSet().stream().filter( chatbotCustodian -> chatbotCustodian.getChatbot().getId().equals(chatbotDescriptor.getId())).findAny().isPresent();
     }
 
     

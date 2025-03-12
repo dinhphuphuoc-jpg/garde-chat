@@ -212,7 +212,7 @@ export class ManageBotsComponent implements OnInit {
 
 
 
-    generateAndDownloadNewCSVData(chatbotId: number) {
+    generateAndDownloadNewCSVData(chatbotId: string) {
         // @ts-ignore
         this.chatbotSessionDataService.getChatbotSessionDataComboZip(chatbotId).subscribe((response: HttpResponse<Blob>) => {
             this.saveContentFromResponse(response);
@@ -267,7 +267,7 @@ export class ManageBotsComponent implements OnInit {
 
         });
 
-        dialogRef.afterClosed().subscribe((result: Chatbot) => {
+        dialogRef.afterClosed().subscribe((result: any) => {
             if (result) {
                 this.chatbotService.addBot(result).subscribe(
                     {

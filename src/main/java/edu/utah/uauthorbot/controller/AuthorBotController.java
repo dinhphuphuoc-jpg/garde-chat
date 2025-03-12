@@ -55,7 +55,7 @@ public class AuthorBotController {
 
 
     @GetMapping("/{id}")
-    public ResponseEntity<ChatbotDescriptor> getBot(@PathVariable("id") Long id) {
+    public ResponseEntity<ChatbotDescriptor> getBot(@PathVariable("id") String id) {
         ChatbotDescriptor chatbotDescriptor = null;
         try {
             chatbotDescriptor = this.chatbotService.getChatbotById(id, true);
@@ -70,7 +70,7 @@ public class AuthorBotController {
     }
 
     @GetMapping("/{id}/checkin/")
-    public ResponseEntity<Map<String, String>> checkinEditBot(@PathVariable("id") Long id) {
+    public ResponseEntity<Map<String, String>> checkinEditBot(@PathVariable("id") String id) {
         try {
             ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(id, true);
             this.chatbotCustodianService.checkinChatbotEditing(chatbotDescriptor);
@@ -85,7 +85,7 @@ public class AuthorBotController {
     }
 
     @GetMapping("/{id}/checkout/")
-    public ResponseEntity<Map<String, String>> checkoutEditBot(@PathVariable("id") Long id) {
+    public ResponseEntity<Map<String, String>> checkoutEditBot(@PathVariable("id") String id) {
         try {
             ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(id, true);
             this.chatbotCustodianService.checkoutChatbotEditing(chatbotDescriptor);
@@ -108,7 +108,7 @@ public class AuthorBotController {
      * @throws Exception
      */
     @GetMapping(value = "/{id}/export", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public ResponseEntity<String> exportBot(@PathVariable("id") Long id) throws Exception {
+    public ResponseEntity<String> exportBot(@PathVariable("id") String id) throws Exception {
         try {
             ChatbotExportImportDescriptor descriptor = this.chatbotService.generateChatbotExport(id);
             String serializedDescriptor = serialization.serializePojo(descriptor);
@@ -138,7 +138,7 @@ public class AuthorBotController {
      * @throws Exception
      */
     @PutMapping(value = "/{id}/import", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public ResponseEntity<String> importBot(@PathVariable("id") Long id, @RequestBody String chatbotExportImportDescriptorString) throws Exception{
+    public ResponseEntity<String> importBot(@PathVariable("id") String id, @RequestBody String chatbotExportImportDescriptorString) throws Exception{
 
         ChatbotExportImportDescriptor descriptor = null;
 
@@ -163,14 +163,14 @@ public class AuthorBotController {
 
     @PostMapping("/")
 //    public ResponseEntity<Long> addBot(@RequestBody Map<String, Object> bot) throws Exception{
-        public ResponseEntity<Long> addBot(@RequestBody ChatbotDescriptor bot) {
+        public ResponseEntity<Map<String, String>> addBot(@RequestBody ChatbotDescriptor bot) {
 //        String sBot = serialization.serializePojo(bot);
 //        System.out.println(sBot);
 //        ChatbotDescriptor chatbotDescriptor = objectMapper.readValue(sBot, ChatbotDescriptor.class); //serialization.deserializeFromJson(sBot, ChatbotDescriptor.class);
 //        System.out.println("sBot done.");
 //        return new ResponseEntity<>(25L, HttpStatus.CREATED);
 
-        Long id = null;
+        String id = null;
         try {
             //only admin can create new bots
             if (bot.getId() == null) {
@@ -180,11 +180,13 @@ public class AuthorBotController {
                 id = bot.getId();
             }
 
-            return new ResponseEntity<>(id, HttpStatus.CREATED);
+            Map<String, String> map = new HashMap<>();
+            map.put("id", id);
+            return new ResponseEntity<>(map, HttpStatus.CREATED);
         } catch (ChatbotException ex) {
             HttpHeaders headers = new HttpHeaders();
             headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
-            return new ResponseEntity<>(0L, headers, HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(headers, HttpStatus.BAD_REQUEST);
         }
     }
 

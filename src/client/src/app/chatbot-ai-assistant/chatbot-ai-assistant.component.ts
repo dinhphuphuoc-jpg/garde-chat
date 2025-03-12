@@ -15,7 +15,7 @@ import {DialogChatbotAiAssistantComponent} from "../dialog-chatbot-ai-assistant/
     styleUrls: ['./chatbot-ai-assistant.component.scss']
 })
 export class ChatbotAiAssistantComponent implements OnInit {
-    chatbotId: number = -1;
+    chatbotId: string = '';
     isLoading: boolean = false;
     chatbotAiAssistantList: ChatbotAiAssistant[] = [];
 
@@ -91,7 +91,7 @@ export class ChatbotAiAssistantComponent implements OnInit {
         this.router.navigateByUrl("/authorcanvas/" + this.chatbotId);
     }
 
-    buildAssistant(chatbotId: number): ChatbotAiAssistant {
+    buildAssistant(chatbotId: string): ChatbotAiAssistant {
         let toolsMap: Map<String, String> = new Map<String, String>();
 
         let chatbotAiAssistant: ChatbotAiAssistant = {
@@ -170,7 +170,7 @@ export class ChatbotAiAssistantComponent implements OnInit {
     }
 
 
-    loadChatbotAiAssistants(chatbotId: number) {
+    loadChatbotAiAssistants(chatbotId: string) {
         this.isLoading = true;
         this.assistantService.getChatbotAiAssistant(chatbotId).subscribe(
             {

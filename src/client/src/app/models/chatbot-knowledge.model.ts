@@ -3,7 +3,7 @@ export type OpenaiFilePurpose = 'assistants' | 'assistants_output'
 export interface ChatbotKnowledge {
     id?: string;
     referenceId?: string;
-    chatbotId: number;
+    chatbotId: string;
     name: string;
     knowledgeText: string;
 }

@@ -25,7 +25,7 @@ export class ManageUsersComponent implements OnInit {
   }
 
   public keysOfTableDataArray: Array<{ columnName: string, isDisplayed: boolean, columnTitle: string }> = [
-    { columnName: "id", isDisplayed: true, columnTitle: "ID" },
+    { columnName: "id", isDisplayed: false, columnTitle: "ID" },
     { columnName: "userName", isDisplayed: true, columnTitle: "Username" },
     { columnName: "firstName", isDisplayed: true, columnTitle: "First name" },
     { columnName: "lastName", isDisplayed: true, columnTitle: "Last name" },
@@ -159,7 +159,7 @@ export class ManageUsersComponent implements OnInit {
     this.openEditUserDialog(newUser);
   }
 
-  editUserClick(id: number) {
+  editUserClick(id: string) {
     let selectedUser: UserDescriptor | undefined = this.users.find(u => u.id === id);
     if (selectedUser) {
       this.openEditUserDialog(selectedUser);
@@ -167,7 +167,7 @@ export class ManageUsersComponent implements OnInit {
   }
 
 
-  editUserChatbotCustodianshipClick(id: number) {
+  editUserChatbotCustodianshipClick(id: string) {
     let selectedUser: UserDescriptor | undefined = this.users.find(u => u.id === id);
     if (selectedUser) {
       this.openEditUserChatbotCustodianshipDialog(selectedUser);

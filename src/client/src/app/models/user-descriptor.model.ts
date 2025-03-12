@@ -1,5 +1,5 @@
 export interface UserDescriptor {
-    id?: number;
+    id?: string;
     userName: string;
     userPwd: string;
     firstName?: string;
@@ -9,6 +9,6 @@ export interface UserDescriptor {
     comments?: string;
     roles: string[];
     enabled: boolean;
-    chatbotCustodianSet?: number[];
+    chatbotCustodianSet?: string[];
 }
 

@@ -2,7 +2,7 @@ import {ChatbotAiAssistantParameters} from "./chatbot-ai-assistant-parameters.mo
 
 export interface ChatbotAiAssistant {
     id?: string;
-    chatbotId: number;
+    chatbotId: string;
     name: string;
     llmModel: string;
     description?: string;

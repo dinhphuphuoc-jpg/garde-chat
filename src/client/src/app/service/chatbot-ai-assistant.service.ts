@@ -19,28 +19,28 @@ export class ChatbotAiAssistantService {
     }
 
 
-    getChatbotAiAssistantById(chatbotId: number, assistantId: string): Observable<any> {
+    getChatbotAiAssistantById(chatbotId: string, assistantId: string): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         return this.http.get(idEdUrl + assistantId);
     }
 
-    getChatbotAiAssistant(chatbotId: number): Observable<any> {
+    getChatbotAiAssistant(chatbotId: string): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         return this.http.get(idEdUrl);
     }
 
-    createAiAssistant(chatbotId: number, chatbotAiAssistant: ChatbotAiAssistant): Observable<any> {
+    createAiAssistant(chatbotId: string, chatbotAiAssistant: ChatbotAiAssistant): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         return this.http.post(idEdUrl, chatbotAiAssistant, {headers: new HttpHeaders({ 'Content-Type': 'application/json' })});
     }
 
-    testAiAssistant(chatbotId: number, contentPayload: any): Observable<any> {
+    testAiAssistant(chatbotId: string, contentPayload: any): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString()) + "testchat/";
         return this.http.post(idEdUrl, contentPayload, {headers: new HttpHeaders({ 'Content-Type': 'application/json' })});
     }
 
 
-    updateAiAssistant(chatbotId: number, chatbotAiAssistant: ChatbotAiAssistant): Observable<any> {
+    updateAiAssistant(chatbotId: string, chatbotAiAssistant: ChatbotAiAssistant): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         let headers = {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
@@ -51,7 +51,7 @@ export class ChatbotAiAssistantService {
     }
 
 
-    deleteAiAssistant(chatbotId: number, chatbotAiAssistant: ChatbotAiAssistant): Observable<any> {
+    deleteAiAssistant(chatbotId: string, chatbotAiAssistant: ChatbotAiAssistant): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         let headers = {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' }),

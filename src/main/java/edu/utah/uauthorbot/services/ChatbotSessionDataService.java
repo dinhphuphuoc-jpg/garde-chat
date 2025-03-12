@@ -42,7 +42,7 @@ public class ChatbotSessionDataService {
     }
 
     
-    public List<Map<String, Object>> getChatbotSessionData(Long chatbotId) throws ChatbotException {
+    public List<Map<String, Object>> getChatbotSessionData(String chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor =   chatbotService.getChatbotById(chatbotId, false);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot( chatbotDescriptor);
         logger.info("Retrieving session data for chatbot id: " + chatbotId);
@@ -87,7 +87,7 @@ public class ChatbotSessionDataService {
     }
 
     
-    public Map<String, String> getChatbotSessionCsvData(Long chatbotId, String filterId) throws ChatbotException {
+    public Map<String, String> getChatbotSessionCsvData(String chatbotId, String filterId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, true);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
         Chatbot chatbot = chatbotRepository.findById(chatbotId).get();

@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface ChatbotCustodianRepository extends JpaRepository<ChatbotCustodian, Integer> {
+public interface ChatbotCustodianRepository extends JpaRepository<ChatbotCustodian, String> {
     List<ChatbotCustodian> findAllByUser(User user);
     List<ChatbotCustodian> findAllByChatbot_UrlId(String chatbot_UrlId);
 }

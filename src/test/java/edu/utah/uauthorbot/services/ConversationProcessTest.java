@@ -56,7 +56,7 @@ public class ConversationProcessTest {
     @Test
     public void conversationIntegrationTest() throws Exception {
         //1. verify the bot is loaded
-        Long chatbotId = chatbotService.getChatbotIdByUrlId("testbot");
+        String chatbotId = chatbotService.getChatbotIdByUrlId("testbot");
         ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, false);
         assertNotNull(chatbotDescriptor);
         assertEquals("testbottitle", chatbotDescriptor.getTitle());

@@ -11,25 +11,24 @@ import java.util.Date;
 @Audited(targetAuditMode = RelationTargetAuditMode.AUDITED)
 public class ChatbotCustodian {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private String id;
 
-    @JoinColumn(name = "chatbot_id", nullable = false)
+    @JoinColumn(name = "chatbot_id", nullable = false, foreignKey = @ForeignKey(name = "FK_chatbot_custodian", foreignKeyDefinition=""))
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Chatbot chatbot;
 
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "FK_user_custodian", foreignKeyDefinition=""))
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private User user;
 
     @Column
     private Date editCheckoutTs;
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
     }
 

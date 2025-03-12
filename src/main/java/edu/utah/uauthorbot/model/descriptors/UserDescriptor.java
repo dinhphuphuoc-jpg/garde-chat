@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class UserDescriptor {
-    private Integer id;
+    private String id;
     private String userName;
     private String userPwd;
     private String firstName;
@@ -14,7 +14,7 @@ public class UserDescriptor {
     private String comments;
     private Set<String> roles;
     private boolean isEnabled;
-    private Set<Long> chatbotCustodianSet;
+    private Set<String> chatbotCustodianSet;
 
 
     public UserDescriptor() {
@@ -54,19 +54,19 @@ public class UserDescriptor {
         isEnabled = enabled;
     }
 
-    public Integer getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(String id) {
         this.id = id;
     }
 
-    public Set<Long> getChatbotCustodianSet() {
+    public Set<String> getChatbotCustodianSet() {
         return chatbotCustodianSet;
     }
 
-    public void setChatbotCustodianSet(Set<Long> chatbotCustodianSet) {
+    public void setChatbotCustodianSet(Set<String> chatbotCustodianSet) {
         this.chatbotCustodianSet = chatbotCustodianSet;
     }
 

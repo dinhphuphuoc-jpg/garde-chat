@@ -127,7 +127,7 @@ export class ChatbotSessionsComponent implements OnInit {
     this.addToClipboard(linkToBot);
   }
 
-  loadSessions(chatbotId: number) {
+  loadSessions(chatbotId: string) {
       this.chatbotService.getBotById(chatbotId).subscribe({
         next: (value: any) => {
           this.chatbot = value;
@@ -239,7 +239,7 @@ export class ChatbotSessionsComponent implements OnInit {
     this.chatbotSessionDataService.downloadFile(this.sessionData, this.tableObj.displayedColumns, 'chatbotData');
   }
 
-  getChatbotSessionData(chatbotId: number): any {
+  getChatbotSessionData(chatbotId: string): any {
     this.chatbotSessionDataService.getChatbotSessionData(chatbotId).subscribe({
       next: value => {
         this.sessionData = value;

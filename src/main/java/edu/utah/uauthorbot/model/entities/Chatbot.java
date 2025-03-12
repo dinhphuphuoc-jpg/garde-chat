@@ -14,8 +14,9 @@ import java.util.List;
 @Audited(targetAuditMode = RelationTargetAuditMode.AUDITED)
 public class Chatbot {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
+
+    @Column
     private String title;
 
     @Column(columnDefinition="TEXT")
@@ -49,11 +50,11 @@ public class Chatbot {
     public Chatbot() {
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 

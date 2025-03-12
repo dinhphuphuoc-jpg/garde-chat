@@ -31,15 +31,15 @@ public class ChatbotMediaController {
             language = valuesMap.get("language");
         }
         try {
-            Long chatbotIdLong = getLong(chatbotId);
-            if (chatbotIdLong == null) {
-                chatbotIdLong = this.chatbotService.getChatbotIdByUrlId(chatbotId);
+            String chatbotIdPrimaryKey = chatbotId;
+            if (chatbotIdPrimaryKey == null) {
+                chatbotIdPrimaryKey = this.chatbotService.getChatbotIdByUrlId(chatbotId);
             }
-            if (chatbotIdLong == null) {
+            if (chatbotIdPrimaryKey == null) {
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }
 
-            Map<String, Object> returnContentMap = this.chatbotMediaService.getMediaContentByName(mediaName, chatbotIdLong, language);
+            Map<String, Object> returnContentMap = this.chatbotMediaService.getMediaContentByName(mediaName, chatbotIdPrimaryKey, language);
             if (returnContentMap == null) {
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }
@@ -49,26 +49,11 @@ public class ChatbotMediaController {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.parseMediaType(mimeType));
 
-            this.chatbotMediaAccessLogService.create(mediaName, chatbotIdLong, valuesMap);
+            this.chatbotMediaAccessLogService.create(mediaName, chatbotIdPrimaryKey, valuesMap);
 
             return new ResponseEntity<>(returnContent, headers, HttpStatus.OK);
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
-    }
-
-    private Long getChatbotIdFromUrlId(String urlId) {
-        return getLong(urlId.substring(urlId.lastIndexOf("/") + 1));
-    }
-
-    private Long getLong(String str) {
-        if (str == null || str.isEmpty()) {
-            return null;
-        }
-        try {
-            return Long.parseLong(str); // Try parsing the string to a long
-        } catch (NumberFormatException e) {
-            return null;
         }
     }
 

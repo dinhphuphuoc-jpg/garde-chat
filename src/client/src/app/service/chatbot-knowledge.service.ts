@@ -19,22 +19,22 @@ export class ChatbotKnowledgeService {
     }
 
 
-    getChatbotKnowledgeById(chatbotId: number, knowledgeId: string): Observable<any> {
+    getChatbotKnowledgeById(chatbotId: string, knowledgeId: string): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         return this.http.get(idEdUrl + '/' + knowledgeId);
     }
 
-    getChatbotKnowledge(chatbotId: number): Observable<any> {
+    getChatbotKnowledge(chatbotId: string): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         return this.http.get(idEdUrl + '/');
     }
 
-    createKnowledge(chatbotId: number, chatbotKnowledge: ChatbotKnowledge): Observable<any> {
+    createKnowledge(chatbotId: string, chatbotKnowledge: ChatbotKnowledge): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         return this.http.post(idEdUrl + '/', chatbotKnowledge, {headers: new HttpHeaders({ 'Content-Type': 'application/json' })});
     }
 
-    updateKnowledge(chatbotId: number, chatbotKnowledge: ChatbotKnowledge): Observable<any> {
+    updateKnowledge(chatbotId: string, chatbotKnowledge: ChatbotKnowledge): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         let headers = {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
@@ -45,7 +45,7 @@ export class ChatbotKnowledgeService {
     }
 
 
-    deleteKnowledge(chatbotId: number, chatbotKnowledge: ChatbotKnowledge): Observable<any> {
+    deleteKnowledge(chatbotId: string, chatbotKnowledge: ChatbotKnowledge): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         let headers = {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' }),

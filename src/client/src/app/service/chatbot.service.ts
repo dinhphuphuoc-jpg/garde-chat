@@ -22,7 +22,7 @@ export class ChatbotService {
     return this.http.get(`${this.url}`);
   }
 
-  exportChatbotJson(id: number): Observable<HttpResponse<Blob>> {
+  exportChatbotJson(id: string): Observable<HttpResponse<Blob>> {
     let treatedUrl = `${this.url}/${id}/export`.replace("//", "/");
     return this.http.get(treatedUrl, {
       observe: "response",
@@ -30,12 +30,12 @@ export class ChatbotService {
     });
   }
 
-  importChatbot(id: number, fileContentToImport: any): Observable<any> {
+  importChatbot(id: string, fileContentToImport: any): Observable<any> {
     let treatedUrl = `${this.url}/${id}/import`.replace("//", "/");
     return this.http.put(treatedUrl, fileContentToImport);
   }
 
-  getBotById(id: number): Observable<any> {
+  getBotById(id: string): Observable<any> {
     let treatedUrl = `${this.url}/${id}`.replace("//", "/");
     return this.http.get(treatedUrl);
   }
@@ -65,12 +65,12 @@ export class ChatbotService {
   //   return this.http.get(launchUrl);
   // }
 
-  checkinEdit(id: number): Observable<any> {
+  checkinEdit(id: string): Observable<any> {
     let treatedUrl = `${this.url}/${id}/checkin/`.replace("//", "/");
     return this.http.get(treatedUrl);
   }
 
-  checkoutEdit(id: number): Observable<any> {
+  checkoutEdit(id: string): Observable<any> {
     const headers = new HttpHeaders()
         .set('Content-Type', 'application/json')
         .set('Accept', 'application/json');

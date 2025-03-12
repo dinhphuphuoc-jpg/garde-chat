@@ -26,12 +26,12 @@ public class UsersController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserDescriptor> getById(@PathVariable("id") Integer id) {
+    public ResponseEntity<UserDescriptor> getById(@PathVariable("id") String id) {
         UserDescriptor user = userService.getById(id);
         return ResponseEntity.ok(user);
     }
 
-    @PostMapping("/")
+    @PostMapping
     public ResponseEntity<Map<String, Object>> add(@RequestBody UserDescriptor userDescriptor) {
         try {
             userService.saveNewUser(userDescriptor);
@@ -42,7 +42,7 @@ public class UsersController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> update(@PathVariable("id") Integer id, @RequestBody UserDescriptor userDescriptor) {
+    public ResponseEntity<Map<String, Object>> update(@PathVariable("id") String id, @RequestBody UserDescriptor userDescriptor) {
         try {
             userService.updateUser(id, userDescriptor);
             return ControllerUtils.generateSuccessResponse("User successfully updated");
@@ -52,7 +52,7 @@ public class UsersController {
     }
 
     @PutMapping("/{id}/custodianset/")
-    public ResponseEntity<Map<String, Object>> update(@PathVariable("id") Integer id, @RequestBody Set<Long> custodianshipSet) {
+    public ResponseEntity<Map<String, Object>> update(@PathVariable("id") String id, @RequestBody Set<String> custodianshipSet) {
         try {
             userService.updateUserCustodianshipSet(id, custodianshipSet);
             return ControllerUtils.generateSuccessResponse("User custodianship set successfully updated");
@@ -63,7 +63,7 @@ public class UsersController {
 
 
     @PutMapping("/{id}/newPassword/")
-    public ResponseEntity<Map<String, Object>> update(@PathVariable("id") Integer id, @RequestBody Map<String, String> request) {
+    public ResponseEntity<Map<String, Object>> update(@PathVariable("id") String id, @RequestBody Map<String, String> request) {
         try {
             userService.changeUserPassword(id, request.get("newPassword"));
             return ControllerUtils.generateSuccessResponse("User password successfully updated");

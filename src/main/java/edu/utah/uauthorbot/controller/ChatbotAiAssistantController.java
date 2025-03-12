@@ -23,7 +23,7 @@ public class ChatbotAiAssistantController {
     }
 
     @GetMapping("/{chatbotId}/ai-assistant/")
-    public ResponseEntity<List<AiAssistantDescriptor>> getChatbotAiAssistants(@PathVariable("chatbotId") Long id) {
+    public ResponseEntity<List<AiAssistantDescriptor>> getChatbotAiAssistants(@PathVariable("chatbotId") String id) {
         try {
             return new ResponseEntity<>(assistantService.getAll(id), HttpStatus.OK);
         } catch (ChatbotException ex) {
@@ -35,7 +35,7 @@ public class ChatbotAiAssistantController {
     }
 
     @GetMapping("/{chatbotId}/ai-assistant/{id}")
-    public ResponseEntity<AiAssistantDescriptor> getBot(@PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
+    public ResponseEntity<AiAssistantDescriptor> getBot(@PathVariable("chatbotId") String chatbotId, @PathVariable("id") String id) {
         try {
             return new ResponseEntity<>(assistantService.getById(id, chatbotId, true), HttpStatus.OK);
         } catch (ChatbotException ex) {
@@ -45,7 +45,7 @@ public class ChatbotAiAssistantController {
     }
 
     @PostMapping("/{chatbotId}/ai-assistant/testchat/")
-    public ResponseEntity<Map<String, Object>> testChat(@RequestBody Map<String, Object> chatRequestPayload, @PathVariable("chatbotId") Long chatbotId) {
+    public ResponseEntity<Map<String, Object>> testChat(@RequestBody Map<String, Object> chatRequestPayload, @PathVariable("chatbotId") String chatbotId) {
 
         String model = (String) chatRequestPayload.get("model");
         String instructions = (String) chatRequestPayload.get("instructions");
@@ -103,7 +103,7 @@ public class ChatbotAiAssistantController {
 
 
     @PostMapping("/{chatbotId}/ai-assistant/")
-    public ResponseEntity<String> addAiAssistant(@RequestBody AiAssistantDescriptor chatbotAiAssistantDescriptor, @PathVariable("chatbotId") Long chatbotId) {
+    public ResponseEntity<String> addAiAssistant(@RequestBody AiAssistantDescriptor chatbotAiAssistantDescriptor, @PathVariable("chatbotId") String chatbotId) {
         try {
             assistantService.create(chatbotAiAssistantDescriptor, chatbotId, true);
             return new ResponseEntity<>(chatbotAiAssistantDescriptor.getId(), HttpStatus.CREATED);
@@ -118,7 +118,7 @@ public class ChatbotAiAssistantController {
     }
 
     @PutMapping("/{chatbotId}/ai-assistant/{id}")
-    public ResponseEntity<String> updateAiAssistant(@RequestBody AiAssistantDescriptor chatbotAiAssistantDescriptor, @PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String id) {
+    public ResponseEntity<String> updateAiAssistant(@RequestBody AiAssistantDescriptor chatbotAiAssistantDescriptor, @PathVariable("chatbotId") String chatbotId, @PathVariable("id") String id) {
         try {
             assistantService.update(chatbotAiAssistantDescriptor, chatbotId);
             return new ResponseEntity<>(chatbotAiAssistantDescriptor.getId(), HttpStatus.OK);
@@ -131,7 +131,7 @@ public class ChatbotAiAssistantController {
     }
 
     @DeleteMapping("/{chatbotId}/ai-assistant/{id}")
-    public ResponseEntity<String> deleteAiAssistant( @PathVariable("chatbotId") Long chatbotId, @PathVariable("id") String assistantId) {
+    public ResponseEntity<String> deleteAiAssistant( @PathVariable("chatbotId") String chatbotId, @PathVariable("id") String assistantId) {
         try {
             assistantService.delete(assistantId, chatbotId);
             return new ResponseEntity<>(HttpStatus.OK);

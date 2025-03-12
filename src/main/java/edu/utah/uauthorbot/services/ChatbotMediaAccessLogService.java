@@ -40,7 +40,7 @@ public class ChatbotMediaAccessLogService {
      * @param parameters a map of additional parameters related to the media access
      * @throws ChatbotException if an error occurs while processing the chatbot media or access log
      */
-    public void create(String mediaName, Long chatbotId, Map<String, String> parameters) {
+    public void create(String mediaName, String chatbotId, Map<String, String> parameters) {
         ChatbotMedia chatbotMedia = this.getMediaByChatbotAndName(chatbotId, mediaName);
         if (chatbotMedia == null) {
             logger.error("Error creating chatbot media access log. Chatbot media name "+mediaName+" not found for chatbot id "+chatbotId+".");
@@ -131,7 +131,7 @@ public class ChatbotMediaAccessLogService {
      * @return the ChatbotMedia entity associated with the given chatbot ID and name, or null if no match is found
      * @throws ChatbotException if an error occurs during the process
      */
-    private ChatbotMedia getMediaByChatbotAndName(Long chatbotId, String name) {
+    private ChatbotMedia getMediaByChatbotAndName(String chatbotId, String name) {
         Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
         if (chatbot == null)
             return null;

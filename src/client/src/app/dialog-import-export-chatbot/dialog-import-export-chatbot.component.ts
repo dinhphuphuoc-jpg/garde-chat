@@ -52,7 +52,7 @@ export class DialogImportExportChatbotComponent implements OnInit {
     this.fileSelected = true;
     if (file && this.bot.id) {
       const reader = new FileReader();
-      const chatbotId: number = this.bot.id;
+      const chatbotId: string = this.bot.id;
       this.processing = true;
       reader.readAsText(file, "UTF-8");
       reader.onload = () => {
@@ -65,7 +65,7 @@ export class DialogImportExportChatbotComponent implements OnInit {
     }
   }
 
-  callImportService(chatbotId:number, importContent: any) {
+  callImportService(chatbotId:string, importContent: any) {
     this.processing = true;
     this.chatbotService.importChatbot(chatbotId, importContent).subscribe( {
       next: (v: any) => {
@@ -95,7 +95,7 @@ export class DialogImportExportChatbotComponent implements OnInit {
     this.showButtons = false;
   }
 
-  saveBotExport(chatbotId: number) {
+  saveBotExport(chatbotId: string) {
     this.processing = true;
     // @ts-ignore
     this.chatbotService.exportChatbotJson(chatbotId).subscribe({

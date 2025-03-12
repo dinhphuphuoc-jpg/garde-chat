@@ -20,17 +20,17 @@ export class ChatbotMediaLibraryService {
     }
 
 
-    getChatbotMediaLibrary(chatbotId: number): Observable<any> {
+    getChatbotMediaLibrary(chatbotId: string): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         return this.http.get(idEdUrl);
     }
 
-    createMedia(chatbotId: number, chatbotMedia: ChatbotMedia): Observable<any> {
+    createMedia(chatbotId: string, chatbotMedia: ChatbotMedia): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         return this.http.post(idEdUrl + '/', chatbotMedia, {headers: new HttpHeaders({ 'Content-Type': 'application/json' })});
     }
 
-    updateMedia(chatbotId: number, chatbotMedia: ChatbotMedia): Observable<any> {
+    updateMedia(chatbotId: string, chatbotMedia: ChatbotMedia): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         let headers = {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
@@ -41,7 +41,7 @@ export class ChatbotMediaLibraryService {
     }
 
 
-    deleteMedia(chatbotId: number, chatbotMedia: ChatbotMedia): Observable<any> {
+    deleteMedia(chatbotId: string, chatbotMedia: ChatbotMedia): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());
         let headers = {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' }),

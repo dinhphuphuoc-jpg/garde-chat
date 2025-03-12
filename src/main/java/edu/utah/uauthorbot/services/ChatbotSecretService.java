@@ -26,7 +26,7 @@ public class ChatbotSecretService {
      * @return the validated chatbot as a {@link Chatbot} object
      * @throws ChatbotException if the provided session secret does not match the stored value for the chatbot
      */
-    public Chatbot getChatbotValidatingSecret(Long chatbotId, String chatbotSessionSecret) throws ChatbotException {
+    public Chatbot getChatbotValidatingSecret(String chatbotId, String chatbotSessionSecret) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(chatbotId, false);
 
         if (!chatbotDescriptor.getProperties().getCreateSessionSecret().equals(chatbotSessionSecret)) {

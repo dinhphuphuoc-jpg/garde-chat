@@ -46,7 +46,7 @@ public class AssistantService {
 
 
     
-    public boolean create(AiAssistantDescriptor aiAssistantDescriptor, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
+    public boolean create(AiAssistantDescriptor aiAssistantDescriptor, String chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
@@ -71,7 +71,7 @@ public class AssistantService {
     }
 
     
-    public boolean delete(String assistantId, Long chatbotId) throws ChatbotException {
+    public boolean delete(String assistantId, String chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
 
         if (chatbotDescriptor == null)
@@ -92,7 +92,7 @@ public class AssistantService {
     }
 
     
-    public AiAssistantDescriptor getById(String assistantId, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
+    public AiAssistantDescriptor getById(String assistantId, String chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
@@ -117,7 +117,7 @@ public class AssistantService {
     }
 
     
-    public AiAssistantDescriptor getByName(String assistantName, Long chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
+    public AiAssistantDescriptor getByName(String assistantName, String chatbotId, boolean enforceCustodianshipVerification) throws ChatbotException {
         Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbot );
         if (chatbotDescriptor == null)
@@ -132,7 +132,7 @@ public class AssistantService {
     }
 
     
-    public List<AiAssistantDescriptor> getAll(Long chatbotId) throws ChatbotException {
+    public List<AiAssistantDescriptor> getAll(String chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
@@ -148,7 +148,7 @@ public class AssistantService {
     }
 
     
-    public void update(AiAssistantDescriptor aiAssistantDescriptor, Long chatbotId) throws ChatbotException {
+    public void update(AiAssistantDescriptor aiAssistantDescriptor, String chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
@@ -181,7 +181,7 @@ public class AssistantService {
         }
     }
 
-    public String testChatbotAssistant(List<String> knowledgeIds, String message, Long chatbotId, String model, String instructions, String chatbotSessionId, Double temperature, Double topP, int historyMaxMessages) throws ChatbotException {
+    public String testChatbotAssistant(List<String> knowledgeIds, String message, String chatbotId, String model, String instructions, String chatbotSessionId, Double temperature, Double topP, int historyMaxMessages) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);

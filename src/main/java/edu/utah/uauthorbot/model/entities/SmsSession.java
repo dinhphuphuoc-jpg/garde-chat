@@ -18,7 +18,7 @@ public class SmsSession {
     private String id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name="chatbot_session_id", unique = true)
+    @JoinColumn(name="chatbot_session_id", unique = true, foreignKey = @ForeignKey(name = "FK_chatbot_sms_session", foreignKeyDefinition=""))
     private ChatbotSession chatbotSession;
 
     @Column(name = "phone_number", length = 12)
