@@ -105,7 +105,7 @@ public class CoordinatorService {
     public ChatbotSessionDescriptor getChatbotSessionDescriptor(String chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
         Chatbot chatbot = chatbotSecretService.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
         ChatbotSession chatbotSession = this.chatbotSessionService.getById(chatbotSessionId);
-        if (chatbotSession.getChatbot().getId() != chatbot.getId()) {
+        if (!chatbot.getId().equals( chatbotSession.getChatbot().getId() )) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
         }
         return this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession);
@@ -114,7 +114,7 @@ public class CoordinatorService {
     public void finishChatbotSession(String chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
         Chatbot chatbot = chatbotSecretService.getChatbotValidatingSecret(chatbotId, chatbotSessionSecret);
         ChatbotSession chatbotSession = this.chatbotSessionService.getById(chatbotSessionId);
-        if (chatbotSession.getChatbot().getId() != chatbot.getId()) {
+        if (!chatbot.getId().equals( chatbotSession.getChatbot().getId() )) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
         }
         this.chatbotSessionService.finishSession(chatbotSession.getId(), ChatbotSessionStatusReason.FINISHED_BY_SYSTEM_REQUEST);

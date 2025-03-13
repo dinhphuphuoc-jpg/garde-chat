@@ -162,24 +162,11 @@ public class AuthorBotController {
 
 
     @PostMapping("/")
-//    public ResponseEntity<Long> addBot(@RequestBody Map<String, Object> bot) throws Exception{
-        public ResponseEntity<Map<String, String>> addBot(@RequestBody ChatbotDescriptor bot) {
-//        String sBot = serialization.serializePojo(bot);
-//        System.out.println(sBot);
-//        ChatbotDescriptor chatbotDescriptor = objectMapper.readValue(sBot, ChatbotDescriptor.class); //serialization.deserializeFromJson(sBot, ChatbotDescriptor.class);
-//        System.out.println("sBot done.");
-//        return new ResponseEntity<>(25L, HttpStatus.CREATED);
+        public ResponseEntity<Map<String, String>> createBot(@RequestBody ChatbotDescriptor bot) {
 
-        String id = null;
         try {
             //only admin can create new bots
-            if (bot.getId() == null) {
-                id = this.chatbotService.createChatbot(bot);
-            } else {
-                this.chatbotService.updateChatbot(bot);
-                id = bot.getId();
-            }
-
+            String id = this.chatbotService.createChatbot(bot);
             Map<String, String> map = new HashMap<>();
             map.put("id", id);
             return new ResponseEntity<>(map, HttpStatus.CREATED);
@@ -189,6 +176,23 @@ public class AuthorBotController {
             return new ResponseEntity<>(headers, HttpStatus.BAD_REQUEST);
         }
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Map<String, String>> updateBot(@PathVariable("id") String chatbotId, @RequestBody ChatbotDescriptor bot) {
+        String id = chatbotId;
+        try {
+            bot.setId(id);
+            this.chatbotService.updateChatbot(bot);
+            Map<String, String> map = new HashMap<>();
+            map.put("id", id);
+            return new ResponseEntity<>(map, HttpStatus.OK);
+        } catch (ChatbotException ex) {
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
+            return new ResponseEntity<>(headers, HttpStatus.BAD_REQUEST);
+        }
+    }
+
 
     @GetMapping("/supported-languages")
     public List<Language> getSupportedLanguages() {

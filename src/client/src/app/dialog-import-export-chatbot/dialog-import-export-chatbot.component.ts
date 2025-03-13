@@ -5,7 +5,7 @@ import {HttpResponse} from "@angular/common/http";
 import {ChatbotService} from "../service/chatbot.service";
 import {saveAs} from "file-saver";
 import {DialogErrorMessageComponent} from "../dialog-error-message/dialog-error-message.component";
-import {MatSnackBar} from "@angular/material/snack-bar";
+import {SnackbarService} from "../service/snackbar.service";
 
 
 @Component({
@@ -28,7 +28,7 @@ export class DialogImportExportChatbotComponent implements OnInit {
       private chatbotService: ChatbotService,
       @Inject(MAT_DIALOG_DATA) private data: Chatbot,
       private dialog: MatDialog,
-      private snackBar: MatSnackBar,
+      private snackBarService: SnackbarService,
   ) {
     this.bot = this.data;
   }
@@ -183,7 +183,7 @@ export class DialogImportExportChatbotComponent implements OnInit {
   }
 
   showError(err: string) {
-    this.snackBar.open(err, 'Close', {duration: 3000});
+    this.snackBarService.openSnackBar(err, "error");
   }
 
 }

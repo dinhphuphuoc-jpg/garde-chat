@@ -4,8 +4,7 @@ import {Chatbot} from "../models/chatbot.model";
 import {ChatNode} from "../models/chat-node.model";
 import {AVATARS} from "../app.constants";
 import {RegistrationDescriptor} from "../models/registration-descriptor.model";
-import {MatSnackBar} from "@angular/material/snack-bar";
-import {DataType} from "../models/data-slot.model";
+import {SnackbarService} from "../service/snackbar.service";
 
 @Component({
   selector: 'dialog-new-session',
@@ -29,7 +28,7 @@ export class DialogNewSessionComponent implements OnInit {
 
 
   constructor(public dialogRef: MatDialogRef<DialogNewSessionComponent>,
-              private snackBar: MatSnackBar,
+              private snackBarService: SnackbarService,
               @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatbot = data.chatbot;
@@ -82,8 +81,8 @@ export class DialogNewSessionComponent implements OnInit {
 
   }
 
-  notifiyCopyToClipboard(): void {
-    this.snackBar.open("Copied to clipboard!", 'Close', {duration: 3000});
+  notifyCopyToClipboard(): void {
+    this.snackBarService.openSnackBar("Copied to clipboard!", "success");
   }
 
 
