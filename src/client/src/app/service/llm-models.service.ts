@@ -26,7 +26,7 @@ export class LlmModelsService {
   getAllByChatbot(chatbotId:string): Observable<LlmModelsDescriptor[]> {
     let headersParam =
         {headers: new HttpHeaders({ 'Content-Type': 'application/json' })}
-    return this.http.get<LlmModelsDescriptor[]>(this.baseUrl + "/"+chatbotId , headersParam);
+    return this.http.get<LlmModelsDescriptor[]>(this.baseUrl + chatbotId , headersParam);
   }
 
 

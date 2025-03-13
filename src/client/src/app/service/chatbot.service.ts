@@ -46,8 +46,12 @@ export class ChatbotService {
   }
 
 
-  addBot(bot: Chatbot): Observable<number> {
-    return (this.http.post(`${this.url}`, bot) as Observable<number>);
+  addBot(bot: Chatbot): Observable<string> {
+    return (this.http.post(`${this.url}`, bot) as Observable<string>);
+  }
+
+  saveBot(bot: Chatbot): Observable<string> {
+    return (this.http.put(`${this.url}${bot.id}`, bot) as Observable<string>);
   }
 
   // deleteBot(id: number): Observable<any> {

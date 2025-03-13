@@ -6,7 +6,7 @@
     <mat-form-field *ngIf="chatbot.properties.allowAnonymousSession" class="example-form-field" appearance="fill">
         <mat-label>Link to Anonymous Session</mat-label>
         <input matInput readonly [value]="anonymousSessionUrl()" #copyText>
-        <button mat-icon-button matSuffix [cdkCopyToClipboard]="copyText.value" (click)="notifiyCopyToClipboard()">
+        <button mat-icon-button matSuffix [cdkCopyToClipboard]="copyText.value" (click)="notifyCopyToClipboard()">
             <mat-icon>content_copy</mat-icon>
         </button>
     </mat-form-field>

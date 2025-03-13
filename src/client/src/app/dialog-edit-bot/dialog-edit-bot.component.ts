@@ -3,8 +3,7 @@ import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {Chatbot} from "../models/chatbot.model";
 import {RedcapSessionCardinalityType} from "../models/redcap-account.model";
 import {ChatbotService} from "../service/chatbot.service";
-import {MatSnackBar} from "@angular/material/snack-bar";
-import {UserDescriptor} from "../models/user-descriptor.model";
+import {SnackbarService} from "../service/snackbar.service";
 
 @Component({
   selector: 'app-dialog-edit-bot',
@@ -19,7 +18,7 @@ export class DialogEditBotComponent implements OnInit {
   constructor(
       public dialogRef: MatDialogRef<DialogEditBotComponent>,
       private chatbotService: ChatbotService,
-      private snackBar: MatSnackBar,
+      private snackBarService: SnackbarService,
       @Inject(MAT_DIALOG_DATA) private data: Chatbot,
   ) {
     this.bot = data;
@@ -109,7 +108,7 @@ export class DialogEditBotComponent implements OnInit {
   }
 
   showError(err: string) {
-    this.snackBar.open(err, 'Close', {duration: 3000});
+    this.snackBarService.openSnackBar(err, "error");
   }
 
 }
