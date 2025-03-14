@@ -15,8 +15,11 @@ import java.io.IOException;
 @Configuration
 @EnableScheduling //this is used so the cron jobs can be executed.
 public class MvcConfiguration implements WebMvcConfigurer {
-    @Autowired
-    private AuditLogInterceptor auditLogInterceptor;
+    private final AuditLogInterceptor auditLogInterceptor;
+
+    public MvcConfiguration(AuditLogInterceptor auditLogInterceptor) {
+        this.auditLogInterceptor = auditLogInterceptor;
+    }
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
