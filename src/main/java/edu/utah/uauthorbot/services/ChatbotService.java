@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityManager;
+
+import java.time.Instant;
 import java.util.*;
 
 @Service
@@ -261,6 +263,7 @@ public class ChatbotService {
         Chatbot chatbot = descriptorService.buildChatbot(bot);
         String newChatbotId = UUID.randomUUID().toString();
         chatbot.setId(newChatbotId);
+        chatbot.setCreateTs(Instant.now());
 
         Chatbot savedChatbot = chatbotRepository.saveAndFlush(chatbot);
 
@@ -309,6 +312,8 @@ public class ChatbotService {
         if (bot.getOpenAiApiKey() == null || bot.getOpenAiApiKey().trim().isEmpty() || bot.getOpenAiApiKey().trim().isBlank()) {
             bot.setOpenAiApiKey(existingBot.getOpenAiApiKey());
         }
+
+        bot.setUpdateTs(Instant.now());
         chatbotRepository.save(bot);
     }
 }

@@ -8,6 +8,7 @@ import {MatSort, Sort} from "@angular/material/sort";
 import {MatPaginator} from "@angular/material/paginator";
 import {MatTableDataSource} from "@angular/material/table";
 import {LiveAnnouncer} from "@angular/cdk/a11y";
+import {SnackbarService} from "../service/snackbar.service";
 
 @Component({
   selector: 'app-manage-users',
@@ -50,6 +51,7 @@ export class ManageUsersComponent implements OnInit {
 
   constructor(private userService: UserService,
               private dialog: MatDialog,
+              private snackbarService: SnackbarService,
               private _liveAnnouncer: LiveAnnouncer,) { }
 
   ngOnInit(): void {
@@ -138,8 +140,19 @@ export class ManageUsersComponent implements OnInit {
   resetPasswordClick(user: UserDescriptor) {
     let newPassword = prompt('Enter the new password for user '+user.userName+':');
     if (newPassword) {
-      this.userService.changePassword(user, newPassword).subscribe( () => {
-        console.log('password changed.');
+      this.userService.changePassword(user, newPassword).subscribe({
+        next: (v: any) => {
+          this.snackbarService.openSnackBar("Password reset successfully", "success");
+        },
+        error: (e: any) => {
+          if (e.error && e.error.errorMessage) {
+            this.snackbarService.openSnackBar(e.error.errorMessage, "error");
+          } else {
+            this.snackbarService.openSnackBar("Error changing password", "error");
+          }
+          console.log(e);
+        },
+        complete: () => {}
       });
     }
   }

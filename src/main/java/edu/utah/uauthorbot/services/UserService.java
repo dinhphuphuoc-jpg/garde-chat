@@ -19,6 +19,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -129,6 +130,7 @@ public class UserService {
             return userRole;
         }).collect(Collectors.toSet()));
 
+        user.setCreateTs(Instant.now());
         userRepository.save(user);
     }
 
@@ -173,6 +175,7 @@ public class UserService {
             User user = this.userRepository.findByUserName(username).get();
             enforceStrongPassword(newPassword);
             user.setUserPass(passwordEncoder.encode(newPassword));
+            user.setUpdateTs(Instant.now());
             userRepository.save(user);
         } catch (ChatbotException ex) {
             throw ex;
@@ -188,6 +191,7 @@ public class UserService {
             User user = this.userRepository.findById(id).get();
             enforceStrongPassword(newPassword);
             user.setUserPass(passwordEncoder.encode(newPassword));
+            user.setUpdateTs(Instant.now());
             userRepository.save(user);
         } catch (ChatbotException ex) {
             throw ex;
@@ -229,6 +233,7 @@ public class UserService {
             user.setEmail(userDescriptor.getEmail());
             user.setPhone(userDescriptor.getPhone());
             user.setComments(userDescriptor.getComments());
+            user.setUpdateTs(Instant.now());
             userRepository.save(user);
         } catch (Exception ex) {
             logger.error("problem updating user.", ex);
@@ -268,6 +273,7 @@ public class UserService {
                 }).collect(Collectors.toSet()));
             }
 
+            user.setUpdateTs(Instant.now());
             userRepository.save(user);
         } catch (Exception ex) {
             logger.error("problem updating user custodianship set.", ex);

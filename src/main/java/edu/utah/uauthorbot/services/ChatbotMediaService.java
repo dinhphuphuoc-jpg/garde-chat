@@ -81,7 +81,7 @@ public class ChatbotMediaService {
             return null;
         }
         ChatbotMedia chatbotMedia = optionalChatbotMedia.get();
-        if (chatbotMedia.getChatbot().getId() != chatbotId)
+        if (!chatbotId.equals( chatbotMedia.getChatbot().getId()))
             return null;
 
         return new ChatbotMediaDescriptor(chatbotMedia);
@@ -192,7 +192,7 @@ public class ChatbotMediaService {
         //need to make sure the media is present on the current chatbot.
         Optional<ChatbotMedia> chatbotMediaOptional = chatbotMediaRepository.findById(chatbotMediaDescriptor.getId());
         ChatbotMedia mediaToUpdate = chatbotMediaOptional.isPresent() ? chatbotMediaOptional.get() : null;
-        if (mediaToUpdate == null || mediaToUpdate.getChatbot().getId() != chatbotId) {
+        if (mediaToUpdate == null || !chatbotId.equals( mediaToUpdate.getChatbot().getId())) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_MEDIA_DOES_NOT_EXIST);
         }
 

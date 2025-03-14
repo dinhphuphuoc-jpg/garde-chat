@@ -1,5 +1,6 @@
 package edu.utah.uauthorbot.config;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
@@ -14,6 +15,12 @@ import java.io.IOException;
 @Configuration
 @EnableScheduling //this is used so the cron jobs can be executed.
 public class MvcConfiguration implements WebMvcConfigurer {
+    private final AuditLogInterceptor auditLogInterceptor;
+
+    public MvcConfiguration(AuditLogInterceptor auditLogInterceptor) {
+        this.auditLogInterceptor = auditLogInterceptor;
+    }
+
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/**")
@@ -34,5 +41,10 @@ public class MvcConfiguration implements WebMvcConfigurer {
     @Override
     public void configurePathMatch(PathMatchConfigurer configurer) {
          configurer.setUseTrailingSlashMatch(true);
+    }
+
+    @Override
+    public void addInterceptors(org.springframework.web.servlet.config.annotation.InterceptorRegistry registry) {
+        registry.addInterceptor(auditLogInterceptor);
     }
 }

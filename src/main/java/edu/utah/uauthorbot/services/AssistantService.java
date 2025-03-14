@@ -156,11 +156,11 @@ public class AssistantService {
 
 
         //verify if the assistant we are updating exists and belongs to the chatbot
-        Optional<AiAssistant> optionalOpenAiAssistant = aiAssistantRepository.findById(aiAssistantDescriptor.getId());
-        if (optionalOpenAiAssistant.isEmpty())
+        AiAssistant aiAssistant = aiAssistantRepository.findById(aiAssistantDescriptor.getId()).orElse(null);
+        if (aiAssistant == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
-        AiAssistant aiAssistant = optionalOpenAiAssistant.get();
-        if (aiAssistant.getChatbot().getId() != aiAssistantDescriptor.getChatbotId())
+
+        if (!aiAssistant.getChatbot().getId().equals(aiAssistantDescriptor.getChatbotId()))
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_ASSISTANT_DOES_NOT_EXIST);
 
 

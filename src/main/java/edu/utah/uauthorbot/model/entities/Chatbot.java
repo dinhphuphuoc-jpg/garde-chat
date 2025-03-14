@@ -7,6 +7,8 @@ import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import jakarta.persistence.*;
+
+import java.time.Instant;
 import java.util.List;
 
 @Entity
@@ -44,7 +46,11 @@ public class Chatbot {
     @Column(columnDefinition="TEXT")
     private String description;
 
+    @Column
+    private Long createTs;
 
+    @Column
+    private Long updateTs;
 
 
     public Chatbot() {
@@ -146,5 +152,25 @@ public class Chatbot {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Instant getCreateTs() {
+        if (createTs == null) {return null;}
+        return Instant.ofEpochMilli(createTs);
+    }
+
+    public void setCreateTs(Instant createTs) {
+        if (createTs == null) {this.createTs = null; return;}
+        this.createTs = createTs.toEpochMilli();
+    }
+
+    public Instant getUpdateTs() {
+        if (updateTs == null) {return null;}
+        return Instant.ofEpochMilli(updateTs);
+    }
+
+    public void setUpdateTs(Instant updateTs) {
+        if (updateTs == null) {this.updateTs = null; return;}
+        this.updateTs = updateTs.toEpochMilli();
     }
 }

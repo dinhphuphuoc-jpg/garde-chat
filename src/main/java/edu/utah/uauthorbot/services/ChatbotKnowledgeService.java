@@ -88,7 +88,7 @@ public class ChatbotKnowledgeService {
             return null;
         }
         ChatbotKnowledge chatbotKnowledge = optionalKnowledge.get();
-        if (chatbotKnowledge.getChatbot().getId() != chatbotId)
+        if (!chatbotId.equals( chatbotKnowledge.getChatbot().getId()))
             return null;
         return new ChatbotKnowledgeDescriptor(chatbotKnowledge, true);
     }
@@ -228,7 +228,7 @@ public class ChatbotKnowledgeService {
         //need to make sure the media is present on the current chatbot.
         Optional<ChatbotKnowledge> chatbotKnowledgeOptional = chatbotKnowledgeRepository.findById(chatbotKnowledgeDescriptor.getId());
         ChatbotKnowledge knowledgeToUpdate = chatbotKnowledgeOptional.isPresent() ? chatbotKnowledgeOptional.get() : null;
-        if (knowledgeToUpdate == null || knowledgeToUpdate.getChatbot().getId() != chatbotId) {
+        if (knowledgeToUpdate == null || !chatbotId.equals(knowledgeToUpdate.getChatbot().getId())) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_KNOWLEDGE_DOES_NOT_EXIST);
         }
 

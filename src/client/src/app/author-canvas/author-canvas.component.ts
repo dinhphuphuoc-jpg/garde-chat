@@ -312,7 +312,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
 
     this.populateChatbotNodesAndTransitionsFromGraph();
 
-    this.chatbotService.addBot(this.chatbot).subscribe({
+    this.chatbotService.saveBot(this.chatbot).subscribe({
       next: (data: any) => {
         if (this.chatbot) {
           this.chatbot.id = data;
