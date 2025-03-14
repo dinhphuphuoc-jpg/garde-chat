@@ -72,6 +72,7 @@ public class ChatbotMessageController {
             messageContents.add(messageContentError);
             messageContents.add(messageEnd);
 
+            logger.info("Error processing message", ex);
             chatbotMessage.setMessageContentList(messageContents);
         }
         return new ResponseEntity<>(chatbotMessage, HttpStatus.OK);

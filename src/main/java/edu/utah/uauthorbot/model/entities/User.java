@@ -4,6 +4,8 @@ import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import jakarta.persistence.*;
+
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -44,6 +46,12 @@ public class User {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private Set<ChatbotCustodian> chatbotCustodianSet = new HashSet<>();
+
+    @Column(name = "create_ts")
+    private Long createTs;
+
+    @Column(name = "update_ts")
+    private Long updateTs;
 
     public String getId() {
         return id;
@@ -136,4 +144,25 @@ public class User {
     public void setEnabled(boolean enabled) {
         isEnabled = enabled;
     }
+
+    public Instant getCreateTs() {
+        if (createTs == null) {return null;}
+        return Instant.ofEpochMilli(createTs);
+    }
+
+    public void setCreateTs(Instant createTs) {
+        if (createTs == null) {this.createTs = null; return;}
+        this.createTs = createTs.toEpochMilli();
+    }
+
+    public Instant getUpdateTs() {
+        if (updateTs == null) {return null;}
+        return Instant.ofEpochMilli(updateTs);
+    }
+
+    public void setUpdateTs(Instant updateTs) {
+        if (updateTs == null) {this.updateTs = null; return;}
+        this.updateTs = updateTs.toEpochMilli();
+    }
+
 }
