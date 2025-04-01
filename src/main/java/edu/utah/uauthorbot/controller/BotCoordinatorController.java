@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.DataSlot;
 import edu.utah.uauthorbot.model.descriptors.*;
 import edu.utah.uauthorbot.services.ChatbotMediaAccessLogService;
 import edu.utah.uauthorbot.services.ChatbotService;
@@ -159,5 +160,22 @@ public class BotCoordinatorController {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
     }
+
+    @PostMapping("/chatbot/{chatbotUrlId}/detectData")
+    public ResponseEntity<Map<String, Object>> detectData(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @RequestBody EntityDetectionRequestDescriptor centityDetectionRequestDescriptor) {
+        try {
+            String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
+            if (chatbotId == null)
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, false);
+            if (!chatbotDescriptor.getProperties().getCreateSessionSecret().equals(chatbotSecret)) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+            return new ResponseEntity<>(this.llmConversationService.detectDataFromString(centityDetectionRequestDescriptor, chatbotDescriptor), HttpStatus.OK);
+        } catch (ChatbotException ex) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
+    }
+
 
 }

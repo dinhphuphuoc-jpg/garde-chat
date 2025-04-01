@@ -9,7 +9,7 @@ import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotMedia;
 import edu.utah.uauthorbot.repository.ChatbotMediaRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
-import org.apache.tomcat.util.codec.binary.Base64;
+import java.util.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -114,7 +114,7 @@ public class ChatbotMediaService {
                 String mimeType = this.getMimeType(mediaContentRaw);
                 Map<String,Object> mediaContentMap = new HashMap<>();
                 mediaContentMap.put("mimeType",  mimeType);
-                mediaContentMap.put("content", Base64.decodeBase64(mediaContent));
+                mediaContentMap.put("content", Base64.getDecoder().decode(mediaContent));
                 return mediaContentMap;
 //            break;
             case YOUTUBE_VIDEO:
