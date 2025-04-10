@@ -40,6 +40,9 @@ public class ConversationService {
     @Value("#{${uauthorbot.default-message-prefix-for-mapped-buttons-map-with-ai}}")
     private Map<String, String> defaultMessageForPrefixWithAI;
 
+    @Value("#{${uauthorbot.default-message-fill-requested-data}}")
+    private Map<String, String> defaultMessageFillRequestedData;
+
 
 
     @Value("#{${uauthorbot.default-message-for-invalid-option-map}}")
@@ -156,7 +159,8 @@ public class ConversationService {
 
                 //check if all the dataslots contain values, if not stay on the same node.
                 if (!allDataSlotsContainValue(chatbotSession, transitionCollectingDataSlot.getDataSlot())) {
-                    chatbotMessage.getMessageContentList().add(new MessageContent("Please fill in all the required slots."));
+                    String message = this.getMessageFromMap(this.defaultMessageFillRequestedData, getLanguageCodeFromSession(chatbotSession));
+                    chatbotMessage.getMessageContentList().add(new MessageContent(message));
                     targetChatNode = lastChatNode;
                     processTargetNode(lastChatNode, chatbotDescriptor, chatbotSession, chatbotMessage);
                 } else {

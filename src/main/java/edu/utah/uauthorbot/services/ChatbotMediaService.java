@@ -110,7 +110,7 @@ public class ChatbotMediaService {
                         mediaContentRaw = (String)alternateLanguageMediaContentOptional.get().getContent();
                     }
                 }
-                String mediaContent = mediaContentRaw.substring( mediaContentRaw.indexOf(",") );
+                String mediaContent = mediaContentRaw.substring( mediaContentRaw.indexOf(",")+1 );
                 String mimeType = this.getMimeType(mediaContentRaw);
                 Map<String,Object> mediaContentMap = new HashMap<>();
                 mediaContentMap.put("mimeType",  mimeType);
