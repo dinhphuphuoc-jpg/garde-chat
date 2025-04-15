@@ -17,6 +17,7 @@ import {ReadmeComponent} from "./readme/readme.component";
 import {ChatbotSessionsComponent} from "./chatbot-sessions/chatbot-sessions.component";
 import {LeaveGuard} from "./author-canvas/can-leave-canvas";
 import {ManageLlmModelsComponent} from "./manage-llm-models/manage-llm-models.component";
+import {ChatbotDashboardComponent} from "./chatbot-dashboard/chatbot-dashboard.component";
 
 const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -29,6 +30,7 @@ const routes: Routes = [
   { path: 'clientManageLlmModels', component: ManageLlmModelsComponent },
   { path: 'clientManageBots', component: ManageBotsComponent },
   { path: 'clientManageBots/:chatbotId/sessions', component: ChatbotSessionsComponent },
+  { path: 'clientDashboard', component: ChatbotDashboardComponent },
   { path: 'clientAbout', component: AboutComponent },
   { path: 'authorcanvas/:chatbotId', component: AuthorCanvasComponent, canDeactivate: [LeaveGuard] },
   { path: 'authorcanvas/:chatbotId/media-library', component: ChatbotMediaLibraryComponent },

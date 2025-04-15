@@ -1,0 +1,21 @@
+<h1>Chatbots Dashboard</h1>
+
+<div *ngIf="isLoading">
+  <mat-spinner></mat-spinner> Loading...
+</div>
+
+<div *ngIf="!isLoading" class="dashboard-container">
+  <!-- Google Line Chart Card -->
+  <div class="data-card">
+    <div *ngIf="tableData && tableData.length > 0; else noData" class="chart-wrapper">
+      <h2 class="chart-title">Number of Chatbot Sessions per Day</h2>
+      <div #chartContainer id="chart_container" class="chart-container"></div>
+    </div>
+
+    <ng-template #noData>
+      <div class="no-data-message">
+        <p>No session data available. Start creating chatbot sessions to see data here.</p>
+      </div>
+    </ng-template>
+  </div>
+</div>

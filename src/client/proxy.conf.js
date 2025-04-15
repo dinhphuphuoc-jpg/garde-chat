@@ -25,6 +25,7 @@ const PROXY_CONFIG = [
             "/videoViewingLog/event",
             "/changePassword",
             "/system",
+            "/dashboard",
         ],
         target: "http://localhost:8080/ubot/",
         secure: false

@@ -47,6 +47,7 @@ import {DialogNewSessionComponent} from "./dialog-new-session/dialog-new-session
 import {MatNativeDateModule} from "@angular/material/core";
 import {DialogViewDataSlotsComponent} from "./dialog-view-dataslots/dialog-view-data-slots.component";
 import {DialogViewTranscriptComponent} from "./dialog-view-transcript/dialog-view-transcript.component";
+import {ChatbotDashboardComponent} from "./chatbot-dashboard/chatbot-dashboard.component";
 import {DialogErrorMessageComponent} from "./dialog-error-message/dialog-error-message.component";
 import {ClipboardModule} from "@angular/cdk/clipboard";
 import {DialogEditUtteranceComponent} from "./dialog-edit-utterance/dialog-edit-utterance.component";
@@ -86,6 +87,7 @@ import {ManageLlmModelsComponent} from "./manage-llm-models/manage-llm-models.co
         ChatbotAiAssistantComponent,
         ReadmeComponent,
         ChatbotSessionsComponent,
+        ChatbotDashboardComponent,
 
     ],
 

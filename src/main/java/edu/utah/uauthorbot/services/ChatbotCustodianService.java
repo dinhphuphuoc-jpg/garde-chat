@@ -5,11 +5,13 @@ import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotCustodian;
 import edu.utah.uauthorbot.model.entities.User;
+import edu.utah.uauthorbot.model.enums.Role;
 import edu.utah.uauthorbot.repository.ChatbotCustodianRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -30,12 +32,12 @@ public class ChatbotCustodianService {
         return isUserCustodianOfChatbot(user, chatbotDescriptor);
     }
 
-    
+
     public boolean isUserCustodianOfChatbot(User user, ChatbotDescriptor chatbotDescriptor) {
         return user.getChatbotCustodianSet().stream().filter( chatbotCustodian -> chatbotCustodian.getChatbot().getId().equals(chatbotDescriptor.getId())).findAny().isPresent();
     }
 
-    
+
     public void verifyLoggedUserIsCustodianOfChatbot(ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
         String username = userService.getUsernameFromLoggedUser();
         if (!this.isUserCustodianOfChatbot(username, chatbotDescriptor)) {
@@ -44,7 +46,7 @@ public class ChatbotCustodianService {
         }
     }
 
-    
+
     public void decorateChatbotDescriptorForEditableChatbot(ChatbotDescriptor chatbotDescriptor) {
         String loggedUsername = userService.getUsernameFromLoggedUser();
         List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_UrlId(chatbotDescriptor.getUrlId());
@@ -74,7 +76,7 @@ public class ChatbotCustodianService {
      * @param chatbotDescriptor
      * @throws ChatbotException
      */
-    
+
     public void checkoutChatbotEditing(ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
         final String loggedUsername = userService.getUsernameFromLoggedUser();
         List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_UrlId(chatbotDescriptor.getUrlId());
@@ -96,7 +98,7 @@ public class ChatbotCustodianService {
         }
     }
 
-    
+
     public void verifyIfChatbotEditingIsCheckedOutByLoggedUser(ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
         final String loggedUsername = userService.getUsernameFromLoggedUser();
         User user = userService.getUserFromUsername(loggedUsername);
@@ -122,7 +124,7 @@ public class ChatbotCustodianService {
 
 
 
-    
+
     public void checkinChatbotEditing(ChatbotDescriptor chatbotDescriptor) {
         final String loggedUsername = userService.getUsernameFromLoggedUser();
         List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_UrlId(chatbotDescriptor.getUrlId());
@@ -139,5 +141,49 @@ public class ChatbotCustodianService {
         }
     }
 
+    /**
+     * Verifies if the logged user is an admin
+     * @throws ChatbotException if the user is not an admin
+     */
+    public void verifyLoggedUserIsAdmin() throws ChatbotException {
+        String username = userService.getUsernameFromLoggedUser();
+        User user = userService.getUserFromUsername(username);
+        if (user == null || !isUserAdmin(user)) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_ADMIN);
+        }
+    }
 
+    /**
+     * Checks if a user has the admin role
+     * @param user the user to check
+     * @return true if the user has the admin role, false otherwise
+     */
+    private boolean isUserAdmin(User user) {
+        return user.getUserRoles().stream()
+                .anyMatch(userRole -> userRole.getRole() == Role.ROLE_ADMIN);
+    }
+
+    /**
+     * Gets the username of the currently logged-in user
+     * @return the username of the logged-in user
+     */
+    public String getLoggedUsername() {
+        return userService.getUsernameFromLoggedUser();
+    }
+
+    /**
+     * Gets all chatbot IDs that the specified user is a custodian of
+     * @param username the username to check
+     * @return a list of chatbot IDs
+     */
+    public List<String> getChatbotIdsCustodiedByUser(String username) {
+        User user = userService.getUserFromUsername(username);
+        if (user == null) {
+            return new ArrayList<>();
+        }
+
+        return user.getChatbotCustodianSet().stream()
+                .map(custodian -> custodian.getChatbot().getId())
+                .collect(java.util.stream.Collectors.toList());
+    }
 }
