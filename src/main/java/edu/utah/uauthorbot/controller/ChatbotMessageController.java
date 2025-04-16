@@ -51,7 +51,7 @@ public class ChatbotMessageController {
             chatbotSession.setOfferMappedTransitionsInputUtterance(true);
         }
 
-        ChatbotMessage chatbotMessage = null;
+        ChatbotMessage chatbotMessage;
         try {
             chatbotMessage = conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession);
             if (isSmsMessaging) {
@@ -73,6 +73,7 @@ public class ChatbotMessageController {
             messageContents.add(messageEnd);
 
             logger.info("Error processing message", ex);
+            chatbotMessage = new ChatbotMessage();
             chatbotMessage.setMessageContentList(messageContents);
         }
         return new ResponseEntity<>(chatbotMessage, HttpStatus.OK);

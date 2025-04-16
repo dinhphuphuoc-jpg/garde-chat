@@ -13,8 +13,7 @@ public class NodeTransition {
     private Integer sequence;
     private String profile;
     private String dataSlot;
-    private List<DataSlotOption> dataSlotOptions;
-    private boolean allowFreeTextEntry;
+    private String llmModelDataSlot;
 
     private NodeTransition() {
     }
@@ -85,11 +84,6 @@ public class NodeTransition {
         this.dataSlot = dataSlot;
     }
 
-    public List<DataSlotOption> getDataSlotOptions() {
-        if (dataSlotOptions == null)
-            dataSlotOptions = new LinkedList<>();
-        return dataSlotOptions;
-    }
 
     public boolean isPassThroughTransition() {
         return passThroughTransition;
@@ -99,15 +93,11 @@ public class NodeTransition {
         this.passThroughTransition = passThroughTransition;
     }
 
-    public void setDataSlotOptions(List<DataSlotOption> dataSlotOptions) {
-        this.dataSlotOptions = dataSlotOptions;
+    public String getLlmModelDataSlot() {
+        return llmModelDataSlot;
     }
 
-    public boolean isAllowFreeTextEntry() {
-        return allowFreeTextEntry;
-    }
-
-    public void setAllowFreeTextEntry(boolean allowFreeTextEntry) {
-        this.allowFreeTextEntry = allowFreeTextEntry;
+    public void setLlmModelDataSlot(String llmModelDataSlot) {
+        this.llmModelDataSlot = llmModelDataSlot;
     }
 }

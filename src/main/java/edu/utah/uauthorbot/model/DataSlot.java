@@ -7,6 +7,7 @@ public class DataSlot {
     private String name;
     private DataType dataType;
     private String initialValue;
+    private String description;
 
     public DataSlot() {
     }
@@ -36,6 +37,21 @@ public class DataSlot {
 
     public void setInitialValue(String initialValue) {
         this.initialValue = initialValue;
+    }
+
+    public String getDescription() {
+        if (this.description == null) {
+            description = "";
+        }
+        return description;
+    }
+
+    public void setDescription(String description) {
+        if (description == null) {
+            this.description = "";
+            return;
+        }
+        this.description = description;
     }
 }
 

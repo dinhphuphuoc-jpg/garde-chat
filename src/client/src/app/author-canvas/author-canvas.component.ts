@@ -1,5 +1,4 @@
-import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, OnInit, ViewChild} from '@angular/core';
-import {LocalStorageService} from '../local-storage.service';
+import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {ChatbotService} from "../service/chatbot.service";
 import {Chatbot} from "../models/chatbot.model";
 import {ChatNode} from "../models/chat-node.model";
@@ -15,15 +14,15 @@ import {SessionRegisterModel} from "../models/session-register.model";
 import {DialogChatbotPropertiesComponent} from "../dialog-chatbot-properties/dialog-chatbot-properties.component";
 import {Properties} from "../models/properties.model";
 import {environment} from "../../environments/environment";
-import {Clipboard} from "@angular/cdk/clipboard";
 import {AuthoringUtilsService} from "../service/authoring-utils.service";
 import {ChatbotMediaLibraryService} from "../service/chatbot-media-library.service";
-import {MatTableDataSource} from "@angular/material/table";
 import {ChatbotMedia} from "../models/chatbot-media.model";
 import {ChatbotAiAssistant} from "../models/chatbot-ai-assistant.model";
 import {ChatbotAiAssistantService} from "../service/chatbot-ai-assistant.service";
 import {DialogErrorMessageComponent} from "../dialog-error-message/dialog-error-message.component";
 import {CanLeaveCanvas} from "./can-leave-canvas";
+import {LlmModelDescriptor} from "../models/llm-model-descriptor.model";
+import {LlmModelsService} from "../service/llm-models.service";
 
 
 declare var initChatBotWidget: Function;
@@ -71,12 +70,13 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
   signedinUser: string = '';
   chatbotId: string = '';
   chatbotEditable: boolean = false;
+  supportedModelsMap: Map<string, string> = new Map();
 
 
-  constructor(private localStorageService: LocalStorageService,
-              private clipboard: Clipboard,
+  constructor(
               private changeDetectorRef: ChangeDetectorRef,
               private chatbotService: ChatbotService,
+              private llmModelsService: LlmModelsService,
               private mediaService: ChatbotMediaLibraryService,
               private dialog: MatDialog,
               private authService: AuthService,
@@ -91,9 +91,32 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
     this.route.paramMap.subscribe((params:any) => {
       let id = params.get('chatbotId');
       this.chatbotId = id;
+      this.initSupportedModelsMap();
       this.loadChatbot();
     })
   }
+
+
+  initSupportedModelsMap(){
+
+    this.llmModelsService.getAllByChatbot(this.chatbotId).subscribe({
+
+      next: (value: any) => {
+        this.supportedModelsMap  = new Map();
+        let modelDescriptorList = value.models;
+
+        modelDescriptorList.forEach( (modelDescriptor: LlmModelDescriptor) => {
+          if (modelDescriptor.model.startsWith('nomic-embed')) return;
+          this.supportedModelsMap.set(modelDescriptor.model, modelDescriptor.name);
+        });
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+      complete: () => {}
+    })
+  }
+
 
   // our method
   canLeaveCanvas(): boolean {
@@ -238,8 +261,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
         if (!edgeEmbededData) return;
 
 
-        nodeTransition.dataSlotOptions = edgeEmbededData.dataSlotOptions;
         nodeTransition.dataSlot = edgeEmbededData.dataSlot;
+        nodeTransition.llmModelDataSlot = edgeEmbededData.llmModelDataSlot;
         nodeTransition.text = edgeEmbededData.text;
         nodeTransition.sequence = edgeEmbededData.sequence;
         nodeTransition.alternateLanguageLabelArray = edgeEmbededData.alternateLanguageLabelArray;
@@ -358,7 +381,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       let languageDataSlot: DataSlot = {
         name: 'language',
         dataType: "TEXT",
-        initialValue: undefined
+        initialValue: undefined,
+        description: "The langauge of the user's input. Accepted types are ES, PT and FR."
       };
       this.chatbot.properties.dataSlots.push(languageDataSlot);
     }
@@ -367,7 +391,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       let openChatTextDataSlot: DataSlot = {
         name: 'openchattext',
         dataType: "TEXT",
-        initialValue: undefined
+        initialValue: undefined,
+        description: ""
       };
       this.chatbot.properties.dataSlots.push(openChatTextDataSlot);
     }
@@ -376,7 +401,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       let llmUtteranceSlotReferenceTextDataSlot: DataSlot = {
         name: 'llm_utterance_reference',
         dataType: "TEXT",
-        initialValue: undefined
+        initialValue: undefined,
+        description: "",
       };
       this.chatbot.properties.dataSlots.push(llmUtteranceSlotReferenceTextDataSlot);
     }
@@ -530,7 +556,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       dataSlot = {
         name: "",
         dataType: 'TEXT',
-        initialValue: ''
+        initialValue: '',
+        description: '',
       };
     } else {
       dataSlot = this.chatbot.properties.dataSlots[slotIndex];
@@ -635,7 +662,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       width: '80%',
       data: {
         nodeTransition: nodeTransition,
-        currentNode: selectedNode,
+        supportedModelsMap: this.supportedModelsMap,
         dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
       },
     });

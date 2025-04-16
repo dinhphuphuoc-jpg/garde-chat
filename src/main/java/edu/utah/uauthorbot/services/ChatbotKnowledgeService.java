@@ -123,7 +123,7 @@ public class ChatbotKnowledgeService {
         }
 
         try {
-            this.ingestAndEmbedLocalContent2(chatbotKnowledge);
+            this.ingestAndEmbedLocalContent(chatbotKnowledge);
             chatbotKnowledgeRepository.save(chatbotKnowledge);
         } catch (DataIntegrityViolationException ex) {
             logger.error("Error creating chatbot knowledge.", ex.getMessage());
@@ -143,7 +143,7 @@ public class ChatbotKnowledgeService {
      * content, this ID is the ID of the knowledge content.
      * @param chatbotKnowledge
      */
-    private void ingestAndEmbedLocalContent2(ChatbotKnowledge chatbotKnowledge) {
+    private void ingestAndEmbedLocalContent(ChatbotKnowledge chatbotKnowledge) {
         deleteEmbeddingsIfAny(chatbotKnowledge);
 
         DocumentByParagraphSplitter splitter = new DocumentByParagraphSplitter(1024, 0);
@@ -152,7 +152,7 @@ public class ChatbotKnowledgeService {
         metadata.put("chatbot_knowledge_reference_id", chatbotKnowledge.getReferenceId());
         metadata.put("chatbot_id", chatbotKnowledge.getChatbot().getId());
         metadata.put("embed_ts_ms", Instant.now().toEpochMilli());
-        Document document = new Document(chatbotKnowledge.getKnowledgeText(), metadata);
+        Document document = Document.from(chatbotKnowledge.getKnowledgeText(), metadata);
         List<TextSegment> textSegments = splitter.split(document);
         List<String> embedIds = new ArrayList<>();
 
@@ -163,60 +163,6 @@ public class ChatbotKnowledgeService {
         }
         chatbotKnowledge.setEmbeddingsIdList(String.join(",", embedIds));
         logger.info("Stored new embeddings for knowledge id: " + chatbotKnowledge.getId());
-
-//        questionTheContent(chatbotKnowledge.getId(),"llama3.2:latest", "");
-    }
-
-
-
-    private void ingestAndEmbedLocalContent(ChatbotKnowledge chatbotKnowledge) {
-//        String filePath = "/Users/u0776346/Desktop/llmtest.txt"; // Update with the actual path to garde.txt
-
-        try {
-            // Read all lines from the file
-//            List<String> lines = Files.readAllLines(Paths.get(filePath));
-            List<TextSegment> tempStore = new ArrayList<>(); // Temporary store for debug
-            String line = chatbotKnowledge.getKnowledgeText();
-
-//            for (String line : lines) {
-                // Check if the line is not null or blank
-                if (line != null && !line.trim().isEmpty()) {
-                    System.out.println("===========>");
-                    System.out.println(line);
-
-                    // Create a text segment from each line
-                    TextSegment textSegment = TextSegment.from(line);
-
-                    System.out.println("textSegment =====>");
-                    System.out.println(textSegment);
-
-                    // Generate an embedding for the line
-                    Embedding embedding = embeddingModel.embed(line).content();
-
-                    System.out.println("Generated embedding size: " + embedding.vector().length);
-
-                    System.out.println("Generated embedding content: " + Arrays.toString(embedding.vector())); // Debug statement
-
-                    // Add the embedding and the text segment to the embedding store
-                    String embeddingId = embeddingStore.add(embedding, textSegment);
-
-//                    System.out.println("embeddingId: " + embeddingId);
-//                    tempStore.add(textSegment); // Store for later inspection
-//                    questionTheContent(embeddingId,"llama3.2:latest", "");
-                }
-//            }
-
-            // Log all stored segments for verification
-//            System.out.println("Ingested Text Segments:");
-//            tempStore.forEach(segment -> System.out.println(segment.text() + "**************") ); // Check what was added
-
-//            return getView(model, "12: Ingesting Local File", "Ingesting data from garde.txt", "OK");
-
-        } catch (Exception e) {
-            e.printStackTrace();
-//            return getView(model, "12: Ingesting Local File", "Error reading file", e.getMessage());
-        }
-
     }
 
     public void update(ChatbotKnowledgeDescriptor chatbotKnowledgeDescriptor, String chatbotId) throws ChatbotException {
@@ -235,7 +181,7 @@ public class ChatbotKnowledgeService {
         knowledgeToUpdate.setName(chatbotKnowledgeDescriptor.getName());
         knowledgeToUpdate.setKnowledgeText(chatbotKnowledgeDescriptor.getKnowledgeText());
 
-        ingestAndEmbedLocalContent2(knowledgeToUpdate);
+        ingestAndEmbedLocalContent(knowledgeToUpdate);
 
         chatbotKnowledgeRepository.save(knowledgeToUpdate);
     }

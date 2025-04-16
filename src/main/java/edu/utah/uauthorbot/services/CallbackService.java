@@ -156,7 +156,7 @@ public class CallbackService {
             if (responseException != null) {
                 callback.setStatus(CallStatus.ERROR);
                 callback.setLastAttemptErrorMsg(responseException.getMessage());
-            } else if (voidResponseEntity != null && voidResponseEntity.getStatusCodeValue() == 200) {
+            } else if (voidResponseEntity != null && voidResponseEntity.getStatusCode().is2xxSuccessful()) {
                 callback.setStatus(CallStatus.SUCCESS);
             } else {
                 callback.setStatus(CallStatus.ERROR);

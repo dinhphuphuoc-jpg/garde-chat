@@ -15,8 +15,6 @@ import {UUID} from "angular2-uuid";
 })
 export class DialogChatbotAiAssistantComponent implements OnInit, AfterViewChecked {
   chatbotAiAssistant: ChatbotAiAssistant;
-  tempType: string = '';
-  tempIndex: number = -1;
   isValidAiAssistantName: boolean = true;
   isNameProvided: boolean = false;
   loading: boolean = false;
