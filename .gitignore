@@ -47,14 +47,3 @@ build/
 /LLMServerPython/data/
 /imagesBackup/
 /src/main/resources/application-development.properties
-node_modules/
-
-### macOS ###
-.DS_Store
-.AppleDouble
-.LSOverride
-
-### Build artifacts ###
-src/main/resources/static/*.js
-src/main/resources/static/*.css
-src/main/resources/static/*.map
