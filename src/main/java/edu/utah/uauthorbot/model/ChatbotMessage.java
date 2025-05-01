@@ -6,8 +6,10 @@ import java.util.List;
 public class ChatbotMessage {
     private List<IMessageContent> messageContentList;
     private List<MessageButton> buttons;
+    private boolean allowFreeText;
 
     public ChatbotMessage() {
+        this.allowFreeText = false;
     }
 
     public List<IMessageContent> getMessageContentList() {
@@ -28,5 +30,13 @@ public class ChatbotMessage {
 
     public void setButtons(List<MessageButton> buttons) {
         this.buttons = buttons;
+    }
+
+    public boolean isAllowFreeText() {
+        return allowFreeText;
+    }
+
+    public void setAllowFreeText(boolean allowFreeText) {
+        this.allowFreeText = allowFreeText;
     }
 }

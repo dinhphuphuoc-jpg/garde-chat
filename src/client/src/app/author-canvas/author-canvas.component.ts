@@ -263,7 +263,9 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
 
         nodeTransition.dataSlot = edgeEmbededData.dataSlot;
         nodeTransition.llmModelDataSlot = edgeEmbededData.llmModelDataSlot;
+        nodeTransition.transitionDataSlotOptions = edgeEmbededData.transitionDataSlotOptions;
         nodeTransition.text = edgeEmbededData.text;
+        nodeTransition.dataSlotSettingType = edgeEmbededData.dataSlotSettingType;
         nodeTransition.sequence = edgeEmbededData.sequence;
         nodeTransition.alternateLanguageLabelArray = edgeEmbededData.alternateLanguageLabelArray;
         nodeTransition.profile = edgeEmbededData.profile;

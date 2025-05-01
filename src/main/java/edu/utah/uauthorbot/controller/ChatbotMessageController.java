@@ -42,6 +42,7 @@ public class ChatbotMessageController {
         String chatbotSessionId = (String)body.get("sender");
         String messagePayloadInput = (String)body.get("message");
         String messageLabel = (String)body.get("label");
+        List<Map<String, Object>> dataSlots = (List<Map<String, Object>>)body.get("data");
         ChatbotSession chatbotSession = chatbotSessionService.getById(chatbotSessionId);
 
         String userAgentHeader = request.getHeader("user-agent");
@@ -53,7 +54,7 @@ public class ChatbotMessageController {
 
         ChatbotMessage chatbotMessage;
         try {
-            chatbotMessage = conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession);
+            chatbotMessage = conversationService.processConversation(messagePayloadInput, messageLabel, chatbotSession, dataSlots);
             if (isSmsMessaging) {
                 Utils.processMessageStringForSMSMessaging(chatbotMessage);
             }
