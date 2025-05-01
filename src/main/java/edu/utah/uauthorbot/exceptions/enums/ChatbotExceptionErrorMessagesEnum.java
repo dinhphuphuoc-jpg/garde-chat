@@ -17,6 +17,7 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_SESSION_ANONYMOUS_NOT_AVAILABLE("Unable to create anonymous chatbot session."),
     CHATBOT_SESSION_REDCAP_RECORD_ID_NOT_FOUND("Unable to create anonymous chatbot session. Redcap Record ID not found"),
     CHATBOT_REDCAP_ACCOUNT_NOT_CONFIGURED("REDCap account not configured for the chatbot"),
+    CHATBOT_SAVE_VALIDATION_ERROR("Chatbot validation error. Please correct the errors before trying to save again."),
 
     CHATBOT_REGISTRATION_INVALID_START_BY_DATE("Registration start date is invalid. Possibly is in the past."),
     CHATBOT_REGISTRATION_INVALID_FINISH_BY_DATE("Registration finisht date is invalid. Possibly is in the past."),

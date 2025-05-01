@@ -920,8 +920,11 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
   }
 
   buildNodeTransitionFromEdge(edge: any) : NodeTransition| null {
-    if (!edge.value || !edge.source || !edge.target) return null;
-    let nodeTransition: NodeTransition = new NodeTransition(edge.value, edge.source.id, edge.target.id);
+    // if (!edge.value || !edge.source || !edge.target) return null;
+    let nodeTransition: NodeTransition = new NodeTransition(
+        edge.value ? edge.value : "",
+        edge.source ? edge.source.id : "",
+        edge.target ? edge.target.id : "");
     return nodeTransition;
   }
 

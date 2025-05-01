@@ -2,6 +2,8 @@ package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.ChatNode;
+import edu.utah.uauthorbot.model.NodeTransition;
 import edu.utah.uauthorbot.model.descriptors.*;
 import edu.utah.uauthorbot.model.entities.*;
 import edu.utah.uauthorbot.model.enums.Role;
@@ -19,6 +21,7 @@ import jakarta.persistence.EntityManager;
 
 import java.time.Instant;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class ChatbotService {
@@ -288,6 +291,20 @@ public class ChatbotService {
         Optional<Chatbot> optionalChatbot = chatbotRepository.findById(bot.getId());
         if (!optionalChatbot.isPresent())
             return;
+        List<String> validationErrors = validateChatbotDescriptor(descriptorService.buildChatbotDescriptor(bot));
+        if (!validationErrors.isEmpty()) {
+            String pluralSuffix = validationErrors.size() > 1 ? "s" : "";
+            String errorMessage = String.format(
+                    "%d validation error%s found: %s",
+                    validationErrors.size(),
+                    pluralSuffix,
+                    String.join(";", validationErrors)
+            );
+            throw new ChatbotException(
+                    ChatbotExceptionErrorMessagesEnum.CHATBOT_SAVE_VALIDATION_ERROR,
+                    errorMessage
+            );
+        }
 
         Chatbot existingBot = optionalChatbot.get();
         ChatbotDescriptor existingBotDescriptor = descriptorService.buildChatbotDescriptor(existingBot);
@@ -317,4 +334,117 @@ public class ChatbotService {
         bot.setUpdateTs(Instant.now());
         chatbotRepository.save(bot);
     }
+
+    /**
+     * This method validades a chatbot descriptor to make sure of the following.
+     * 1. there is at least one chatnode marked as initial chatnode and one marked as final chatnode
+     * 2. All nodeTransitions contain an origin node and a destination node.
+     * 3. if a nodetransion is marked as passthrough or is coleckting a dataslot, makesure it is the only outgoing transition from the origin node.
+     * 4. Make sure end nodes have no outgoing transitions.
+     * 5. Make sure start nodes have no incoming transitions.
+     * 6. Make sure Intermediate nodes have at least one outgoing transition and one incoming transition.
+     *
+     * @param chatbotDescriptor
+     * @return a list of error messages if the descriptor is not valid. If the descriptor is valid, the list will be empty.
+     */
+    private List<String> validateChatbotDescriptor(ChatbotDescriptor chatbotDescriptor) {
+        List<String> errorMessages = new ArrayList<>();
+        //1. check for the presence of an initial node and a final node.
+        if (chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.isStartNode()).findAny().orElse(null) == null) {
+            errorMessages.add("Chatbot must have at least one start chat node");
+        }
+        if (chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.isFinishNode()).findAny().orElse(null) == null) {
+            errorMessages.add("Chatbot must have at least one finish chat node");
+        }
+
+        //2. all transitions have at least an origin and destination
+        List<NodeTransition> orphanTransitions = chatbotDescriptor.getNodeTransitions().stream().filter(nodeTransition -> nodeTransition.getSourceId() == null || nodeTransition.getSourceId().isEmpty() || nodeTransition.getTargetId() == null || nodeTransition.getTargetId().isEmpty()).collect(Collectors.toList());
+        orphanTransitions.forEach( nodeTransition -> errorMessages.add("Node transition "+nodeTransition.getText()+" must have an origin and destination node"));
+
+        //3. if a node transition is a passthrough or is setting a slot, it must be the only transition outbound from a chatnode
+        chatbotDescriptor.getNodeTransitions().stream().filter(nodeTransition -> nodeTransition.isPassThroughTransition() || dataSlotIsSet(nodeTransition)).forEach(nodeTransition -> {
+            ChatNode originNode = chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.getId().equals(nodeTransition.getSourceId())).findAny().orElse(null);
+            if (originNode == null) {
+                errorMessages.add("Node transition " + nodeTransition.getText() + " has an origin node that does not exist in the chatbot");
+                return;
+            }
+            List<NodeTransition> outboundTransitions = findOutboundTransitions(originNode, chatbotDescriptor);
+            if (outboundTransitions.size() != 1) {
+                String isPassthroughOrDataSlot = nodeTransition.isPassThroughTransition() ? "passthrough" : "data slot";
+                String errorMessage = String.format(
+                        "Node transition '%s' is a %s and is associated with chatnode '%s' that has more than one outgoing transition. Please remove the extra transitions.",
+                        nodeTransition.getText(),
+                        isPassthroughOrDataSlot,
+                        originNode.getLabel()
+                );
+                errorMessages.add(errorMessage);
+            }
+        });
+
+        //4. make sure end nodes have no outgoing transitions
+        chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.isFinishNode()).forEach(chatNode -> {
+            List<NodeTransition> outboundTransitions = findOutboundTransitions(chatNode, chatbotDescriptor);
+            if (!outboundTransitions.isEmpty()) {
+                String errorMessage = String.format(
+                        "Chatnode '%s' is a finish node and has outgoing transitions. Please remove the extra transitions.",
+                        chatNode.getLabel()
+                );
+                errorMessages.add(errorMessage);
+            }
+
+        });
+
+        //5. make sure start nodes have no incoming transitions
+        chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.isStartNode()).forEach(chatNode -> {
+            List<NodeTransition> inboundTransitions = findInboundTransitions(chatNode, chatbotDescriptor);
+            if (!inboundTransitions.isEmpty()) {
+                String errorMessage = String.format(
+                        "Chatnode '%s' is a start node and has inbound transitions. Please remove the extra transitions.",
+                        chatNode.getLabel()
+                );
+                errorMessages.add(errorMessage);
+            }
+        });
+
+        //6. make sure intermediate nodes have at least one outgoing transition and one incoming transition
+        chatbotDescriptor.getChatNodes().stream().filter(chatNode -> !chatNode.isStartNode() && !chatNode.isFinishNode()).forEach(chatNode -> {
+            List<NodeTransition> outboundTransitions = findOutboundTransitions(chatNode, chatbotDescriptor);
+            List<NodeTransition> inboundTransitions = findInboundTransitions(chatNode, chatbotDescriptor);
+            if (outboundTransitions.isEmpty() || inboundTransitions.isEmpty()) {
+                String errorMessage = String.format(
+                        "Chatnode '%s' is an intermediate node and must have at least one outgoing transition and one incoming transition. Please add an outgoing transition and an incoming transition or remove the chatnode.",
+                        chatNode.getLabel()
+                );
+                errorMessages.add(errorMessage);
+            }
+        });
+
+        return errorMessages;
+    }
+
+    private List<NodeTransition> findOutboundTransitions(ChatNode chatNode, ChatbotDescriptor chatbotDescriptor) {
+        return chatbotDescriptor.getNodeTransitions()
+                .stream()
+                .filter( nodeTransition -> nodeTransition.getSourceId().equals(chatNode.getId()) )
+                .collect(Collectors.toList());
+    }
+
+    private List<NodeTransition> findInboundTransitions(ChatNode chatNode, ChatbotDescriptor chatbotDescriptor) {
+        return chatbotDescriptor.getNodeTransitions()
+                .stream()
+                .filter( nodeTransition -> nodeTransition.getTargetId().equals(chatNode.getId()) )
+                .collect(Collectors.toList());
+    }
+
+
+
+    private boolean dataSlotIsSet(NodeTransition nodeTransition) {
+        String valueString = nodeTransition.getDataSlot();
+        if (valueString == null)
+            return false;
+        if (valueString.trim().isEmpty() || valueString.trim().isBlank())
+            return false;
+        return true;
+    }
+
 }
