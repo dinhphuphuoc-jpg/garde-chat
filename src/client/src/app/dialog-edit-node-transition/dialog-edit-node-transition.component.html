@@ -64,12 +64,6 @@
         <fieldset *ngIf="useDataSlots">
             <legend>Data detection Parameters</legend>
 
-            <mat-form-field  class="example-form-field" appearance="fill">
-                <mat-select [(ngModel)]="this.nodeTransition.llmModelDataSlot" (selectionChange)="updateSelectedModel($event)">
-                    <mat-option *ngFor="let llmModelEntry of supportedModelsMap | keyvalue" value="{{llmModelEntry.key}}">{{llmModelEntry.value}}</mat-option>
-                </mat-select>
-                <mat-label>Select LLM model for data detection</mat-label>
-            </mat-form-field>
 
 
             <mat-chip-list>
@@ -79,7 +73,79 @@
                 </mat-chip>
             </mat-chip-list>
 
-<!--            -->
+            <p></p>
+
+            <mat-radio-group [(ngModel)]="nodeTransition.dataSlotSettingType"
+                    aria-labelledby="example-radio-group-label"
+                    class="example-radio-group">
+                <mat-radio-button class="example-radio-button" [value]="'LLM'"  (change)="buttonsOrLLMDetectToggle()"> Detect from user input </mat-radio-button>
+                <mat-radio-button class="example-radio-button" [value]="'BUTTONS'" (change)="buttonsOrLLMDetectToggle()"> Set with button options </mat-radio-button>
+            </mat-radio-group>
+            <p></p>
+
+            <mat-form-field *ngIf="nodeTransition.dataSlotSettingType === 'LLM'"  class="example-form-field" appearance="fill">
+                <mat-select [(ngModel)]="this.nodeTransition.llmModelDataSlot" (selectionChange)="updateSelectedModel($event)">
+                    <mat-option *ngFor="let llmModelEntry of supportedModelsMap | keyvalue" value="{{llmModelEntry.key}}">{{llmModelEntry.value}}</mat-option>
+                </mat-select>
+                <mat-label>Select LLM model for data detection</mat-label>
+            </mat-form-field>
+
+
+            <fieldset *ngIf="nodeTransition.dataSlotSettingType === 'BUTTONS'">
+                <legend>Buttons options</legend>
+                <button color="primary" mat-mini-fab (click)="addButtonOption()">
+                    <mat-icon>add</mat-icon>
+                </button>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Button label</th>
+                        <th></th>
+                        <th *ngFor="let dataSlotName of dataSlotsArray">{{dataSlotName}}</th>
+                        <th>Remove</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr *ngFor="let buttonOption of nodeTransition.transitionDataSlotOptions">
+                        <td>
+                            <mat-form-field class="example-form-field" appearance="fill">
+                                <mat-label>Search</mat-label>
+                                <input matInput type="text" placeholder="Search" [(ngModel)]="buttonOption.label">
+                                <mat-icon matSuffix [matMenuTriggerFor]="altLanguageMenu">translate</mat-icon>
+                            </mat-form-field>
+
+                            <mat-menu #altLanguageMenu="matMenu">
+                                <button *ngFor="let supportedLanguage of supportedLanguages" mat-menu-item (click)="editAlternateLanguageDataSlotOption(buttonOption, supportedLanguage.code)">
+                                    <mat-icon [svgIcon]="getFlagIconBasedOnLanguage(supportedLanguage.code)"></mat-icon>
+                                    {{supportedLanguage.name}}
+                                </button>
+                            </mat-menu>
+                        </td>
+                        <td>
+                            <mat-icon *ngFor="let altLanguageEntry of buttonOption.alternateLanguageArray"
+                                      (click)="editAlternateLanguageDataSlotOption(buttonOption, altLanguageEntry.code)"
+                                      [matTooltip]="altLanguageEntry.value"
+                                    [svgIcon]="getFlagIconBasedOnLanguage(altLanguageEntry.code)"></mat-icon>
+                        </td>
+                        <td  *ngFor="let dataSlotName of dataSlotsArray">
+
+                            <mat-form-field class="example-form-field" appearance="fill">
+                                <mat-label>{{dataSlotName}}</mat-label>
+                                <input matInput type="text" placeholder="Enter value for {{dataSlotName}}" [value]="getTransitionDataOption(buttonOption, dataSlotName)?.dataSlotValue" (change)="updateTransitionDataOption(buttonOption, dataSlotName, $event)">
+                            </mat-form-field>
+
+                        </td>
+                        <td><mat-icon matSuffix style="cursor: pointer" (click)="removeButtonOption(buttonOption)">remove</mat-icon></td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+            </fieldset>
+
+
+
+            <!--            -->
 <!--        <mat-form-field  class="example-form-field" appearance="fill">-->
 <!--            <mat-select [(ngModel)]="this.nodeTransition.dataSlot" (selectionChange)="updateDataSlot($event)">-->
 <!--                <mat-option *ngFor="let dataSlot of dataSlots" value="{{dataSlot.name}}">{{dataSlot.name}} ({{dataSlot.dataType}})</mat-option>-->

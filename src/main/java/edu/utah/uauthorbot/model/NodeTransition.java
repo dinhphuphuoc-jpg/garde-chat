@@ -1,5 +1,7 @@
 package edu.utah.uauthorbot.model;
 
+import edu.utah.uauthorbot.model.enums.DataSlotSettingType;
+
 import java.util.LinkedList;
 import java.util.List;
 
@@ -14,6 +16,8 @@ public class NodeTransition {
     private String profile;
     private String dataSlot;
     private String llmModelDataSlot;
+    private List<NodeTransitionDataSlotOption> transitionDataSlotOptions;
+    private DataSlotSettingType dataSlotSettingType;
 
     private NodeTransition() {
     }
@@ -99,5 +103,24 @@ public class NodeTransition {
 
     public void setLlmModelDataSlot(String llmModelDataSlot) {
         this.llmModelDataSlot = llmModelDataSlot;
+    }
+
+
+    public List<NodeTransitionDataSlotOption> getTransitionDataSlotOptions() {
+        if (transitionDataSlotOptions == null)
+            transitionDataSlotOptions = new LinkedList<>();
+        return transitionDataSlotOptions;
+    }
+
+    public void setTransitionDataSlotOptions(List<NodeTransitionDataSlotOption> transitionDataSlotOptions) {
+        this.transitionDataSlotOptions = transitionDataSlotOptions;
+    }
+
+    public DataSlotSettingType getDataSlotSettingType() {
+        return dataSlotSettingType;
+    }
+
+    public void setDataSlotSettingType(DataSlotSettingType dataSlotSettingType) {
+        this.dataSlotSettingType = dataSlotSettingType;
     }
 }

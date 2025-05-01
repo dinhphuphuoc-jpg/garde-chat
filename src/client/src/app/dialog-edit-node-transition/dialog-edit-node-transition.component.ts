@@ -6,6 +6,10 @@ import {Language} from "../models/language.model";
 import {ChatbotService} from "../service/chatbot.service";
 import {AuthoringUtilsService} from "../service/authoring-utils.service";
 import {LlmModelDescriptor} from "../models/llm-model-descriptor.model";
+import {NodeTransitionDataSlotOption} from "../models/node-transition-dataslot-option.model";
+import {DataSlotOptionPayload} from "../models/dataslot-option-payload.model";
+import {AlternateLanguageEntry} from "../models/alternate-language-entry.model";
+import {Utterance} from "../models/utterance.model";
 
 const freeTextEntryKey: string = "FREE_TEXT_ENTRY";
 
@@ -23,6 +27,7 @@ export class DialogEditNodeTransitionComponent implements OnInit {
   supportedModelsMap: Map<string, string> = new Map();
   shouldShowOptions: boolean = false;
   supportedLanguages: Language[] = [];
+  dataSlotsArray: string[] = [];
 
   constructor(
       public dialogRef: MatDialogRef<DialogEditNodeTransitionComponent>,
@@ -39,7 +44,118 @@ export class DialogEditNodeTransitionComponent implements OnInit {
       this.useDataSlots = true;
       this.setSelectedDataSlot(this.nodeTransition.dataSlot);
     }
+    this.computeDataSlotsArrayAndComputeButtonDataOptionsIfNeeded();
   }
+
+  buttonsOrLLMDetectToggle() {
+    if (this.nodeTransition.dataSlotSettingType === 'LLM')
+      this.nodeTransition.dataSlotSettingType = 'BUTTONS';
+    else
+      this.nodeTransition.dataSlotSettingType = 'LLM';
+    console.log("Data slot setting type changed to " + this.nodeTransition.dataSlotSettingType);
+  }
+
+  addButtonOption() {
+    let buttonOption: NodeTransitionDataSlotOption = new NodeTransitionDataSlotOption();
+    if (!this.nodeTransition.transitionDataSlotOptions) {
+      this.nodeTransition.transitionDataSlotOptions = [];
+    }
+    this.nodeTransition.transitionDataSlotOptions.push(buttonOption);
+    console.log("Button added.  ");
+  }
+
+  removeButtonOption(buttonOption: NodeTransitionDataSlotOption) {
+    let index = this.nodeTransition.transitionDataSlotOptions.indexOf(buttonOption);
+    if (index > -1) {
+      this.nodeTransition.transitionDataSlotOptions.splice(index, 1);
+    }
+  }
+
+  computeDataSlotsArrayAndComputeButtonDataOptionsIfNeeded(): void {
+    if (!this.nodeTransition.dataSlot) {
+      this.dataSlotsArray = [];
+    } else {
+      this.dataSlotsArray = this.nodeTransition.dataSlot.split(",").map(s => s.trim());
+    }
+    if (this.nodeTransition.dataSlotSettingType === 'BUTTONS' && this.nodeTransition.transitionDataSlotOptions) {
+      this.nodeTransition.transitionDataSlotOptions.forEach(nodeTransitionDataSlotOption   => {
+        this.dataSlotsArray.forEach(dataSlot => {
+          this.addDataSlotOptionIfNeeded(nodeTransitionDataSlotOption, dataSlot);
+        });
+        this.removeDataSlotOptionsOfNotUsedDataSlots(nodeTransitionDataSlotOption);
+      });
+
+    }
+  }
+
+  /**
+   * Removes data slot options from the given nodeTransitionDataSlotOption that are not present in the current dataSlotsArray.
+   *
+   * @param {NodeTransitionDataSlotOption} nodeTransitionDataSlotOption - The object containing data slot payload options to be filtered.
+   * @return {void} This method does not return a value.
+   */
+  removeDataSlotOptionsOfNotUsedDataSlots(nodeTransitionDataSlotOption: NodeTransitionDataSlotOption) {
+    let dataSlotOptionsToRemove: DataSlotOptionPayload[] = [];
+    nodeTransitionDataSlotOption.dataSlotPayloadOptions.forEach(dataSlotOptionPayload => {
+      if (!this.dataSlotsArray.includes(dataSlotOptionPayload.dataSlotName)) {
+        dataSlotOptionsToRemove.push(dataSlotOptionPayload);
+      }
+    });
+
+    dataSlotOptionsToRemove.forEach(dataSlotOptionPayload => {
+      let index = nodeTransitionDataSlotOption.dataSlotPayloadOptions.indexOf(dataSlotOptionPayload);
+      if (index > -1) {
+        nodeTransitionDataSlotOption.dataSlotPayloadOptions.splice(index, 1);
+      }
+    });
+
+  }
+
+  getTransitionDataOption(buttonOption: NodeTransitionDataSlotOption, dataSlotName: string): DataSlotOptionPayload | undefined {
+    return buttonOption.dataSlotPayloadOptions.find(payloadOption => payloadOption.dataSlotName === dataSlotName);
+  }
+
+  addDataSlotOptionIfNeeded(nodeTransitionDataSlotOption: NodeTransitionDataSlotOption, dataSlot: string) {
+    if (nodeTransitionDataSlotOption.dataSlotPayloadOptions.find(payloadOption => payloadOption.dataSlotName === dataSlot))
+      return;
+    let payloadOption: DataSlotOptionPayload = new DataSlotOptionPayload(dataSlot, "");
+    nodeTransitionDataSlotOption.dataSlotPayloadOptions.push(payloadOption)
+  }
+
+
+  editAlternateLanguageDataSlotOption(nodeTransitionDataSlotOption: NodeTransitionDataSlotOption, languageKey: string) {
+    let supportedLanguage = this.supportedLanguages.find( l => l.code === languageKey);
+    if (!supportedLanguage)
+      return;
+
+    if (!nodeTransitionDataSlotOption.alternateLanguageArray) {
+      nodeTransitionDataSlotOption.alternateLanguageArray = [];
+    }
+
+    let alternateLanguageEntryPosition = nodeTransitionDataSlotOption.alternateLanguageArray.findIndex( (l) => l.code === languageKey);
+    let entryExistInCurrentArray: boolean = alternateLanguageEntryPosition !== -1 ? true : false;
+
+    let alternateLanguageEntry: AlternateLanguageEntry;
+    if (!entryExistInCurrentArray) {
+      alternateLanguageEntry = new AlternateLanguageEntry();
+      alternateLanguageEntry.code = languageKey;
+      alternateLanguageEntry.value = '';
+    } else {
+      alternateLanguageEntry = nodeTransitionDataSlotOption.alternateLanguageArray[alternateLanguageEntryPosition]
+    }
+
+    let newText = prompt('Enter text for ' + supportedLanguage.name  + ' language: (Cancel will remove text if any)', alternateLanguageEntry.value);
+    if (newText && newText.trim().length > 0) {
+      alternateLanguageEntry.value = newText;
+      if (!entryExistInCurrentArray) {
+        nodeTransitionDataSlotOption.alternateLanguageArray.push(alternateLanguageEntry);
+      }
+    } else {
+      if (entryExistInCurrentArray)
+        nodeTransitionDataSlotOption.alternateLanguageArray.splice(alternateLanguageEntryPosition, 1);
+    }
+  }
+
 
   addAlternateLabelLanguage(languageCode: string) {
     if (!this.nodeTransition.alternateLanguageLabelArray) {
@@ -129,7 +245,15 @@ export class DialogEditNodeTransitionComponent implements OnInit {
       nodeTransitionDataSlot.push(dataSlotName);
       this.nodeTransition.dataSlot = nodeTransitionDataSlot.join(',');
     }
+    this.computeDataSlotsArrayAndComputeButtonDataOptionsIfNeeded();
 
+  }
+
+  updateTransitionDataOption(buttonOption: NodeTransitionDataSlotOption, dataSlotName: string, event: any){
+    let dataSlotOptionPayload = buttonOption.dataSlotPayloadOptions.find(payloadOption => payloadOption.dataSlotName === dataSlotName);
+    if (!dataSlotOptionPayload)
+      return;
+    dataSlotOptionPayload.dataSlotValue = event.currentTarget.value;
   }
 
 

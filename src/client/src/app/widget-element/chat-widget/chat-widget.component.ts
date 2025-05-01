@@ -25,6 +25,7 @@ export interface MessageButton {
   title: string;
   profile: string;
   payload: string;
+  dataSlotOptionPayloadList?: Map<string, any>;
   localPause? : boolean;
 }
 
@@ -37,6 +38,7 @@ export interface YoutubeVideo {
 export interface ChatbotMessage {
   messageContentList: MessageContent[]
   buttons: MessageButton[];
+  allowFreeText?: boolean;
 }
 
 export interface MessageContent {
@@ -48,7 +50,6 @@ export interface MessageContent {
 }
 
 const rand = (max:any) => Math.floor(Math.random() * max)
-const freeTextEntry = 'FREE_TEXT_ENTRY';
 
 
 @Component({
@@ -79,6 +80,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   public videosPlayedMap: Map<string, boolean> = new Map();
   public botTyping: boolean = false;
   private chatbotMessageToRenderQueue: ChatbotMessage[] = [];
+  private allowFreeText: boolean = false;
 
   public _visible = false
 
@@ -280,10 +282,6 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
   }
 
 
-  public isFreeTextEntry(msgButton: any): boolean {
-    return msgButton.title === freeTextEntry;
-  }
-
   public scrollToBottom() {
     if (this.bottom !== undefined) {
       this.bottom.nativeElement.scrollIntoView()
@@ -397,27 +395,28 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
 
     let originalMessage: string = message.trim();
 
-    let wrappedMessage: string = this.wrapMessageWithIntentIfNeeded(message);
-    if (originalMessage !== wrappedMessage)
-      this.sendMessage(wrappedMessage, originalMessage)
-    else
+    // let wrappedMessage: string = this.wrapMessageWithIntentIfNeeded(message);
+    // if (originalMessage !== wrappedMessage)
+    //   this.sendMessage(wrappedMessage, originalMessage)
+    // else
       this.sendMessage(originalMessage);
   }
 
-  private wrapMessageWithIntentIfNeeded(message: string): string {
-    if (this.buttonsToShow && this.buttonsToShow.length > 0) {
-      let freeTextEntryButton = this.buttonsToShow.find((button:any) => button.title === freeTextEntry);
-      if (freeTextEntryButton && freeTextEntryButton.payload)
-        return freeTextEntryButton.payload.replace(freeTextEntry, message);
-    }
-    return message;
-  }
+  // private wrapMessageWithIntentIfNeeded(message: string): string {
+  //   if (this.buttonsToShow && this.buttonsToShow.length > 0) {
+  //     let freeTextEntryButton = this.buttonsToShow.find((button:any) => button.title === freeTextEntry);
+  //     if (freeTextEntryButton && freeTextEntryButton.payload)
+  //       return freeTextEntryButton.payload.replace(freeTextEntry, message);
+  //   }
+  //   return message;
+  // }
 
-  private sendMessage( message: any, label?: any ) {
+  private sendMessage( message: any, label?: any, data?: Map<string, any> ) {
     let chatBotData = {
       sender: this.sessionId,
       message: message,
-      label: label
+      label: label,
+      data: data
     }
 
     let messageContent: MessageContent = {
@@ -525,6 +524,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
       next: (chatbotMessage: ChatbotMessage) => {
         this.prepareChatbotMessageQueueBasedOnUserPauses(chatbotMessage);
         this.renderChatbotMessageNextItemOnQueue();
+        this.allowFreeText = !!chatbotMessage.allowFreeText;
       },
       error: (error: any) => {},
       complete: () => {
@@ -591,14 +591,11 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
     if (this.chatbotMessageToRenderQueue.length > 0) {
       return true;
     }
-    return false;
-    let firstMessage = this.messages[0];
+
+    // let firstMessage = this.messages[0];
     if (this.botTyping || this.operator.status !== 'online')
       return true;
-    if (firstMessage?.messageContent?.buttons && firstMessage?.messageContent?.buttons.length > 0) {
-      let freeTextEntryButton = firstMessage.messageContent.buttons.find ((button:any) => button.title === freeTextEntry);
-      if (freeTextEntryButton)
-        return false;
+    if (!!!this.allowFreeText) {
       return true;
     }
     return false;
@@ -610,7 +607,7 @@ export class ChatWidgetComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    this.sendMessage(messageButton.payload, messageButton.title);
+    this.sendMessage(messageButton.payload, messageButton.title, messageButton.dataSlotOptionPayloadList);
   }
 
   @HostListener('window:resize', ['$event'])

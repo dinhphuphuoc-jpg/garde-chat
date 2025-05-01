@@ -1,11 +1,9 @@
 package edu.utah.uauthorbot.services;
 
-import com.google.gson.internal.LinkedTreeMap;
 import edu.utah.uauthorbot.model.ChatbotMessage;
 import edu.utah.uauthorbot.model.IMessageContent;
 import edu.utah.uauthorbot.model.MessageContent;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
-import edu.utah.uauthorbot.model.descriptors.ChatbotSessionDescriptor;
 import edu.utah.uauthorbot.model.descriptors.RegistrationDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
@@ -21,7 +19,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

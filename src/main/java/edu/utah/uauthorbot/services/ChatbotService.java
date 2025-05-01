@@ -280,6 +280,7 @@ public class ChatbotService {
     //a bot can only be updated if the user is listed as the custodian of the bot
     
     public void updateChatbot (ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
+
         Chatbot bot = descriptorService.buildChatbot(chatbotDescriptor);
         if (bot.getId() == null) {
             return;
@@ -295,7 +296,7 @@ public class ChatbotService {
 
         existingBot.setTitle(bot.getTitle());
 
-        //this prevents to erase the bot content if empty content is passed.
+        //this prevents erasing the bot content if empty content is passed.
         if (bot.getContent() == null || bot.getContent().trim().isEmpty() || bot.getContent().trim().isBlank()) {
             bot.setContent(existingBot.getContent());
         }
@@ -308,7 +309,7 @@ public class ChatbotService {
         }
 
 
-        //this prevents to erase the bot content if empty content is passed.
+        //this prevents erasing the bot content if empty content is passed.
         if (bot.getOpenAiApiKey() == null || bot.getOpenAiApiKey().trim().isEmpty() || bot.getOpenAiApiKey().trim().isBlank()) {
             bot.setOpenAiApiKey(existingBot.getOpenAiApiKey());
         }

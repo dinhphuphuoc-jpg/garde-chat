@@ -128,7 +128,7 @@ public class TwilioService {
             //now we sent the process conversation to the initial intent
             String initialIntent = "/" + launchedSession.get("initialIntent").toString();
 
-            ChatbotMessage chatbotMessage = conversationService.processConversation(initialIntent, initialIntent, chatbotSession);
+            ChatbotMessage chatbotMessage = conversationService.processConversation(initialIntent, initialIntent, chatbotSession, null);
             Utils.processMessageStringForSMSMessaging(chatbotMessage);
             sendTwilioTextMessage(chatbotMessage.getMessageContentList(), smsSession, chatbotSession.getChatbot());
         } catch (ChatbotException e) {
@@ -210,7 +210,7 @@ public class TwilioService {
         }
 
         try {
-            final ChatbotMessage chatbotMessage = conversationService.processConversation(messageBody, messageBody, mostRecentChatbotSession);
+            final ChatbotMessage chatbotMessage = conversationService.processConversation(messageBody, messageBody, mostRecentChatbotSession, null);
             Utils.processMessageStringForSMSMessaging(chatbotMessage);
             sendTwilioTextMessage(chatbotMessage.getMessageContentList(), mostRecentSmsSession, mostRecentChatbotSession.getChatbot());
         } catch (ChatbotException e) {
