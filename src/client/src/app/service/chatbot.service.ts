@@ -54,6 +54,11 @@ export class ChatbotService {
     return (this.http.put(`${this.url}${bot.id}`, bot) as Observable<string>);
   }
 
+  saveBotHeader(bot: Chatbot): Observable<string> {
+    return (this.http.put(`${this.url}${bot.id}/header/`, bot) as Observable<string>);
+  }
+
+
   // deleteBot(id: number): Observable<any> {
   //   let treatedUrl = `${this.url}/${id}`.replace("//", "/");
   //   return this.http.delete(treatedUrl, {responseType: 'text'});

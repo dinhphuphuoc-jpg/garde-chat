@@ -335,14 +335,49 @@ public class ChatbotService {
         chatbotRepository.save(bot);
     }
 
+
+    /**
+     * Updates the header information of a chatbot based on the provided descriptor.
+     * This method ensures that the chatbot exists, the logged-in user is its custodian,
+     * and the chatbot is checked out for editing by the logged-in user before updating
+     * the chatbot's title, description, URL ID, API key, and other relevant details.
+     *
+     * @param chatbotDescriptor The descriptor containing updated information for the chatbot,
+     *        including title, description, URL ID, OpenAI API key, Twilio account, and Redcap account.
+     * @throws ChatbotException If the chatbot does not exist, or if the logged-in user is not
+     *         authorized to update the chatbot, or if the chatbot has not been properly checked out
+     *         for editing by the logged-in user.
+     */
+    public void updateChatbotHeader (ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
+        Chatbot bot = this.chatbotRepository.findById(chatbotDescriptor.getId()).orElse(null);
+        if (bot == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        }
+
+        chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
+        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
+
+        bot.setTitle(chatbotDescriptor.getTitle());
+        bot.setDescription(chatbotDescriptor.getDescription());
+        bot.setUrlId(chatbotDescriptor.getUrlId());
+        if (chatbotDescriptor.getOpenAiApiKey()!= null && !chatbotDescriptor.getOpenAiApiKey().trim().isEmpty() && !chatbotDescriptor.getOpenAiApiKey().trim().isBlank()) {
+            bot.setOpenAiApiKey(chatbotDescriptor.getOpenAiApiKey());
+        }
+        bot.setTwilioAccount(chatbotDescriptor.getTwilioAccount());
+        bot.setRedcapAccount(chatbotDescriptor.getRedcapAccount());
+
+        bot.setUpdateTs(Instant.now());
+
+        this.chatbotRepository.save(bot);
+    }
+
     /**
      * This method validades a chatbot descriptor to make sure of the following.
      * 1. there is at least one chatnode marked as initial chatnode and one marked as final chatnode
      * 2. All nodeTransitions contain an origin node and a destination node.
      * 3. if a nodetransion is marked as passthrough or is coleckting a dataslot, makesure it is the only outgoing transition from the origin node.
      * 4. Make sure end nodes have no outgoing transitions.
-     * 5. Make sure start nodes have no incoming transitions.
-     * 6. Make sure Intermediate nodes have at least one outgoing transition and one incoming transition.
+     * 5. Make sure Intermediate nodes have at least one outgoing transition and one incoming transition.
      *
      * @param chatbotDescriptor
      * @return a list of error messages if the descriptor is not valid. If the descriptor is valid, the list will be empty.
@@ -394,19 +429,8 @@ public class ChatbotService {
 
         });
 
-        //5. make sure start nodes have no incoming transitions
-        chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.isStartNode()).forEach(chatNode -> {
-            List<NodeTransition> inboundTransitions = findInboundTransitions(chatNode, chatbotDescriptor);
-            if (!inboundTransitions.isEmpty()) {
-                String errorMessage = String.format(
-                        "Chatnode '%s' is a start node and has inbound transitions. Please remove the extra transitions.",
-                        chatNode.getLabel()
-                );
-                errorMessages.add(errorMessage);
-            }
-        });
 
-        //6. make sure intermediate nodes have at least one outgoing transition and one incoming transition
+        //5. make sure intermediate nodes have at least one outgoing transition and one incoming transition
         chatbotDescriptor.getChatNodes().stream().filter(chatNode -> !chatNode.isStartNode() && !chatNode.isFinishNode()).forEach(chatNode -> {
             List<NodeTransition> outboundTransitions = findOutboundTransitions(chatNode, chatbotDescriptor);
             List<NodeTransition> inboundTransitions = findInboundTransitions(chatNode, chatbotDescriptor);

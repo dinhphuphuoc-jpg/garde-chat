@@ -269,21 +269,39 @@ export class ManageBotsComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe((result: any) => {
             if (result) {
-                this.chatbotService.addBot(result).subscribe(
-                    {
-                        next: (v: any) => {
-                            //success
-                            this.loadBots();
-                        },
-                        error: (e: any) => {
-                            //error
-                            alert("Error saving the chatbot. If your creating a new chatbot, you must have administrator privileges, if you're modifying an existing bot, you need to have custodianship of the chatbot.");
-                        },
-                        complete: () => {
-                            //done
+                if (!result.id) {
+                    this.chatbotService.addBot(result).subscribe(
+                        {
+                            next: (v: any) => {
+                                //success
+                                this.loadBots();
+                            },
+                            error: (e: any) => {
+                                //error
+                                alert("Error saving the chatbot. If your creating a new chatbot, you must have administrator privileges, if you're modifying an existing bot, you need to have custodianship of the chatbot.");
+                            },
+                            complete: () => {
+                                //done
+                            }
                         }
-                    }
-                );
+                    );
+                } else {
+                    this.chatbotService.saveBotHeader(result).subscribe(
+                        {
+                            next: (v: any) => {
+                                //success
+                                this.loadBots();
+                            },
+                            error: (e: any) => {
+                                //error
+                                alert("Error saving the chatbot. If your creating a new chatbot, you must have administrator privileges, if you're modifying an existing bot, you need to have custodianship of the chatbot.");
+                            },
+                            complete: () => {
+                                //done
+                            }
+                        }
+                    );
+                }
             } else {
                 //do nothing
             }

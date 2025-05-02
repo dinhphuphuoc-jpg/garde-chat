@@ -96,8 +96,6 @@ public class LlmConversationService {
         ChatLanguageModel chatLanguageModel =  buildChatLanguageModel(modelName, openAiApiKey, temperature, topP);
         Filter filter = null;
 
-        this.entityDetection(modelName, openAiApiKey);
-
         if (knowledgeIds != null && knowledgeIds.size() > 0) {
             for (int i = 0; i < knowledgeIds.size(); i++) {
                 String knowledgeId = knowledgeIds.get(i);
@@ -148,7 +146,7 @@ public class LlmConversationService {
         try {
             answer = assistant.chat(chatbotSessionId, question);
         } catch (Exception e) {
-            answer = "Error running the assistant. Likely exceeded the timeout of " +chatTimeoutSeconds+ " seconds.";
+            answer = "Error running the assistant. Assisant timeout is set to " +chatTimeoutSeconds+ " seconds. \nError message: " +  e.getMessage();
             logger.error("Error running the assistant.", e);
         }
         //System.out.println("answer: " + answer);
@@ -269,70 +267,12 @@ public class LlmConversationService {
             ChatLanguageModel chatModel = buildChatLanguageModel(modelName, chatbotDescriptor.getOpenAiApiKey(), temperature, topP);
             ChatResponse chatResponse = chatModel.chat(chatRequest);
             String output = chatResponse.aiMessage().text();
-//            System.out.println(output); // {"name":"John","age":42,"height":1.75,"married":false}
             returnData = this.serialization.deserializeFromJson(output, Map.class);
 
         } catch (Exception e) {
             logger.error("Error running the detection.", e);
         }
         return returnData;
-    }
-
-
-    private void entityDetection(String modelName, String openAiApiKey) {
-
-        try {
-            ResponseFormat responseFormat = ResponseFormat.builder()
-                    .type(ResponseFormatType.JSON) // type can be either TEXT (default) or JSON
-                    .jsonSchema(JsonSchema.builder()
-                            .name("Person") // OpenAI requires specifying the name for the schema
-                            .rootElement(JsonObjectSchema.builder() // see [1] below
-                                    .addStringProperty("first_name", "Represents a person's first name. We are just interested in the first name. So if the user enters a full name, we will ignore the last name. ")
-                                    .addStringProperty("weight", "Weight of the person in kg. if we don't know the weight, we can leave this field empty.")
-                                    .addIntegerProperty("age")
-                                    .addNumberProperty("height_cm", "Height of the person in centimeters. If unknown, we can leave this field blank.")
-                                    .addNumberProperty("number_of_children", "Number of children the person has. If unknown, we can leave this field blank.")
-                                    .addBooleanProperty("married")
-                                    .addEnumProperty("school_level_completed", List.of("MIDDLE", "HIGH", "COLLEGE", "MASTER", "DOCTORATE"), "Represents a person's school level that one completed. If unknown, we can leave this field blank. ")
-                                    .required("first_name","name", "age", "height_cm", "weight", "married", "number_of_children", "school_level_completed") // see [2] below
-                                    .build())
-                            .build())
-                    .build();
-
-
-            dev.langchain4j.data.message.UserMessage userMessage = dev.langchain4j.data.message.UserMessage.from("""
-                    John Doe is 42 years old and lives an independent life.
-                    John dropped never finished high school.
-                    John has 2 boys and 3 girls. 
-                    He stands 5 feet and 7 inches tall and carries himself with confidence.
-                    Currently unmarried, he enjoys the freedom to focus on his personal goals and interests.
-                    """);
-
-            ChatRequest chatRequest = ChatRequest.builder()
-                    .responseFormat(responseFormat)
-                    .messages(userMessage)
-                    .build();
-            // OR
-            ChatLanguageModel chatModel = buildChatLanguageModel(modelName, openAiApiKey, 0.5, 0.5);
-
-
-//            ChatLanguageModel chatModel = OpenAiChatModel.builder()
-//                    .apiKey(chatbotDescriptor.getOpenAiApiKey())
-//                    .modelName("gpt-4o-mini")
-//                    .logRequests(true)
-//                    .logResponses(true)
-//                    .build();
-
-            ChatResponse chatResponse = chatModel.chat(chatRequest);
-
-            String output = chatResponse.aiMessage().text();
-            System.out.println(output); // {"name":"John","age":42,"height":1.75,"married":false}
-
-            Map<String, Object> person = this.serialization.deserializeFromJson(output, Map.class);
-            System.out.println(person); // Person[name=John, age=42, height=1.75, married=false]
-        } catch (Exception e) {
-            logger.error("Error running the detection.", e);
-        }
     }
 
 }
