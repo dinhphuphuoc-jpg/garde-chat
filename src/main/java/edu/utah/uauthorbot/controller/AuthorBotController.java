@@ -177,6 +177,23 @@ public class AuthorBotController {
         }
     }
 
+    @PutMapping("/{id}/header")
+    public ResponseEntity<Map<String, String>> updateBotHeader(@PathVariable("id") String chatbotId, @RequestBody ChatbotDescriptor bot) {
+        String id = chatbotId;
+        try {
+            bot.setId(id);
+            this.chatbotService.updateChatbotHeader(bot);
+            Map<String, String> map = new HashMap<>();
+            map.put("id", id);
+            return new ResponseEntity<>(map, HttpStatus.OK);
+        } catch (ChatbotException ex) {
+            HttpHeaders headers = new HttpHeaders();
+            String errorMessage = ex.getMessage().isEmpty() ? ex.getChatbotError().getErrorMessage() : ex.getChatbotError().getErrorMessage() + " - " + ex.getMessage();
+            headers.add("chatbot-error-message", errorMessage );
+            return new ResponseEntity<>(headers, HttpStatus.BAD_REQUEST);
+        }
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<Map<String, String>> updateBot(@PathVariable("id") String chatbotId, @RequestBody ChatbotDescriptor bot) {
         String id = chatbotId;
@@ -188,7 +205,8 @@ public class AuthorBotController {
             return new ResponseEntity<>(map, HttpStatus.OK);
         } catch (ChatbotException ex) {
             HttpHeaders headers = new HttpHeaders();
-            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
+            String errorMessage = ex.getMessage().isEmpty() ? ex.getChatbotError().getErrorMessage() : ex.getChatbotError().getErrorMessage() + " - " + ex.getMessage();
+            headers.add("chatbot-error-message", errorMessage );
             return new ResponseEntity<>(headers, HttpStatus.BAD_REQUEST);
         }
     }
