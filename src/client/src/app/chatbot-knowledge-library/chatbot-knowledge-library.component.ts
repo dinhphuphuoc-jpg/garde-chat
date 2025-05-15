@@ -7,6 +7,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {ChatbotKnowledgeService} from "../service/chatbot-knowledge.service";
 import {DialogChatbotKnowledgeComponent} from "../dialog-chatbot-knowledge/dialog-chatbot-knowledge.component";
 import {ChatbotKnowledge} from "../models/chatbot-knowledge.model";
+import {LiveKnowledgeProperties} from "../models/live-knowledge-properties.model";
 
 
 @Component({
@@ -51,11 +52,6 @@ export class ChatbotKnowledgeLibraryComponent implements OnInit {
     }
 
 
-    tableHasDataToShow(): boolean {
-        if (this.chatbotKnowledgeList.length > 0 && this.tableObj.displayedColumns.length > 0 )
-            return true;
-        return false;
-    }
 
 
     addKnowledge() {
@@ -92,10 +88,22 @@ export class ChatbotKnowledgeLibraryComponent implements OnInit {
     }
 
     buildKnowledge(chatbotId: string): ChatbotKnowledge {
+        let liveKnowledgeProperties: LiveKnowledgeProperties = {
+            sessionSpecific: false,
+            maxAgeMinutes: -1,
+            apiRequestInput: {
+                method: "GET",
+                url: "",
+            }
+
+
+        }
         let chatbotKnowledge: ChatbotKnowledge = {
             chatbotId: chatbotId,
             name: '',
             knowledgeText: '',
+            knowledgeType: 'STATIC',
+            liveKnowledgeProperties: liveKnowledgeProperties
         }
         return chatbotKnowledge;
     }

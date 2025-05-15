@@ -182,23 +182,23 @@ public class ConversationService {
         return chatbotMessage;
     }
 
-    private List<SlotDataEntry> buildSlotDataEntry(List<Map<String, Object>> dataList) {
-        List<SlotDataEntry> slotDataEntryList = new ArrayList<>();
+    private List<ParamEntry> buildSlotDataEntry(List<Map<String, Object>> dataList) {
+        List<ParamEntry> slotDataEntryList = new ArrayList<>();
         dataList.forEach(data -> {
             String slotName = (String) data.get("dataSlotName");
             String slotValue = (String) data.get("dataSlotValue");
-            slotDataEntryList.add(new SlotDataEntry(slotName, slotValue));
+            slotDataEntryList.add(new ParamEntry(slotName, slotValue));
         });
         return slotDataEntryList;
     }
 
-    private List<SlotDataEntry> buildSlotDataEntryFromMessageButton(MessageButton messageButton) {
-        List<SlotDataEntry> slotDataEntryList = new ArrayList<>();
+    private List<ParamEntry> buildSlotDataEntryFromMessageButton(MessageButton messageButton) {
+        List<ParamEntry> slotDataEntryList = new ArrayList<>();
         List<DataSlotOptionPayload> dataList = messageButton.getDataSlotOptionPayloadList();
         dataList.forEach(data -> {
             String slotName = data.getDataSlotName();
             String slotValue = data.getDataSlotValue();
-            slotDataEntryList.add(new SlotDataEntry(slotName, slotValue));
+            slotDataEntryList.add(new ParamEntry(slotName, slotValue));
         });
         return slotDataEntryList;
     }
@@ -242,10 +242,10 @@ public class ConversationService {
             return targetChatNode;
         }
 
-        List<SlotDataEntry> slotDataEntryList = new ArrayList<>();
+        List<ParamEntry> slotDataEntryList = new ArrayList<>();
         data.forEach((key, value) -> {
             Object slotValue = data.get(key);
-            SlotDataEntry slotDataEntry = new SlotDataEntry(key, slotValue.toString());
+            ParamEntry slotDataEntry = new ParamEntry(key, slotValue.toString());
             slotDataEntryList.add(slotDataEntry);
         });
         setDataSlotSession(chatbotSession, chatbotDescriptor, slotDataEntryList);
@@ -504,11 +504,11 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
      * @param chatbotSession
      * @param chatbotDescriptor
      */
-    private void setDataSlotSession(ChatbotSession chatbotSession, ChatbotDescriptor chatbotDescriptor, List<SlotDataEntry> slotDataEntries) throws ChatbotException {
+    private void setDataSlotSession(ChatbotSession chatbotSession, ChatbotDescriptor chatbotDescriptor, List<ParamEntry> slotDataEntries) throws ChatbotException {
         Map<String, Object> slotMap = chatbotSession.getDataSlots();
         boolean slotsUpdated = false;
         boolean redcapRecordUpdated = false;
-        for(SlotDataEntry slotDataEntry : slotDataEntries) {
+        for(ParamEntry slotDataEntry : slotDataEntries) {
             String slotName = slotDataEntry.getName();
             if (slotName.startsWith("redcap_"))
                 redcapRecordUpdated = true;

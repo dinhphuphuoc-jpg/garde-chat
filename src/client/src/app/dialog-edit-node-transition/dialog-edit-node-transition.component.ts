@@ -52,7 +52,6 @@ export class DialogEditNodeTransitionComponent implements OnInit {
       this.nodeTransition.dataSlotSettingType = 'BUTTONS';
     else
       this.nodeTransition.dataSlotSettingType = 'LLM';
-    console.log("Data slot setting type changed to " + this.nodeTransition.dataSlotSettingType);
   }
 
   addButtonOption() {
@@ -61,7 +60,6 @@ export class DialogEditNodeTransitionComponent implements OnInit {
       this.nodeTransition.transitionDataSlotOptions = [];
     }
     this.nodeTransition.transitionDataSlotOptions.push(buttonOption);
-    console.log("Button added.  ");
   }
 
   removeButtonOption(buttonOption: NodeTransitionDataSlotOption) {

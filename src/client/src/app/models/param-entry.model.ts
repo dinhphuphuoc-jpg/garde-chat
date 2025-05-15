@@ -1,4 +1,4 @@
-export class SlotDataEntry {
+export class ParamEntry {
     name: string | undefined;
     value: string | undefined;
 

@@ -12,6 +12,7 @@ import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
+import edu.utah.uauthorbot.model.enums.KnowledgeType;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import org.slf4j.Logger;
@@ -145,6 +146,8 @@ public class ChatbotKnowledgeService {
      */
     private void ingestAndEmbedLocalContent(ChatbotKnowledge chatbotKnowledge) {
         deleteEmbeddingsIfAny(chatbotKnowledge);
+        if (chatbotKnowledge.getKnowledgeText() == null || chatbotKnowledge.getKnowledgeText().trim().isEmpty() || chatbotKnowledge.getKnowledgeText().trim().isBlank())
+            return;
 
         DocumentByParagraphSplitter splitter = new DocumentByParagraphSplitter(1024, 0);
         Metadata metadata = new Metadata();
@@ -172,16 +175,19 @@ public class ChatbotKnowledgeService {
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
         //need to make sure the media is present on the current chatbot.
-        Optional<ChatbotKnowledge> chatbotKnowledgeOptional = chatbotKnowledgeRepository.findById(chatbotKnowledgeDescriptor.getId());
-        ChatbotKnowledge knowledgeToUpdate = chatbotKnowledgeOptional.isPresent() ? chatbotKnowledgeOptional.get() : null;
+        ChatbotKnowledge knowledgeToUpdate = chatbotKnowledgeRepository.findById(chatbotKnowledgeDescriptor.getId()).orElse(null);
         if (knowledgeToUpdate == null || !chatbotId.equals(knowledgeToUpdate.getChatbot().getId())) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_KNOWLEDGE_DOES_NOT_EXIST);
         }
 
         knowledgeToUpdate.setName(chatbotKnowledgeDescriptor.getName());
         knowledgeToUpdate.setKnowledgeText(chatbotKnowledgeDescriptor.getKnowledgeText());
+        knowledgeToUpdate.setKnowledgeType(chatbotKnowledgeDescriptor.getKnowledgeType());
+        knowledgeToUpdate.setLiveKnowledgeProperties(chatbotKnowledgeDescriptor.getLiveKnowledgeProperties() );
 
-        ingestAndEmbedLocalContent(knowledgeToUpdate);
+        if (knowledgeToUpdate.getKnowledgeType() == KnowledgeType.STATIC) {
+            ingestAndEmbedLocalContent(knowledgeToUpdate);
+        }
 
         chatbotKnowledgeRepository.save(knowledgeToUpdate);
     }

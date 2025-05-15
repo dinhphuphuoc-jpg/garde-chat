@@ -51,6 +51,7 @@ import {DialogErrorMessageComponent} from "./dialog-error-message/dialog-error-m
 import {ClipboardModule} from "@angular/cdk/clipboard";
 import {DialogEditUtteranceComponent} from "./dialog-edit-utterance/dialog-edit-utterance.component";
 import {ManageLlmModelsComponent} from "./manage-llm-models/manage-llm-models.component";
+import {JsonEditorComponent} from "./json-editor/json-editor.component";
 
 
 @NgModule({
@@ -86,6 +87,7 @@ import {ManageLlmModelsComponent} from "./manage-llm-models/manage-llm-models.co
         ChatbotAiAssistantComponent,
         ReadmeComponent,
         ChatbotSessionsComponent,
+        JsonEditorComponent,
 
     ],
 

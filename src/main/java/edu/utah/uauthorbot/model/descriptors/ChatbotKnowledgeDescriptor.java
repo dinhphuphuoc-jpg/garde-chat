@@ -1,8 +1,12 @@
 package edu.utah.uauthorbot.model.descriptors;
 
 
+import edu.utah.uauthorbot.model.ApiRequestInput;
+import edu.utah.uauthorbot.model.LiveKnowledgeProperties;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
+import edu.utah.uauthorbot.model.enums.KnowledgeType;
 
+import java.time.Duration;
 
 
 public class ChatbotKnowledgeDescriptor {
@@ -11,6 +15,8 @@ public class ChatbotKnowledgeDescriptor {
     private String chatbotId;
     private String name;
     private String knowledgeText;
+    private KnowledgeType knowledgeType;
+    private LiveKnowledgeProperties liveKnowledgeProperties;
 
 
     public ChatbotKnowledgeDescriptor() {
@@ -26,6 +32,16 @@ public class ChatbotKnowledgeDescriptor {
             this.knowledgeText = "";
 
         this.referenceId = chatbotKnowledge.getReferenceId();
+
+        this.knowledgeType = chatbotKnowledge.getKnowledgeType();
+        if (this.knowledgeType == null)
+            this.knowledgeType = KnowledgeType.STATIC;
+        this.liveKnowledgeProperties = chatbotKnowledge.getLiveKnowledgeProperties();
+        if (this.liveKnowledgeProperties == null) {
+            this.liveKnowledgeProperties = new LiveKnowledgeProperties();
+            this.liveKnowledgeProperties.setMaxAgeMinutes(0l);
+            this.liveKnowledgeProperties.setApiRequestInput(new ApiRequestInput());
+        }
     }
 
 
@@ -69,4 +85,19 @@ public class ChatbotKnowledgeDescriptor {
         this.knowledgeText = knowledgeText;
     }
 
+    public KnowledgeType getKnowledgeType() {
+        return knowledgeType;
+    }
+
+    public void setKnowledgeType(KnowledgeType knowledgeType) {
+        this.knowledgeType = knowledgeType;
+    }
+
+    public LiveKnowledgeProperties getLiveKnowledgeProperties() {
+        return liveKnowledgeProperties;
+    }
+
+    public void setLiveKnowledgeProperties(LiveKnowledgeProperties liveKnowledgeProperties) {
+        this.liveKnowledgeProperties = liveKnowledgeProperties;
+    }
 }

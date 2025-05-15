@@ -6,7 +6,7 @@ import {COMMA, ENTER} from "@angular/cdk/keycodes";
 import {MatChipInputEvent} from "@angular/material/chips";
 import {Utterance} from "../models/utterance.model";
 import {DataSlot} from "../models/data-slot.model";
-import {SlotDataEntry} from "../models/slotDataEntry.model";
+import {ParamEntry} from "../models/param-entry.model";
 import {ChatbotService} from "../service/chatbot.service";
 import {Language} from "../models/language.model";
 import {DialogEditNodeTransitionComponent} from "../dialog-edit-node-transition/dialog-edit-node-transition.component";
@@ -109,7 +109,7 @@ export class DialogEditChatnodeComponent implements OnInit {
   }
 
   removeSlotDataEntry(slotName: string | undefined) {
-    let slotDataEntry: SlotDataEntry | undefined = this.chatNode.slotDataEntries.find( e => e.name === slotName );
+    let slotDataEntry: ParamEntry | undefined = this.chatNode.slotDataEntries.find(e => e.name === slotName );
     if (!slotDataEntry)
       return;
     let index: number = this.chatNode.slotDataEntries.indexOf(slotDataEntry);

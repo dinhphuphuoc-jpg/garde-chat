@@ -19,7 +19,7 @@ public class ChatNode {
     private String dataSlotPreCondition;
     private List<Utterance> utterances;
     private List<String> matchingExamples;
-    private List<SlotDataEntry> slotDataEntries;
+    private List<ParamEntry> slotDataEntries;
     private String additionalInstructions;
 
 
@@ -126,13 +126,13 @@ public class ChatNode {
         this.matchingExamples = matchingExamples;
     }
 
-    public List<SlotDataEntry> getSlotDataEntries() {
+    public List<ParamEntry> getSlotDataEntries() {
         if (slotDataEntries == null)
             slotDataEntries = new LinkedList<>();
         return slotDataEntries;
     }
 
-    public void setSlotDataEntries(List<SlotDataEntry> slotDataEntries) {
+    public void setSlotDataEntries(List<ParamEntry> slotDataEntries) {
         this.slotDataEntries = slotDataEntries;
     }
 

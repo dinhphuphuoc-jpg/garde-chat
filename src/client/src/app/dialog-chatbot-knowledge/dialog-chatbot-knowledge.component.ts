@@ -2,6 +2,10 @@ import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {ChatbotKnowledge} from "../models/chatbot-knowledge.model";
 import {ChatbotKnowledgeService} from "../service/chatbot-knowledge.service";
+import {LiveKnowledgeProperties} from "../models/live-knowledge-properties.model";
+import {ApiRequestInput} from "../models/api-request-input.model";
+import {SnackbarService} from "../service/snackbar.service";
+import {ParamEntry} from "../models/param-entry.model";
 
 @Component({
   selector: 'dialog-chatbot-knowledge',
@@ -13,10 +17,13 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
   isValidKnowledgeName: boolean = true;
   okButtonEnabled: boolean = false;
   loading: boolean = false;
+  maxAgeUnit: 'NO_MAX' | 'WEEKS' | 'DAYS' | 'HOURS' | 'MINUTES' | undefined;
+  maxAge: number = 0;
 
 
   constructor(public dialogRef: MatDialogRef<DialogChatbotKnowledgeComponent>,
               private knowledgeService: ChatbotKnowledgeService,
+              private snackbarService: SnackbarService,
               @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
     this.chatbotKnowledge = data.chatbotKnowledge;
@@ -35,10 +42,100 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
         },
       });
     }
-
   }
 
+  computeMaxAge() {
+    const liveKnowledgeProperties : LiveKnowledgeProperties = this.chatbotKnowledge.liveKnowledgeProperties;
+    switch (this.maxAgeUnit) {
+      case 'NO_MAX':
+        liveKnowledgeProperties.maxAgeMinutes = 0;
+        break;
+        case 'WEEKS':
+          liveKnowledgeProperties.maxAgeMinutes = this.maxAge * 10080;
+          break;
+        case 'DAYS':
+          liveKnowledgeProperties.maxAgeMinutes = this.maxAge * 1440;
+          break;
+        case 'HOURS':
+          liveKnowledgeProperties.maxAgeMinutes = this.maxAge * 60;
+          break;
+        case 'MINUTES':
+          liveKnowledgeProperties.maxAgeMinutes = this.maxAge;
+          break;
+        default:
+          liveKnowledgeProperties.maxAgeMinutes = 0;
+          break;
+    }
+  }
+
+  renderMaxAge() {
+    const liveKnowledgeProperties : LiveKnowledgeProperties = this.chatbotKnowledge.liveKnowledgeProperties;
+    if (liveKnowledgeProperties.maxAgeMinutes <= 0) {
+      this.maxAgeUnit = 'NO_MAX';
+      this.maxAge = 0;
+      return;
+    }
+
+    if ( liveKnowledgeProperties.maxAgeMinutes % 10080 === 0) {
+      this.maxAgeUnit = 'WEEKS';
+      this.maxAge = liveKnowledgeProperties.maxAgeMinutes / 10080;
+      return;
+    } else if ( liveKnowledgeProperties.maxAgeMinutes % 1440 === 0) {
+      this.maxAgeUnit = 'DAYS';
+      this.maxAge = liveKnowledgeProperties.maxAgeMinutes / 1440;
+    } else if ( liveKnowledgeProperties.maxAgeMinutes % 60 === 0) {
+      this.maxAgeUnit = 'HOURS';
+      this.maxAge = liveKnowledgeProperties.maxAgeMinutes / 60;
+    } else {
+      this.maxAgeUnit = 'MINUTES';
+      this.maxAge = liveKnowledgeProperties.maxAgeMinutes;
+    }
+  }
+
+  addHttpHeaderParam() {
+    if (!this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.headers)
+      this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.headers = [];
+    let headerName: string | null = prompt('Enter the header name', '');
+    if (headerName === null)
+      return;
+    // @ts-ignore
+    this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.headers.push({name: headerName});
+  }
+
+
+  removeHttpHeaderParam(param: string | undefined) {
+    // const apiRequestInput: ApiRequestInput = this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput;
+    // apiRequestInput.headers?.splice().delete(param);
+  }
+
+  addHttpQueryParam() {
+    if (!this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.queryParams)
+      this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.queryParams = []
+    let queryParamName: string | null = prompt('Enter the query param name', '');
+    if (queryParamName === null)
+      return;
+    // @ts-ignore
+    this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.queryParams.push({name: queryParamName});
+  }
+
+  removeHttpQueryParam(param: string | undefined) {
+    // const apiRequestInput: ApiRequestInput = this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput;
+    // apiRequestInput.queryParams?.delete(param);
+  }
+
+  isArrayEmptyEmpty(paramEntries: ParamEntry[] | undefined): boolean {
+    if (!paramEntries)
+      return true;
+    if (paramEntries === undefined)
+      return true;
+    if (paramEntries.length === 0)
+      return true;
+    return false;
+  }
+
+
   ngOnInit(): void {
+    this.renderMaxAge();
   }
 
   validateKnowledgeName() {
@@ -59,11 +156,12 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
       this.dialogRef.close(this.chatbotKnowledge);
   }
 
-  unixToDate(unix_timestamp?: number): Date|null {
-    if (!unix_timestamp)
-      return null;
-    const date = new Date(unix_timestamp * 1000);
-    return date;
-  }
 
+  knowledgeTypeStaticLiveDataToggle() {
+    if (this.chatbotKnowledge.knowledgeType === 'STATIC')
+      this.chatbotKnowledge.knowledgeType = 'LIVEDATA';
+    else
+      this.chatbotKnowledge.knowledgeType = 'STATIC';
+
+  }
 }

@@ -1,6 +1,6 @@
 import {UUID} from "angular2-uuid";
 import {Utterance} from "./utterance.model";
-import {SlotDataEntry} from "./slotDataEntry.model";
+import {ParamEntry} from "./param-entry.model";
 
 export class ChatNode {
     id: string;
@@ -15,7 +15,7 @@ export class ChatNode {
     dataSlotPreCondition: string | undefined;
     utterances: Utterance[] = [];
     matchingExamples: string[] = [];
-    slotDataEntries: SlotDataEntry[] = [];
+    slotDataEntries: ParamEntry[] = [];
     additionalInstructions: string | undefined;
 
     constructor() {
@@ -52,7 +52,7 @@ export class ChatNode {
             return;
         }
 
-        let entry: SlotDataEntry = new SlotDataEntry();
+        let entry: ParamEntry = new ParamEntry();
         entry.name = slotname;
         entry.value = value;
         this.slotDataEntries.push(entry);
