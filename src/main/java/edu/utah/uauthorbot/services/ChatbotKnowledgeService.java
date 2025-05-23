@@ -12,9 +12,11 @@ import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
+import edu.utah.uauthorbot.model.entities.LiveKnowledgeInstance;
 import edu.utah.uauthorbot.model.enums.KnowledgeType;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
+import edu.utah.uauthorbot.repository.LiveKnowledgeInstanceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -32,6 +34,7 @@ public class ChatbotKnowledgeService {
     private final ChatbotRepository chatbotRepository;
     private final ChatbotCustodianService chatbotCustodianService;
     private final ChatbotKnowledgeRepository chatbotKnowledgeRepository;
+    private final LiveKnowledgeInstanceRepository liveKnowledgeInstanceRepository;
     private final DescriptorService descriptorService;
     private final EmbeddingModel embeddingModel;
     private final EmbeddingStore embeddingStore;
@@ -40,12 +43,14 @@ public class ChatbotKnowledgeService {
             ChatbotRepository chatbotRepository,
             ChatbotCustodianService chatbotCustodianService,
             ChatbotKnowledgeRepository chatbotKnowledgeRepository,
+            LiveKnowledgeInstanceRepository liveKnowledgeInstanceRepository,
             DescriptorService descriptorService,
             EmbeddingModel embeddingModel,
             EmbeddingStore embeddingStore) {
         this.chatbotRepository = chatbotRepository;
         this.chatbotCustodianService = chatbotCustodianService;
         this.chatbotKnowledgeRepository = chatbotKnowledgeRepository;
+        this.liveKnowledgeInstanceRepository = liveKnowledgeInstanceRepository;
         this.descriptorService = descriptorService;
         this.embeddingModel = embeddingModel;
         this.embeddingStore = embeddingStore;
@@ -189,7 +194,28 @@ public class ChatbotKnowledgeService {
             ingestAndEmbedLocalContent(knowledgeToUpdate);
         }
 
+        markLiveKnowledgeObsoleteIfAny(knowledgeToUpdate);
         chatbotKnowledgeRepository.save(knowledgeToUpdate);
+    }
+
+    /**
+     * Marks a live knowledge instance as obsolete by setting its status to obsolete, updating the obsolete timestamp,
+     * and removing all associated embeddings from the embedding store.
+     *
+     * @param chatbotKnowledge
+     */
+    public void markLiveKnowledgeObsoleteIfAny(ChatbotKnowledge chatbotKnowledge) {
+        if (chatbotKnowledge == null) return;
+
+        liveKnowledgeInstanceRepository.findAllByChatbotKnowledge(chatbotKnowledge).stream().forEach( liveKnowledgeInstance -> {
+            if (liveKnowledgeInstance.isObsolete()) return;
+            liveKnowledgeInstance.setObsolete(true);
+            List<String> embeddingIds = Arrays.asList(liveKnowledgeInstance.getEmbeddingsIdList().split(","));
+            liveKnowledgeInstance.setObsoleteTs(Instant.now().toEpochMilli());
+            embeddingStore.removeAll(embeddingIds);
+            liveKnowledgeInstanceRepository.save(liveKnowledgeInstance);
+        });
+
     }
 
 

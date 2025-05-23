@@ -96,31 +96,64 @@ export class DialogChatbotKnowledgeComponent implements OnInit {
     if (!this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.headers)
       this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.headers = [];
     let headerName: string | null = prompt('Enter the header name', '');
-    if (headerName === null)
+    let apiRequestInput: ApiRequestInput = this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput;
+    if (headerName === null || headerName.trim().length === 0)
       return;
+    if (!!apiRequestInput.headers?.find( param => param.name === headerName)) {
+      this.snackbarService.openSnackBar('Header name already exists', 'error');
+      return;
+    }
     // @ts-ignore
-    this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.headers.push({name: headerName});
+    apiRequestInput.headers.push({name: headerName});
   }
 
 
   removeHttpHeaderParam(param: string | undefined) {
-    // const apiRequestInput: ApiRequestInput = this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput;
-    // apiRequestInput.headers?.splice().delete(param);
+    const apiRequestInput: ApiRequestInput = this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput;
+    if (!apiRequestInput || !apiRequestInput.headers || !param)
+      return;
+
+    this.removeParamFromArray(apiRequestInput.headers, param);
+  }
+
+  removeParamFromArray(array: ParamEntry[], param: string ) {
+    let index: number = -1;
+    for (let i: number = 0; i < array.length; i ++) {
+      if (array[i].name === param) {
+        index = i;
+        break;
+      }
+
+    }
+    if (index === -1)
+      return;
+    array.splice(index, 1);
+
   }
 
   addHttpQueryParam() {
     if (!this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.queryParams)
       this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.queryParams = []
     let queryParamName: string | null = prompt('Enter the query param name', '');
-    if (queryParamName === null)
+    if (queryParamName === null || queryParamName.trim().length === 0)
       return;
+
+    let apiRequestInput: ApiRequestInput = this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput;
+
+    if (!!apiRequestInput.queryParams?.find( param => param.name === queryParamName)) {
+      this.snackbarService.openSnackBar('Query param name already exists', 'error');
+      return;
+    }
+
     // @ts-ignore
-    this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput.queryParams.push({name: queryParamName});
+    apiRequestInput.queryParams.push({name: queryParamName});
   }
 
   removeHttpQueryParam(param: string | undefined) {
-    // const apiRequestInput: ApiRequestInput = this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput;
-    // apiRequestInput.queryParams?.delete(param);
+    const apiRequestInput: ApiRequestInput = this.chatbotKnowledge.liveKnowledgeProperties.apiRequestInput;
+    if (!apiRequestInput || !apiRequestInput.queryParams || !param)
+      return;
+    this.removeParamFromArray(apiRequestInput.queryParams, param);
   }
 
   isArrayEmptyEmpty(paramEntries: ParamEntry[] | undefined): boolean {

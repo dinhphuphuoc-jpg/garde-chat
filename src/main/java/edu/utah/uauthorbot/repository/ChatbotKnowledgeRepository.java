@@ -11,5 +11,6 @@ public interface ChatbotKnowledgeRepository extends CrudRepository<ChatbotKnowle
     List<ChatbotKnowledge> findAllByChatbot(Chatbot chatbot);
     void deleteAllByChatbot(Chatbot chatbot);
     Optional<ChatbotKnowledge> findByReferenceIdAndChatbot(String referenceId, Chatbot chatbot);
+    Optional<ChatbotKnowledge> findByReferenceId(String referenceId);
 }
 

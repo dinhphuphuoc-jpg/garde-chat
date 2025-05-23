@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "live_knowledge")
-public class LiveKnowledge {
+public class LiveKnowledgeInstance {
     @Id
     private String id;
 
@@ -20,8 +20,11 @@ public class LiveKnowledge {
     @Column
     private long createTs;
 
+    @Column
+    private long obsoleteTs;
+
     @Column(nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
-    private boolean isObsolete;
+    private boolean obsolete;
 
     @Column(columnDefinition="TEXT")
     private String knowledgeContentText;
@@ -29,7 +32,7 @@ public class LiveKnowledge {
     @Column(columnDefinition="TEXT")
     private String embeddingsIdList;
 
-    public LiveKnowledge() {
+    public LiveKnowledgeInstance() {
     }
 
     public String getId() {
@@ -64,12 +67,20 @@ public class LiveKnowledge {
         this.createTs = createTs;
     }
 
+    public long getObsoleteTs() {
+        return obsoleteTs;
+    }
+
+    public void setObsoleteTs(long obsoleteTs) {
+        this.obsoleteTs = obsoleteTs;
+    }
+
     public boolean isObsolete() {
-        return isObsolete;
+        return obsolete;
     }
 
     public void setObsolete(boolean obsolete) {
-        isObsolete = obsolete;
+        this.obsolete = obsolete;
     }
 
     public String getKnowledgeContentText() {

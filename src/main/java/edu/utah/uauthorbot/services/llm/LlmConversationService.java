@@ -1,13 +1,12 @@
 package edu.utah.uauthorbot.services.llm;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.langchain4j.classification.ClassificationResult;
 import dev.langchain4j.classification.EmbeddingModelTextClassifier;
 import dev.langchain4j.classification.ScoredLabel;
 import dev.langchain4j.classification.TextClassifier;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
-import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.request.ResponseFormat;
 import dev.langchain4j.model.chat.request.ResponseFormatType;
@@ -24,12 +23,17 @@ import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.filter.Filter;
 
+import dev.langchain4j.store.embedding.filter.MetadataFilterBuilder;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.DataSlot;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.EntityDetectionRequestDescriptor;
-import edu.utah.uauthorbot.model.entities.AiAssistant;
+import edu.utah.uauthorbot.model.entities.*;
+import edu.utah.uauthorbot.model.enums.KnowledgeType;
 import edu.utah.uauthorbot.repository.AiAssistantRepository;
+import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
+import edu.utah.uauthorbot.repository.ChatbotRepository;
+import edu.utah.uauthorbot.services.LiveKnowledgeInstanceService;
 import edu.utah.uauthorbot.services.Serialization;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +41,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +55,10 @@ public class LlmConversationService {
     private final EmbeddingStore embeddingStore;
     private final PersistentChatMemoryStoreService chatMemoryStoreService;
     private final AiAssistantRepository aiAssistantRepository;
+    private final ChatbotKnowledgeRepository chatbotKnowledgeRepository;
     private final Serialization serialization;
+    private final ChatbotRepository chatbotRepository;
+    private final LiveKnowledgeInstanceService liveKnowledgeInstanceService;
 
     @Value("${uauthorbot.llmserver.ollama.entity-detection-default-model}")
     private String entityDetectionDefaultModel; // default model for entity detection
@@ -62,16 +70,27 @@ public class LlmConversationService {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    public LlmConversationService(EmbeddingModel embeddingModel, EmbeddingStore embeddingStore, PersistentChatMemoryStoreService chatMemoryStoreService, AiAssistantRepository aiAssistantRepository, Serialization serialization) {
+    public LlmConversationService(
+            EmbeddingModel embeddingModel,
+            EmbeddingStore embeddingStore,
+            PersistentChatMemoryStoreService chatMemoryStoreService,
+            AiAssistantRepository aiAssistantRepository,
+            ChatbotKnowledgeRepository chatbotKnowledgeRepository,
+            Serialization serialization, ChatbotRepository chatbotRepository, LiveKnowledgeInstanceService liveKnowledgeInstanceService) {
         this.embeddingModel = embeddingModel;
         this.embeddingStore = embeddingStore;
         this.chatMemoryStoreService = chatMemoryStoreService;
         this.aiAssistantRepository = aiAssistantRepository;
+        this.chatbotKnowledgeRepository = chatbotKnowledgeRepository;
+
+
         this.serialization = serialization;
+        this.chatbotRepository = chatbotRepository;
+        this.liveKnowledgeInstanceService = liveKnowledgeInstanceService;
     }
 
 
-    public String runAssistant(String assistantId, ChatbotDescriptor chatbotDescriptor, String question, String additionalInstructions, String chatbotSessionId) throws ChatbotException
+    public String runAssistant(String assistantId, ChatbotDescriptor chatbotDescriptor, String question, String additionalInstructions, ChatbotSession chatbotSession) throws ChatbotException
     {
         AiAssistant aiAssistant = aiAssistantRepository.findById(assistantId).orElse(null);
 
@@ -80,11 +99,31 @@ public class LlmConversationService {
         if (additionalInstructions != null && !additionalInstructions.isEmpty())
             instructions = instructions + "\n\n"+ additionalInstructions;
 
-        return runTheAssistant(aiAssistant.getKnowledgeReferenceIds(),
+        Chatbot chatbot = chatbotRepository.findById(chatbotDescriptor.getId()).get();
+
+
+        List<ChatbotKnowledge> staticKnowledgeList = new ArrayList<>();
+        List<ChatbotKnowledge> liveKnowledgeList = new ArrayList<>();
+
+        aiAssistant.getKnowledgeReferenceIds().forEach(id -> {
+            chatbotKnowledgeRepository.findByReferenceIdAndChatbot(id, chatbot).ifPresent(chatbotKnowledge -> {
+                if (chatbotKnowledge.getKnowledgeType() == KnowledgeType.LIVEDATA) {
+                    liveKnowledgeList.add(chatbotKnowledge);
+                } else {
+                    staticKnowledgeList.add(chatbotKnowledge);
+                }
+            });
+        });
+
+        List<String> staticKnowledgeIdList = staticKnowledgeList.stream().map(ChatbotKnowledge::getReferenceId).collect(Collectors.toList());
+        List<String> liveKnowledgeIdList = liveKnowledgeList.stream().map(ChatbotKnowledge::getReferenceId).collect(Collectors.toList());
+
+
+        return runTheAssistant( staticKnowledgeIdList, liveKnowledgeIdList,//aiAssistant.getKnowledgeReferenceIds(),
                 aiAssistant.getLlmModel(),
                 question,
                 instructions,
-                chatbotSessionId,
+                chatbotSession.getId(),
                 chatbotDescriptor.getOpenAiApiKey(),
                 aiAssistant.getParameters().getTemperature(),
                 aiAssistant.getParameters().getTopP(),
@@ -92,14 +131,26 @@ public class LlmConversationService {
     }
 
 
-    public String runTheAssistant(List<String> knowledgeIds, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages) {
-        ChatLanguageModel chatLanguageModel =  buildChatLanguageModel(modelName, openAiApiKey, temperature, topP);
+    public String runTheAssistant(List<String> staticKnowledgeIdList, List<String> liveKnowledgeIdList, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages) {
+        ChatModel chatModel = buildChatModel(modelName, openAiApiKey, temperature, topP);
         Filter filter = null;
 
-        if (knowledgeIds != null && knowledgeIds.size() > 0) {
-            for (int i = 0; i < knowledgeIds.size(); i++) {
-                String knowledgeId = knowledgeIds.get(i);
-                if (i == 0) {
+
+        for (String liveKnowledgeInstanceId : liveKnowledgeIdList) {
+            LiveKnowledgeInstance liveKnowledgeInstance = liveKnowledgeInstanceService.retrieveOrCreateLiveKnowledgeIfNeeded(liveKnowledgeInstanceId, chatbotSessionId);
+            if (liveKnowledgeInstance!= null) {
+                if (filter == null) {
+                    filter = metadataKey("live_knowledge_instance_id").isEqualTo(liveKnowledgeInstance.getId());
+                } else {
+                    filter = filter.or(metadataKey("live_knowledge_instance_id").isEqualTo(liveKnowledgeInstance.getId()));
+                }
+            }
+        };
+
+        if (staticKnowledgeIdList != null && staticKnowledgeIdList.size() > 0) {
+            for (int i = 0; i < staticKnowledgeIdList.size(); i++) {
+                String knowledgeId = staticKnowledgeIdList.get(i);
+                if (filter == null) {
                     filter = metadataKey("chatbot_knowledge_reference_id").isEqualTo(knowledgeId);
                 } else {
                     filter = filter.or(metadataKey("chatbot_knowledge_reference_id").isEqualTo(knowledgeId));
@@ -131,14 +182,14 @@ public class LlmConversationService {
             assistant = AiServices.builder(Assistant.class)
                     .systemMessageProvider(chatMemoryId -> instructions)
                     .chatMemoryProvider(chatMemoryProvider)
-                    .chatLanguageModel(chatLanguageModel)
+                    .chatModel(chatModel)
                     .contentRetriever(embeddingStoreContentRetriever)
                     .build();
         } else {
             assistant = AiServices.builder(Assistant.class)
                     .systemMessageProvider(chatMemoryId -> instructions)
                     .chatMemoryProvider(chatMemoryProvider)
-                    .chatLanguageModel(chatLanguageModel)
+                    .chatModel(chatModel)
                     .build();
         }
 
@@ -198,7 +249,7 @@ public class LlmConversationService {
     }
 
 
-    private ChatLanguageModel buildChatLanguageModel(String modelName, String openAiApiKey, Double temperature, Double topP) {
+    private ChatModel buildChatModel(String modelName, String openAiApiKey, Double temperature, Double topP) {
         if (modelName.toLowerCase().startsWith("openai-")) {
             String openAiModelName = modelName.substring(7);
             return OpenAiChatModel.builder()
@@ -264,7 +315,7 @@ public class LlmConversationService {
                     .responseFormat(responseFormat)
                     .messages(userMessage)
                     .build();
-            ChatLanguageModel chatModel = buildChatLanguageModel(modelName, chatbotDescriptor.getOpenAiApiKey(), temperature, topP);
+            ChatModel chatModel = buildChatModel(modelName, chatbotDescriptor.getOpenAiApiKey(), temperature, topP);
             ChatResponse chatResponse = chatModel.chat(chatRequest);
             String output = chatResponse.aiMessage().text();
             returnData = this.serialization.deserializeFromJson(output, Map.class);
