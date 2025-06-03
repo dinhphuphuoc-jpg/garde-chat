@@ -5,6 +5,11 @@ import { Router } from '@angular/router';
 
 declare var google: any;
 
+interface ChartDataItem {
+  date: string;
+  count: number;
+}
+
 @Component({
   selector: 'app-chatbot-dashboard',
   templateUrl: './chatbot-dashboard.component.html',
@@ -14,6 +19,7 @@ export class ChatbotDashboardComponent implements OnInit, AfterViewInit, OnDestr
   isLoading = true;
   sessionCountData: any[] = [];
 
+  showNoDataMessage = true;
   // Table configuration
   tableData: any[] = [];
   displayedColumns: string[] = ['date', 'count'];
@@ -23,9 +29,9 @@ export class ChatbotDashboardComponent implements OnInit, AfterViewInit, OnDestr
   private chart: any;
 
   constructor(
-    private dashboardService: ChatbotDashboardService,
-    private authService: AuthService,
-    private router: Router
+      private dashboardService: ChatbotDashboardService,
+      private authService: AuthService,
+      private router: Router
   ) { }
 
   ngOnInit(): void {
@@ -118,65 +124,52 @@ export class ChatbotDashboardComponent implements OnInit, AfterViewInit, OnDestr
     console.log('Session count data:', this.sessionCountData);
 
     try {
-      // Create an array for the table data
-      const tableData = [];
 
-      // If no data, add a placeholder but still show the table
+      const tableData: ChartDataItem[] = [];
+      // const tableData = [];
+
+      // If no data, show appropriate message
       if (!this.sessionCountData || this.sessionCountData.length === 0) {
-        console.log('No session data available, using placeholder');
+        console.log('No session data available');
 
-        // Add sample data for the last 7 days
-        const today = new Date();
+        // Instead of sample data, show empty state
+        this.tableData = [];
+        this.showNoDataMessage = true; // Add this property to component
 
-        for (let i = 6; i >= 0; i--) {
-          const date = new Date(today);
-          date.setDate(today.getDate() - i);
-          // Format date as string for display (MM/dd/yyyy)
-          const dateStr = `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
-          // Random number between 1 and 10
-          const count = Math.floor(Math.random() * 10) + 1;
-          tableData.push({ date: dateStr, count: count });
-        }
-      } else {
-        // Sort the data by date
-        const sortedData = [...this.sessionCountData].sort((a, b) => {
-          return new Date(a.session_date).getTime() - new Date(b.session_date).getTime();
-        });
-
-        // Transform the data for the table
-        sortedData.forEach(item => {
-          console.log('Processing item:', item);
-          // Parse the date string
-          const date = new Date(item.session_date);
-          // Format date as string (MM/dd/yyyy)
-          const dateStr = `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
-
-          // Ensure count is a number
-          const count = typeof item.session_count === 'string' ?
-                        parseInt(item.session_count) :
-                        Number(item.session_count);
-
-          console.log('Date:', dateStr, 'Count:', count);
-          tableData.push({ date: dateStr, count: count });
-        });
+        // Don't draw chart, just return
+        return;
       }
 
+      // Reset no data flag
+      this.showNoDataMessage = false;
+
+      // Process real data...
+      const sortedData = [...this.sessionCountData].sort((a, b) => {
+        return new Date(a.session_date).getTime() - new Date(b.session_date).getTime();
+      });
+
+      // Transform the data for the table
+      sortedData.forEach(item => {
+        const date = new Date(item.session_date);
+        const dateStr = `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
+        const count = parseInt(item.session_count, 10) || 0;
+
+        tableData.push({ date: dateStr, count: count });
+      });
+
       this.tableData = tableData;
-      console.log('Prepared table data:', this.tableData);
 
       // Draw the chart after data is prepared
       setTimeout(() => {
         this.drawChart();
       }, 100);
+
     } catch (error) {
       console.error('Error preparing table data:', error);
-      // Fallback to simple array format with sample data
-      this.tableData = [
-        { date: '4/10/2023', count: 5 }
-      ];
+      this.showNoDataMessage = true;
+      this.tableData = [];
     }
   }
-
 
 
   drawChart() {

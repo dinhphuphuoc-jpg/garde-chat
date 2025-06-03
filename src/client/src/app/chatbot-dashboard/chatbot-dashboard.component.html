@@ -5,17 +5,21 @@
 </div>
 
 <div *ngIf="!isLoading" class="dashboard-container">
-  <!-- Google Line Chart Card -->
-  <div class="data-card">
-    <div *ngIf="tableData && tableData.length > 0; else noData" class="chart-wrapper">
-      <h2 class="chart-title">Number of Chatbot Sessions per Day</h2>
-      <div #chartContainer id="chart_container" class="chart-container"></div>
-    </div>
+    <div class="data-card">
+        <!-- Show chart when we have data -->
+        <div *ngIf="tableData && tableData.length > 0 && !showNoDataMessage" class="chart-wrapper">
+            <h2 class="chart-title">Number of Chatbot Sessions per Day</h2>
+            <div #chartContainer id="chart_container" class="chart-container"></div>
+        </div>
 
-    <ng-template #noData>
-      <div class="no-data-message">
-        <p>No session data available. Start creating chatbot sessions to see data here.</p>
-      </div>
-    </ng-template>
-  </div>
+        <!-- Show no data message -->
+        <div *ngIf="showNoDataMessage" class="no-data-message">
+            <mat-icon>info</mat-icon>
+            <h3>No Real Data Available</h3>
+            <p>No session data is available for your chatbots yet.</p>
+            <p>Start creating chatbot sessions to see analytics here.</p>
+        </div>
+    </div>
 </div>
+
+
