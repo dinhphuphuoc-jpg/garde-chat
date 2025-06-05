@@ -23,6 +23,7 @@ import {DialogErrorMessageComponent} from "../dialog-error-message/dialog-error-
 import {CanLeaveCanvas} from "./can-leave-canvas";
 import {LlmModelDescriptor} from "../models/llm-model-descriptor.model";
 import {LlmModelsService} from "../service/llm-models.service";
+import {UUID} from "angular2-uuid";
 
 
 declare var initChatBotWidget: Function;
@@ -835,7 +836,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
     this.graph.getModel().beginUpdate();
     try {
       let cn: ChatNode = new ChatNode();
-      cn.label = "New chatnode"
+      cn.label = "New chatnode";
+      cn.id = UUID.UUID();
 
       const newNode = this.graph.insertVertex(parent, cn.id, cn.label, 20, 10, 80, 30);
       newNode.chatnode = this.authoringUtilsService.getJsonStringFromChatnode(cn);

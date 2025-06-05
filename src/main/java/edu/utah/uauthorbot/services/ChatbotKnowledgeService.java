@@ -129,7 +129,8 @@ public class ChatbotKnowledgeService {
         }
 
         try {
-            this.ingestAndEmbedLocalContent(chatbotKnowledge);
+            if (chatbotKnowledge.getKnowledgeType() != KnowledgeType.LIVEDATA)
+                this.ingestAndEmbedLocalContent(chatbotKnowledge);
             chatbotKnowledgeRepository.save(chatbotKnowledge);
         } catch (DataIntegrityViolationException ex) {
             logger.error("Error creating chatbot knowledge.", ex.getMessage());
@@ -142,7 +143,7 @@ public class ChatbotKnowledgeService {
 
 
     /***
-     * This function, gets the content and of the chatbot knowledge and generates embeddings folloing the format
+     * This function, gets the content and of the chatbot knowledge and generates embeddings following the format
      * 1. Gets the content and generates splits in segments of paragraph sizes. we want no more than 512 tokens
      * per paragraph
      * 2. One embedding is generated per paragraph and that embedding will contain metadata to identify the source of the
@@ -190,7 +191,7 @@ public class ChatbotKnowledgeService {
         knowledgeToUpdate.setKnowledgeType(chatbotKnowledgeDescriptor.getKnowledgeType());
         knowledgeToUpdate.setLiveKnowledgeProperties(chatbotKnowledgeDescriptor.getLiveKnowledgeProperties() );
 
-        if (knowledgeToUpdate.getKnowledgeType() == KnowledgeType.STATIC) {
+        if (knowledgeToUpdate.getKnowledgeType() != KnowledgeType.LIVEDATA) {
             ingestAndEmbedLocalContent(knowledgeToUpdate);
         }
 

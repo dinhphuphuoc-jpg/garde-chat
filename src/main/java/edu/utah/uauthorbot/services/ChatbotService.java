@@ -394,7 +394,10 @@ public class ChatbotService {
 
         //2. all transitions have at least an origin and destination
         List<NodeTransition> orphanTransitions = chatbotDescriptor.getNodeTransitions().stream().filter(nodeTransition -> nodeTransition.getSourceId() == null || nodeTransition.getSourceId().isEmpty() || nodeTransition.getTargetId() == null || nodeTransition.getTargetId().isEmpty()).collect(Collectors.toList());
-        orphanTransitions.forEach( nodeTransition -> errorMessages.add("Node transition "+nodeTransition.getText()+" must have an origin and destination node"));
+        orphanTransitions.forEach(
+                (nodeTransition) -> {
+                        errorMessages.add("Node transition "+nodeTransition.getText()+" must have an origin and destination node");
+                });
 
         //3. if a node transition is a passthrough or is setting a slot, it must be the only transition outbound from a chatnode
         chatbotDescriptor.getNodeTransitions().stream().filter(nodeTransition -> nodeTransition.isPassThroughTransition() || dataSlotIsSet(nodeTransition)).forEach(nodeTransition -> {

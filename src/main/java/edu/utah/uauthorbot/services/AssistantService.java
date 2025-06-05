@@ -7,7 +7,6 @@ import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
 import edu.utah.uauthorbot.model.entities.AiAssistant;
 import edu.utah.uauthorbot.model.entities.Chatbot;
-import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
 import edu.utah.uauthorbot.model.enums.KnowledgeType;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
@@ -200,9 +199,9 @@ public class AssistantService {
         knowledgeIds.forEach(knowledgeId -> {
                 chatbotKnowledgeRepository.findByReferenceIdAndChatbot(knowledgeId, chatbot).ifPresent(chatbotKnowledge -> {
                     if (chatbotKnowledge.getKnowledgeType() == KnowledgeType.LIVEDATA) {
-                        liveKnowledgeIds.add(chatbotKnowledge.getReferenceId());
+                        liveKnowledgeIds.add(chatbotKnowledge.getId());
                     } else {
-                        staticKnowledgeIds.add(chatbotKnowledge.getReferenceId());
+                        staticKnowledgeIds.add(chatbotKnowledge.getId());
                     }
                 });
             }

@@ -1,10 +1,14 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.model.ApiRequestInput;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -12,12 +16,13 @@ import java.util.stream.Collectors;
 public class HttpRequestService {
 
     private final RestTemplate restTemplate;
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     public HttpRequestService(RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
     }
 
-    public String executeRequest(ApiRequestInput input) {
+    public String executeRequest(ApiRequestInput input, final long maxResponseSizeInMB) {
         // Configure headers
         HttpHeaders headers = new HttpHeaders();
         if (input.getHeaders() != null) {
@@ -37,9 +42,38 @@ public class HttpRequestService {
                 String.class // Expect JSON response as a String
         );
 
-        // Check response status and return the result
+        // Enforce maximum response size is within limits
+        validateResponseSize(response, maxResponseSizeInMB);
+
+
         return response.getBody();
     }
+
+    private void validateResponseSize(ResponseEntity<String> response, final long maxResponseSizeInMB) {
+        // 1. First, honor Content-Length (may be -1 if missing)
+        long contentLength = response.getHeaders().getContentLength();
+        final long maxResponseSizeBites = maxResponseSizeInMB * 1024 * 1024;
+        if (contentLength > maxResponseSizeBites) {
+            String errorMessage = "Response size (" + contentLength + " bytes) exceeds the "+maxResponseSizeInMB+" MB limit.";
+            logger.error(errorMessage);
+            throw new IllegalStateException(
+                    errorMessage
+            );
+        }
+
+        // 2. Double-check with actual body size (covers unknown / wrong header)
+        String body = response.getBody();
+        if (body == null)
+            return;
+        long bodySizeInBytes = body.getBytes(StandardCharsets.UTF_8).length;
+        if ( bodySizeInBytes > maxResponseSizeBites) {
+            long bodySizeMB = bodySizeInBytes * 1024 * 1024;
+            String errorMessage = "Response body size (" + bodySizeMB + " Mbytes) exceeds the "+maxResponseSizeInMB+" Mbytes limit.";
+            logger.error(errorMessage);
+            throw new IllegalStateException(errorMessage);
+        }
+    }
+
 
     private HttpMethod resolveMethod(String method) {
         switch (method.toUpperCase()) {

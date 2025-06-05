@@ -23,7 +23,6 @@ import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.filter.Filter;
 
-import dev.langchain4j.store.embedding.filter.MetadataFilterBuilder;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.DataSlot;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
@@ -33,6 +32,7 @@ import edu.utah.uauthorbot.model.enums.KnowledgeType;
 import edu.utah.uauthorbot.repository.AiAssistantRepository;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
+import edu.utah.uauthorbot.repository.LiveKnowledgeInstanceRepository;
 import edu.utah.uauthorbot.services.LiveKnowledgeInstanceService;
 import edu.utah.uauthorbot.services.Serialization;
 import org.slf4j.Logger;
@@ -59,6 +59,7 @@ public class LlmConversationService {
     private final Serialization serialization;
     private final ChatbotRepository chatbotRepository;
     private final LiveKnowledgeInstanceService liveKnowledgeInstanceService;
+    private final LiveKnowledgeInstanceRepository liveKnowledgeInstanceRepository;
 
     @Value("${uauthorbot.llmserver.ollama.entity-detection-default-model}")
     private String entityDetectionDefaultModel; // default model for entity detection
@@ -76,7 +77,7 @@ public class LlmConversationService {
             PersistentChatMemoryStoreService chatMemoryStoreService,
             AiAssistantRepository aiAssistantRepository,
             ChatbotKnowledgeRepository chatbotKnowledgeRepository,
-            Serialization serialization, ChatbotRepository chatbotRepository, LiveKnowledgeInstanceService liveKnowledgeInstanceService) {
+            Serialization serialization, ChatbotRepository chatbotRepository, LiveKnowledgeInstanceService liveKnowledgeInstanceService, LiveKnowledgeInstanceRepository liveKnowledgeInstanceRepository) {
         this.embeddingModel = embeddingModel;
         this.embeddingStore = embeddingStore;
         this.chatMemoryStoreService = chatMemoryStoreService;
@@ -87,6 +88,7 @@ public class LlmConversationService {
         this.serialization = serialization;
         this.chatbotRepository = chatbotRepository;
         this.liveKnowledgeInstanceService = liveKnowledgeInstanceService;
+        this.liveKnowledgeInstanceRepository = liveKnowledgeInstanceRepository;
     }
 
 
@@ -115,8 +117,8 @@ public class LlmConversationService {
             });
         });
 
-        List<String> staticKnowledgeIdList = staticKnowledgeList.stream().map(ChatbotKnowledge::getReferenceId).collect(Collectors.toList());
-        List<String> liveKnowledgeIdList = liveKnowledgeList.stream().map(ChatbotKnowledge::getReferenceId).collect(Collectors.toList());
+        List<String> staticKnowledgeIdList = staticKnowledgeList.stream().map(ChatbotKnowledge::getId).collect(Collectors.toList());
+        List<String> liveKnowledgeIdList = liveKnowledgeList.stream().map(ChatbotKnowledge::getId).collect(Collectors.toList());
 
 
         return runTheAssistant( staticKnowledgeIdList, liveKnowledgeIdList,//aiAssistant.getKnowledgeReferenceIds(),
@@ -136,8 +138,8 @@ public class LlmConversationService {
         Filter filter = null;
 
 
-        for (String liveKnowledgeInstanceId : liveKnowledgeIdList) {
-            LiveKnowledgeInstance liveKnowledgeInstance = liveKnowledgeInstanceService.retrieveOrCreateLiveKnowledgeIfNeeded(liveKnowledgeInstanceId, chatbotSessionId);
+        for (String liveChatbotKnowlegeId : liveKnowledgeIdList) {
+            LiveKnowledgeInstance liveKnowledgeInstance = liveKnowledgeInstanceService.retrieveOrCreateLiveKnowledgeIfNeeded(liveChatbotKnowlegeId, chatbotSessionId);
             if (liveKnowledgeInstance!= null) {
                 if (filter == null) {
                     filter = metadataKey("live_knowledge_instance_id").isEqualTo(liveKnowledgeInstance.getId());

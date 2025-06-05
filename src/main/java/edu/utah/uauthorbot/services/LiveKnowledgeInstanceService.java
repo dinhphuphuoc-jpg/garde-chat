@@ -10,7 +10,6 @@ import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 
 import edu.utah.uauthorbot.model.ApiRequestInput;
-import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.entities.LiveKnowledgeInstance;
@@ -18,9 +17,11 @@ import edu.utah.uauthorbot.model.enums.KnowledgeType;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import edu.utah.uauthorbot.repository.LiveKnowledgeInstanceRepository;
+import edu.utah.uauthorbot.util.HtmlUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -39,6 +40,10 @@ public class LiveKnowledgeInstanceService {
     private final EmbeddingModel embeddingModel;
     private final EmbeddingStore embeddingStore;
     private final ChatbotSessionRepository chatbotSessionRepository;
+
+    @Value("${uauthorbot.llmserver.live-knowledge-max-size-mbytes:10}")
+    private long liveKnowledgeMaxSizeMBytes;
+
 
     public LiveKnowledgeInstanceService(
             ChatbotKnowledgeRepository chatbotKnowledgeRepository,
@@ -71,7 +76,7 @@ public class LiveKnowledgeInstanceService {
      */
     public LiveKnowledgeInstance retrieveOrCreateLiveKnowledgeIfNeeded(String chatbotKnowledgeId, String chabotSessionId) {
         boolean sessionSpecific = false;
-        ChatbotKnowledge chatbotKnowledge = chatbotKnowledgeRepository.findByReferenceId(chatbotKnowledgeId).orElse(null);
+        ChatbotKnowledge chatbotKnowledge = chatbotKnowledgeRepository.findById(chatbotKnowledgeId).orElse(null);
         ChatbotSession chatbotSession = chatbotSessionRepository.findById(chabotSessionId).orElse(null);
 
         if (chatbotKnowledge == null || chatbotKnowledge.getKnowledgeType() == KnowledgeType.STATIC) return null;
@@ -123,7 +128,8 @@ public class LiveKnowledgeInstanceService {
             applyDataSlotsApiRequest(apiRequestInput, chatbotSession);
         }
 
-        String requestResult = httpRequestService.executeRequest(apiRequestInput);
+        String requestResult = httpRequestService.executeRequest(apiRequestInput, liveKnowledgeMaxSizeMBytes);
+        requestResult = HtmlUtils.stripHtmlIfPresent(requestResult);
 
         DocumentByParagraphSplitter splitter = new DocumentByParagraphSplitter(1024, 0);
         Metadata metadata = new Metadata();
