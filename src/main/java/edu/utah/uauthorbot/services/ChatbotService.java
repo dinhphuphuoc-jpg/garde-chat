@@ -386,17 +386,17 @@ public class ChatbotService {
         List<String> errorMessages = new ArrayList<>();
         //1. check for the presence of an initial node and a final node.
         if (chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.isStartNode()).findAny().orElse(null) == null) {
-            errorMessages.add("Chatbot must have at least one start chat node");
+            errorMessages.add("|Chatbot must have at least one start chat node");
         }
         if (chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.isFinishNode()).findAny().orElse(null) == null) {
-            errorMessages.add("Chatbot must have at least one finish chat node");
+            errorMessages.add("|Chatbot must have at least one finish chat node");
         }
 
         //2. all transitions have at least an origin and destination
         List<NodeTransition> orphanTransitions = chatbotDescriptor.getNodeTransitions().stream().filter(nodeTransition -> nodeTransition.getSourceId() == null || nodeTransition.getSourceId().isEmpty() || nodeTransition.getTargetId() == null || nodeTransition.getTargetId().isEmpty()).collect(Collectors.toList());
         orphanTransitions.forEach(
                 (nodeTransition) -> {
-                        errorMessages.add("Node transition "+nodeTransition.getText()+" must have an origin and destination node");
+                        errorMessages.add("|Node transition "+nodeTransition.getText()+" must have an origin and destination node");
                 });
 
         //3. if a node transition is a passthrough or is setting a slot, it must be the only transition outbound from a chatnode
@@ -410,7 +410,7 @@ public class ChatbotService {
             if (outboundTransitions.size() != 1) {
                 String isPassthroughOrDataSlot = nodeTransition.isPassThroughTransition() ? "passthrough" : "data slot";
                 String errorMessage = String.format(
-                        "Node transition '%s' is a %s and is associated with chatnode '%s' that has more than one outgoing transition. Please remove the extra transitions.",
+                        "|Node transition '%s' is a %s and is associated with chatnode '%s' that has more than one outgoing transition. Please remove the extra transitions.",
                         nodeTransition.getText(),
                         isPassthroughOrDataSlot,
                         originNode.getLabel()
@@ -424,7 +424,7 @@ public class ChatbotService {
             List<NodeTransition> outboundTransitions = findOutboundTransitions(chatNode, chatbotDescriptor);
             if (!outboundTransitions.isEmpty()) {
                 String errorMessage = String.format(
-                        "Chatnode '%s' is a finish node and has outgoing transitions. Please remove the extra transitions.",
+                        "|Chatnode '%s' is a finish node and has outgoing transitions. Please remove the extra transitions.",
                         chatNode.getLabel()
                 );
                 errorMessages.add(errorMessage);

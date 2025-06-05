@@ -9,6 +9,8 @@ import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 })
 export class DialogErrorMessageComponent implements OnInit {
   error: any;
+  errorTitle: string = '';
+  errorArray: string[] = [];
 
   constructor(
       public dialogRef: MatDialogRef<DialogErrorMessageComponent>,
@@ -18,13 +20,22 @@ export class DialogErrorMessageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.processErrorMessage()
   }
 
-  renderErrorMessage(): string {
+  processErrorMessage() {
+    let errorString = '';
     if (typeof this.error == 'string')
-      return this.error;
+      errorString = this.error;
     else {
-      return this.error.headers.get('chatbot-error-message') ? this.error.headers.get('chatbot-error-message') : this.error.headers.get('Message');
+      errorString = this.error.headers.get('chatbot-error-message') ? this.error.headers.get('chatbot-error-message') : this.error.headers.get('Message');
+    }
+    let errors =errorString.split('|');
+    this.errorArray = [];
+    this.errorTitle = errors[0];
+
+    for(let i:number = 1; i< errors.length; i++) {
+        this.errorArray.push(errors[i])
     }
   }
 
