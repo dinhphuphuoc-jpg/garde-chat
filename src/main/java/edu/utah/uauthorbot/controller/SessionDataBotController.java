@@ -77,33 +77,4 @@ public class SessionDataBotController {
         }
     }
 
-    /**
-     * Endpoint to get aggregated session count by date for all chatbots
-     * Used by admin dashboard
-     */
-    @GetMapping("/dashboard/sessions/count-by-date")
-    public ResponseEntity<List<Map<String, Object>>> getSessionCountByDate() {
-        try {
-            return new ResponseEntity<>(this.chatbotSessionDataService.getChatbotSessionCountByDate(), HttpStatus.OK);
-        } catch (ChatbotException ex) {
-            return new ResponseEntity<>(null, HttpStatus.UNAUTHORIZED);
-        }
-    }
-
-    /**
-     * Endpoint to get aggregated session count by date for chatbots owned by the current user
-     * Used by author dashboard
-     */
-    @GetMapping("/dashboard/sessions/count-by-date/author")
-    public ResponseEntity<List<Map<String, Object>>> getSessionCountByDateForAuthor() {
-        System.out.println("Endpoint hit: /dashboard/sessions/count-by-date/author");
-        try {
-            List<Map<String, Object>> result = this.chatbotSessionDataService.getChatbotSessionCountByDateForAuthor();
-            System.out.println("Result from service: " + result);
-            return new ResponseEntity<>(result, HttpStatus.OK);
-        } catch (ChatbotException ex) {
-            System.out.println("Exception in endpoint: " + ex.getMessage());
-            return new ResponseEntity<>(null, HttpStatus.UNAUTHORIZED);
-        }
-    }
 }

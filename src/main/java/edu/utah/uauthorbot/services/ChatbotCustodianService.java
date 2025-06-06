@@ -141,35 +141,7 @@ public class ChatbotCustodianService {
         }
     }
 
-    /**
-     * Verifies if the logged user is an admin
-     * @throws ChatbotException if the user is not an admin
-     */
-    public void verifyLoggedUserIsAdmin() throws ChatbotException {
-        String username = userService.getUsernameFromLoggedUser();
-        User user = userService.getUserFromUsername(username);
-        if (user == null || !isUserAdmin(user)) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_ADMIN);
-        }
-    }
 
-    /**
-     * Checks if a user has the admin role
-     * @param user the user to check
-     * @return true if the user has the admin role, false otherwise
-     */
-    private boolean isUserAdmin(User user) {
-        return user.getUserRoles().stream()
-                .anyMatch(userRole -> userRole.getRole() == Role.ROLE_ADMIN);
-    }
-
-    /**
-     * Gets the username of the currently logged-in user
-     * @return the username of the logged-in user
-     */
-    public String getLoggedUsername() {
-        return userService.getUsernameFromLoggedUser();
-    }
 
     /**
      * Gets all chatbot IDs that the specified user is a custodian of

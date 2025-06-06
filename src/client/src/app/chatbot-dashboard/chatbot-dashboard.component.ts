@@ -89,18 +89,15 @@ export class ChatbotDashboardComponent implements OnInit, AfterViewInit, OnDestr
 
   loadSessionCountData() {
     this.isLoading = true;
-    console.log('Making API call to get session count data...');
 
     // Check if user is signed in first
     if (!this.authService.isUserSignedin()) {
-      console.log('User not signed in, redirecting to sign in page');
       this.router.navigateByUrl('clientsignin');
       return;
     }
 
     this.dashboardService.getSessionCountByDateForAuthor().subscribe({
       next: (data: any[]) => {
-        console.log('API call successful, received data:', data);
         this.sessionCountData = data;
         this.prepareChartData();
         this.isLoading = false;
@@ -121,7 +118,6 @@ export class ChatbotDashboardComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   prepareChartData() {
-    console.log('Session count data:', this.sessionCountData);
 
     try {
 

@@ -89,6 +89,8 @@ public class WebSecurityConfig {
                                 .requestMatchers("/greet/user").hasAnyRole("USER")
                                 .requestMatchers("/greet/admin").hasAnyRole("ADMIN")
                                 .requestMatchers("/greet/userOrAdmin").hasAnyRole("USER", "ADMIN")
+                                .requestMatchers("/dashboard/sessions/count-by-date").hasAnyRole("ADMIN")
+                                .requestMatchers("/dashboard/sessions/count-by-date/author").hasAnyRole("USER", "ADMIN")
                                 .anyRequest().authenticated()
                 )
                 .csrf((httpSecurityCsrfConfigurer -> httpSecurityCsrfConfigurer.disable()))
