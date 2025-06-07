@@ -76,5 +76,4 @@ public class SessionDataBotController {
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
         }
     }
-
 }

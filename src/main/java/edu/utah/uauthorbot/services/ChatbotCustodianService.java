@@ -5,7 +5,6 @@ import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotCustodian;
 import edu.utah.uauthorbot.model.entities.User;
-import edu.utah.uauthorbot.model.enums.Role;
 import edu.utah.uauthorbot.repository.ChatbotCustodianRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,6 +67,7 @@ public class ChatbotCustodianService {
         });
     }
 
+
     /***
      * The logged user must be listed as one of the custodians of the chatbot.
      * Then, check if there is one of the custodians already checked out, if so throw exception. however if the
@@ -76,7 +76,6 @@ public class ChatbotCustodianService {
      * @param chatbotDescriptor
      * @throws ChatbotException
      */
-
     public void checkoutChatbotEditing(ChatbotDescriptor chatbotDescriptor) throws ChatbotException {
         final String loggedUsername = userService.getUsernameFromLoggedUser();
         List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_UrlId(chatbotDescriptor.getUrlId());
@@ -123,8 +122,6 @@ public class ChatbotCustodianService {
     }
 
 
-
-
     public void checkinChatbotEditing(ChatbotDescriptor chatbotDescriptor) {
         final String loggedUsername = userService.getUsernameFromLoggedUser();
         List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_UrlId(chatbotDescriptor.getUrlId());
@@ -140,7 +137,6 @@ public class ChatbotCustodianService {
             chatbotCustodianRepository.save(custodian);
         }
     }
-
 
 
     /**
