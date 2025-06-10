@@ -153,9 +153,9 @@ public class LlmConversationService {
             for (int i = 0; i < staticKnowledgeIdList.size(); i++) {
                 String knowledgeId = staticKnowledgeIdList.get(i);
                 if (filter == null) {
-                    filter = metadataKey("chatbot_knowledge_reference_id").isEqualTo(knowledgeId);
+                    filter = metadataKey("chatbot_knowledge_id").isEqualTo(knowledgeId);
                 } else {
-                    filter = filter.or(metadataKey("chatbot_knowledge_reference_id").isEqualTo(knowledgeId));
+                    filter = filter.or(metadataKey("chatbot_knowledge_id").isEqualTo(knowledgeId));
                 }
             }
         }
