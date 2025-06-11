@@ -40,7 +40,6 @@ export class ChatbotKnowledgeService {
             headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
             responseType: 'text' as 'json'
         };
-
         return this.http.put(idEdUrl + '/' +chatbotKnowledge.id, chatbotKnowledge, headers);
     }
 

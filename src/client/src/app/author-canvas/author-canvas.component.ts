@@ -23,6 +23,7 @@ import {DialogErrorMessageComponent} from "../dialog-error-message/dialog-error-
 import {CanLeaveCanvas} from "./can-leave-canvas";
 import {LlmModelDescriptor} from "../models/llm-model-descriptor.model";
 import {LlmModelsService} from "../service/llm-models.service";
+import {UUID} from "angular2-uuid";
 
 
 declare var initChatBotWidget: Function;
@@ -334,6 +335,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       return;
     // mxUtils.popup(xmlContent, true);
     //this.localStorageService.setItem("graphbot", xmlContent);
+    this.removeStrayTransitions();
 
     this.populateChatbotNodesAndTransitionsFromGraph();
 
@@ -348,6 +350,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       },
       error: (err: any) => {
         let errorMessage: string = err.headers.get('chatbot-error-message') ? err.headers.get('chatbot-error-message') :  'An error occurred when saving the bot, possibly you do not have custodianship of this chatbot.';
+        console.log('Error message is:', errorMessage);
           const dialogRef = this.dialog.open(DialogErrorMessageComponent, {
             data: errorMessage,
             disableClose: true,
@@ -822,7 +825,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
 
 
   addNode() {
-
     if (!this.chatbotEditable) {
       this.showErrorMessage("Chatbot not editable.");
       return;
@@ -835,7 +837,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
     this.graph.getModel().beginUpdate();
     try {
       let cn: ChatNode = new ChatNode();
-      cn.label = "New chatnode"
+      cn.label = "New chatnode";
+      cn.id = UUID.UUID();
 
       const newNode = this.graph.insertVertex(parent, cn.id, cn.label, 20, 10, 80, 30);
       newNode.chatnode = this.authoringUtilsService.getJsonStringFromChatnode(cn);
@@ -844,7 +847,6 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
       // Updates the display
       this.graph.getModel().endUpdate();
     }
-
   }
 
   // addTransition() {
@@ -866,6 +868,36 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
   //   }
   //
   // }
+
+
+  removeStrayTransitions() {
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
+    if (!this.graph)
+      return;
+
+
+    let edges: any[] = this.graph.getChildEdges();
+    let cellsToRemove:any[] = [];
+
+    edges.forEach(e => {
+      if (!e.target && !e.source)
+        cellsToRemove.push(e);
+    });
+    // console.log('Edges to be removed:', cellsToRemove)
+
+    this.graph.getModel().beginUpdate();
+    try {
+      this.graph.removeCells(cellsToRemove, true);
+      this.selectedNode = null;
+    } finally {
+      // Updates the display
+      this.graph.getModel().endUpdate();
+    }
+  }
 
   removeSelected() {
     if (!this.chatbotEditable) {
@@ -925,6 +957,8 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
         edge.value ? edge.value : "",
         edge.source ? edge.source.id : "",
         edge.target ? edge.target.id : "");
+    if (!edge.value || !edge.source || !edge.target)
+      console.log(edge);
     return nodeTransition;
   }
 

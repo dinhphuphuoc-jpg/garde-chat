@@ -1,13 +1,13 @@
 package edu.utah.uauthorbot.model;
 
-public class SlotDataEntry {
+public class ParamEntry {
     private String name;
     private String value;
 
-    public SlotDataEntry() {
+    public ParamEntry() {
     }
 
-    public SlotDataEntry(String name, String value) {
+    public ParamEntry(String name, String value) {
         this.name = name;
         this.value = value;
     }

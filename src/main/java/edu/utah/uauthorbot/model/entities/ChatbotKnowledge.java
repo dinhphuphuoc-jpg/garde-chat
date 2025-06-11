@@ -1,7 +1,12 @@
 
 package edu.utah.uauthorbot.model.entities;
 
+import edu.utah.uauthorbot.config.ApplicationContextProvider;
+import edu.utah.uauthorbot.model.LiveKnowledgeProperties;
 import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
+import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
+import edu.utah.uauthorbot.model.enums.KnowledgeType;
+import edu.utah.uauthorbot.services.Serialization;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -30,6 +35,13 @@ public class ChatbotKnowledge {
 
     @Column(columnDefinition="TEXT")
     private String embeddingsIdList;
+
+    @Column(name = "knowledge_type", length = 10)
+    @Enumerated(EnumType.STRING)
+    private KnowledgeType knowledgeType;
+
+    @Column(name = "live_knowledge_properties_json", columnDefinition = "TEXT")
+    private String liveKnowledgeProperties;
 
     public ChatbotKnowledge() {
     }
@@ -87,5 +99,23 @@ public class ChatbotKnowledge {
 
     public void setKnowledgeText(String knowledgeText) {
         this.knowledgeText = knowledgeText;
+    }
+
+    public KnowledgeType getKnowledgeType() {
+        return knowledgeType;
+    }
+
+    public void setKnowledgeType(KnowledgeType knowledgeType) {
+        this.knowledgeType = knowledgeType;
+    }
+
+    public LiveKnowledgeProperties getLiveKnowledgeProperties() {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
+        return serialization.deserializeFromJson(this.liveKnowledgeProperties, LiveKnowledgeProperties.class);
+    }
+
+    public void setLiveKnowledgeProperties(LiveKnowledgeProperties liveKnowledgeProperties) {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
+        this.liveKnowledgeProperties = serialization.serializePojo(liveKnowledgeProperties);
     }
 }

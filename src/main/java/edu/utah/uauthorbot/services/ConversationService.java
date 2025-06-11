@@ -28,12 +28,13 @@ public class ConversationService {
     private final ChatbotMediaService chatbotMediaService;
     private final CallbackService callbackService;
     private final LlmConversationService llmConversationService;
+    private final DataSlotUtilsService dataSlotUtilsService;
 
     private final SftpService sftpService;
     private final TranscriptService transcriptService;
     private final AssistantService assistantService;
     private final Serialization serialization;
-    private final Pattern slotPattern;
+
 
     @Value("#{${uauthorbot.default-message-for-mapped-buttons-map}}")
     private Map<String, String> defaultMessageForMappedButtonsMap;
@@ -57,21 +58,21 @@ public class ConversationService {
             ChatbotMediaService chatbotMediaService,
             CallbackService callbackService,
             LlmConversationService llmConversationService,
+            DataSlotUtilsService dataSlotUtilsService,
             SftpService sftpService,
             TranscriptService transcriptService,
             AssistantService assistantService,
-            Serialization serialization,
-            Pattern slotPattern) {
+            Serialization serialization) {
         this.descriptorService = descriptorService;
         this.chatbotSessionService = chatbotSessionService;
         this.chatbotMediaService = chatbotMediaService;
         this.callbackService = callbackService;
         this.llmConversationService = llmConversationService;
+        this.dataSlotUtilsService = dataSlotUtilsService;
         this.sftpService = sftpService;
         this.transcriptService = transcriptService;
         this.assistantService = assistantService;
         this.serialization = serialization;
-        this.slotPattern = slotPattern;
     }
 
 
@@ -182,23 +183,23 @@ public class ConversationService {
         return chatbotMessage;
     }
 
-    private List<SlotDataEntry> buildSlotDataEntry(List<Map<String, Object>> dataList) {
-        List<SlotDataEntry> slotDataEntryList = new ArrayList<>();
+    private List<ParamEntry> buildSlotDataEntry(List<Map<String, Object>> dataList) {
+        List<ParamEntry> slotDataEntryList = new ArrayList<>();
         dataList.forEach(data -> {
             String slotName = (String) data.get("dataSlotName");
             String slotValue = (String) data.get("dataSlotValue");
-            slotDataEntryList.add(new SlotDataEntry(slotName, slotValue));
+            slotDataEntryList.add(new ParamEntry(slotName, slotValue));
         });
         return slotDataEntryList;
     }
 
-    private List<SlotDataEntry> buildSlotDataEntryFromMessageButton(MessageButton messageButton) {
-        List<SlotDataEntry> slotDataEntryList = new ArrayList<>();
+    private List<ParamEntry> buildSlotDataEntryFromMessageButton(MessageButton messageButton) {
+        List<ParamEntry> slotDataEntryList = new ArrayList<>();
         List<DataSlotOptionPayload> dataList = messageButton.getDataSlotOptionPayloadList();
         dataList.forEach(data -> {
             String slotName = data.getDataSlotName();
             String slotValue = data.getDataSlotValue();
-            slotDataEntryList.add(new SlotDataEntry(slotName, slotValue));
+            slotDataEntryList.add(new ParamEntry(slotName, slotValue));
         });
         return slotDataEntryList;
     }
@@ -242,10 +243,10 @@ public class ConversationService {
             return targetChatNode;
         }
 
-        List<SlotDataEntry> slotDataEntryList = new ArrayList<>();
+        List<ParamEntry> slotDataEntryList = new ArrayList<>();
         data.forEach((key, value) -> {
             Object slotValue = data.get(key);
-            SlotDataEntry slotDataEntry = new SlotDataEntry(key, slotValue.toString());
+            ParamEntry slotDataEntry = new ParamEntry(key, slotValue.toString());
             slotDataEntryList.add(slotDataEntry);
         });
         setDataSlotSession(chatbotSession, chatbotDescriptor, slotDataEntryList);
@@ -289,7 +290,8 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
         transitionNodes.stream().forEach(transitionNode -> {
             if (transitionNode.isPassThroughTransition()) return;
             String chatnodeId = transitionNode.getTargetId();
-            String transitionLabel = getLabelNodeTransitionBasedOnLanguageCode(transitionNode, languageCode);
+            String transitionLabel = getLabelNodeTransitionBasedOnLanguageCode(transitionNode, languageCode).trim();
+            if (transitionLabel.isEmpty() || transitionLabel.isBlank()) return;
             List<String> transitionStrings = new ArrayList<>();
             transitionStrings.add(transitionLabel);
 
@@ -504,11 +506,11 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
      * @param chatbotSession
      * @param chatbotDescriptor
      */
-    private void setDataSlotSession(ChatbotSession chatbotSession, ChatbotDescriptor chatbotDescriptor, List<SlotDataEntry> slotDataEntries) throws ChatbotException {
+    private void setDataSlotSession(ChatbotSession chatbotSession, ChatbotDescriptor chatbotDescriptor, List<ParamEntry> slotDataEntries) throws ChatbotException {
         Map<String, Object> slotMap = chatbotSession.getDataSlots();
         boolean slotsUpdated = false;
         boolean redcapRecordUpdated = false;
-        for(SlotDataEntry slotDataEntry : slotDataEntries) {
+        for(ParamEntry slotDataEntry : slotDataEntries) {
             String slotName = slotDataEntry.getName();
             if (slotName.startsWith("redcap_"))
                 redcapRecordUpdated = true;
@@ -743,83 +745,13 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             }
             MessageContent messageContent = (MessageContent) imessageContent;
             if (messageContent.getText() != null)
-                messageContent.setText( replaceStringWithSlotValue(messageContent.getText(), chatbotSession) );
+                messageContent.setText(dataSlotUtilsService.replaceStringWithSlotValue(messageContent.getText(), chatbotSession) );
         }
     }
-
-    /**
-     * Replaces placeholders in the given input string with their corresponding values
-     * from the chatbot session's data slots.
-     *
-     * The input string may contain placeholders enclosed in a specific pattern, such as {slotName}.
-     * These placeholders will be replaced with the values retrieved from the chatbot session's
-     * data slots. If a placeholder is not found or its value is null, it will be replaced with an
-     * empty string.
-     *
-     * @param inputString the string containing placeholders to be replaced
-     * @param chatbotSession the chatbot session object containing the data slots with placeholder values
-     * @return the input string with placeholders replaced by their corresponding slot values
-     */
-    private String replaceStringWithSlotValue(String inputString, ChatbotSession chatbotSession) {
-        if (inputString == null || inputString.isBlank())
-            return "";
-        Matcher matcher = slotPattern.matcher(inputString);
-        StringBuffer result = new StringBuffer();
-
-        while (matcher.find()) {
-            String placeholder = matcher.group(1);
-            String replacement = "";
-            if (chatbotSession.getDataSlots().get(placeholder) instanceof Boolean)
-            {
-                replacement = Boolean.toString( (Boolean) chatbotSession.getDataSlots().get(placeholder) );
-            } else if (chatbotSession.getDataSlots().get(placeholder) instanceof Date) {
-                //need to test this.
-                replacement =  chatbotSession.getDataSlots().get(placeholder).toString();
-            } else if (chatbotSession.getDataSlots().get(placeholder) instanceof Double) {
-
-                replacement =  formatDouble((double)chatbotSession.getDataSlots().get(placeholder));
-
-            } else if (chatbotSession.getDataSlots().get(placeholder) != null) {
-                replacement = chatbotSession.getDataSlots().get(placeholder).toString();
-            }
-
-            if (replacement != null) {
-                matcher.appendReplacement(result, replacement);
-            }
-        }
-        matcher.appendTail(result);
-        return result.toString();
-    }
-
-    /**
-     * Formats a double value into a string. If the double value can be represented
-     * as an integer (i.e., without a fractional part), the string will contain only
-     * the integer part. Otherwise, the string will represent the original double
-     * value with its fractional part.
-     *
-     * @param number the double value to be formatted
-     * @return a string representation of the double value, formatted to exclude
-     *         the fractional part if it is equivalent to an integer
-     */
-    private String formatDouble(double number) {
-        // Check if the double can be represented as an integer
-        if (number == (int) number) {
-            // It's an integer, return the integer part without .0
-            return String.valueOf((int) number);
-        } else {
-            // It's a decimal, return the original double as a string
-            return String.valueOf(number);
-        }
-    }
-
-
 
     private String sendRequestToTheProperLLMSystem(ChatNode chatNode, ChatbotDescriptor descriptor, String assistantId, String userText, ChatbotSession chatbotSession) {
         String llmResponse = "";
 
-        String openAiApiKey = chatbotSession.getChatbot().getOpenAiApiKey();
-
-        //create a thread for the messages
 
         // TODO: check if this will bring any benefit. String conversationHistoryContext = buildConversationHistoryText(chatbotSession.getTranscript());
 
@@ -827,8 +759,8 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             //create a message for the thread
             String additionalInstructions="";
             if (chatNode.getAdditionalInstructions() != null && !chatNode.getAdditionalInstructions().isEmpty())
-                additionalInstructions = replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
-            llmResponse = llmConversationService.runAssistant(assistantId, descriptor, userText, additionalInstructions, chatbotSession.getId());
+                additionalInstructions = dataSlotUtilsService.replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
+            llmResponse = llmConversationService.runAssistant(assistantId, descriptor, userText, additionalInstructions, chatbotSession);
         } catch (ChatbotException cbex) {
             logger.error("Error when running request to LLM processor");
             llmResponse = "Error on LLM module to process message message. " + cbex.getChatbotError().getErrorMessage() ;
@@ -926,13 +858,6 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
                 messageButtons.add(messageButton);
             }
         });
-
-//        if (chatbotSession.getAllowMappedTransitionInput()) {
-//            MessageButton messageButton = new MessageButton();
-//            messageButton.setTitle("FREE_TEXT_ENTRY");
-//            messageButton.setPayload(null);
-//            messageButtons.add(messageButton);
-//        }
 
         return messageButtons;
     }

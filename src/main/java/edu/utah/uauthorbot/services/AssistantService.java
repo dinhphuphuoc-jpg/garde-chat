@@ -7,6 +7,8 @@ import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
 import edu.utah.uauthorbot.model.entities.AiAssistant;
 import edu.utah.uauthorbot.model.entities.Chatbot;
+import edu.utah.uauthorbot.model.enums.KnowledgeType;
+import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.AiAssistantRepository;
 import edu.utah.uauthorbot.services.llm.LlmConversationService;
@@ -30,18 +32,20 @@ public class AssistantService {
     private final LlmConversationService llmConversationService;
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final ChatbotKnowledgeRepository chatbotKnowledgeRepository;
 
     public AssistantService(
             ChatbotRepository chatbotRepository,
             ChatbotCustodianService chatbotCustodianService,
             DescriptorService descriptorService,
             AiAssistantRepository aiAssistantRepository,
-            LlmConversationService llmConversationService) {
+            LlmConversationService llmConversationService, ChatbotKnowledgeRepository chatbotKnowledgeRepository) {
         this.chatbotRepository = chatbotRepository;
         this.chatbotCustodianService = chatbotCustodianService;
         this.descriptorService = descriptorService;
         this.aiAssistantRepository = aiAssistantRepository;
         this.llmConversationService = llmConversationService;
+        this.chatbotKnowledgeRepository = chatbotKnowledgeRepository;
     }
 
 
@@ -182,12 +186,29 @@ public class AssistantService {
     }
 
     public String testChatbotAssistant(List<String> knowledgeIds, String message, String chatbotId, String model, String instructions, String chatbotSessionId, Double temperature, Double topP, int historyMaxMessages) throws ChatbotException {
-        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbotRepository.findById(chatbotId).orElse(null));
+        Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
+        ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbot);
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
-        String response = llmConversationService.runTheAssistant(knowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages);
+
+
+        List<String> staticKnowledgeIds = new ArrayList<>();
+        List<String> liveKnowledgeIds = new ArrayList<>();
+        knowledgeIds.forEach(knowledgeId -> {
+                chatbotKnowledgeRepository.findByReferenceIdAndChatbot(knowledgeId, chatbot).ifPresent(chatbotKnowledge -> {
+                    if (chatbotKnowledge.getKnowledgeType() == KnowledgeType.LIVEDATA) {
+                        liveKnowledgeIds.add(chatbotKnowledge.getId());
+                    } else {
+                        staticKnowledgeIds.add(chatbotKnowledge.getId());
+                    }
+                });
+            }
+        );
+
+
+        String response = llmConversationService.runTheAssistant(staticKnowledgeIds, liveKnowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages);
         return response;
     }
 }

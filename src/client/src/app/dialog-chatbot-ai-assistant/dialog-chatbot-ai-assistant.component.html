@@ -41,8 +41,10 @@
             <legend>Select knowledge to be used with this assistant</legend>
             <mat-chip-list>
                 <mat-chip *ngFor="let knowledgeFile of knowledgeList" mat-raised-button (click)="toggleSelectedColumn(knowledgeFile.referenceId)">
+
                     <mat-icon *ngIf="isKnowledgeFileSelected(knowledgeFile.referenceId)">done</mat-icon>
                     <label for="colname{{knowledgeFile.referenceId}}">{{knowledgeFile.name}}</label>
+                    <mat-icon *ngIf="knowledgeFile.knowledgeType === 'LIVEDATA'" matTooltip="Live knowledge">sensors</mat-icon>
                 </mat-chip>
             </mat-chip-list>
         </fieldset>

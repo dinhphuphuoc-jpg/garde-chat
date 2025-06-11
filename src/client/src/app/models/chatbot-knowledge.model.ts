@@ -1,4 +1,4 @@
-export type OpenaiFilePurpose = 'assistants' | 'assistants_output'
+import {LiveKnowledgeProperties} from "./live-knowledge-properties.model";
 
 export interface ChatbotKnowledge {
     id?: string;
@@ -6,4 +6,6 @@ export interface ChatbotKnowledge {
     chatbotId: string;
     name: string;
     knowledgeText: string;
+    knowledgeType: 'STATIC' | 'LIVEDATA';
+    liveKnowledgeProperties: LiveKnowledgeProperties;
 }
