@@ -25,7 +25,7 @@ public class ChatbotSessionDataService {
     private final ChatbotCustodianService chatbotCustodianService;
     private final ChatbotSessionRepository chatbotSessionRepository;
     private final ChatbotRepository chatbotRepository;
-
+    
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     public ChatbotSessionDataService(
@@ -41,7 +41,7 @@ public class ChatbotSessionDataService {
         this.chatbotRepository = chatbotRepository;
     }
 
-
+    
     public List<Map<String, Object>> getChatbotSessionData(String chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor =   chatbotService.getChatbotById(chatbotId, false);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot( chatbotDescriptor);
@@ -86,7 +86,7 @@ public class ChatbotSessionDataService {
 
     }
 
-
+    
     public Map<String, String> getChatbotSessionCsvData(String chatbotId, String filterId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, true);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
@@ -103,7 +103,7 @@ public class ChatbotSessionDataService {
 
         return returnMap;
     }
-
+    
 
     private String generateCsvBytesForChatbotSessionsMain(List<ChatbotSession> sessions) {
         StringBuilder sb =  new StringBuilder();
