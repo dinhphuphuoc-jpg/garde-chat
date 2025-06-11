@@ -211,9 +211,11 @@ public class ChatbotKnowledgeService {
         liveKnowledgeInstanceRepository.findAllByChatbotKnowledge(chatbotKnowledge).stream().forEach( liveKnowledgeInstance -> {
             if (liveKnowledgeInstance.isObsolete()) return;
             liveKnowledgeInstance.setObsolete(true);
-            List<String> embeddingIds = Arrays.asList(liveKnowledgeInstance.getEmbeddingsIdList().split(","));
-            liveKnowledgeInstance.setObsoleteTs(Instant.now().toEpochMilli());
-            embeddingStore.removeAll(embeddingIds);
+            if (liveKnowledgeInstance.getEmbeddingsIdList() != null && !liveKnowledgeInstance.getEmbeddingsIdList().isEmpty()) {
+                List<String> embeddingIds = Arrays.asList(liveKnowledgeInstance.getEmbeddingsIdList().split(","));
+                liveKnowledgeInstance.setObsoleteTs(Instant.now().toEpochMilli());
+                embeddingStore.removeAll(embeddingIds);
+            }
             liveKnowledgeInstanceRepository.save(liveKnowledgeInstance);
         });
 

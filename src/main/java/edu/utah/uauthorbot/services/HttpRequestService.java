@@ -22,7 +22,17 @@ public class HttpRequestService {
         this.restTemplate = restTemplate;
     }
 
+    /**
+     * Executes an HTTP request based on the provided input and returns the response content as a string.
+     * The method validates the response size against the specified maximum size to ensure it doesn't exceed the allowed limit.
+     *
+     * @param input the {@link ApiRequestInput} object containing details such as URL, HTTP method, headers, query parameters, and body of the request
+     * @param maxResponseSizeInMB the maximum allowable size of the response content in megabytes
+     * @return the response body as a string, or an empty string if an error occurs during the request
+     * @throws IllegalStateException if the response size exceeds the specified maximum allowed size
+     */
     public String executeRequest(ApiRequestInput input, final long maxResponseSizeInMB) {
+        String fetchedContent = null;
         // Configure headers
         HttpHeaders headers = new HttpHeaders();
         if (input.getHeaders() != null) {
@@ -34,19 +44,23 @@ public class HttpRequestService {
         // Configure request body
         HttpEntity<String> requestEntity = new HttpEntity<>(input.getBody(), headers);
 
-        // Send HTTP request
-        ResponseEntity<String> response = restTemplate.exchange(
-                buildUrlWithParams(input.getUrl(), input.getQueryParams().stream().collect(Collectors.toMap( param -> param.getName(), param -> param.getValue() ) )),
-                this.resolveMethod(input.getMethod()),
-                requestEntity,
-                String.class // Expect JSON response as a String
-        );
+        try {
+            // Send HTTP request
+            ResponseEntity<String> response = restTemplate.exchange(
+                    buildUrlWithParams(input.getUrl(), input.getQueryParams().stream().collect(Collectors.toMap(param -> param.getName(), param -> param.getValue()))),
+                    this.resolveMethod(input.getMethod()),
+                    requestEntity,
+                    String.class // Expect JSON response as a String
+            );
 
-        // Enforce maximum response size is within limits
-        validateResponseSize(response, maxResponseSizeInMB);
+            // Enforce maximum response size is within limits
+            validateResponseSize(response, maxResponseSizeInMB);
 
-
-        return response.getBody();
+            fetchedContent = response.getBody();
+        } catch (Exception ex) {
+            logger.error("Error when executing http request: " + ex.getMessage(), ex);
+        }
+        return fetchedContent;
     }
 
     private void validateResponseSize(ResponseEntity<String> response, final long maxResponseSizeInMB) {

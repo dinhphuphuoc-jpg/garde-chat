@@ -290,7 +290,8 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
         transitionNodes.stream().forEach(transitionNode -> {
             if (transitionNode.isPassThroughTransition()) return;
             String chatnodeId = transitionNode.getTargetId();
-            String transitionLabel = getLabelNodeTransitionBasedOnLanguageCode(transitionNode, languageCode);
+            String transitionLabel = getLabelNodeTransitionBasedOnLanguageCode(transitionNode, languageCode).trim();
+            if (transitionLabel.isEmpty() || transitionLabel.isBlank()) return;
             List<String> transitionStrings = new ArrayList<>();
             transitionStrings.add(transitionLabel);
 
@@ -751,9 +752,6 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
     private String sendRequestToTheProperLLMSystem(ChatNode chatNode, ChatbotDescriptor descriptor, String assistantId, String userText, ChatbotSession chatbotSession) {
         String llmResponse = "";
 
-        String openAiApiKey = chatbotSession.getChatbot().getOpenAiApiKey();
-
-        //create a thread for the messages
 
         // TODO: check if this will bring any benefit. String conversationHistoryContext = buildConversationHistoryText(chatbotSession.getTranscript());
 

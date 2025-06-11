@@ -129,6 +129,8 @@ public class LiveKnowledgeInstanceService {
         }
 
         String requestResult = httpRequestService.executeRequest(apiRequestInput, liveKnowledgeMaxSizeMBytes);
+        if (requestResult == null)
+            return;
         requestResult = HtmlUtils.stripHtmlIfPresent(requestResult);
 
         DocumentByParagraphSplitter splitter = new DocumentByParagraphSplitter(1024, 0);
@@ -253,8 +255,10 @@ public class LiveKnowledgeInstanceService {
         if (liveKnowledgeInstance == null || liveKnowledgeInstance.isObsolete()) return;
 
         //DELETE ALL THE EMBEDDINGS OF THE OBSOLETED LIVE KNOWLEDGE
-        List<String> embeddingIds = Arrays.asList(liveKnowledgeInstance.getEmbeddingsIdList().split(","));
-        embeddingStore.removeAll(embeddingIds);
+        if (liveKnowledgeInstance.getEmbeddingsIdList() != null && !liveKnowledgeInstance.getEmbeddingsIdList().isEmpty()) {
+            List<String> embeddingIds = Arrays.asList(liveKnowledgeInstance.getEmbeddingsIdList().split(","));
+            embeddingStore.removeAll(embeddingIds);
+        }
 
         liveKnowledgeInstance.setObsolete(true);
         liveKnowledgeInstance.setObsoleteTs(Instant.now().toEpochMilli());
