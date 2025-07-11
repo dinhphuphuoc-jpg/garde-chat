@@ -146,7 +146,7 @@ public class BotCoordinatorController {
      *         otherwise, a ResponseEntity with HTTP status UNAUTHORIZED in case of errors or failed authorization
      */
     @PostMapping("/chatbot/{chatbotUrlId}/classifyTextInput")
-    public ResponseEntity<Map<String, Object>> chatbotServerStatus(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @RequestBody ClassificationRequestDescriptor classificationRequestDescriptor) {
+    public ResponseEntity<Map<String, Object>> classifyTextInput(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @RequestBody ClassificationRequestDescriptor classificationRequestDescriptor) {
         try {
             String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
             if (chatbotId == null)
@@ -161,6 +161,15 @@ public class BotCoordinatorController {
         }
     }
 
+    /**
+     * Handles the detection of data within a chatbot request. Validates the chatbot URL ID and secret,
+     * and performs entity detection based on the request payload.
+     *
+     * @param chatbotUrlId the unique ID associated with the chatbot URL
+     * @param chatbotSecret the secret key used to verify the chatbot's identity
+     * @param centityDetectionRequestDescriptor the request payload containing data for entity detection
+     * @return a {@code ResponseEntity} containing a map with detected data and an HTTP status code
+     */
     @PostMapping("/chatbot/{chatbotUrlId}/detectData")
     public ResponseEntity<Map<String, Object>> detectData(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @RequestBody EntityDetectionRequestDescriptor centityDetectionRequestDescriptor) {
         try {

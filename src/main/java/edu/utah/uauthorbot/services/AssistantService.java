@@ -3,6 +3,7 @@ package edu.utah.uauthorbot.services;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.AiAssistantParameters;
+import edu.utah.uauthorbot.model.LlmResponse;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
 import edu.utah.uauthorbot.model.entities.AiAssistant;
@@ -185,7 +186,7 @@ public class AssistantService {
         }
     }
 
-    public String testChatbotAssistant(List<String> knowledgeIds, String message, String chatbotId, String model, String instructions, String chatbotSessionId, Double temperature, Double topP, int historyMaxMessages) throws ChatbotException {
+    public LlmResponse testChatbotAssistant(List<String> knowledgeIds, String message, String chatbotId, String model, String instructions, String chatbotSessionId, Double temperature, Double topP, int historyMaxMessages) throws ChatbotException {
         Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbot);
         if (chatbotDescriptor == null)
@@ -196,19 +197,21 @@ public class AssistantService {
 
         List<String> staticKnowledgeIds = new ArrayList<>();
         List<String> liveKnowledgeIds = new ArrayList<>();
-        knowledgeIds.forEach(knowledgeId -> {
-                chatbotKnowledgeRepository.findByReferenceIdAndChatbot(knowledgeId, chatbot).ifPresent(chatbotKnowledge -> {
-                    if (chatbotKnowledge.getKnowledgeType() == KnowledgeType.LIVEDATA) {
-                        liveKnowledgeIds.add(chatbotKnowledge.getId());
-                    } else {
-                        staticKnowledgeIds.add(chatbotKnowledge.getId());
+        if (knowledgeIds != null && !knowledgeIds.isEmpty()) {
+            knowledgeIds.forEach(knowledgeId -> {
+                        chatbotKnowledgeRepository.findByReferenceIdAndChatbot(knowledgeId, chatbot).ifPresent(chatbotKnowledge -> {
+                            if (chatbotKnowledge.getKnowledgeType() == KnowledgeType.LIVEDATA) {
+                                liveKnowledgeIds.add(chatbotKnowledge.getId());
+                            } else {
+                                staticKnowledgeIds.add(chatbotKnowledge.getId());
+                            }
+                        });
                     }
-                });
-            }
-        );
+            );
+        }
 
 
-        String response = llmConversationService.runTheAssistant(staticKnowledgeIds, liveKnowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages);
+        LlmResponse response = llmConversationService.runTheAssistant(staticKnowledgeIds, liveKnowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages);
         return response;
     }
 }

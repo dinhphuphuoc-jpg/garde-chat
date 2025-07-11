@@ -16,6 +16,8 @@ import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.ollama.OllamaChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
+import dev.langchain4j.model.openai.OpenAiTokenCountEstimator;
+import dev.langchain4j.model.output.TokenUsage;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.MemoryId;
@@ -25,6 +27,7 @@ import dev.langchain4j.store.embedding.filter.Filter;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.DataSlot;
+import edu.utah.uauthorbot.model.LlmResponse;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.EntityDetectionRequestDescriptor;
 import edu.utah.uauthorbot.model.entities.*;
@@ -41,6 +44,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -59,7 +63,6 @@ public class LlmConversationService {
     private final Serialization serialization;
     private final ChatbotRepository chatbotRepository;
     private final LiveKnowledgeInstanceService liveKnowledgeInstanceService;
-    private final LiveKnowledgeInstanceRepository liveKnowledgeInstanceRepository;
 
     @Value("${uauthorbot.llmserver.ollama.entity-detection-default-model}")
     private String entityDetectionDefaultModel; // default model for entity detection
@@ -77,7 +80,7 @@ public class LlmConversationService {
             PersistentChatMemoryStoreService chatMemoryStoreService,
             AiAssistantRepository aiAssistantRepository,
             ChatbotKnowledgeRepository chatbotKnowledgeRepository,
-            Serialization serialization, ChatbotRepository chatbotRepository, LiveKnowledgeInstanceService liveKnowledgeInstanceService, LiveKnowledgeInstanceRepository liveKnowledgeInstanceRepository) {
+            Serialization serialization, ChatbotRepository chatbotRepository, LiveKnowledgeInstanceService liveKnowledgeInstanceService) {
         this.embeddingModel = embeddingModel;
         this.embeddingStore = embeddingStore;
         this.chatMemoryStoreService = chatMemoryStoreService;
@@ -88,11 +91,10 @@ public class LlmConversationService {
         this.serialization = serialization;
         this.chatbotRepository = chatbotRepository;
         this.liveKnowledgeInstanceService = liveKnowledgeInstanceService;
-        this.liveKnowledgeInstanceRepository = liveKnowledgeInstanceRepository;
     }
 
 
-    public String runAssistant(String assistantId, ChatbotDescriptor chatbotDescriptor, String question, String additionalInstructions, ChatbotSession chatbotSession) throws ChatbotException
+    public LlmResponse runAssistant(String assistantId, ChatbotDescriptor chatbotDescriptor, String question, String additionalInstructions, ChatbotSession chatbotSession) throws ChatbotException
     {
         AiAssistant aiAssistant = aiAssistantRepository.findById(assistantId).orElse(null);
 
@@ -133,9 +135,11 @@ public class LlmConversationService {
     }
 
 
-    public String runTheAssistant(List<String> staticKnowledgeIdList, List<String> liveKnowledgeIdList, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages) {
+    public LlmResponse runTheAssistant(List<String> staticKnowledgeIdList, List<String> liveKnowledgeIdList, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages) {
         ChatModel chatModel = buildChatModel(modelName, openAiApiKey, temperature, topP);
         Filter filter = null;
+        Instant start = Instant.now();
+        LlmResponse llmResponse = new LlmResponse();
 
 
         for (String liveChatbotKnowlegeId : liveKnowledgeIdList) {
@@ -198,12 +202,20 @@ public class LlmConversationService {
         String answer = "";
         try {
             answer = assistant.chat(chatbotSessionId, question);
+            llmResponse.setResponse(answer.replaceAll("(?s)<think>.*?</think>", "").trim());
+            llmResponse.setModelName(modelName);
+
         } catch (Exception e) {
             answer = "Error running the assistant. Assisant timeout is set to " +chatTimeoutSeconds+ " seconds. \nError message: " +  e.getMessage();
+            llmResponse.setResponse(null);
+            llmResponse.setError(answer);
             logger.error("Error running the assistant.", e);
         }
-        //System.out.println("answer: " + answer);
-        return answer.replaceAll("(?s)<think>.*?</think>", "").trim();
+        Instant end = Instant.now();
+        Instant duration = end.minusMillis(start.toEpochMilli());
+        llmResponse.setResponseTimeMs(duration.toEpochMilli());
+
+        return llmResponse;
     }
 
     public String classifyUserTextInput(String usertext, Map<String, List<String>> valueMatchingList) {

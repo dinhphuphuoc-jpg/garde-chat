@@ -1,13 +1,14 @@
 package edu.utah.uauthorbot.model;
 
-import java.util.LinkedList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MessageContent implements IMessageContent{
     private String text;
     private String image;
     private String payload;
     private YoutubeVideo youtubeVideo;
+    private Map<String, Object> llmMetadata;
 
     public MessageContent() {
     }
@@ -52,4 +53,18 @@ public class MessageContent implements IMessageContent{
     public void setYoutubeVideo(YoutubeVideo youtubeVideo) {
         this.youtubeVideo = youtubeVideo;
     }
+
+    public void setLlmMetadata(LlmResponse llmResponse) {
+        this.llmMetadata = new HashMap<>();
+        this.llmMetadata.put("modelName", llmResponse.getModelName());
+        this.llmMetadata.put("responseTimeMs", llmResponse.getResponseTimeMs());
+        this.llmMetadata.put("error", llmResponse.getError());
+        this.llmMetadata.put("inputTokenCount", llmResponse.getInputTokenCount());
+        this.llmMetadata.put("outputTokenCount", llmResponse.getOutputTokenCount());
+    }
+
+    private Map<String, Object> getLlmMetadata() {
+        return llmMetadata;
+    }
+
 }
