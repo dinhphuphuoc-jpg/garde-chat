@@ -4,6 +4,7 @@ import dev.langchain4j.classification.ClassificationResult;
 import dev.langchain4j.classification.EmbeddingModelTextClassifier;
 import dev.langchain4j.classification.ScoredLabel;
 import dev.langchain4j.classification.TextClassifier;
+import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatModel;
@@ -16,8 +17,7 @@ import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.ollama.OllamaChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
-import dev.langchain4j.model.openai.OpenAiTokenCountEstimator;
-import dev.langchain4j.model.output.TokenUsage;
+import dev.langchain4j.model.output.Response;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.MemoryId;
@@ -199,14 +199,20 @@ public class LlmConversationService {
                     .build();
         }
 
+        Response<String> responseAnswer;
         String answer = "";
         try {
-            answer = assistant.chat(chatbotSessionId, question);
+            responseAnswer = assistant.chat(chatbotSessionId, question);
+            Object objectContent = responseAnswer.content();
+            AiMessage aiMessage = (AiMessage)objectContent;
+            answer = aiMessage.text();
             llmResponse.setResponse(answer.replaceAll("(?s)<think>.*?</think>", "").trim());
             llmResponse.setModelName(modelName);
+            llmResponse.setInputTokenCount( responseAnswer.tokenUsage().inputTokenCount() );
+            llmResponse.setOutputTokenCount(responseAnswer.tokenUsage().outputTokenCount() );
 
         } catch (Exception e) {
-            answer = "Error running the assistant. Assisant timeout is set to " +chatTimeoutSeconds+ " seconds. \nError message: " +  e.getMessage();
+            answer = "Error running the assistant. Assistant timeout is set to " +chatTimeoutSeconds+ " seconds. \nError message: " +  e.getMessage();
             llmResponse.setResponse(null);
             llmResponse.setError(answer);
             logger.error("Error running the assistant.", e);
@@ -343,5 +349,5 @@ public class LlmConversationService {
 }
 
 interface Assistant {
-    String chat(@MemoryId String memoryId, @UserMessage String userMessage);
+    Response<String> chat(@MemoryId String memoryId, @UserMessage String userMessage);
 }
