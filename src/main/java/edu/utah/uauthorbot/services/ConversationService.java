@@ -301,7 +301,7 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             });
             candidateTransitions.put(chatnodeId, transitionStrings);
         });
-        candidateTransitions.put("InvalidOption", List.of("Unrecognized Option"));
+//        candidateTransitions.put("InvalidOption", List.of("Unrecognized Option"));
         return candidateTransitions;
     }
 
@@ -554,10 +554,11 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
     private void processTargetAiAssistantNode(ChatNode targetChatNode, ChatbotDescriptor chatbotDescriptor, String userInput, ChatbotSession chatbotSession, ChatbotMessage chatbotMessage) throws ChatbotException {
         AiAssistantDescriptor aiAssistantDescriptor =  assistantService.getByName(targetChatNode.getAiAssistantName(), chatbotDescriptor.getId(), false);
 
-        String llmResponse = sendRequestToTheProperLLMSystem(targetChatNode, chatbotDescriptor, aiAssistantDescriptor.getId(), userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
+        LlmResponse llmResponse = sendRequestToTheProperLLMSystem(targetChatNode, chatbotDescriptor, aiAssistantDescriptor.getId(), userInput, chatbotSession );//     "User says: "+ userInput +" \n llm ID: "+ llmId +" \n Chatgpt Response goes here";
 
         MessageContent messageContent = new MessageContent();
-        messageContent.setText(llmResponse);
+        messageContent.setText(llmResponse.getResponse());
+        messageContent.setLlmMetadata(llmResponse);
 
         //TODO: DOUBLE CHECK IF THIS LINE WAS REALLY NEEDED. //List<NodeTransition> outboundTransitions = findOutboundTransitions(targetChatNode, chatbotDescriptor);
         chatbotMessage.getButtons().addAll(buildButtonsList(chatbotSession, targetChatNode, chatbotDescriptor));
@@ -749,8 +750,8 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
         }
     }
 
-    private String sendRequestToTheProperLLMSystem(ChatNode chatNode, ChatbotDescriptor descriptor, String assistantId, String userText, ChatbotSession chatbotSession) {
-        String llmResponse = "";
+    private LlmResponse sendRequestToTheProperLLMSystem(ChatNode chatNode, ChatbotDescriptor descriptor, String assistantId, String userText, ChatbotSession chatbotSession) {
+        LlmResponse llmResponse;
 
 
         // TODO: check if this will bring any benefit. String conversationHistoryContext = buildConversationHistoryText(chatbotSession.getTranscript());
@@ -762,11 +763,14 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
                 additionalInstructions = dataSlotUtilsService.replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
             llmResponse = llmConversationService.runAssistant(assistantId, descriptor, userText, additionalInstructions, chatbotSession);
         } catch (ChatbotException cbex) {
+            llmResponse = new LlmResponse();
             logger.error("Error when running request to LLM processor");
-            llmResponse = "Error on LLM module to process message message. " + cbex.getChatbotError().getErrorMessage() ;
+            llmResponse.setError("Error on LLM module to process message message. " + cbex.getChatbotError().getErrorMessage() );
         }
         catch (Exception e) {
             logger.error("Error when running request to LLM processor", e);
+            llmResponse = new LlmResponse();
+            llmResponse.setError("Error on LLM module to process message message. " + e.getMessage() );
             throw new RuntimeException(e);
         }
 

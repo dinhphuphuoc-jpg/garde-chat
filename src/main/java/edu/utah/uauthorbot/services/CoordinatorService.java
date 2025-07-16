@@ -18,6 +18,7 @@ import edu.utah.uauthorbot.model.enums.SmsSessionStatus;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import edu.utah.uauthorbot.repository.SmsSessionRepository;
+import edu.utah.uauthorbot.services.llm.PersistentChatMemoryStoreService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,6 +43,7 @@ public class CoordinatorService {
     private final ChatbotSessionRepository chatbotSessionRepository;
     private final VideoViewingEventLogService videoViewingEventLogService;
     private static final String REDCAPRECORDID = "redcapRecordId";
+    private final PersistentChatMemoryStoreService persistentChatMemoryStoreService;
 
     @Value("${uauthorbot.default-chatbot-display-name}")
     private String defaultChatbotDisplayName;
@@ -67,7 +69,7 @@ public class CoordinatorService {
             ChatbotRepository chatbotRepository,
             ChatbotSessionRepository chatbotSessionRepository,
             SmsSessionRepository smsSessionRepository,
-            DescriptorService descriptorService, VideoViewingEventLogService videoViewingEventLogService) {
+            DescriptorService descriptorService, VideoViewingEventLogService videoViewingEventLogService, PersistentChatMemoryStoreService persistentChatMemoryStoreService) {
         this.chatbotSessionService = chatbotSessionService;
         this.callbackService = callbackService;
         this.sftpService = sftpService;
@@ -79,6 +81,7 @@ public class CoordinatorService {
         this.descriptorService = descriptorService;
         this.chatbotSessionRepository = chatbotSessionRepository;
         this.videoViewingEventLogService = videoViewingEventLogService;
+        this.persistentChatMemoryStoreService = persistentChatMemoryStoreService;
     }
 
 
@@ -342,6 +345,8 @@ public class CoordinatorService {
             sftpService.deleteSftp(chatbotSessionId);
             videoViewingEventLogService.deleteBySessionId(chatbotSessionId);
             chatbotSessionService.deleteSession(chatbotSessionId);
+            persistentChatMemoryStoreService.deleteMessages( chatbotSessionId );
+
             registrationDescriptor.setCreateSessionSecret(chatbotDescriptor.getProperties().getCreateSessionSecret());
             registrationDescriptor.setLabel(chatbotDescriptor.getProperties().getInitialSession().getLabel());
             registrationDescriptor.setSessionId(chatbotSessionId);

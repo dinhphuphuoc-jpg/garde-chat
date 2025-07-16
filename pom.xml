@@ -14,7 +14,7 @@
 	<description>University of Utah chatbot authoring tool</description>
 	<properties>
 		<java.version>17</java.version>
-		<langchain4j.version>1.0.0</langchain4j.version>
+		<langchain4j.version>1.1.0</langchain4j.version>
 	</properties>
 	<dependencyManagement>
 		<dependencies>
@@ -128,6 +128,12 @@
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j</artifactId>
+		</dependency>
+		<!-- https://mvnrepository.com/artifact/dev.langchain4j/langchain4j-mcp -->
+		<dependency>
+			<groupId>dev.langchain4j</groupId>
+			<artifactId>langchain4j-mcp</artifactId>
+			<version>1.1.0-beta7</version>
 		</dependency>
 		<dependency>
 			<groupId>dev.langchain4j</groupId>

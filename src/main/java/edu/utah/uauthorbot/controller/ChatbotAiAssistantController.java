@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
+import edu.utah.uauthorbot.model.LlmResponse;
 import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
 import edu.utah.uauthorbot.services.AssistantService;
 import org.springframework.http.HttpStatus;
@@ -67,12 +68,9 @@ public class ChatbotAiAssistantController {
 
         try {
             Map<String, Object> returnMap = new HashMap<>();
-            Instant now = Instant.now();
-            String response = assistantService.testChatbotAssistant(knowledgeFiles, userMessage, chatbotId, model, instructions, sessionId, temperature, topP, maxHistoryMessages );
-            Instant finish = Instant.now();
-            long timeElapsed = finish.toEpochMilli() - now.toEpochMilli();
-            returnMap.put("response", response );
-            returnMap.put("responseTimeMillis", timeElapsed);
+            LlmResponse response = assistantService.testChatbotAssistant(knowledgeFiles, userMessage, chatbotId, model, instructions, sessionId, temperature, topP, maxHistoryMessages );
+            returnMap.put("response", response.getResponse() );
+            returnMap.put("responseTimeMillis", response.getResponseTimeMs());
 
             return new ResponseEntity<>(returnMap, HttpStatus.OK);
         } catch (ChatbotException chatbotException) {
