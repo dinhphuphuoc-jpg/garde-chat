@@ -2,7 +2,6 @@ package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
-import edu.utah.uauthorbot.model.DataSlot;
 import edu.utah.uauthorbot.model.descriptors.*;
 import edu.utah.uauthorbot.services.ChatbotMediaAccessLogService;
 import edu.utah.uauthorbot.services.ChatbotService;

@@ -1,10 +1,9 @@
 package edu.utah.uauthorbot.model.entities;
 
 import edu.utah.uauthorbot.model.enums.Role;
+import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
-
-import jakarta.persistence.*;
 
 @Table(name = "user_role")
 @Entity

@@ -1,7 +1,5 @@
 package edu.utah.uauthorbot.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
 public class LlmResponse {
     private String response;
     private Integer inputTokenCount;

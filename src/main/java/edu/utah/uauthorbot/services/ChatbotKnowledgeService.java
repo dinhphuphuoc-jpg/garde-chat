@@ -12,7 +12,6 @@ import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
-import edu.utah.uauthorbot.model.entities.LiveKnowledgeInstance;
 import edu.utah.uauthorbot.model.enums.KnowledgeType;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;

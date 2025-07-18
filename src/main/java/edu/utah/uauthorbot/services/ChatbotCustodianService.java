@@ -44,10 +44,21 @@ public class ChatbotCustodianService {
         }
     }
 
-    
-    public void decorateChatbotDescriptorForEditableChatbot(ChatbotDescriptor chatbotDescriptor) {
+
+    /**
+     * Decorates the provided ChatbotDescriptor object by populating its custodian set and setting its editable status
+     * and edit checkout information based on the current user's role and the chatbot's custodian data.
+     *
+     * @param chatbotDescriptor the ChatbotDescriptor object representing the chatbot data to be decorated.
+     *        Contains details such as URL ID, custodian information, and edit status.
+     */
+    public void decorateChatbotDescriptorForEditableChatbotAndCustodians(ChatbotDescriptor chatbotDescriptor) {
         String loggedUsername = userService.getUsernameFromLoggedUser();
         List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_UrlId(chatbotDescriptor.getUrlId());
+
+        custodianList.forEach(chatbotCustodian -> {
+            chatbotDescriptor.getCustodianSet().add(chatbotCustodian.getUser().getUserName());
+        });
 
         chatbotDescriptor.setEditable(false);
         chatbotDescriptor.setEditCheckoutInfo("Editing disabled. Check out to enable it");

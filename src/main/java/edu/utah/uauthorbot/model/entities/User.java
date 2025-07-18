@@ -1,9 +1,8 @@
 package edu.utah.uauthorbot.model.entities;
 
+import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
-
-import jakarta.persistence.*;
 
 import java.time.Instant;
 import java.util.HashSet;

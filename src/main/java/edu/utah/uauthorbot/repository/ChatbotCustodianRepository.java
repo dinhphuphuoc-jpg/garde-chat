@@ -1,6 +1,5 @@
 package edu.utah.uauthorbot.repository;
 
-import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotCustodian;
 import edu.utah.uauthorbot.model.entities.User;
 import org.springframework.data.jpa.repository.JpaRepository;

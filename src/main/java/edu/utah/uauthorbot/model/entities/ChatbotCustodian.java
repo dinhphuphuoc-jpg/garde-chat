@@ -1,9 +1,9 @@
 package edu.utah.uauthorbot.model.entities;
 
+import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import jakarta.persistence.*;
 import java.util.Date;
 
 @Table(name = "chatbot_custodian")

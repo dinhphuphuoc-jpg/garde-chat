@@ -4,10 +4,10 @@ package edu.utah.uauthorbot.model.entities;
 import edu.utah.uauthorbot.config.ApplicationContextProvider;
 import edu.utah.uauthorbot.model.AiAssistantParameters;
 import edu.utah.uauthorbot.services.Serialization;
+import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;

@@ -52,6 +52,9 @@ import {ClipboardModule} from "@angular/cdk/clipboard";
 import {DialogEditUtteranceComponent} from "./dialog-edit-utterance/dialog-edit-utterance.component";
 import {ManageLlmModelsComponent} from "./manage-llm-models/manage-llm-models.component";
 import {JsonEditorComponent} from "./json-editor/json-editor.component";
+import {
+    DialogViewCustodiansChatbotComponent
+} from "./dialog-view-custodians-chatbot/dialog-view-custodians-chatbot.component";
 
 
 @NgModule({
@@ -80,6 +83,7 @@ import {JsonEditorComponent} from "./json-editor/json-editor.component";
         DialogImportExportChatbotComponent,
         DialogEditUtteranceComponent,
         DialogNewSessionComponent,
+        DialogViewCustodiansChatbotComponent,
         DialogViewDataSlotsComponent,
         DialogViewTranscriptComponent,
         ChatbotMediaLibraryComponent,

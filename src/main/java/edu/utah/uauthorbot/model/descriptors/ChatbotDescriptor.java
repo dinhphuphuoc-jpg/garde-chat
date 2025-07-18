@@ -18,6 +18,7 @@ public class ChatbotDescriptor {
     private TwilioAccount twilioAccount;
     private RedcapAccount redcapAccount;
     private String description;
+    private List<String> custodianSet;
 
     private boolean editable;
     private String editCheckoutInfo;
@@ -82,6 +83,15 @@ public class ChatbotDescriptor {
 
     public void setChatNodes(List<ChatNode> chatNodes) {
         this.chatNodes = chatNodes;
+    }
+
+    public List<String> getCustodianSet() {
+        if (custodianSet == null)
+            custodianSet = new ArrayList<>();
+        return custodianSet;
+    }
+    public void setCustodianSet(List<String> custodianSet) {
+        this.custodianSet = custodianSet;
     }
 
     public List<NodeTransition> getNodeTransitions() {

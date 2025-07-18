@@ -12,6 +12,7 @@ export interface Chatbot {
     content: string;
     chatNodes: ChatNode[];
     nodeTransitions: NodeTransition[];
+    custodianSet: string[];
     properties: Properties;
     twilioAccount: TwilioAccount;
     redcapAccount: RedcapAccount;
