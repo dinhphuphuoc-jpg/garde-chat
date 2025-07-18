@@ -14,6 +14,9 @@ import {MatSort, Sort} from "@angular/material/sort";
 import {LiveAnnouncer} from "@angular/cdk/a11y";
 import {MatTableDataSource} from "@angular/material/table";
 import {MatPaginator} from "@angular/material/paginator";
+import {
+    DialogViewCustodiansChatbotComponent
+} from "../dialog-view-custodians-chatbot/dialog-view-custodians-chatbot.component";
 
 @Component({
     selector: 'app-manage-bots',
@@ -153,6 +156,7 @@ export class ManageBotsComponent implements OnInit {
             urlId: "",
             chatNodes: [],
             nodeTransitions: [],
+            custodianSet: [],
             properties: {
                 dataSlots: [],
                 initialSession: {
@@ -210,7 +214,15 @@ export class ManageBotsComponent implements OnInit {
         event.stopPropagation();
     }
 
+    viewCustodiansClick(event: MouseEvent, bot: Chatbot) {
+        this.openViewCustodiansDialog(bot);
+        event.stopPropagation();
+    }
 
+    custodiansListString(bot: Chatbot): string {
+        if (!bot || !bot.custodianSet) return '';
+        return bot.custodianSet.join(", ");
+    }
 
     generateAndDownloadNewCSVData(chatbotId: string) {
         // @ts-ignore
@@ -251,6 +263,18 @@ export class ManageBotsComponent implements OnInit {
 
         dialogRef.afterClosed().subscribe((result: Chatbot) => {
             this.loadBots();
+        });
+    }
+
+    private openViewCustodiansDialog(chatbot: Chatbot) {
+        const dialogRef = this.dialog.open(DialogViewCustodiansChatbotComponent, {
+            data: chatbot,
+            width: '80%',
+            disableClose: true,
+        });
+
+        dialogRef.afterClosed().subscribe((result: Chatbot) => {
+            //this.loadBots();
         });
     }
 

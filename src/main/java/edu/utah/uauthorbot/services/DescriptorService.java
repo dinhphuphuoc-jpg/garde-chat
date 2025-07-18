@@ -1,8 +1,8 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.model.NodeTransition;
-import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.AiAssistant;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.repository.ChatbotRepository;

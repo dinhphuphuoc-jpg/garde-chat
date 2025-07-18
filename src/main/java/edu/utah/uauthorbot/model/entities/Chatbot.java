@@ -3,10 +3,12 @@ package edu.utah.uauthorbot.model.entities;
 import edu.utah.uauthorbot.config.ApplicationContextProvider;
 import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.services.Serialization;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
-
-import jakarta.persistence.*;
 
 import java.time.Instant;
 import java.util.List;

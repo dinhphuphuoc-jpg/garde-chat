@@ -2,10 +2,9 @@ package edu.utah.uauthorbot.model.entities;
 
 
 import edu.utah.uauthorbot.config.ApplicationContextProvider;
-
 import edu.utah.uauthorbot.services.Serialization;
-
 import jakarta.persistence.*;
+
 import java.util.Date;
 
 @Entity

@@ -1,18 +1,14 @@
 package edu.utah.uauthorbot.controller;
 
-import com.twilio.rest.api.v2010.account.Message;
-import com.twilio.security.RequestValidator;
 import edu.utah.uauthorbot.services.Serialization;
 import edu.utah.uauthorbot.services.SmsMessageLogService;
 import edu.utah.uauthorbot.services.TwilioService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.servlet.http.HttpServletRequest;
-import java.util.Date;
 import java.util.Map;
 
 @RestController

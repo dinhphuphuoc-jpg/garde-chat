@@ -7,17 +7,16 @@ import edu.utah.uauthorbot.model.NodeTransition;
 import edu.utah.uauthorbot.model.descriptors.*;
 import edu.utah.uauthorbot.model.entities.*;
 import edu.utah.uauthorbot.model.enums.Role;
+import edu.utah.uauthorbot.repository.AiAssistantRepository;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
-import edu.utah.uauthorbot.repository.AiAssistantRepository;
+import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import jakarta.persistence.EntityManager;
 
 import java.time.Instant;
 import java.util.*;
@@ -95,8 +94,7 @@ public class ChatbotService {
             chatbotDescriptor.setNodeTransitions(null);
 
             //decorate the descriptor to check if the chatbot is editable.
-            chatbotCustodianService.decorateChatbotDescriptorForEditableChatbot(chatbotDescriptor);
-
+            chatbotCustodianService.decorateChatbotDescriptorForEditableChatbotAndCustodians(chatbotDescriptor);
             chatbotDescriptors.add(chatbotDescriptor);
         } );
 
@@ -239,7 +237,7 @@ public class ChatbotService {
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
         //decorate the descriptor to check if the chatbot is editable.
-        chatbotCustodianService.decorateChatbotDescriptorForEditableChatbot(chatbotDescriptor);
+        chatbotCustodianService.decorateChatbotDescriptorForEditableChatbotAndCustodians(chatbotDescriptor);
 
 
         return chatbotDescriptor;

@@ -24,7 +24,6 @@ import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.filter.Filter;
-
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.DataSlot;
 import edu.utah.uauthorbot.model.LlmResponse;
@@ -35,7 +34,6 @@ import edu.utah.uauthorbot.model.enums.KnowledgeType;
 import edu.utah.uauthorbot.repository.AiAssistantRepository;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
-import edu.utah.uauthorbot.repository.LiveKnowledgeInstanceRepository;
 import edu.utah.uauthorbot.services.LiveKnowledgeInstanceService;
 import edu.utah.uauthorbot.services.Serialization;
 import org.slf4j.Logger;

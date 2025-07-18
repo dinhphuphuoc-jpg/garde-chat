@@ -8,6 +8,7 @@ import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.services.ChatbotSessionService;
 import edu.utah.uauthorbot.services.ConversationService;
 import edu.utah.uauthorbot.util.Utils;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
@@ -15,7 +16,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.servlet.http.HttpServletRequest;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;

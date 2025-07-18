@@ -1,10 +1,10 @@
 package edu.utah.uauthorbot.model.entities;
 
 import edu.utah.uauthorbot.model.enums.CallStatus;
+import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import jakarta.persistence.*;
 import java.util.Date;
 
 @Audited(targetAuditMode = RelationTargetAuditMode.AUDITED)

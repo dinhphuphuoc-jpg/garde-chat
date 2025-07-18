@@ -6,8 +6,6 @@ import edu.utah.uauthorbot.model.LiveKnowledgeProperties;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
 import edu.utah.uauthorbot.model.enums.KnowledgeType;
 
-import java.time.Duration;
-
 
 public class ChatbotKnowledgeDescriptor {
     private String id; //UUID that identifies the media id

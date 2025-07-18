@@ -8,10 +8,10 @@ import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatus;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.services.Serialization;
+import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import jakarta.persistence.*;
 import java.util.Date;
 import java.util.Map;
 

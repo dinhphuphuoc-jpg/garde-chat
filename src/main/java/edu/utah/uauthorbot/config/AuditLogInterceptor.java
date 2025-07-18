@@ -3,7 +3,6 @@ package edu.utah.uauthorbot.config;
 import edu.utah.uauthorbot.services.AuditLogService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 @Component

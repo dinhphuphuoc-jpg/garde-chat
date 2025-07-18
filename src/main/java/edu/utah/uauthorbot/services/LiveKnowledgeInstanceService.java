@@ -8,7 +8,6 @@ import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
-
 import edu.utah.uauthorbot.model.ApiRequestInput;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
@@ -20,12 +19,14 @@ import edu.utah.uauthorbot.repository.LiveKnowledgeInstanceRepository;
 import edu.utah.uauthorbot.util.HtmlUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Implementation of the ChatbotKnowledgeService interface that provides operations for managing chatbot knowledge.
