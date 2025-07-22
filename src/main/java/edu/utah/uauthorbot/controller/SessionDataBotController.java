@@ -48,7 +48,7 @@ public class SessionDataBotController {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             try (ZipOutputStream zipOut = new ZipOutputStream(baos)) {
-                Map<String, String> chatbotSessionsDataMap = chatbotSessionDataService.getChatbotSessionCsvData(id, filterId);
+                Map<String, String> chatbotSessionsDataMap = chatbotSessionDataService.getChatbotSessionCsvData(id);
                 chatbotSessionsDataMap.forEach((key, dataString) -> {
                     if (dataString == null || dataString.isEmpty() || dataString.isBlank())
                         return;

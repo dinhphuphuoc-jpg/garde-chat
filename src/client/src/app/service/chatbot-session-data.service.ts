@@ -54,7 +54,6 @@ export class ChatbotSessionDataService {
         return this.http.get(idEdUrl + '/csv/'+ dummyFilterId, {
             observe: "response",
             responseType: 'blob',
-
         });
     }
 

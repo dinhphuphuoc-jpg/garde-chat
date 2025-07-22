@@ -1,5 +1,7 @@
 package edu.utah.uauthorbot.controller;
 
+import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
+import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.services.ChatbotMediaAccessLogService;
 import edu.utah.uauthorbot.services.ChatbotMediaService;
 import edu.utah.uauthorbot.services.ChatbotService;
@@ -28,13 +30,17 @@ public class ChatbotMediaController {
     public ResponseEntity<Object> getBotMedia(@PathVariable("chatbotUrlId") String chatbotId, @PathVariable("mediaName") String mediaName, @RequestParam(required = false) Map<String, String> valuesMap) {
         String language = "";
         if (valuesMap.containsKey("language")) {
-            language = valuesMap.get("language");
+            language = valuesMap.get("language").toLowerCase();
         }
         try {
-            String chatbotIdPrimaryKey = chatbotId;
-            if (chatbotIdPrimaryKey == null) {
+            String chatbotIdPrimaryKey = null;
+            ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(chatbotId, false);
+            if (chatbotDescriptor != null) {
+                chatbotIdPrimaryKey = chatbotDescriptor.getId();
+            } else {
                 chatbotIdPrimaryKey = this.chatbotService.getChatbotIdByUrlId(chatbotId);
             }
+
             if (chatbotIdPrimaryKey == null) {
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }

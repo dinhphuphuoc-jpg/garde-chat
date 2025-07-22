@@ -63,7 +63,7 @@ public class MessageContent implements IMessageContent{
         this.llmMetadata.put("outputTokenCount", llmResponse.getOutputTokenCount());
     }
 
-    private Map<String, Object> getLlmMetadata() {
+    public Map<String, Object> getLlmMetadata() {
         return llmMetadata;
     }
 

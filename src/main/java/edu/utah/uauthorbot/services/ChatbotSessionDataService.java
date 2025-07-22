@@ -86,7 +86,7 @@ public class ChatbotSessionDataService {
     }
 
     
-    public Map<String, String> getChatbotSessionCsvData(String chatbotId, String filterId) throws ChatbotException {
+    public Map<String, String> getChatbotSessionCsvData(String chatbotId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, true);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
         Chatbot chatbot = chatbotRepository.findById(chatbotId).get();
@@ -136,19 +136,19 @@ public class ChatbotSessionDataService {
                 cleanStringForCSV( session.getId() ) + "," +
                 cleanStringForCSV( session.getLabel() )+ "," +
                 session.isAnonymous() + "," +
-                        cleanStringForCSV( session.getChatbotDisplayName() ) + "," +
-                        session.getCreateTs() + "," +
-                        session.getFinishBy() + "," +
-                        session.getFinishTs() + "," +
-                        cleanStringForCSV( session.getInitialIntent() ) + "," +
-                        session.getLastInteractionTs() + "," +
-                        cleanStringForCSV( session.getProfile() ) + "," +
-                        session.getStartBy() + "," +
-                        session.getStartTs() + "," +
-                        session.getStatus() + "," +
-                        session.getStatusReason() + "," +
-                        cleanStringForCSV( session.getUserDisplayName() ) + "," +
-                        cleanStringForCSV( session.getCallbackUrl() ) +
+                cleanStringForCSV( session.getChatbotDisplayName() ) + "," +
+                session.getCreateTs() + "," +
+                session.getFinishBy() + "," +
+                session.getFinishTs() + "," +
+                cleanStringForCSV( session.getInitialIntent() ) + "," +
+                session.getLastInteractionTs() + "," +
+                cleanStringForCSV( session.getProfile() ) + "," +
+                session.getStartBy() + "," +
+                session.getStartTs() + "," +
+                session.getStatus() + "," +
+                session.getStatusReason() + "," +
+                cleanStringForCSV( session.getUserDisplayName() ) + "," +
+                cleanStringForCSV( session.getCallbackUrl() ) +
                     "\n";
             sb.append(csvRow);
         }
@@ -192,11 +192,8 @@ public class ChatbotSessionDataService {
     private String generateCsvBytesForChatbotSessionsTranscript(List<ChatbotSession> sessions) {
         StringBuilder sb =  new StringBuilder();
 
-        //to identify the headers of the dataslots, we need to parse through all sessions and create a set of for the columns
-        Set<String> slotSet = new LinkedHashSet<>();
-
         // Write CSV header
-        String csvHeader = "sessionId,source,timestamp,text,payload,buttons,mediaId\n";
+        String csvHeader = "sessionId,source,timestamp,text,payload,mediaId,isLlmNode,modelName,llmResponseTimeMs,inputTokenCount,outputTokenCount\n";
         sb.append(csvHeader);
 
         // Write CSV data
@@ -224,23 +221,40 @@ public class ChatbotSessionDataService {
                 sbCsvRow.append(",");
                 if (entry.getContent().getPayload()!=null && !entry.getContent().getPayload().isEmpty())
                     sbCsvRow.append( cleanStringForCSV( entry.getContent().getPayload()));
-                //buttons
-//                sbCsvRow.append(",");
-//                if (!entry.getContent().getButtons().isEmpty()) {
-//                    String buttonsString = "";
-//                    for (MessageButton button : entry.getContent().getButtons()) {
-//                        if (!buttonsString.isEmpty())
-//                            buttonsString += ",";
-//                        buttonsString += button.getTitle() + "(" + button.getPayload() +")";
-//                    }
-//                    sbCsvRow.append(cleanStringForCSV(buttonsString));
-//                }
 
                 //image
                 sbCsvRow.append(",");
                 if (entry.getContent().getImage()!= null && !entry.getContent().getImage().isEmpty()) {
                     sbCsvRow.append(cleanStringForCSV(entry.getContent().getImage()));
                 }
+
+                //llm node
+                sbCsvRow.append(",");
+                if (entry.getContent().getLlmMetadata()!= null && !entry.getContent().getLlmMetadata().isEmpty())
+                    sbCsvRow.append(true);
+                else
+                    sbCsvRow.append(false);
+
+                //llmModel
+                sbCsvRow.append(",");
+                if (entry.getContent().getLlmMetadata()!= null && !entry.getContent().getLlmMetadata().isEmpty() && entry.getContent().getLlmMetadata().get("modelName") != null)
+                    sbCsvRow.append(cleanStringForCSV(entry.getContent().getLlmMetadata().get("modelName").toString()));
+
+                //responseTimeMs
+                sbCsvRow.append(",");
+                if (entry.getContent().getLlmMetadata()!= null && !entry.getContent().getLlmMetadata().isEmpty() && entry.getContent().getLlmMetadata().get("responseTimeMs") != null)
+                    sbCsvRow.append(cleanStringForCSV(entry.getContent().getLlmMetadata().get("responseTimeMs").toString()));
+
+                //inputTokenCount
+                sbCsvRow.append(",");
+                if (entry.getContent().getLlmMetadata()!= null && !entry.getContent().getLlmMetadata().isEmpty() && entry.getContent().getLlmMetadata().get("inputTokenCount") != null)
+                    sbCsvRow.append(cleanStringForCSV(entry.getContent().getLlmMetadata().get("inputTokenCount").toString()));
+
+                //outputTokenCount
+                sbCsvRow.append(",");
+                if (entry.getContent().getLlmMetadata()!= null && !entry.getContent().getLlmMetadata().isEmpty() && entry.getContent().getLlmMetadata().get("outputTokenCount") != null)
+                    sbCsvRow.append(cleanStringForCSV(entry.getContent().getLlmMetadata().get("outputTokenCount").toString()));
+
                 sbCsvRow.append("\n");
                 sb.append(sbCsvRow);
             };
