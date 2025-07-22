@@ -103,8 +103,8 @@ public class ChatbotMediaService {
             case IMAGE:
                 String mediaContentRaw = (String)chatbotMediaDescriptor.getMediaContent().getDefaultContent();
                 if (language != null && !language.isEmpty() && !language.isBlank()) {
-                    //check if the media has the content on the languange if not return the default content.
-                    Optional<AlternateLanguageMediaContent> alternateLanguageMediaContentOptional = chatbotMediaDescriptor.getMediaContent().getAlternateLanguageMediaContentList().stream().filter(md -> md.getLanguage().equals(language)).findFirst();
+                    //check if the media has the content on the language if not return the default content.
+                    Optional<AlternateLanguageMediaContent> alternateLanguageMediaContentOptional = chatbotMediaDescriptor.getMediaContent().getAlternateLanguageMediaContentList().stream().filter(md -> md.getLanguage().toLowerCase().equals(language.toLowerCase())).findFirst();
                     if (alternateLanguageMediaContentOptional.isPresent()) {
                         mediaContentRaw = (String)alternateLanguageMediaContentOptional.get().getContent();
                     }
