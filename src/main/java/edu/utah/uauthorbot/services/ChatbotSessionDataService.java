@@ -5,8 +5,10 @@ import edu.utah.uauthorbot.model.ConversationEntry;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
+import edu.utah.uauthorbot.model.entities.SmsSession;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
+import edu.utah.uauthorbot.repository.SmsSessionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -26,18 +28,20 @@ public class ChatbotSessionDataService {
     private final ChatbotRepository chatbotRepository;
     
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final SmsSessionRepository smsSessionRepository;
 
     public ChatbotSessionDataService(
             JdbcTemplate jdbcTemplate,
             ChatbotService chatbotService,
             ChatbotCustodianService chatbotCustodianService,
             ChatbotSessionRepository chatbotSessionRepository,
-            ChatbotRepository chatbotRepository) {
+            ChatbotRepository chatbotRepository, SmsSessionRepository smsSessionRepository) {
         this.jdbcTemplate = jdbcTemplate;
         this.chatbotService = chatbotService;
         this.chatbotCustodianService = chatbotCustodianService;
         this.chatbotSessionRepository = chatbotSessionRepository;
         this.chatbotRepository = chatbotRepository;
+        this.smsSessionRepository = smsSessionRepository;
     }
 
     
@@ -125,7 +129,8 @@ public class ChatbotSessionDataService {
                 "user_display_name," +
                 "profile," +
                 "chatbot_id," +
-                "callback" +
+                "callback," +
+                "delivery_type" +
                 "\n";
 
         sb.append(csvHeader);
@@ -148,12 +153,22 @@ public class ChatbotSessionDataService {
                 session.getStatus() + "," +
                 session.getStatusReason() + "," +
                 cleanStringForCSV( session.getUserDisplayName() ) + "," +
-                cleanStringForCSV( session.getCallbackUrl() ) +
-                    "\n";
+                cleanStringForCSV( session.getCallbackUrl() ) + "," +
+                deliveryType(session) +
+                "\n";
             sb.append(csvRow);
         }
 
         return sb.toString();
+    }
+
+    private String deliveryType (ChatbotSession chatbotSession) {
+        boolean isSmsSession = smsSessionRepository.findByChatbotSession(chatbotSession).isPresent();
+        if (isSmsSession) {
+            return "SMS";
+        } else {
+            return "WEB";
+        }
     }
 
     private String generateCsvBytesForChatbotSessionsDataSlots(List<ChatbotSession> sessions) {
