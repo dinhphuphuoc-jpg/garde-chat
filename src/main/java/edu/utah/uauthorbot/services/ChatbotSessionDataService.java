@@ -127,8 +127,6 @@ public class ChatbotSessionDataService {
                 "status," +
                 "status_reason," +
                 "user_display_name," +
-                "profile," +
-                "chatbot_id," +
                 "callback," +
                 "delivery_type" +
                 "\n";
