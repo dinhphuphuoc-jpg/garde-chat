@@ -44,7 +44,7 @@ public class SessionDataBotController {
             produces = MediaType.APPLICATION_OCTET_STREAM_VALUE
 
     )
-    public ResponseEntity<byte[]> getDataTest(@PathVariable("id") String id, @PathVariable("filterId") String filterId ) {
+    public ResponseEntity<byte[]> getSessionCsvData(@PathVariable("id") String id, @PathVariable("filterId") String filterId ) {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             try (ZipOutputStream zipOut = new ZipOutputStream(baos)) {
