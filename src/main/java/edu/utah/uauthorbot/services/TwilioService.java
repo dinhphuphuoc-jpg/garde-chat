@@ -1,7 +1,9 @@
 package edu.utah.uauthorbot.services;
 
 import com.twilio.Twilio;
+import com.twilio.base.Resource;
 import com.twilio.rest.api.v2010.account.Message;
+import com.twilio.rest.api.v2010.account.MessageCreator;
 import com.twilio.security.RequestValidator;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.ChatbotMessage;
@@ -44,6 +46,8 @@ public class TwilioService {
 
     @Value("${uauthorbot.server-base-url}")
     private String serverBaseUrl;
+    @Value("${server.servlet.contextPath}")
+    private String serverContextPath;
 
 
     public TwilioService(
@@ -287,13 +291,43 @@ public class TwilioService {
         TwilioAccount twilioAccount = chatbot.getTwilioAccount();
         Twilio.init(twilioAccount.getAccountSid(), twilioAccount.getAuthToken());
         String textMessageString = buildCombinedString(processedMessageContent);
-        Message message = Message.creator(
+
+        MessageCreator messageCreator = Message.creator(
                         new com.twilio.type.PhoneNumber(smsSession.getPhoneNumber()),
                         new com.twilio.type.PhoneNumber(twilioAccount.getPhoneNumber()),
                         textMessageString)
-                .setStatusCallback(URI.create(getTreatedServerBaseUrl() + "/ubot/twilio/message-status"))
-                .create();
-        smsMessageLogService.addSmsMessageLog(smsSession, chatbot.getTwilioAccount().getPhoneNumber(), smsSession.getPhoneNumber(), textMessageString, message);
+                .setStatusCallback(URI.create(getTreatedServerBaseUrl() + serverContextPath+ "/twilio/message-status"));
+
+        addImagesToTheMessageIfAny(processedMessageContent, messageCreator);
+
+        smsMessageLogService.addSmsMessageLog(smsSession, chatbot.getTwilioAccount().getPhoneNumber(), smsSession.getPhoneNumber(), textMessageString, messageCreator.create());
+    }
+
+    /**
+     * Adds image URLs to the message if any image is present in the processed
+     * message content. The image URLs are constructed using the server base URL and
+     * context path.
+     *
+     * @param processedMessageContent A list of {@link IMessageContent} containing the
+     *                                content of the message to be processed. If an element
+     *                                is an instance of {@link MessageContent} and contains
+     *                                a non-empty image URL, the image will be added to the
+     *                                message.
+     * @param messageCreator          An instance of {@link MessageCreator} used to
+     *                                construct the message. The media URL for the image(s)
+     *                                will be set on this object.
+     */
+    private void addImagesToTheMessageIfAny(List<IMessageContent> processedMessageContent, MessageCreator messageCreator) {
+        //add media (images) to the message if needed
+        processedMessageContent.forEach((iMessageContent) -> {
+            if (!(iMessageContent instanceof MessageContent))
+                return;
+            MessageContent messageContent = (MessageContent) iMessageContent;
+            if (messageContent.getImage() == null || messageContent.getImage().isEmpty())
+                return;
+            String imageUrl = getTreatedServerBaseUrl() + serverContextPath + messageContent.getImage();
+            messageCreator.setMediaUrl(imageUrl);
+        });
     }
 
     private String buildCombinedString (List<IMessageContent> messageContents) {

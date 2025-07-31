@@ -416,10 +416,10 @@ public class CoordinatorService {
         }
         smsSessionRepository.save(smsSession);
 
-        this.supersedeOtherSmsSessionsIfAnay(smsSession);
+        this.supersedeOtherSmsSessionsIfAny(smsSession);
     }
 
-    private void supersedeOtherSmsSessionsIfAnay(SmsSession smsSession) {
+    private void supersedeOtherSmsSessionsIfAny(SmsSession smsSession) {
         List<SmsSession> otherSmsSessions = smsSessionRepository.findAllByPhoneNumber(smsSession.getPhoneNumber()).stream().
                 filter( sms -> !sms.getId().equals(smsSession.getId()) ).collect(Collectors.toList());
 
