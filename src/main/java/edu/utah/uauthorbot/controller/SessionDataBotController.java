@@ -28,16 +28,27 @@ public class SessionDataBotController {
     }
 
 
-    @GetMapping("/bots/{id}/sessiondata/")
-    public ResponseEntity<List<Map<String, Object>>> getDataTest(@PathVariable("id") String id) {
+    @GetMapping("/bots/{chatbotId}/sessiondata/")
+    public ResponseEntity<List<Map<String, Object>>> getSessionsData(@PathVariable("chatbotId") String chatbotId) {
         //if user is admin all bots will be retrieved.
         try {
-            return new ResponseEntity<>(this.chatbotSessionDataService.getChatbotSessionData(id), HttpStatus.OK);
+            return new ResponseEntity<>(this.chatbotSessionDataService.getChatbotSessionData(chatbotId, null), HttpStatus.OK);
         } catch (ChatbotException ex) {
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
         }
     }
 
+    @GetMapping("/bots/{chatbotId}/sessiondata/{sessionId}")
+    public ResponseEntity<Map<String, Object>> getSessionDataBySessionId(@PathVariable("chatbotId") String chatbotId, @PathVariable("sessionId") String sessionId) {
+        //if user is admin all bots will be retrieved.
+        try {
+            List<Map<String, Object>> sessionData = this.chatbotSessionDataService.getChatbotSessionData(chatbotId, sessionId);
+            Map<String, Object> sessionDataBySessionId = sessionData.stream().filter(session -> session.get("chatbot_session_id").equals(sessionId)).findFirst().orElse(null);
+            return new ResponseEntity<>(sessionDataBySessionId, HttpStatus.OK);
+        } catch (ChatbotException ex) {
+            return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
+        }
+    }
 
     @GetMapping(
             value = "/bots/{id}/sessiondata/csv/{filterId}",

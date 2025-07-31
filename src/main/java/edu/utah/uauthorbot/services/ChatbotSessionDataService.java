@@ -44,11 +44,23 @@ public class ChatbotSessionDataService {
         this.smsSessionRepository = smsSessionRepository;
     }
 
-    
-    public List<Map<String, Object>> getChatbotSessionData(String chatbotId) throws ChatbotException {
+
+    /**
+     * Retrieves session data for a given chatbot based on the specified chatbot ID and chatbot session ID.
+     * The method verifies if the logged-in user is a custodian of the specified chatbot
+     * and retrieves relevant session information from the database.
+     *
+     * @param chatbotId the unique identifier for the chatbot whose session data is to be retrieved
+     * @param chatbotSessionId the unique identifier for a specific chatbot session; if null, retrieves all sessions for the chatbot
+     * @return a list of maps where each map contains key-value pairs representing session data, such as session details and delivery type (SMS or WEB)
+     * @throws ChatbotException if there is an error in verifying the user's permissions or retrieving the session data
+     */
+    public List<Map<String, Object>> getChatbotSessionData(String chatbotId, String chatbotSessionId) throws ChatbotException {
         ChatbotDescriptor chatbotDescriptor =   chatbotService.getChatbotById(chatbotId, false);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot( chatbotDescriptor);
         logger.info("Retrieving session data for chatbot id: " + chatbotId);
+
+        String chatbotSessionIdWhereClause = chatbotSessionId != null ? " and cs.id = ? " : "";
 
         String selectString =
                 "select\n" +
@@ -72,7 +84,8 @@ public class ChatbotSessionDataService {
                 "    cs.chatbot_id,\n" +
                 "    cs.callback,\n" +
                 "    cs.data_slots_json,\n" +
-                "    cs.transcript_json\n" +
+                "    cs.transcript_json,\n" +
+                "    ss.id as sms_session_id\n " +
 //                "    cbq.id as callback_id,\n" +
 //                "    cbq.status as callback_status,\n" +
 //                "    cbq.attempts as callback_attempts,\n" +
@@ -80,13 +93,19 @@ public class ChatbotSessionDataService {
 //                "    cbq.last_attempt_error_msg as callback_last_attempt_error_msg,\n" +
 //                "    cbq.last_attempt_ts callback_last_attempt_ts\n" +
                 "\n" +
-                "from chatbot_session cs \n" +
-                "where cs.chatbot_id = ?;\n";
+                "from chatbot_session cs left outer join sms_session ss on (cs.id = ss.chatbot_session_id)\n" +
+                "where cs.chatbot_id = ? "+ chatbotSessionIdWhereClause +";\n";
 
-        List<Map<String, Object>> resultList = jdbcTemplate.queryForList(selectString, chatbotId);
+        List<Map<String, Object>> resultList = chatbotSessionId != null ? jdbcTemplate.queryForList(selectString, chatbotId, chatbotSessionId) : jdbcTemplate.queryForList(selectString, chatbotId);
+        resultList.forEach( map -> {
+            if (map.get("sms_session_id") != null ) {
+                map.put("delivery_type", "SMS");
+            } else {
+                map.put("delivery_type", "WEB");
+            }
+        });
 
         return resultList;
-
     }
 
     
@@ -119,7 +138,7 @@ public class ChatbotSessionDataService {
                 "finish_by," +
                 "finish_ts," +
                 "initial_intent," +
-                "last_iteraction_ts," +
+                "last_interaction_ts," +
 //                "persist_sftp_when_closed," +
                 "profile," +
                 "start_by," +
