@@ -36,19 +36,20 @@ export class ChatbotSessionsComponent implements OnInit {
     { columnName: "create_ts", isDisplayed: true, columnTitle: "Create Timestamp" },
     { columnName: "finish_by", isDisplayed: false, columnTitle: "Finish By" },
     { columnName: "finish_ts", isDisplayed: true, columnTitle: "Finished on" },
-    { columnName: "initial_intent", isDisplayed: true, columnTitle: "Initial node" },
+    { columnName: "initial_intent", isDisplayed: false, columnTitle: "Initial node" },
     { columnName: "last_iteraction_ts", isDisplayed: false, columnTitle: "Last Iteration" },
     { columnName: "persist_sftp_when_closed", isDisplayed: false, columnTitle: "Save on SFTP" },
     { columnName: "profile", isDisplayed: true, columnTitle: "Profile" },
     { columnName: "start_by", isDisplayed: false, columnTitle: "Start By" },
     { columnName: "start_ts", isDisplayed: true, columnTitle: "Start Timestamp" },
     { columnName: "status", isDisplayed: true, columnTitle: "Status" },
-    { columnName: "status_reason", isDisplayed: false, columnTitle: "Reason" },
+    { columnName: "status_reason", isDisplayed: true, columnTitle: "Reason" },
     { columnName: "user_display_name", isDisplayed: false, columnTitle: "User display name" },
     { columnName: "chatbot_id", isDisplayed: false, columnTitle: "Chatbot ID" },
     { columnName: "callback", isDisplayed: false, columnTitle: "Callback URL" },
     { columnName: "data_slots_json", isDisplayed: false, columnTitle: "DataSlots" },
     { columnName: "transcript_json", isDisplayed: false, columnTitle: "Transcript" },
+    { columnName: "delivery_type", isDisplayed: true, columnTitle: "Delivery Type" },
     { columnName: "actions", isDisplayed: true, columnTitle: "Actions" }
   ];
 
