@@ -49,6 +49,7 @@ export class ChatbotSessionsComponent implements OnInit {
     { columnName: "callback", isDisplayed: false, columnTitle: "Callback URL" },
     { columnName: "data_slots_json", isDisplayed: false, columnTitle: "DataSlots" },
     { columnName: "transcript_json", isDisplayed: false, columnTitle: "Transcript" },
+    { columnName: "sms_session_id", isDisplayed: false, columnTitle: "SMS Session ID" },
     { columnName: "delivery_type", isDisplayed: true, columnTitle: "Delivery Type" },
     { columnName: "actions", isDisplayed: true, columnTitle: "Actions" }
   ];
