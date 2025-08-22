@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.exceptions.ChatbotValidationErrorException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.NodeTransition;
@@ -14,6 +15,7 @@ import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.expression.ExpressionParser;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +40,7 @@ public class ChatbotService {
 
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final BooleanExpressionEvaluatorService booleanExpressionEvaluatorService;
 
     public ChatbotService(
             ChatbotRepository chatbotRepository,
@@ -50,9 +53,9 @@ public class ChatbotService {
             ChatbotMediaService chatbotMediaService,
             DescriptorService descriptorService,
             JdbcTemplate jdbcTemplate,
-            EntityManager entityManager
+            EntityManager entityManager,
 
-    ) {
+            BooleanExpressionEvaluatorService booleanExpressionEvaluatorService) {
         this.chatbotRepository = chatbotRepository;
         this.userService = userService;
         this.chatbotCustodianService = chatbotCustodianService;
@@ -64,6 +67,7 @@ public class ChatbotService {
         this.descriptorService = descriptorService;
         this.jdbcTemplate = jdbcTemplate;
         this.entityManager = entityManager;
+        this.booleanExpressionEvaluatorService = booleanExpressionEvaluatorService;
     }
 
     
@@ -289,19 +293,9 @@ public class ChatbotService {
         Optional<Chatbot> optionalChatbot = chatbotRepository.findById(bot.getId());
         if (!optionalChatbot.isPresent())
             return;
-        List<String> validationErrors = validateChatbotDescriptor(descriptorService.buildChatbotDescriptor(bot));
+        Map<String, List<String>> validationErrors = validateChatbotDescriptor(descriptorService.buildChatbotDescriptor(bot));
         if (!validationErrors.isEmpty()) {
-            String pluralSuffix = validationErrors.size() > 1 ? "s" : "";
-            String errorMessage = String.format(
-                    "%d validation error%s found: %s",
-                    validationErrors.size(),
-                    pluralSuffix,
-                    String.join(";", validationErrors)
-            );
-            throw new ChatbotException(
-                    ChatbotExceptionErrorMessagesEnum.CHATBOT_SAVE_VALIDATION_ERROR,
-                    errorMessage
-            );
+            throw new ChatbotValidationErrorException(validationErrors);
         }
 
         Chatbot existingBot = optionalChatbot.get();
@@ -380,40 +374,43 @@ public class ChatbotService {
      * @param chatbotDescriptor
      * @return a list of error messages if the descriptor is not valid. If the descriptor is valid, the list will be empty.
      */
-    private List<String> validateChatbotDescriptor(ChatbotDescriptor chatbotDescriptor) {
-        List<String> errorMessages = new ArrayList<>();
+    private Map<String, List<String>> validateChatbotDescriptor(ChatbotDescriptor chatbotDescriptor) {
+        Map<String, List<String>> errorMessagesMap = new HashMap<>();
         //1. check for the presence of an initial node and a final node.
         if (chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.isStartNode()).findAny().orElse(null) == null) {
-            errorMessages.add("|Chatbot must have at least one start chat node");
+            addErrorMessage(errorMessagesMap, "chatbot", "Chatbot must have at least one start chat node");
         }
         if (chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.isFinishNode()).findAny().orElse(null) == null) {
-            errorMessages.add("|Chatbot must have at least one finish chat node");
+            addErrorMessage(errorMessagesMap, "chatbot", "Chatbot must have at least one finish chat node");
         }
 
         //2. all transitions have at least an origin and destination
         List<NodeTransition> orphanTransitions = chatbotDescriptor.getNodeTransitions().stream().filter(nodeTransition -> nodeTransition.getSourceId() == null || nodeTransition.getSourceId().isEmpty() || nodeTransition.getTargetId() == null || nodeTransition.getTargetId().isEmpty()).collect(Collectors.toList());
         orphanTransitions.forEach(
                 (nodeTransition) -> {
-                        errorMessages.add("|Node transition "+nodeTransition.getText()+" must have an origin and destination node");
+                    addErrorMessage(errorMessagesMap, nodeTransition.getId(), "Node transition "+nodeTransition.getText()+" must have an origin and destination node");
                 });
 
         //3. if a node transition is a passthrough or is setting a slot, it must be the only transition outbound from a chatnode
         chatbotDescriptor.getNodeTransitions().stream().filter(nodeTransition -> nodeTransition.isPassThroughTransition() || dataSlotIsSet(nodeTransition)).forEach(nodeTransition -> {
             ChatNode originNode = chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.getId().equals(nodeTransition.getSourceId())).findAny().orElse(null);
             if (originNode == null) {
-                errorMessages.add("Node transition " + nodeTransition.getText() + " has an origin node that does not exist in the chatbot");
+                addErrorMessage(errorMessagesMap, nodeTransition.getId(), "Node transition "+nodeTransition.getText()+" has an origin node that does not exist in the chatbot");
                 return;
             }
+
+            if (originNode.isDecisionNode()) return;
+
             List<NodeTransition> outboundTransitions = findOutboundTransitions(originNode, chatbotDescriptor);
             if (outboundTransitions.size() != 1) {
                 String isPassthroughOrDataSlot = nodeTransition.isPassThroughTransition() ? "passthrough" : "data slot";
                 String errorMessage = String.format(
-                        "|Node transition '%s' is a %s and is associated with chatnode '%s' that has more than one outgoing transition. Please remove the extra transitions.",
+                        "Node transition '%s' is a %s and is associated with chatnode '%s' that has more than one outgoing transition. Please remove the extra transitions.",
                         nodeTransition.getText(),
                         isPassthroughOrDataSlot,
                         originNode.getLabel()
                 );
-                errorMessages.add(errorMessage);
+                addErrorMessage(errorMessagesMap, nodeTransition.getId(), errorMessage);
             }
         });
 
@@ -422,10 +419,10 @@ public class ChatbotService {
             List<NodeTransition> outboundTransitions = findOutboundTransitions(chatNode, chatbotDescriptor);
             if (!outboundTransitions.isEmpty()) {
                 String errorMessage = String.format(
-                        "|Chatnode '%s' is a finish node and has outgoing transitions. Please remove the extra transitions.",
+                        "Chatnode '%s' is a finish node and has outgoing transitions. Please remove the extra transitions.",
                         chatNode.getLabel()
                 );
-                errorMessages.add(errorMessage);
+                addErrorMessage(errorMessagesMap, chatNode.getId(), errorMessage);
             }
 
         });
@@ -440,12 +437,65 @@ public class ChatbotService {
                         "Chatnode '%s' is an intermediate node and must have at least one outgoing transition and one incoming transition. Please add an outgoing transition and an incoming transition or remove the chatnode.",
                         chatNode.getLabel()
                 );
-                errorMessages.add(errorMessage);
+                addErrorMessage(errorMessagesMap, chatNode.getId(), errorMessage);
             }
         });
 
-        return errorMessages;
+        //6. Make sure the decision nodes contain only passthrough outbound transitions.
+        chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.isDecisionNode()).forEach(chatNode -> {
+            List<NodeTransition> outboundTransitions = findOutboundTransitions(chatNode, chatbotDescriptor);
+            outboundTransitions.forEach(nodeTransition -> {
+                if (!nodeTransition.isPassThroughTransition()) {
+                    String errorMessage = String.format(
+                            "Decision node '%s' contains a transition to chatnode '%s' that is not a passthrough transition. Please remove the extra transition, or change the transition to a passthrough transition.",
+                            chatNode.getLabel(),
+                            nodeTransition.getTargetId()
+                    );
+                    addErrorMessage(errorMessagesMap, nodeTransition.getId(), errorMessage);
+                }
+            });
+        });
+
+        //7. Make sure the node transition that contains a valid expression or empty.
+        chatbotDescriptor.getNodeTransitions().forEach(nodeTransition -> {
+            String error = getErrorIfExpressionIsNotValid(nodeTransition.getConditionExpression());
+            if (error != null && !error.isEmpty() && !error.isBlank()) {
+                String errorMessage = String.format(
+                        "Decision node '%s' contains an invalid expression '%s'. Error: %s; Please remove the expression or change the expression to a valid expression.",
+                        nodeTransition.getId(),
+                        nodeTransition.getConditionExpression(),
+                        error
+                );
+                addErrorMessage(errorMessagesMap, nodeTransition.getId(), errorMessage);
+            }
+        });
+
+        //8. Make sure all the variables on the expressions are defined data slots or a profile
+        //TODO
+
+        return errorMessagesMap;
     }
+
+    private void addErrorMessage(Map<String, List<String>> errorMessageMap, String key, String errorMessage) {
+        if (key == null || key.trim().isEmpty() || key.trim().isBlank())
+            return;
+        if (errorMessageMap.get(key) == null)
+            errorMessageMap.put(key, new ArrayList<>());
+        errorMessageMap.get(key).add(errorMessage);
+    }
+
+    private String getErrorIfExpressionIsNotValid(String expression) {
+        if (expression == null || expression.trim().isEmpty() || expression.trim().isBlank())
+            return null;
+        BooleanExpressionEvaluatorService.ValidationResult validationResult = booleanExpressionEvaluatorService.validateSyntax(expression);
+
+        if (validationResult.isValid())
+            return null;
+        else
+            return validationResult.getErrorMessage();
+    }
+
+
 
     private List<NodeTransition> findOutboundTransitions(ChatNode chatNode, ChatbotDescriptor chatbotDescriptor) {
         return chatbotDescriptor.getNodeTransitions()

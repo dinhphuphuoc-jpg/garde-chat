@@ -1,0 +1,23 @@
+<h1 mat-dialog-title>
+    <span>Chatbot Validation Errors</span>
+</h1>
+
+<div mat-dialog-content>
+    <fieldset>
+        <legend>Error messages</legend>
+
+        <div *ngFor="let entry of validationEntries | keyvalue">
+            <h4>{{ entry.key }}</h4>
+            <ul>
+                <li *ngFor="let msg of entry.value">{{ msg }}</li>
+            </ul>
+        </div>
+
+
+    </fieldset>
+</div>
+
+<div mat-dialog-actions>
+    <button mat-button (click)="onNoClick()">Close</button>
+</div>
+

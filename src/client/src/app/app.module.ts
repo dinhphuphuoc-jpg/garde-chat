@@ -55,6 +55,9 @@ import {JsonEditorComponent} from "./json-editor/json-editor.component";
 import {
     DialogViewCustodiansChatbotComponent
 } from "./dialog-view-custodians-chatbot/dialog-view-custodians-chatbot.component";
+import {
+    DialogChatbotValidationErrorsComponent
+} from "./dialog-chabot-validation-errors/dialog-chatbot-validation-errors.component";
 
 
 @NgModule({
@@ -78,6 +81,7 @@ import {
         DialogEditUserBotCustodianship,
         DialogErrorMessageComponent,
         DialogChatbotMediaItemComponent,
+        DialogChatbotValidationErrorsComponent,
         DialogChatbotKnowledgeComponent,
         DialogChatbotAiAssistantComponent,
         DialogImportExportChatbotComponent,

@@ -41,6 +41,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.script.ScriptEngine;
+import javax.script.ScriptEngineManager;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -273,7 +275,7 @@ public class LlmConversationService {
             return OpenAiChatModel.builder()
                     .apiKey(openAiApiKey)
                     .modelName(openAiModelName)
-                    .temperature(temperature)
+//                    .temperature(temperature)
                     .topP(topP)
                     .logRequests(false)
                     .logResponses(false)
