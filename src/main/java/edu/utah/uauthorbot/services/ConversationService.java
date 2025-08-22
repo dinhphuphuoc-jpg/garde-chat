@@ -699,7 +699,9 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
                 expressionResult = true;
             }
             else {
-                expressionResult = booleanExpressionEvaluatorService.evaluate(outboundTransition.getConditionExpression(), chatbotSession.getDataSlots());
+                Map<String, Object> dataSlotsCopy = new HashMap<>(chatbotSession.getDataSlots());
+                dataSlotsCopy.put("PROFILE", chatbotSession.getProfile());
+                expressionResult = booleanExpressionEvaluatorService.evaluate(outboundTransition.getConditionExpression(), dataSlotsCopy);
             }
 
             if (expressionResult) {

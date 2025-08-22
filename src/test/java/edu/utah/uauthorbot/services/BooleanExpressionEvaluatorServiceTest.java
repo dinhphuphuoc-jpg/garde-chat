@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -100,6 +101,18 @@ class BooleanExpressionEvaluatorServiceTest {
         ));
         assertTrue(spaceAdjacency);
     }
+
+
+    @Test
+    void evaluate_FindingVariables() {
+        // "(x+1)y = 8" => "(x+1)*y == 8"
+        Set<String> variables = service.findVariables("(X+1)*y = 8");
+        assertEquals(2, variables.size());
+
+        assertTrue(variables.contains("X"));
+        assertTrue(variables.contains("Y"));
+    }
+
 
 
     @Test

@@ -404,7 +404,7 @@ export class AuthorCanvasComponent implements OnInit, AfterViewInit, CanLeaveCan
         let errorsArray: string[] | undefined = this.validationErrors.get(cell.id);
         let errors = errorsArray?.join("|");
         let overlay = new mxCellOverlay(
-            new mxImage('/assets/images/overlays/error.png', 16, 16),
+            new mxImage(`${environment.apiUrl}` + '/assets/images/overlays/error.png', 16, 16),
             errors);
         overlay.addListener(mxEvent.CLICK, (sender: any, evt2: any) => {
             this.showErrorMessage(errors);

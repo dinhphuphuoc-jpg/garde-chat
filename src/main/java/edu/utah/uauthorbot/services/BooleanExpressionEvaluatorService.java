@@ -3,9 +3,9 @@ package edu.utah.uauthorbot.services;
 import org.apache.commons.jexl3.*;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 public class BooleanExpressionEvaluatorService {
@@ -16,6 +16,7 @@ public class BooleanExpressionEvaluatorService {
     }
 
     public boolean evaluate(String rawExpression, Map<String, Object> variables) {
+        if (rawExpression == null || rawExpression.trim().isEmpty()) {return true;}
         String expr = normalize(rawExpression.toUpperCase());
         JexlExpression jexlExpression = jexlEngine.createExpression(expr);
         Map<String, Object> variablesUpperCaseCopy = new HashMap<>();
@@ -27,6 +28,21 @@ public class BooleanExpressionEvaluatorService {
             throw new IllegalArgumentException("Expression did not evaluate to boolean: " + rawExpression);
         }
         return (Boolean) result;
+    }
+
+    public Set<String> findVariables(String rawExpression) {
+        if (rawExpression == null || rawExpression.trim().isEmpty()) {return Collections.emptySet();}
+        String expr = normalize(rawExpression.toUpperCase());
+        JexlScript jexlScript = jexlEngine.createScript(expr);
+
+        // Variables are returned as parts (for dotted identifiers)
+        Set<List<String>> vars = jexlScript.getVariables(); // may be null if none
+        Set<String> variableNames = vars == null
+                ? Collections.emptySet()
+                : vars.stream()
+                .map(parts -> String.join(".", parts))
+                .collect(Collectors.toSet());
+        return variableNames;
     }
 
     // Turn user input like "3x+y = 4z" into "3*x + y == 4*z"

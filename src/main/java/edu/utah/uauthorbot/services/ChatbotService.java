@@ -456,7 +456,7 @@ public class ChatbotService {
             });
         });
 
-        //7. Make sure the node transition that contains a valid expression or empty.
+        //7. Make sure the node transition that contains a valid expression or empty. If the expression is valid, make sure all the variables on the expression are defined data slots or a profile.
         chatbotDescriptor.getNodeTransitions().forEach(nodeTransition -> {
             String error = getErrorIfExpressionIsNotValid(nodeTransition.getConditionExpression());
             if (error != null && !error.isEmpty() && !error.isBlank()) {
@@ -467,11 +467,24 @@ public class ChatbotService {
                         error
                 );
                 addErrorMessage(errorMessagesMap, nodeTransition.getId(), errorMessage);
+            } else {
+                Set<String> dataSlotsNameSet = chatbotDescriptor.getProperties().getDataSlots().stream().map(dataSlot -> dataSlot.getName().toUpperCase()).collect(Collectors.toSet());
+                dataSlotsNameSet.add("PROFILE");
+                Set<String> variablesFromExpression = booleanExpressionEvaluatorService.findVariables(nodeTransition.getConditionExpression());
+                variablesFromExpression.forEach(variableName -> {
+                    if (!dataSlotsNameSet.contains(variableName.toUpperCase())) {
+                        String errorMessage = String.format(
+                                "Decision node '%s' contains an expression '%s' that references a variable '%s' that does not exist in the chatbot. Please remove the expression or change the expression to a valid expression.",
+                                nodeTransition.getId(),
+                                nodeTransition.getConditionExpression(),
+                                variableName
+                        );
+                        addErrorMessage(errorMessagesMap, nodeTransition.getId(), errorMessage);
+                    }
+                });
             }
         });
 
-        //8. Make sure all the variables on the expressions are defined data slots or a profile
-        //TODO
 
         return errorMessagesMap;
     }
