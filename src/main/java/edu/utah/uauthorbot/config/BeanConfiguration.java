@@ -5,6 +5,9 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import edu.utah.uauthorbot.adapters.LocalDateAdapter;
 import edu.utah.uauthorbot.adapters.ZonedDateTimeAdapter;
+import org.apache.commons.jexl3.JexlBuilder;
+import org.apache.commons.jexl3.JexlEngine;
+import org.apache.commons.jexl3.introspection.JexlSandbox;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -53,6 +56,21 @@ public class BeanConfiguration {
     SimpleDateFormat twilioSimpleDateFormat(){
         SimpleDateFormat sdf = new SimpleDateFormat("yyMMddHHmm");
         return sdf;
+    }
+
+    @Bean (name="jexlEngine")
+    JexlEngine jexlEngine() {
+        // Sandbox: deny everything by default
+        JexlSandbox sandbox = new JexlSandbox(false);
+        // Optionally allow Math only (comment out if you don’t need)
+        sandbox.white("java.lang.Math");
+
+        return new JexlBuilder()
+                .strict(true)     // undefined vars => error
+                .silent(false)    // bubble errors
+                .safe(true)       // NPE-safe operators, etc.
+                .sandbox(sandbox)
+                .create();
     }
 
 

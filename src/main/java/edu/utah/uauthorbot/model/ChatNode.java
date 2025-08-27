@@ -14,6 +14,7 @@ public class ChatNode {
     private Integer triggerNodeDelay;
     private boolean startNode;
     private boolean finishNode;
+    private boolean decisionNode;
     private boolean aiAssistantNode;
     private String aiAssistantName;
     private String dataSlotPreCondition;
@@ -88,6 +89,14 @@ public class ChatNode {
 
     public void setAiAssistantNode(boolean aiAssistantNode) {
         this.aiAssistantNode = aiAssistantNode;
+    }
+
+    public boolean isDecisionNode() {
+        return decisionNode;
+    }
+
+    public void setDecisionNode(boolean decisionNode) {
+        this.decisionNode = decisionNode;
     }
 
     public String getAiAssistantName() {

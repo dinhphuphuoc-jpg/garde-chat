@@ -16,9 +16,15 @@ export class NodeTransition {
     llmModelDataSlot?: string;
     // New property to define data slot handling
     dataSlotSettingType?: 'LLM' | 'BUTTONS';
+    conditionExpression?: string;
 
-    constructor(text: string, sourceId: string, targetId: string) {
-        this.id = UUID.UUID();
+    constructor(text: string, sourceId: string, targetId: string, id?: string) {
+        if (!id) {
+            this.id = UUID.UUID();
+        } else {
+            this.id = id;
+        }
+
         this.text = text;
         this.sourceId = sourceId;
         this.targetId = targetId;

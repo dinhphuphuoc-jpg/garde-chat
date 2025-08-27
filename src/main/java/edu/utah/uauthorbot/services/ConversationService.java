@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.*;
 import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
@@ -34,6 +35,7 @@ public class ConversationService {
     private final TranscriptService transcriptService;
     private final AssistantService assistantService;
     private final Serialization serialization;
+    private final BooleanExpressionEvaluatorService booleanExpressionEvaluatorService;
 
 
     @Value("#{${uauthorbot.default-message-for-mapped-buttons-map}}")
@@ -62,7 +64,7 @@ public class ConversationService {
             SftpService sftpService,
             TranscriptService transcriptService,
             AssistantService assistantService,
-            Serialization serialization) {
+            Serialization serialization, BooleanExpressionEvaluatorService booleanExpressionEvaluatorService) {
         this.descriptorService = descriptorService;
         this.chatbotSessionService = chatbotSessionService;
         this.chatbotMediaService = chatbotMediaService;
@@ -73,6 +75,7 @@ public class ConversationService {
         this.transcriptService = transcriptService;
         this.assistantService = assistantService;
         this.serialization = serialization;
+        this.booleanExpressionEvaluatorService = booleanExpressionEvaluatorService;
     }
 
 
@@ -603,6 +606,13 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
         this.setDataSlotSession(chatbotSession, chatbotDescriptor, targetChatNode.getSlotDataEntries());
         String languageCode = getLanguageCodeFromSession(chatbotSession);
 
+        if (targetChatNode.isDecisionNode()) {
+            ChatNode targetChatnodeAfterDecisionNode = processDecisionNode(targetChatNode, chatbotDescriptor, chatbotSession);
+            if (targetChatnodeAfterDecisionNode != null) {
+                targetChatNode = targetChatnodeAfterDecisionNode;
+            }
+        }
+
         List<ChatbotMediaDescriptor> mediaDescriptors = chatbotMediaService.getAll(chatbotDescriptor.getId());
 
         Iterator<Utterance> iterator = targetChatNode.getUtterances().stream().iterator();
@@ -664,6 +674,45 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
 
         //now before we send the message back, we replace the utterances in curly brackets by its respective slot value
         processMessageContentsSlots(chatbotMessage, chatbotSession);
+    }
+
+
+    /**
+     * Processes a decision node by evaluating its outbound transitions and determining the next chat node to navigate to.
+     * Only pass-through transitions with true-evaluated conditions are considered.
+     *
+     * @param decisionNode The current decision node being processed.
+     * @param chatbotDescriptor The chatbot descriptor containing the structure and configuration of the chatbot.
+     * @param chatbotSession The current session data for the chatbot interaction.
+     * @return The next chat node in the flow based on the evaluated conditions, or null if no valid transition is found.
+     */
+    private ChatNode processDecisionNode(ChatNode decisionNode, ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession) throws ChatbotException {
+        List<NodeTransition> outboundTransitions = findOutboundTransitions(decisionNode, chatbotDescriptor);
+        ChatNode returnNode = null;
+        Collections.sort(outboundTransitions, Comparator.comparing(NodeTransition::getSequence));
+
+        for (NodeTransition outboundTransition : outboundTransitions) {
+            if (!outboundTransition.isPassThroughTransition())
+                continue;
+            Boolean expressionResult = false;
+            if (outboundTransition.getConditionExpression() == null || outboundTransition.getConditionExpression().isEmpty()) {
+                expressionResult = true;
+            }
+            else {
+                Map<String, Object> dataSlotsCopy = new HashMap<>(chatbotSession.getDataSlots());
+                dataSlotsCopy.put("PROFILE", chatbotSession.getProfile());
+                expressionResult = booleanExpressionEvaluatorService.evaluate(outboundTransition.getConditionExpression(), dataSlotsCopy);
+            }
+
+            if (expressionResult) {
+                returnNode = findChatNodeById(outboundTransition.getTargetId(), chatbotDescriptor);
+                break;
+            }
+        }
+        if (returnNode == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DECISION_NODE_DID_NOT_EVALUATE_TRUE_EXPRESSION);
+        }
+        return returnNode;
     }
 
     private String getMessageFromMap(Map<String, String> map, String languageCode) {

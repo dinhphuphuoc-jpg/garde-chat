@@ -18,6 +18,7 @@ public class NodeTransition {
     private String llmModelDataSlot;
     private List<NodeTransitionDataSlotOption> transitionDataSlotOptions;
     private DataSlotSettingType dataSlotSettingType;
+    private String conditionExpression;
 
     private NodeTransition() {
     }
@@ -122,5 +123,13 @@ public class NodeTransition {
 
     public void setDataSlotSettingType(DataSlotSettingType dataSlotSettingType) {
         this.dataSlotSettingType = dataSlotSettingType;
+    }
+
+    public String getConditionExpression() {
+        return conditionExpression;
+    }
+
+    public void setConditionExpression(String conditionExpression) {
+        this.conditionExpression = conditionExpression;
     }
 }

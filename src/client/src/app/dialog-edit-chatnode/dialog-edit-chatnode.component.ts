@@ -299,10 +299,16 @@ export class DialogEditChatnodeComponent implements OnInit {
     });
   }
 
-  getLabelTransition(edge:any): string {
+  getLabelAndConditionExpressionNodeTransition(edge:any): string {
     let nodeTransition: NodeTransition | null = this.authoringUtilsService.getNodeTransitionFromJson(edge.nodeTransition);
     if (!nodeTransition) return "Undefined transition";
-    return nodeTransition.text;
+    let returnValue = nodeTransition.text;
+
+    if (nodeTransition.conditionExpression && nodeTransition.conditionExpression.length > 0) {
+      returnValue = returnValue + " (" + nodeTransition.conditionExpression + ")";
+
+    }
+    return returnValue;
   }
 
   drop(event: CdkDragDrop<any[]>) {

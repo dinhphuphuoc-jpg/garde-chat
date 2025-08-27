@@ -28,6 +28,11 @@
             <button class="side_menu" mat-raised-button (click)="addNode()" [disabled]="!chatbot">
                 Create Node
             </button>
+            <mat-divider aria-orientation="horizontal"></mat-divider>
+            <button class="side_menu" mat-raised-button (click)="addDecisionNode()" [disabled]="!chatbot">
+                Create Decision Node
+            </button>
+
 
             <mat-divider aria-orientation="horizontal"></mat-divider>
             <button [ngStyle]="{'background-color': chatbotModified === true ? 'rgb(192,237,145)' : 'lightgrey'}" class="side_menu" mat-raised-button (click)="saveBot()" [disabled]="!chatbot">

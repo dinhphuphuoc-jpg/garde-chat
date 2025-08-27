@@ -45,6 +45,7 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_LLM_OLLAMA_SERVER_UNABLE_TO_REMOVE_TEXT_EMBED_MODEL("An attempt to remove Text Embed Model on Ollama LLM server, this is not authorized."),
     CHATBOT_KNOWLEDGE_DOES_NOT_EXIST("Chatbot knowledge does not exist."),
     CHATBOT_KNOWLEDGE_DUPLICATED_LABEL("Chatbot knowledge name already exist."),
+    CHATBOT_DECISION_NODE_DID_NOT_EVALUATE_TRUE_EXPRESSION("Decision node has no applicable transition; all conditions failed."),
 
 
     CHATBOT_ASSISTANT_DOES_NOT_EXIST("Chatbot assistant does not exist."),

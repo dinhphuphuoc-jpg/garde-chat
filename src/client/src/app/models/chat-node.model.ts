@@ -9,6 +9,7 @@ export class ChatNode {
     callbackTriggerNode: boolean = false;
     triggerNodeDelay: number | undefined; //delay of a trigger node in minutes
     startNode: boolean = false;
+    decisionNode: boolean = false;
     finishNode: boolean = false;
     aiAssistantNode: boolean = false;
     aiAssistantName: string | undefined;
@@ -31,9 +32,6 @@ export class ChatNode {
         this.utterances.push(utterance);
     }
 
-    addImageUtterance(image: string) {
-
-    }
 
     addMatchingExample(text: string){
         this.matchingExamples.push(text);

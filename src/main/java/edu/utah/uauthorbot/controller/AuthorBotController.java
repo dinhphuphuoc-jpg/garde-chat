@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
+import edu.utah.uauthorbot.exceptions.ChatbotValidationErrorException;
 import edu.utah.uauthorbot.model.Language;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotExportImportDescriptor;
@@ -193,14 +194,19 @@ public class AuthorBotController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Map<String, String>> updateBot(@PathVariable("id") String chatbotId, @RequestBody ChatbotDescriptor bot) {
+    public ResponseEntity<Map<String, List<String>>> updateBot(@PathVariable("id") String chatbotId, @RequestBody ChatbotDescriptor bot) {
         String id = chatbotId;
         try {
             bot.setId(id);
             this.chatbotService.updateChatbot(bot);
-            Map<String, String> map = new HashMap<>();
-            map.put("id", id);
+            Map<String, List<String>> map = new HashMap<>();
+//            map.put("id", id);
             return new ResponseEntity<>(map, HttpStatus.OK);
+        } catch (ChatbotValidationErrorException ex) {
+            HttpHeaders headers = new HttpHeaders();
+            String errorMessage = "Chatbot validation error(s) found.";
+            headers.add("chatbot-error-message", errorMessage );
+            return new ResponseEntity<>(ex.getChatbotValidationErrors(), headers,HttpStatus.BAD_REQUEST);
         } catch (ChatbotException ex) {
             HttpHeaders headers = new HttpHeaders();
             String errorMessage = ex.getMessage().isEmpty() ? ex.getChatbotError().getErrorMessage() : ex.getChatbotError().getErrorMessage() + " - " + ex.getMessage();
