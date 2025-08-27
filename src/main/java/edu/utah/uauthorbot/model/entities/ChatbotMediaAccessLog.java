@@ -10,7 +10,6 @@ import java.util.Date;
 import java.util.Map;
 
 @Entity
-@Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
 @Table(name = "chatbot_media_access_log")
 public class ChatbotMediaAccessLog {
     @Id

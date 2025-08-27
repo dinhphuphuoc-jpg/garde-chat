@@ -12,7 +12,6 @@ import java.util.Date;
 
 @Entity
 @Table(name = "llm_message_history")
-@Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
 public class LlmMessageHistory {
     @Id
     private String id;

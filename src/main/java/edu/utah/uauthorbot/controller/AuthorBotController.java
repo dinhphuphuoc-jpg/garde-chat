@@ -187,7 +187,7 @@ public class AuthorBotController {
             return new ResponseEntity<>(map, HttpStatus.OK);
         } catch (ChatbotException ex) {
             HttpHeaders headers = new HttpHeaders();
-            String errorMessage = ex.getMessage().isEmpty() ? ex.getChatbotError().getErrorMessage() : ex.getChatbotError().getErrorMessage() + " - " + ex.getMessage();
+            String errorMessage = ex.getMessage() == null || ex.getMessage().isEmpty() ? ex.getChatbotError().getErrorMessage() : ex.getChatbotError().getErrorMessage() + " - " + ex.getMessage();
             headers.add("chatbot-error-message", errorMessage );
             return new ResponseEntity<>(headers, HttpStatus.BAD_REQUEST);
         }

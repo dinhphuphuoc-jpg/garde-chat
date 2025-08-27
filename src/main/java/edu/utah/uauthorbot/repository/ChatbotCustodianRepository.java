@@ -9,4 +9,5 @@ import java.util.List;
 public interface ChatbotCustodianRepository extends JpaRepository<ChatbotCustodian, String> {
     List<ChatbotCustodian> findAllByUser(User user);
     List<ChatbotCustodian> findAllByChatbot_UrlId(String chatbot_UrlId);
+    List<ChatbotCustodian> findAllByChatbot_Id(String chatbot_UrlId);
 }

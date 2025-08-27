@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -48,6 +49,7 @@ public class AuditLogService {
      * Note: If the value of `auditLogCleanupDays` is less than zero, the method
      * will exit without performing any cleanup.
      */
+    @Transactional
     @Scheduled(cron = "0 0 0 * * ?")
     public void cleanupOldLogs() {
         if (auditLogCleanupDays < 0) {return;}
