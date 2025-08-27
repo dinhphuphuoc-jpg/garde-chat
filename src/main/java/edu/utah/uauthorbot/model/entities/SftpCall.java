@@ -7,7 +7,6 @@ import org.hibernate.envers.RelationTargetAuditMode;
 
 import java.util.Date;
 
-@Audited(targetAuditMode = RelationTargetAuditMode.AUDITED)
 @Entity
 @Table(name = "sftp_queue")
 public class SftpCall {

@@ -117,7 +117,7 @@ public class ChatbotCustodianService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN, "User is not a custodian of this chatbot.");
         }
 
-        List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_UrlId(chatbotDescriptor.getUrlId());
+        List<ChatbotCustodian> custodianList = chatbotCustodianRepository.findAllByChatbot_Id(chatbotDescriptor.getId());
 
         ChatbotCustodian currentCheckoutCustodian = custodianList.stream().filter(chatbotCustodian -> chatbotCustodian.getEditCheckoutTs() != null).findAny().orElse(null);
         if (currentCheckoutCustodian == null) {

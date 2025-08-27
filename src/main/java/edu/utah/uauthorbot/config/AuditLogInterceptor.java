@@ -37,7 +37,7 @@ public class AuditLogInterceptor implements org.springframework.web.servlet.Hand
      * @return true if the endpoint matches any of the ignored endpoints, false otherwise
      */
     private boolean endpointShouldBeIgnored(String endpoint) {
-        String[] ignoredEndpoints = {"/coordinator", "/chat", "/assets", ".js", ".css", ".htm", ".html", ".png", ".jpg", ".jpeg", ".ico"};
+        String[] ignoredEndpoints = {"/refreshToken","/coordinator", "/chat", "/assets", ".js", ".css", ".htm", ".html", ".png", ".jpg", ".jpeg", ".ico"};
         for (String ignoredEndpoint : ignoredEndpoints) {
             if (endpoint.contains(ignoredEndpoint)) {
                 return true;

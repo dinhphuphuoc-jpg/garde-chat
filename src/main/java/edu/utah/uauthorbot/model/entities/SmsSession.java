@@ -11,7 +11,6 @@ import org.hibernate.envers.RelationTargetAuditMode;
 import java.util.Date;
 
 @Entity
-@Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
 @Table(name = "sms_session")
 public class SmsSession {
     @Id
