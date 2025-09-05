@@ -55,7 +55,13 @@ public class MessageContent implements IMessageContent{
     }
 
     public void setLlmMetadata(LlmResponse llmResponse) {
+        if (llmResponse == null) {
+            return;
+        }
         this.llmMetadata = new HashMap<>();
+        if (llmResponse.getAssistantId() != null) {
+            this.llmMetadata.put("assistantId", llmResponse.getAssistantId());
+        }
         this.llmMetadata.put("modelName", llmResponse.getModelName());
         this.llmMetadata.put("responseTimeMs", llmResponse.getResponseTimeMs());
         this.llmMetadata.put("error", llmResponse.getError());

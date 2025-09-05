@@ -16,10 +16,19 @@
             <td mat-cell *matCellDef="let row">{{row.name}}</td>
         </ng-container>
 
+        <ng-container [matColumnDef]="'enabled'">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let row">
+                <span>{{ row.enabled ? 'Enabled' : 'DISABLED' }}</span>
+            </td>
+        </ng-container>
+
+
         <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef> Actions </th>
             <td mat-cell *matCellDef="let row">
                 <button class="rowButton" mat-icon-button (click)="editAssistant(row.id)" matTooltip="View"><mat-icon>edit</mat-icon></button>
+<!--                <button class="rowButton" mat-icon-button (click)="deleteAssistant(row.id)" matTooltip="Inspect Assistant Conversation"><mat-icon>forum</mat-icon></button>-->
                 <button class="rowButton" mat-icon-button (click)="deleteAssistant(row.id)" matTooltip="Delete"><mat-icon>remove</mat-icon></button>
             </td>
         </ng-container>

@@ -9,4 +9,5 @@ export interface ChatbotAiAssistant {
     instructions?: string;
     knowledgeReferenceIds?: string[];
     parameters: ChatbotAiAssistantParameters;
+    enabled: boolean;
 }

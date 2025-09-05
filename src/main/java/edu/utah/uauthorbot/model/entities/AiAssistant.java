@@ -13,7 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 
 @Entity
-@Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+@Audited(targetAuditMode = RelationTargetAuditMode.AUDITED)
 @Table(name = "ai_assistant", uniqueConstraints = {@UniqueConstraint(columnNames = {"chatbot_id", "name"}) })
 public class AiAssistant {
     @Id
@@ -43,6 +43,10 @@ public class AiAssistant {
      */
     @Column(columnDefinition="TEXT")
     private String knowledgeReferenceIds;
+
+    // Default to true in Java and enforce DB default
+    @Column(name = "is_enabled", nullable = false, columnDefinition = "boolean default true")
+    private boolean isEnabled;
 
     public AiAssistant() {
     }
@@ -121,5 +125,13 @@ public class AiAssistant {
     public void setParameters(AiAssistantParameters parameters) {
          Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
          this.parameters = serialization.serializePojo(parameters);
+    }
+
+    public boolean isEnabled() {
+        return isEnabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        isEnabled = enabled;
     }
 }

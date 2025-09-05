@@ -20,7 +20,7 @@ export class ChatbotAiAssistantComponent implements OnInit {
     chatbotAiAssistantList: ChatbotAiAssistant[] = [];
 
     tableObj={
-        "displayedColumns":['name', 'actions'],
+        "displayedColumns":['name', 'enabled', 'actions'],
         "dataSource":new MatTableDataSource()
     }
 
@@ -87,6 +87,17 @@ export class ChatbotAiAssistantComponent implements OnInit {
         }
     }
 
+    toggleAssistant(e: any, assistant: ChatbotAiAssistant) {
+        // user.enabled = e.checked;
+        // this.userService.updateUser(user).subscribe( ()=> {
+        //
+        // }, (errorResponse: any) => {
+        //     user.enabled = !e.checked;
+        //     alert(errorResponse.error.errorMessage);
+        // } )
+    }
+
+
     navigateBack() {
         this.router.navigateByUrl("/authorcanvas/" + this.chatbotId);
     }
@@ -102,7 +113,8 @@ export class ChatbotAiAssistantComponent implements OnInit {
                 temperature: 0.5,
                 topP: 0.5,
                 maxMessagesHx: 10
-            }
+            },
+            enabled: true,
         }
         return chatbotAiAssistant;
     }

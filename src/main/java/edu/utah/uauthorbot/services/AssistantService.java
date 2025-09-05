@@ -175,6 +175,7 @@ public class AssistantService {
         aiAssistant.setDescription(aiAssistantDescriptor.getDescription());
         aiAssistant.setKnowledgeReferenceIds(aiAssistantDescriptor.getKnowledgeReferenceIds());
         aiAssistant.setParameters(aiAssistantDescriptor.getParameters());
+        aiAssistant.setEnabled(aiAssistantDescriptor.isEnabled());
 
 
         try {
@@ -211,7 +212,7 @@ public class AssistantService {
         }
 
 
-        LlmResponse response = llmConversationService.runTheAssistant(staticKnowledgeIds, liveKnowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages);
+        LlmResponse response = llmConversationService.runTheAssistant(null, staticKnowledgeIds, liveKnowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages);
         return response;
     }
 }

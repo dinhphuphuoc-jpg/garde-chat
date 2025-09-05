@@ -15,6 +15,7 @@ public class AiAssistantDescriptor {
     private String instructions;
     private List<String> knowledgeReferenceIds;
     private AiAssistantParameters parameters;
+    private boolean isEnabled;
 
     public AiAssistantDescriptor() {
     }
@@ -85,5 +86,13 @@ public class AiAssistantDescriptor {
 
     public void setParameters(AiAssistantParameters parameters) {
         this.parameters = parameters;
+    }
+
+    public boolean isEnabled() {
+        return isEnabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        isEnabled = enabled;
     }
 }
