@@ -20,6 +20,14 @@
         </mat-form-field>
         <p></p>
 
+        <div>
+            <mat-label>Status: </mat-label>
+            <mat-slide-toggle [(ngModel)]="chatbotAiAssistant.enabled" (ngModelChange)="validateAiAssistantName()"></mat-slide-toggle>
+            <mat-label><span>{{ chatbotAiAssistant.enabled ? ' Enabled' : ' Disabled' }}</span></mat-label>
+
+        </div>
+        <p></p>
+
         <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>Description</mat-label>
             <input matInput type="text" [(ngModel)]="chatbotAiAssistant.description" (ngModelChange)="validateAiAssistantName()">

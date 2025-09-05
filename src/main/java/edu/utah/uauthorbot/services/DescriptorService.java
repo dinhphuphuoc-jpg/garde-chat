@@ -80,6 +80,7 @@ public class DescriptorService {
         descriptor.setInstructions(aiAssistant.getInstructions());
         descriptor.setKnowledgeReferenceIds(aiAssistant.getKnowledgeReferenceIds());
         descriptor.setParameters(aiAssistant.getParameters());
+        descriptor.setEnabled(aiAssistant.isEnabled());
         return descriptor;
     }
 
@@ -94,6 +95,7 @@ public class DescriptorService {
         aiAssistant.setDescription(descriptor.getDescription());
         aiAssistant.setInstructions(descriptor.getInstructions());
         aiAssistant.setParameters(descriptor.getParameters());
+        aiAssistant.setEnabled(descriptor.isEnabled());
         return aiAssistant;
     }
 }

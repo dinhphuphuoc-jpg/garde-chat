@@ -123,7 +123,7 @@ public class LlmConversationService {
         List<String> liveKnowledgeIdList = liveKnowledgeList.stream().map(ChatbotKnowledge::getId).collect(Collectors.toList());
 
 
-        return runTheAssistant( staticKnowledgeIdList, liveKnowledgeIdList,//aiAssistant.getKnowledgeReferenceIds(),
+        return runTheAssistant( assistantId, staticKnowledgeIdList, liveKnowledgeIdList,//aiAssistant.getKnowledgeReferenceIds(),
                 aiAssistant.getLlmModel(),
                 question,
                 instructions,
@@ -135,12 +135,11 @@ public class LlmConversationService {
     }
 
 
-    public LlmResponse runTheAssistant(List<String> staticKnowledgeIdList, List<String> liveKnowledgeIdList, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages) {
+    public LlmResponse runTheAssistant(String assistantId, List<String> staticKnowledgeIdList, List<String> liveKnowledgeIdList, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages) {
         ChatModel chatModel = buildChatModel(modelName, openAiApiKey, temperature, topP);
         Filter filter = null;
         Instant start = Instant.now();
         LlmResponse llmResponse = new LlmResponse();
-
 
         for (String liveChatbotKnowlegeId : liveKnowledgeIdList) {
             LiveKnowledgeInstance liveKnowledgeInstance = liveKnowledgeInstanceService.retrieveOrCreateLiveKnowledgeIfNeeded(liveChatbotKnowlegeId, chatbotSessionId);
@@ -206,6 +205,7 @@ public class LlmConversationService {
             Object objectContent = responseAnswer.content();
             AiMessage aiMessage = (AiMessage)objectContent;
             answer = aiMessage.text();
+            llmResponse.setAssistantId(assistantId);
             llmResponse.setResponse(answer.replaceAll("(?s)<think>.*?</think>", "").trim());
             llmResponse.setModelName(modelName);
             llmResponse.setInputTokenCount( responseAnswer.tokenUsage().inputTokenCount() );
@@ -213,6 +213,7 @@ public class LlmConversationService {
 
         } catch (Exception e) {
             answer = "Error running the assistant. Assistant timeout is set to " +chatTimeoutSeconds+ " seconds. \nError message: " +  e.getMessage();
+            llmResponse.setAssistantId(assistantId);
             llmResponse.setResponse(null);
             llmResponse.setError(answer);
             logger.error("Error running the assistant.", e);

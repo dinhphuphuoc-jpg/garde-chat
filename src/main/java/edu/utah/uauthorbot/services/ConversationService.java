@@ -7,10 +7,12 @@ import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotMediaDescriptor;
 import edu.utah.uauthorbot.model.descriptors.EntityDetectionRequestDescriptor;
+import edu.utah.uauthorbot.model.entities.AiAssistant;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.enums.ChatbotSessionStatusReason;
 import edu.utah.uauthorbot.model.enums.DataSlotSettingType;
 import edu.utah.uauthorbot.model.enums.InputMessageType;
+import edu.utah.uauthorbot.repository.AiAssistantRepository;
 import edu.utah.uauthorbot.services.llm.LlmConversationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +38,7 @@ public class ConversationService {
     private final AssistantService assistantService;
     private final Serialization serialization;
     private final BooleanExpressionEvaluatorService booleanExpressionEvaluatorService;
+    private final AiAssistantRepository aiAssistantRepository;
 
 
     @Value("#{${uauthorbot.default-message-for-mapped-buttons-map}}")
@@ -52,6 +55,9 @@ public class ConversationService {
     @Value("#{${uauthorbot.default-message-for-invalid-option-map}}")
     private Map<String, String> defaultMessageForInvalidOptionMap;
 
+    @Value("#{${uauthorbot.default-message-for-disabled_assistant-map}}")
+    private Map<String, String> defaultMessageForDisabledAssistantMap;
+
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     public ConversationService(
@@ -64,7 +70,7 @@ public class ConversationService {
             SftpService sftpService,
             TranscriptService transcriptService,
             AssistantService assistantService,
-            Serialization serialization, BooleanExpressionEvaluatorService booleanExpressionEvaluatorService) {
+            Serialization serialization, BooleanExpressionEvaluatorService booleanExpressionEvaluatorService, AiAssistantRepository aiAssistantRepository) {
         this.descriptorService = descriptorService;
         this.chatbotSessionService = chatbotSessionService;
         this.chatbotMediaService = chatbotMediaService;
@@ -76,6 +82,7 @@ public class ConversationService {
         this.assistantService = assistantService;
         this.serialization = serialization;
         this.booleanExpressionEvaluatorService = booleanExpressionEvaluatorService;
+        this.aiAssistantRepository = aiAssistantRepository;
     }
 
 
@@ -152,6 +159,7 @@ public class ConversationService {
                 targetChatNode = lastChatNode;
             }
 
+
             //is transition unique and configured to collect slot?
             NodeTransition transitionCollectingDataSlot = findTransitionCollectingDataSlot(targetChatNode, chatbotDescriptor);
             if (transitionCollectingDataSlot != null && transitionCollectingDataSlot.getDataSlot() != null && (transitionCollectingDataSlot.getDataSlotSettingType() == null || transitionCollectingDataSlot.getDataSlotSettingType() == DataSlotSettingType.LLM)) {
@@ -161,15 +169,19 @@ public class ConversationService {
                     String message = this.getMessageFromMap(this.defaultMessageFillRequestedData, getLanguageCodeFromSession(chatbotSession));
                     chatbotMessage.getMessageContentList().add(new MessageContent(message));
                     targetChatNode = lastChatNode;
+                    targetChatNode = getTargetNodeAfterDecisionNodeIfApplicable(targetChatNode, chatbotDescriptor, chatbotSession);
                     processTargetNode(lastChatNode, chatbotDescriptor, chatbotSession, chatbotMessage);
                 } else {
 
+                    targetChatNode = getTargetNodeAfterDecisionNodeIfApplicable(targetChatNode, chatbotDescriptor, chatbotSession);
                     processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession, chatbotMessage);
                 }
             } else {
+                targetChatNode = getTargetNodeAfterDecisionNodeIfApplicable(targetChatNode, chatbotDescriptor, chatbotSession);
                 targetChatNode = this.processFreeTextEntry(targetChatNode, payloadInput, chatbotDescriptor, chatbotSession, chatbotMessage);
             }
         } else {
+            targetChatNode = getTargetNodeAfterDecisionNodeIfApplicable(targetChatNode, chatbotDescriptor, chatbotSession);
             processTargetNode(targetChatNode, chatbotDescriptor, chatbotSession, chatbotMessage);
         }
 
@@ -184,6 +196,28 @@ public class ConversationService {
         //check if we need to close the session.
         this.closeChatbotSessionIfNeeded(chatbotSession, targetChatNode, chatbotMessage);
         return chatbotMessage;
+    }
+
+    /**
+     * Determines and retrieves the target chat node after processing a decision node, if applicable.
+     * If the specified chat node is a decision node, this method processes it and returns the resulting
+     * target chat node. If the result is non-null, the target node is returned; otherwise, the original
+     * chat node is returned.
+     *
+     * @param chatNode the current chat node to be evaluated and potentially processed
+     * @param chatbotDescriptor the configuration and descriptor of the chatbot
+     * @param chatbotSession the session context of the currently active chatbot conversation
+     * @return the target chat node after processing a decision node if applicable; otherwise, the original chat node
+     * @throws ChatbotException if an error occurs during the decision node processing
+     */
+    private ChatNode getTargetNodeAfterDecisionNodeIfApplicable(ChatNode chatNode, ChatbotDescriptor chatbotDescriptor, ChatbotSession chatbotSession) throws ChatbotException {
+        if (chatNode != null && chatNode.isDecisionNode()) {
+            ChatNode targetChatnodeAfterDecisionNode = processDecisionNode(chatNode, chatbotDescriptor, chatbotSession);
+            if (targetChatnodeAfterDecisionNode != null) {
+                chatNode = targetChatnodeAfterDecisionNode;
+            }
+        }
+        return chatNode;
     }
 
     private List<ParamEntry> buildSlotDataEntry(List<Map<String, Object>> dataList) {
@@ -606,13 +640,6 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
         this.setDataSlotSession(chatbotSession, chatbotDescriptor, targetChatNode.getSlotDataEntries());
         String languageCode = getLanguageCodeFromSession(chatbotSession);
 
-        if (targetChatNode.isDecisionNode()) {
-            ChatNode targetChatnodeAfterDecisionNode = processDecisionNode(targetChatNode, chatbotDescriptor, chatbotSession);
-            if (targetChatnodeAfterDecisionNode != null) {
-                targetChatNode = targetChatnodeAfterDecisionNode;
-            }
-        }
-
         List<ChatbotMediaDescriptor> mediaDescriptors = chatbotMediaService.getAll(chatbotDescriptor.getId());
 
         Iterator<Utterance> iterator = targetChatNode.getUtterances().stream().iterator();
@@ -715,6 +742,17 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
         return returnNode;
     }
 
+    /**
+     * Retrieves a message from the provided map based on the given language code.
+     * If the language code is null or empty, it defaults to "en".
+     * If the map does not contain a message for the specified language code,
+     * it attempts to return the message for the "en" key.
+     *
+     * @param map a mapping of language codes to corresponding messages
+     * @param languageCode the language code for which the message is to be retrieved
+     * @return the message corresponding to the given language code or the default
+     *         "en" message if the specified language code is not found in the map
+     */
     private String getMessageFromMap(Map<String, String> map, String languageCode) {
         if (languageCode == null || languageCode.isEmpty())
             languageCode = "en";
@@ -810,7 +848,10 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             String additionalInstructions="";
             if (chatNode.getAdditionalInstructions() != null && !chatNode.getAdditionalInstructions().isEmpty())
                 additionalInstructions = dataSlotUtilsService.replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
-            llmResponse = llmConversationService.runAssistant(assistantId, descriptor, userText, additionalInstructions, chatbotSession);
+            if (this.isAssistantEnabled(assistantId))
+                llmResponse = llmConversationService.runAssistant(assistantId, descriptor, userText, additionalInstructions, chatbotSession);
+            else
+                llmResponse = buildLlmResponseForInactiveAssistant(assistantId, getLanguageCodeFromSession(chatbotSession));
         } catch (ChatbotException cbex) {
             llmResponse = new LlmResponse();
             logger.error("Error when running request to LLM processor");
@@ -823,6 +864,23 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             throw new RuntimeException(e);
         }
 
+        return llmResponse;
+    }
+
+    private boolean isAssistantEnabled(String assistantId) {
+        AiAssistant aiAssistant = aiAssistantRepository.findById(assistantId).orElse(null);
+        if (aiAssistant == null) {return false;}
+        return aiAssistant.isEnabled();
+    }
+
+    private LlmResponse buildLlmResponseForInactiveAssistant(String assistantId, String languageCode) {
+        LlmResponse llmResponse = new LlmResponse();
+        llmResponse.setAssistantId(assistantId);
+        llmResponse.setInputTokenCount(0);
+        llmResponse.setOutputTokenCount(0);
+        llmResponse.setResponse(getMessageFromMap(defaultMessageForDisabledAssistantMap, languageCode));
+        llmResponse.setError("The assistant you requested is not enabled. Assistant ID: " + assistantId);
+        llmResponse.setResponseTimeMs(0L);
         return llmResponse;
     }
 

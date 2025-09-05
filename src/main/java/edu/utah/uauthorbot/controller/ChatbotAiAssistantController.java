@@ -127,6 +127,20 @@ public class ChatbotAiAssistantController {
         }
     }
 
+    @PutMapping("/{chatbotId}/ai-assistant/{id}/inspect")
+    public ResponseEntity<String> retrieveAiAssistant(@RequestBody AiAssistantDescriptor chatbotAiAssistantDescriptor, @PathVariable("chatbotId") String chatbotId, @PathVariable("id") String id) {
+        try {
+            assistantService.update(chatbotAiAssistantDescriptor, chatbotId);
+            return new ResponseEntity<>(chatbotAiAssistantDescriptor.getId(), HttpStatus.OK);
+        } catch (ChatbotException ex) {
+            if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN)
+                return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.FORBIDDEN);
+            else
+                return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.BAD_REQUEST);
+        }
+    }
+
+
     @DeleteMapping("/{chatbotId}/ai-assistant/{id}")
     public ResponseEntity<String> deleteAiAssistant( @PathVariable("chatbotId") String chatbotId, @PathVariable("id") String assistantId) {
         try {
