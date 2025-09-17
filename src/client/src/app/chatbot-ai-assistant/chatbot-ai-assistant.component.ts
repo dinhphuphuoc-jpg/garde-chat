@@ -7,6 +7,9 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {ChatbotAiAssistantService} from "../service/chatbot-ai-assistant.service";
 import {ChatbotAiAssistant} from "../models/chatbot-ai-assistant.model";
 import {DialogChatbotAiAssistantComponent} from "../dialog-chatbot-ai-assistant/dialog-chatbot-ai-assistant.component";
+import {
+    DialogChatbotAiAssistantChatHxComponent
+} from "../dialog-chatbot-ai-assistant-chat-hx/dialog-chatbot-ai-assistant-chat-hx.component";
 
 
 @Component({
@@ -87,15 +90,14 @@ export class ChatbotAiAssistantComponent implements OnInit {
         }
     }
 
-    toggleAssistant(e: any, assistant: ChatbotAiAssistant) {
-        // user.enabled = e.checked;
-        // this.userService.updateUser(user).subscribe( ()=> {
-        //
-        // }, (errorResponse: any) => {
-        //     user.enabled = !e.checked;
-        //     alert(errorResponse.error.errorMessage);
-        // } )
+    inspectAssistantChatHx(assistantId: string) {
+        let chatbotAiAssistant = this.chatbotAiAssistantList.find( (aiAssistant: ChatbotAiAssistant) => aiAssistant.id === assistantId);
+        if (!chatbotAiAssistant)
+            return;
+        this.runAssistantChatHxDialog(chatbotAiAssistant);
     }
+
+
 
 
     navigateBack() {
@@ -143,6 +145,27 @@ export class ChatbotAiAssistantComponent implements OnInit {
 
         });
     }
+
+    runAssistantChatHxDialog(chatbotAiAssistant: ChatbotAiAssistant): void {
+        const dialogRef = this.dialog.open(DialogChatbotAiAssistantChatHxComponent, {
+            data: {
+                chatbotAiAssistant: chatbotAiAssistant,
+            },
+            width: '80%',
+            disableClose: true,
+        });
+
+        dialogRef.afterClosed().subscribe((knowledge: ChatbotAiAssistant) => {
+            if (knowledge) {
+                if (!knowledge.id) {
+                    this.createChatbotAiAssistant(knowledge)
+                } else {
+                    this.updateChatbotAiAssistant(knowledge);
+                }
+            }
+        });
+    }
+
 
     createChatbotAiAssistant(chatbotAiAssistant: ChatbotAiAssistant): void {
         this.assistantService.createAiAssistant(this.chatbotId, chatbotAiAssistant).subscribe(

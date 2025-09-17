@@ -111,7 +111,7 @@ public class CoordinatorService {
         if (!chatbot.getId().equals( chatbotSession.getChatbot().getId() )) {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SESSION_DOES_NOT_EXIST);
         }
-        return this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession);
+        return descriptorService.buildChatbotSessionDescriptor(chatbotSession);
     }
 
     public void finishChatbotSession(String chatbotId, String chatbotSessionSecret, String chatbotSessionId) throws ChatbotException {
