@@ -39,6 +39,12 @@ export class ChatbotAiAssistantService {
         return this.http.post(idEdUrl, contentPayload, {headers: new HttpHeaders({ 'Content-Type': 'application/json' })});
     }
 
+    loadAiAssistantChatHx(chatbotId: string, chatbotAiAssistantId: string): Observable<any> {
+        let idEdUrl = this.url.replace('bot_id', chatbotId.toString()) + chatbotAiAssistantId + "/sessions/";
+        return this.http.get(idEdUrl, {headers: new HttpHeaders({ 'Content-Type': 'application/json' })});
+    }
+
+
 
     updateAiAssistant(chatbotId: string, chatbotAiAssistant: ChatbotAiAssistant): Observable<any> {
         let idEdUrl = this.url.replace('bot_id', chatbotId.toString());

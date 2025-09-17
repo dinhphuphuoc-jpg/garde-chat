@@ -118,7 +118,7 @@ public class SftpService {
 
         Exception responseException = null;
         try {
-            ChatbotSessionDescriptor chatbotSessionDescriptor = this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession);
+            ChatbotSessionDescriptor chatbotSessionDescriptor = descriptorService.buildChatbotSessionDescriptor(chatbotSession);
             String sessionDescriptorString = this.serialization.serializePojo(chatbotSessionDescriptor);
             InputStream sessionDescriptorInputStream = new ByteArrayInputStream(sessionDescriptorString.getBytes());
 

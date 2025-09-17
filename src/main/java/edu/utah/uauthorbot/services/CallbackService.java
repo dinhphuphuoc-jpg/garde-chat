@@ -32,6 +32,7 @@ public class CallbackService {
 
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final DescriptorService descriptorService;
 
     @Value("${callbackMaxAttempts}")
     private int callbackMaxAttempts;
@@ -43,13 +44,14 @@ public class CallbackService {
             @Qualifier("taskExecutorCallbacks")
             TaskExecutor taskExecutor,
             RestTemplate restTemplate,
-            Serialization serialization
-    ) {
+            Serialization serialization,
+            DescriptorService descriptorService) {
         this.chatbotSessionService = chatbotSessionService;
         this.callbackRepository = callbackRepository;
         this.taskExecutor = taskExecutor;
         this.restTemplate = restTemplate;
         this.serialization = serialization;
+        this.descriptorService = descriptorService;
     }
 
 
@@ -128,7 +130,7 @@ public class CallbackService {
             logger.error("Chatbot sessionId ("+chatbotSessionId+") not found for callback execution");
             return;
         }
-        ChatbotSessionDescriptor sessionDescriptor = this.chatbotSessionService.buildChatbotSessionDescriptor(chatbotSession);
+        ChatbotSessionDescriptor sessionDescriptor = descriptorService.buildChatbotSessionDescriptor(chatbotSession);
         String serializedSession = serialization.serializePojo(sessionDescriptor);
 
         //create a HttpHeader instance

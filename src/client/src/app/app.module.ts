@@ -58,6 +58,9 @@ import {
 import {
     DialogChatbotValidationErrorsComponent
 } from "./dialog-chabot-validation-errors/dialog-chatbot-validation-errors.component";
+import {
+    DialogChatbotAiAssistantChatHxComponent
+} from "./dialog-chatbot-ai-assistant-chat-hx/dialog-chatbot-ai-assistant-chat-hx.component";
 
 
 @NgModule({
@@ -84,6 +87,7 @@ import {
         DialogChatbotValidationErrorsComponent,
         DialogChatbotKnowledgeComponent,
         DialogChatbotAiAssistantComponent,
+        DialogChatbotAiAssistantChatHxComponent,
         DialogImportExportChatbotComponent,
         DialogEditUtteranceComponent,
         DialogNewSessionComponent,

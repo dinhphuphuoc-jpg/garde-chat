@@ -3,8 +3,11 @@ package edu.utah.uauthorbot.controller;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.LlmResponse;
+import edu.utah.uauthorbot.model.descriptors.AiAssistantChatHxDescriptor;
 import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
 import edu.utah.uauthorbot.services.AssistantService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +20,7 @@ import java.util.Map;
 @RequestMapping("/bots")
 public class ChatbotAiAssistantController {
     private final AssistantService assistantService;
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     public ChatbotAiAssistantController(AssistantService assistantService) {
         this.assistantService = assistantService;
@@ -127,16 +131,20 @@ public class ChatbotAiAssistantController {
         }
     }
 
-    @PutMapping("/{chatbotId}/ai-assistant/{id}/inspect")
-    public ResponseEntity<String> retrieveAiAssistant(@RequestBody AiAssistantDescriptor chatbotAiAssistantDescriptor, @PathVariable("chatbotId") String chatbotId, @PathVariable("id") String id) {
+    @GetMapping("/{chatbotId}/ai-assistant/{assistantId}/sessions")
+    public ResponseEntity<Object> retrieveSessionsWithAiAssistantChat(@PathVariable("chatbotId") String chatbotId, @PathVariable("assistantId") String assistantId) {
         try {
-            assistantService.update(chatbotAiAssistantDescriptor, chatbotId);
-            return new ResponseEntity<>(chatbotAiAssistantDescriptor.getId(), HttpStatus.OK);
+            AiAssistantChatHxDescriptor aiAssistantChatHxDescriptor = assistantService.fetchChatbotSessionsWithAssistant(chatbotId, assistantId);
+            return new ResponseEntity<>(aiAssistantChatHxDescriptor, HttpStatus.OK);
         } catch (ChatbotException ex) {
-            if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN)
+            if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN) {
+                logger.error("User is not a chatbot custodian", ex);
                 return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.FORBIDDEN);
-            else
-                return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.BAD_REQUEST);
+            }
+            else {
+                logger.error("Error occurred while retrieving sessions with assistant", ex);
+                return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
+            }
         }
     }
 
