@@ -1,0 +1,131 @@
+<h1 mat-dialog-title>Chatbot Media</h1>
+<div mat-dialog-content>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Id</mat-label>
+    <input matInput type="text" [(ngModel)]="chatbotMedia.id" readonly>
+  </mat-form-field>
+  <p></p>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Media Type</mat-label>
+    <input matInput type="text" [(ngModel)]="chatbotMedia.mediaType" readonly>
+  </mat-form-field>
+  <p></p>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Name</mat-label>
+    <input matInput type="text" [(ngModel)]="chatbotMedia.name" (ngModelChange)="validateMediaName()">
+    @if(!isValidMediaName) {
+    <div style="color: red">Invalid media name</div>
+    }
+  </mat-form-field>
+  <p></p>
+
+  @if(isImage()) {
+  <div>
+    <input type="file" class="file-upload" accept=".png,.jpg,.jpeg,.bmp,.mp4" (change)="handleFileSelect(-1, $event)">
+    <p>
+    </p>
+
+    @if(chatbotMedia.mediaContent && chatbotMedia.mediaContent.defaultContent) {
+    <div>
+      <img height="50" width="50" [src]="chatbotMedia.mediaContent.defaultContent" />
+    </div>
+    }
+  </div>
+  }
+
+  @if(isYoutubeVideo() && youtubeVideo) {
+  <div>
+    <mat-form-field class="example-form-field" appearance="fill">
+      <mat-label>Video ID</mat-label>
+      <input matInput type="text" [(ngModel)]="youtubeVideo.videoId" (change)="validateMediaName()">
+    </mat-form-field>
+    <p></p>
+    <label>Allow fast forward</label>
+    <input type="checkbox" [(ngModel)]="youtubeVideo.allowFastForward" (change)="validateMediaName()">
+    <p></p>
+    <label>Must watch until the end</label>
+    <input type="checkbox" [(ngModel)]="youtubeVideo.mustWatchUntilEnd" (change)="validateMediaName()">
+  </div>
+  }
+
+  @if(isVimeoVideo()) {
+  <div>
+    <p>NOT YET SUPPORTED</p>
+  </div>
+  }
+
+
+
+  <p></p>
+
+  <button [matMenuTriggerFor]="aboveMenu">
+    <mat-icon>translate</mat-icon>
+    Alternate language
+  </button>
+  <mat-menu #aboveMenu="matMenu" >
+    @for(supportedLanguage of supportedLanguages; track supportedLanguage.code) {
+    <button (click)="addAlternateImageLanguage(supportedLanguage.code)" mat-menu-item>
+      <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(supportedLanguage.code)}}"></mat-icon>
+      {{supportedLanguage.name}}</button>
+    }
+  </mat-menu>
+
+  <table style="width: 100%">
+    <tr>
+      <td>Language</td>
+      @if(!isYoutubeVideo()) {
+      <td>Upload image</td>
+      }
+      @if(!isYoutubeVideo()) {
+      <td>Preview</td>
+      }
+      @if(isYoutubeVideo()) {
+      <td>Youtube Video ID</td>
+      }
+      <td>Action</td>
+    </tr>
+    @for(altLanguage of chatbotMedia.mediaContent.alternateLanguageMediaContentList; let i = $index; track altLanguage.language) {
+    <tr>
+      <td>
+        <mat-icon matPrefix svgIcon="{{getFlagIconBasedOnLanguage(altLanguage.language)}}"></mat-icon></td>
+      @if(!isYoutubeVideo()) {
+      <td>
+        <input type="file" [id]="getFileInputId(i)" class="file-upload" accept=".png,.jpg,.jpeg,.bmp,.mp4" (change)="handleFileSelect(i, $event)" title="image upload">
+      </td>
+      }
+      @if(!isYoutubeVideo()) {
+      <td>
+        @if(altLanguage.content) {
+        <div>
+          <img height="50" width="50" [src]="altLanguage.content" />
+        </div>
+        }
+      </td>
+      }
+
+      @if(isYoutubeVideo()) {
+      <td>
+        <mat-form-field class="example-form-field" appearance="fill">
+          <mat-label>Youtube Video ID</mat-label>
+          <input matInput type="text" [(ngModel)]="altLanguage.content" (change)="validateMediaName()">
+        </mat-form-field>
+      </td>
+      }
+      <td>
+        <mat-icon matSuffix (click)="removeAlternateImageLanguage(i);validateMediaName()" matTooltip="Delete">remove</mat-icon>
+      </td>
+    </tr>
+    }
+  </table>
+
+</div>
+
+<div mat-dialog-actions>
+  <button mat-button (click)="onNoClick()">Cancel</button>
+  @if(okButtonEnabled) {
+  <button mat-button [mat-dialog-close]="chatbotMedia" cdkFocusInitial>Ok</button>
+  }
+</div>

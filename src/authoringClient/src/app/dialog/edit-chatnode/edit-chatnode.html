@@ -1,0 +1,288 @@
+@if (!chatNode.decisionNode) {
+  <h1 mat-dialog-title>Edit chatnode</h1>
+} @else {
+  <h1 mat-dialog-title>Edit decision node</h1>
+}
+
+<mat-dialog-content>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Id (auto generated)</mat-label>
+    <input matInput #input type="text" [ngModel]="chatNode.id" readonly>
+  </mat-form-field>
+  <p></p>
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Label (for authoring reference)</mat-label>
+    <input matInput type="text" [(ngModel)]="chatNode.label" (keyup)="setIdFromLabel()">
+  </mat-form-field>
+  <p></p>
+
+
+  @if (!chatNode.decisionNode) {
+    <fieldset>
+      <legend>Callback trigger node</legend>
+      <mat-checkbox class="example-margin" [(ngModel)]="chatNode.callbackTriggerNode" (click)="setNodeType($event)">
+        Callback Trigger Node
+      </mat-checkbox>
+      <p></p>
+
+      @if (chatNode.callbackTriggerNode) {
+        <p>Delay (in minutes)</p>
+        <mat-slider style="width: 100%"
+                    thumbLabel
+                    tickInterval="5"
+                    step="1"
+                    discrete="true"
+                    min="0"
+                    max="240"
+                    aria-label="units">
+          <input matSliderThumb [(ngModel)]="chatNode.triggerNodeDelay" #slider/>
+        </mat-slider>
+
+        <p></p>
+      }
+
+    </fieldset>
+  }
+  <p></p>
+
+
+  <p></p>
+
+  @if (!chatNode.decisionNode) {
+    <fieldset>
+      <legend>Type of the node</legend>
+      <mat-checkbox id="cbxStartNode" class="example-margin" [(ngModel)]="chatNode.startNode"
+                    (click)="setNodeType($event)">Start node
+      </mat-checkbox>
+      <p></p>
+      <mat-checkbox id="cbxFinishNode" class="example-margin" [(ngModel)]="chatNode.finishNode"
+                    (click)="setNodeType($event)">Finish node
+      </mat-checkbox>
+      <p></p>
+      <mat-checkbox id="cbxAiAssistantNode" class="example-margin" [(ngModel)]="chatNode.aiAssistantNode"
+                    (click)="setNodeType($event)">AI assistant node
+      </mat-checkbox>
+
+      @if (chatNode.aiAssistantNode) {
+        <p></p>
+        <mat-form-field>
+          <mat-label>AI Assistants</mat-label>
+          <mat-select required [(value)]="chatNode.aiAssistantName">
+            @for (aiAssistant of chatbotAiAssistantList; track aiAssistant) {
+              <mat-option [value]="aiAssistant.name">
+                {{ aiAssistant.name }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <p></p>
+        <mat-form-field style="width: 100%">
+          <mat-label>AI Additional Instructions</mat-label>
+          <input matInput type="text" [(ngModel)]="chatNode.additionalInstructions">
+        </mat-form-field>
+      }
+    </fieldset>
+  }
+  <p></p>
+
+  @if (!chatNode.decisionNode) {
+    <fieldset>
+      <legend>Set data slots</legend>
+      <button mat-mini-fab color="primary" [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu">
+        <mat-icon>add</mat-icon>
+      </button>
+
+      <mat-menu #menu="matMenu">
+        @for (dataSlot of dataSlotsOptionsArray; track dataSlot) {
+          <button (click)="addSlotDataEntry(dataSlot)" mat-menu-item>
+            <span>{{ dataSlot }}</span>
+          </button>
+        }
+      </mat-menu>
+      @if (chatNode.slotDataEntries && chatNode.slotDataEntries.length > 0) {
+        <table>
+          <tr>
+            <th>DataSlot</th>
+            <th>Value</th>
+            <th></th>
+          </tr>
+          @for (dataEntry of chatNode.slotDataEntries; track dataEntry) {
+            <tr>
+              <td>{{ dataEntry.name }}</td>
+              <td><input type="text" [(ngModel)]="dataEntry.value"></td>
+              <td>
+                <button mat-mini-fab color="primary" (click)="removeSlotDataEntry(dataEntry.name)">
+                  <mat-icon>remove</mat-icon>
+                </button>
+              </td>
+            </tr>
+          }
+        </table>
+      }
+    </fieldset>
+  }
+  <p></p>
+
+
+  <p></p>
+
+  <mat-form-field class="example-chip-list" appearance="fill">
+    <mat-label>Matching examples</mat-label>
+    <mat-chip-grid #chipGrid aria-label="Enter matching examples">
+      @for (example of chatNode.matchingExamples; track example) {
+        <mat-chip-row
+          (removed)="removeExample(example)"
+          [editable]="false"
+          [aria-description]="'press enter to edit ' + example"
+        >
+          {{ example }}
+          <button matChipRemove [attr.aria-label]="'remove ' + example">
+            <mat-icon>cancel</mat-icon>
+          </button>
+        </mat-chip-row>
+      }
+      <input
+        placeholder="New matching example..."
+        [matChipInputFor]="chipGrid"
+        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+        [matChipInputAddOnBlur]="addOnBlur"
+        (matChipInputTokenEnd)="addExample($event)"
+      />
+    </mat-chip-grid>
+  </mat-form-field>
+
+
+  @if (!chatNode.decisionNode) {
+    <p></p>
+    <mat-form-field class="example-chip-list" appearance="fill">
+      <mat-label>Bot responses (Utterances)</mat-label>
+      <mat-chip-grid #chipListUtterances aria-label="Bot responses selection" cdkDropList
+                     cdkDropListOrientation="horizontal"
+                     (cdkDropListDropped)="utteranceDrop($event)">
+        @for (utterance of chatNode.utterances; track utterance) {
+          <mat-chip cdkDrag [ngClass]="utterance.userPause ? 'chip-pause' : 'chip-utterance'">
+            {{ utterance.utteranceText }}
+
+            @for (alternateLanguageEntry of utterance.alternateLanguageArray; track alternateLanguageEntry) {
+              <button [matTooltip]="alternateLanguageEntry.value" matChipRemove
+                      (click)="editAlternateLanguageUtterance(utterance, alternateLanguageEntry.code)">
+                <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(alternateLanguageEntry.code)}}"></mat-icon>
+              </button>
+            }
+
+            @if (utterance.profile && utterance.profile.length > 0) {
+              <button [matTooltip]="utterance.profile" matChipRemove>
+                <mat-icon (click)="editUtteranceProfileClick(utterance)">style</mat-icon>
+              </button>
+            }
+
+            @if (utterance.mediaName) {
+              <button [matTooltip]="utterance.mediaName" matChipRemove>
+                <mat-icon>{{ getMediaIcon(utterance.mediaName) }}</mat-icon>
+              </button>
+            }
+
+            @if (utterance.userPause) {
+              <button matTooltip="User pause" matChipRemove>
+                <mat-icon>pause</mat-icon>
+              </button>
+            }
+
+            <button [matMenuTriggerFor]="aboveMenu" matChipRemove>
+              <mat-icon>menu</mat-icon>
+            </button>
+
+            <mat-menu #aboveMenu="matMenu" yPosition="above">
+              <button mat-menu-item [matMenuTriggerFor]="altLanguageMenu">
+                <mat-icon>translate</mat-icon>
+                <span>Alt language</span>
+              </button>
+
+              <button mat-menu-item [matMenuTriggerFor]="mediaMenu">
+                <mat-icon>image</mat-icon>
+                <span>Set media</span>
+              </button>
+
+              <button mat-menu-item (click)="userPauseToggleClick(utterance)">
+                <mat-icon>pause</mat-icon>
+                <span>User pause</span>
+              </button>
+              <button mat-menu-item (click)="editUtteranceTextClick(utterance)">
+                <mat-icon>edit</mat-icon>
+                Edit text
+              </button>
+              <button mat-menu-item (click)="editUtteranceProfileClick(utterance)">
+                <mat-icon>style</mat-icon>
+                Profile
+              </button>
+            </mat-menu>
+
+
+            <mat-menu #altLanguageMenu="matMenu">
+              @for (supportedLanguage of supportedLanguages; track supportedLanguage) {
+                <button mat-menu-item (click)="editAlternateLanguageUtterance(utterance, supportedLanguage.code)">
+                  <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(supportedLanguage.code)}}"></mat-icon>
+                  {{ supportedLanguage.name }}
+                </button>
+              }
+            </mat-menu>
+
+            <mat-menu #mediaMenu="matMenu">
+              @for (chatbotMediaEntry of chatbotMediaList; track chatbotMediaEntry) {
+                <button (click)="setMediaOnUtteranceClick(utterance, chatbotMediaEntry.name)" mat-menu-item>
+                  @if (chatbotMediaEntry.mediaType === 'IMAGE') {
+                    <img [src]="chatbotMediaEntry.mediaContent.defaultContent" height="40px"/>
+                  }
+                  @if (chatbotMediaEntry.mediaType === 'YOUTUBE_VIDEO') {
+                    <mat-icon>smart_display</mat-icon>
+                  }
+                  {{ chatbotMediaEntry.name }}
+                </button>
+              }
+              <mat-divider></mat-divider>
+              <button (click)="setMediaOnUtteranceClick(utterance, undefined)" mat-menu-item>
+                <mat-icon>hide_source</mat-icon>
+                Clear media
+              </button>
+            </mat-menu>
+
+            <button matChipRemove (click)="removeUtterance(utterance)">
+              <mat-icon>cancel</mat-icon>
+            </button>
+          </mat-chip>
+        }
+        <input placeholder="New response (utterance)..."
+               [matChipInputFor]="chipListUtterances"
+               [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+               [matChipInputAddOnBlur]="addOnBlur"
+               (matChipInputTokenEnd)="addUtterance($event)">
+      </mat-chip-grid>
+    </mat-form-field>
+  }
+
+  <fieldset>
+    <legend>Outbound Transitions</legend>
+    <span style="font-size: xx-small;font-style: italic">(Double click transition to edit. Drag and drop to change the order.)</span>
+
+    <div cdkDropList class="example-list" (cdkDropListDropped)="drop($event)">
+      @for (edge of outboundTransitions; track edge.id) {
+        <div class="example-box" cdkDrag (dblclick)="openEditNodeTransitionDialog(edge)">
+          {{ getLabelAndConditionExpressionNodeTransition(edge) }}
+          @for (alternateLanguageEntry of getEdgeLanguagesArray(edge); track alternateLanguageEntry) {
+            <span>
+              <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(alternateLanguageEntry.code)}}"></mat-icon>
+            </span>
+          }
+        </div>
+      }
+    </div>
+
+  </fieldset>
+</mat-dialog-content>
+
+
+<div mat-dialog-actions>
+  <button mat-button (click)="onNoClick()">Cancel</button>
+  <button mat-button [mat-dialog-close]="chatNode" cdkFocusInitial>Ok</button>
+</div>
