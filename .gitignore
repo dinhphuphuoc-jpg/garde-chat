@@ -47,3 +47,4 @@ build/
 /LLMServerPython/data/
 /imagesBackup/
 /src/main/resources/application-development.properties
+/src/authoringClient/.angular/

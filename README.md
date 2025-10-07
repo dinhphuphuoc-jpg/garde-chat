@@ -1,18 +1,19 @@
-# UAUTHORBOT - The University of Utan Chatbot Authoring Tool - README
+# GARDE-Chat - The University of Utah Chatbot Authoring Tool - README
 
-UAUTHORBOT is a chatbot authoring tool and a chatbot engine that allows users to create rules based chatbot 
+GARDE-Chat is a chatbot authoring tool and a chatbot engine that allows users to create rules based chatbot 
 as well chatbots based on Large Language Models (LLM) or a mix of the two. The tool also provides API integration so 
 external system can register, monitor, and get notifications about the status of chatbot sessions. Chatbot session data
 include data content (discrete data collected by the chatbot), conversation transcript, and chatbot session metadata
 (when chatbot started and when it finished)
 
-UAUTHORBOT project website (TBD)
+GARDE-Chat project website (https://chatbot1.bmi.utah.edu/ubot/readme)
+GARDE project website (https://bitbucket.org/RickSlc/garde-project/)
 
-## UAUTHORBOT Project Tech
+## GARDE-Chat Project Tech
 
-UAUTHORBOT requires two servers:
+GARDE-Chat requires two servers:
 
-1. UAUTHORBOT Webapplication - SpringBoot application with an embedded Angular webapp
+1. GARDE-Chat Webapplication - SpringBoot application with an embedded Angular webapp
 
 2. Database - a PostgreSQL database
 
@@ -24,14 +25,14 @@ Each of the servers have been implemented using Docker as follows:
 | (See [PostgreSQL project](https://www.postgresql.org/)) | [postgreSQL](https://hub.docker.com/_/postgres) | postgres         | uauthorbot-db     |
 
 
-## Deploying UAUTHORBOT using Docker
+## Deploying GARDE-Chat using Docker
 
 
-The following instructions explain how to deploy UAUTHORBOT using Docker and initialize a database with pre-authored chatbot.
+The following instructions explain how to deploy GARDE-Chat using Docker and initialize a database with pre-authored chatbot.
 
 Prerequisite - Docker is installed running.
 
-1. Setup access to the Nexus Image repository to download UAUTHORBOT docker image at https://nexus.chpc.utah.edu/
+1. Setup access to the Nexus Image repository to download GARDE-Chat docker image at https://nexus.chpc.utah.edu/
 
 Contact a member of the Knowledge Management Mobiliziation Team to set up access (KMM team)
 
@@ -126,7 +127,7 @@ cp botImportContent.json /youLocalDirectory/botImport
 docker-compose up
 ```
 
-7. Open Docker Desktop and validate the UAUTHORBOT is running. The two containers should be green. Watch
+7. Open Docker Desktop and validate the GARDE-Chat is running. The two containers should be green. Watch
    carefully to ensure they are NOT constantly restarting after a few seconds. This means there is a problem with the
    configuration. If a container is restarting, stop it and check the /yourLocalDirectory/logs files.
 
@@ -136,7 +137,7 @@ docker-compose up
    and mark the user as Admin. Only administrator users can create other users. After the first user is created the 
    Sign up option will no longer allow future sign ups.
 
-   <img src="images/signup.png" alt="UAUTHORBOT initial user sign up"/>
+   <img src="images/signup.png" alt="GARDE-Chat initial user sign up"/>
 
 
 ## Endpoints API

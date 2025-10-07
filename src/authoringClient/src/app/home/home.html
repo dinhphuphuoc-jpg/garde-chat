@@ -1,0 +1,12 @@
+@if (isSignedin){
+<div>
+  <p>Welcome back, {{ signedinUser }}!</p>
+
+  @for(greet of greeting; track greet) {
+    <div>
+      {{greet}}
+    </div>
+  }
+  <p><a style="text-decoration: underline; cursor: pointer;" (click)="doSignout()">Signout</a></p>
+</div>
+}

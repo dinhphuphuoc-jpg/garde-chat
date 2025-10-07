@@ -1,0 +1,24 @@
+table {
+  width: 100%;
+}
+
+.mat-mdc-row:hover {
+  background-color: gainsboro;
+}
+
+.mat-mdc-row:hover .rowButton {
+  visibility: visible;
+}
+
+.rowButton {
+  visibility: hidden;
+}
+
+
+.mat-mdc-row:hover .rowSlideToggle {
+  visibility: visible;
+}
+
+.rowSlideToggle {
+  visibility: hidden;
+}

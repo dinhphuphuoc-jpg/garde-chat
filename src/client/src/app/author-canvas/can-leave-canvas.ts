@@ -8,7 +8,9 @@ export interface CanLeaveCanvas {
     canLeaveCanvas: () => Observable<boolean> | Promise<boolean> | boolean;
 }
 
-@Injectable()
+@Injectable({
+    providedIn: 'root'
+})
 export class LeaveGuard implements CanDeactivate<CanLeaveCanvas> {
     canDeactivate(component: CanLeaveCanvas) {
         return component.canLeaveCanvas ? component.canLeaveCanvas() : true;

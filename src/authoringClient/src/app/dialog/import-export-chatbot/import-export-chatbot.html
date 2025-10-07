@@ -1,0 +1,57 @@
+<h1 mat-dialog-title>
+  <span>Import/Export Chatbot</span>
+</h1>
+
+<div mat-dialog-content>
+  @if (bot.id) {
+    <div>
+      <button class="rowButton" mat-icon-button (click)="toggleCheckOut()" matTooltip="Check-out/Check-in toggle">
+        @if (bot.editable) {
+          <mat-icon>toggle_on</mat-icon>
+        } @else {
+          <mat-icon>toggle_off</mat-icon>
+        }
+      </button>
+      <span>Toggle check-in/check-out to allow import.</span>
+      <p></p>
+    </div>
+  }
+
+  @if (showButtons) {
+    <button mat-button matTooltip="Download" (click)="exportBotClick()">EXPORT</button>
+    <button mat-button matTooltip="Upload" (click)="importButtonClick()">IMPORT</button>
+  }
+
+  @if (selectedOperation == 'IMPORT') {
+    <fieldset>
+      <legend>Import Chatbot</legend>
+      <label style="color: red">
+        WARNING: when importing a chatbot, all the existing content for the current chatbot will be wiped out, that includes media (e.g. images), data slots, current knowledge, and AI assistants, if any. This can't be undone.
+      </label>
+      <p></p>
+      @if (!fileSelected) {
+        <input type="file" (change)="onFileSelected($event)" title="IMPORT" accept="application/json" [disabled]="!bot.editable" />
+      }
+    </fieldset>
+  }
+
+  <p></p>
+  @if (processing) {
+    <mat-spinner>working on it.</mat-spinner>
+  }
+
+  @if (resultMessage && !processing) {
+    <fieldset>
+      <legend>Result</legend>
+      @if (resultSucceeded == true) {
+        <label style="color: green">SUCCESS. {{resultMessage}}</label>
+      } @else {
+        <label style="color: red">ERROR. {{resultMessage}}</label>
+      }
+    </fieldset>
+  }
+</div>
+
+<div mat-dialog-actions>
+  <button mat-button (click)="onNoClick()">Close</button>
+</div>
