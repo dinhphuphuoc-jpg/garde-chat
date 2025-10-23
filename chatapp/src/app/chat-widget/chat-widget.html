@@ -1,0 +1,136 @@
+<div class="wrapper {{theme}}">
+  @if (visible && isLaunched) {
+  <div class="chat-box">
+    <div class="chat-box-header">
+      <div class="">
+        <div class="operator-status">
+          {{operator.status}}
+          <span [ngClass]="operator.status === 'online' ? 'operator-status-online' : 'operator-status-offline'">●</span>
+          <button class="chat-button-header" (click)="toggleChat()">✕</button>
+        </div>
+        <chat-avatar [image]="operator.avatar" [displayName]="operator.name"></chat-avatar>
+        <h3 class="operator-name">
+          {{label}}
+        </h3>
+      </div>
+    </div>
+    <div class="chat-box-main">
+      @if (botTyping) {
+      <div class="chat-message">
+        <div class="chat-message" [class.chat-message-received]="true"
+
+             [class.chat-message-sent]="false">
+          <div>
+            <chat-avatar [image]="operator.avatar" [displayName]="operator.name" class="chat-message-from-avatar"></chat-avatar>
+            <div class="chat-message-text" style="width: 60px; height: 30px">
+              <bot-typing></bot-typing>
+            </div>
+          </div>
+        </div>
+      </div>
+      }
+
+      <div class="chat-message-bottom" #bottom></div>
+      @for(message of messages; let i = $index; track message) {
+      <ng-container>
+        <div class="chat-message" [class.chat-message-received]="message.type === 'received'"
+
+             [class.chat-message-sent]="message.type === 'sent'">
+          <div>
+            <chat-avatar [image]="message.from.avatar" [displayName]="message.from.name" class="chat-message-from-avatar"></chat-avatar>
+            <div [ngClass]="message.isRedbackground ? 'chat-message-text-redbackground' : 'chat-message-text'" >
+
+              @if(message.messageContent.text) {
+                <markdown emoji [data]="message.messageContent.text"></markdown>
+              }
+
+              @if(message.messageContent.image) {
+                <chat-view-media [url]="environment.apiUrl + message.messageContent.image" (click)="toggleImageSize(message.messageContent.image)"></chat-view-media>
+              }
+
+              @if(sessionId && message.messageContent.youtubeVideo) {
+              <button
+                      (click)="openYoutubeDialog(0, message.messageContent.youtubeVideo)"
+                      [ngClass]="isVideoAlreadyPlayed(message.messageContent.youtubeVideo) ? 'chat-button-option-visited' : 'chat-button-option'" matTooltip="Play">
+                <mat-icon svgIcon="playCircleLogo"></mat-icon>
+              </button>
+              }
+
+
+              @if (i === 0 && !botTyping && !!buttonsToShow && !!message && buttonsToShow.length > 0 && message.type === 'received' && allVideosPlayed()) {
+              <div>
+                @for(msgButton of this.buttonsToShow; let i=$index; track msgButton) {
+                <div>
+                  <button #buttonOption
+                          [ngClass]="isPayloadAlreadySent(msgButton) ? 'chat-button-option-visited' : 'chat-button-option'"
+                          (click)="messageButtonClick(msgButton)"
+                  >
+                    {{msgButton.title}}
+                  </button>
+                </div>
+                }
+              </div>
+              }
+            </div>
+          </div>
+          <div class="chat-message-date">
+            {{message.date | date: 'short'}}
+          </div>
+        </div>
+      </ng-container>
+      }
+      <!-- Overlay -->
+      @if(selectedImage) {
+      <div (click)="toggleImageSize(selectedImage)"
+           style="background: rgba(0,0,0,.5);
+              position: fixed;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100vh;
+              z-index: 1;"
+      >
+        <!-- Close button -->
+        <div style="position: absolute;
+                top: 10px;
+                right: 10px;
+                cursor: pointer;
+                color: #fff;
+                font-size: 2em;"
+             (click)="$event.stopPropagation(); toggleImageSize(selectedImage);">
+          &times;
+        </div>
+        <img [src]="environment.apiUrl + selectedImage" style="max-width: 100%;max-height: 100vh; object-fit: contain" />
+      </div>
+      }
+    </div>
+    <div class="chat-box-footer">
+      <chat-input [botTyping]="botTyping" [disabled]="inputDisabled()" [operatorOnline]="operator.status ==='online'" [language]="language" (send)="sendTypedMessage($event)" (dismiss)="toggleChat()" [focus]="focus"></chat-input>
+    </div>
+  </div>
+  }
+
+  @if(isLaunched && !launchInProgress) {
+  <button class="chat-button" (click)="toggleChat()">
+    @if(visible) {
+    <span>+</span>
+    } @else {
+    <span>?</span>
+    }
+  </button>
+  }
+  @if(!isLaunched && !launchInProgress){
+  <button class="chat-button">
+    <span (click)="sessionNotReadyClick()">✕</span>
+  </button>
+  }
+
+  @if(launchInProgress) {
+  <button class="chat-button" matTooltip="Launching in progress">
+    ...
+  </button>
+  }
+</div>

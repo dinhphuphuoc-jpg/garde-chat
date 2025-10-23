@@ -1,0 +1,5 @@
+<textarea [disabled]="disabled" type="text" class="chat-input-text" placeholder="{{getPlaceHolder()}}"
+          #message (keydown.enter)="onSubmit()" [(ngModel)]="typedMessage" (keyup.enter)="typedMessage = ''" (keyup.escape)="dismiss.emit()"></textarea>
+<button [disabled]="disabled" type="submit" class="chat-input-submit" (click)="onSubmit()">
+  {{buttonText}}
+</button>

@@ -35,6 +35,11 @@ build/
 /.mvn/
 /src/client/.angular/
 /chatbot-widget/node_modules/
+/chatapp/node_modules/
+/authoring/node_modules/
+/chatapp/node/
+/authoring/node/
+/server/src/main/resources/static/
 
 
 ##Python Virtual environment
@@ -48,3 +53,5 @@ build/
 /imagesBackup/
 /src/main/resources/application-development.properties
 /src/authoringClient/.angular/
+/server/src/main/resources/static/
+
