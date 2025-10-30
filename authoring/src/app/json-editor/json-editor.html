@@ -1,0 +1,18 @@
+<div class="json-editor">
+  <textarea
+    [(ngModel)]="jsonString"
+    (input)="onJsonInput()"
+    (blur)="onTouchedInput()"
+    rows="10"
+    cols="50"
+    placeholder="Enter your JSON here..."
+  ></textarea>
+  <button mat-raised-button color="primary" (click)="prettyPrintJson()">Pretty print</button>
+
+  <!-- Validation message for invalid JSON -->
+  @if(!isValidJson) {
+    <div class="error-message">
+      Invalid JSON format. Please correct the syntax.
+    </div>
+  }
+</div>

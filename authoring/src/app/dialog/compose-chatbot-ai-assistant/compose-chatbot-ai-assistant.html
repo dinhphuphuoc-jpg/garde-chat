@@ -56,7 +56,7 @@
         <legend>Select knowledge to be used with this assistant</legend>
         <mat-chip-set>
           @for (knowledgeFile of knowledgeList; track knowledgeFile.id) {
-          <mat-chip mat-raised-button (click)="toggleSelectedColumn(knowledgeFile.referenceId)">
+          <mat-chip-row mat-raised-button (click)="toggleSelectedColumn(knowledgeFile.referenceId)">
 
             @if (isKnowledgeFileSelected(knowledgeFile.referenceId)) {
             <mat-icon>done</mat-icon>
@@ -65,7 +65,7 @@
             @if (knowledgeFile.knowledgeType === 'LIVEDATA') {
             <mat-icon matTooltip="Live knowledge">sensors</mat-icon>
             }
-          </mat-chip>
+          </mat-chip-row>
           }
         </mat-chip-set>
 

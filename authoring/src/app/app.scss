@@ -64,3 +64,18 @@ mat-drawer {
   border-image-slice: 1;
 }
 
+::ng-deep mat-chip-row {
+  height: auto !important;
+
+  .mdc-evolution-chip__action--primary {
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+
+  .mat-mdc-chip-action-label {
+    white-space: normal !important;
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+  }
+}
+

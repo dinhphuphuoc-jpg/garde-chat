@@ -137,7 +137,7 @@
           [aria-description]="'press enter to edit ' + example"
         >
           {{ example }}
-          <button matChipRemove [attr.aria-label]="'remove ' + example">
+          <button style="" matChipRemove [attr.aria-label]="'remove ' + example">
             <mat-icon>cancel</mat-icon>
           </button>
         </mat-chip-row>
@@ -161,7 +161,7 @@
                      cdkDropListOrientation="horizontal"
                      (cdkDropListDropped)="utteranceDrop($event)">
         @for (utterance of chatNode.utterances; track utterance) {
-          <mat-chip cdkDrag [ngClass]="utterance.userPause ? 'chip-pause' : 'chip-utterance'">
+          <mat-chip-row cdkDrag [ngClass]="utterance.userPause ? 'chip-pause' : 'chip-utterance'">
             {{ utterance.utteranceText }}
 
             @for (alternateLanguageEntry of utterance.alternateLanguageArray; track alternateLanguageEntry) {
@@ -250,7 +250,7 @@
             <button matChipRemove (click)="removeUtterance(utterance)">
               <mat-icon>cancel</mat-icon>
             </button>
-          </mat-chip>
+          </mat-chip-row>
         }
         <input placeholder="New response (utterance)..."
                [matChipInputFor]="chipListUtterances"

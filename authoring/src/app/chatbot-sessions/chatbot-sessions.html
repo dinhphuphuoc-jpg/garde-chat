@@ -2,12 +2,12 @@
 
 <mat-chip-set>
   @for(item of keysOfSessionDataArray; track item) {
-    <mat-chip  mat-raised-button (click)="toggleSelectedColumn(item.columnName)">
+    <mat-chip-row  mat-raised-button (click)="toggleSelectedColumn(item.columnName)">
       @if(item.isDisplayed) {
         <mat-icon>done</mat-icon>
       }
       <label for="colname{{item.columnName}}">{{item.columnTitle}}</label>
-    </mat-chip>
+    </mat-chip-row>
   }
 </mat-chip-set>
 <p></p>

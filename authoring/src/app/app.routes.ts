@@ -14,6 +14,7 @@ import {LeaveGuard} from './author-canvas/can-leave-canvas';
 import {ChatbotMediaLibrary} from './chatbot-media-library/chatbot-media-library';
 import {NgModule} from '@angular/core';
 import {ChatbotAiAssistantComponent} from './chatbot-ai-assistant/chatbot-ai-assistant-component';
+import {ChatbotKnowledgeLibrary} from './chatbot-knowledge-library/chatbot-knowledge-library';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -27,7 +28,7 @@ export const routes: Routes = [
   { path: 'authorcanvas/:chatbotId', component: AuthorCanvas, canDeactivate: [LeaveGuard] },
   { path: 'authorcanvas/:chatbotId/media-library', component: ChatbotMediaLibrary },
   { path: 'authorcanvas/:chatbotId/ai-assistant', component: ChatbotAiAssistantComponent },
-
+  { path: 'authorcanvas/:chatbotId/knowledge-library', component: ChatbotKnowledgeLibrary },
 
   { path: 'home', component: Home },
   { path: 'clientAbout', component: About },

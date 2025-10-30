@@ -89,12 +89,12 @@
 
       <mat-chip-set>
         @for(dataslot of dataSlots; track dataslot.name) {
-        <mat-chip mat-raised-button (click)="toggleDataSlotColumn(dataslot.name)">
+        <mat-chip-row mat-raised-button (click)="toggleDataSlotColumn(dataslot.name)">
           @if(isDataSlotSelected(dataslot.name)) {
           <mat-icon>done</mat-icon>
           }
           <label for="colname{{dataslot.name}}" [matTooltip]="dataslot.description">{{dataslot.name}}</label>
-        </mat-chip>
+        </mat-chip-row>
         }
       </mat-chip-set>
 

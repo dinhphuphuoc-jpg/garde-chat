@@ -61,6 +61,7 @@ import {
 import {
     DialogChatbotAiAssistantChatHxComponent
 } from "./dialog-chatbot-ai-assistant-chat-hx/dialog-chatbot-ai-assistant-chat-hx.component";
+import {MatChipRow} from "@angular/material/chips";
 
 
 @NgModule({
@@ -124,6 +125,7 @@ import {
         DragDropModule,
         MarkdownModule.forRoot(),
         ReactiveFormsModule,
+        MatChipRow,
     ],
     providers: [
         // AuthService,
