@@ -1,0 +1,34 @@
+.example-additional-selection {
+  opacity: 0.75;
+  font-size: 0.75em;
+}
+
+table {
+  width: 100%;
+}
+
+.button-container {
+  display: flex;
+  justify-content: space-between;
+}
+
+.mat-mdc-row:hover {
+  background-color: gainsboro;
+}
+
+.mat-mdc-row:hover .rowButton {
+  visibility: visible;
+}
+
+.rowButton {
+  visibility: hidden;
+}
+
+
+.mat-mdc-row:hover .rowSlideToggle {
+  visibility: visible;
+}
+
+.rowSlideToggle {
+  visibility: hidden;
+}

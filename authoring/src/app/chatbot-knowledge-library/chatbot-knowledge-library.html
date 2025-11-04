@@ -1,0 +1,39 @@
+<h1 mat-dialog-title><span (click)="navigateBack()" style="cursor: pointer; text-decoration: underline; color: blue">Canvas</span> > Chatbot Knowledge Library</h1>
+
+@if (isLoading) {
+<div>
+  <mat-spinner></mat-spinner> Loading....
+</div>
+} @else {
+
+<div mat-dialog-content>
+  <button mat-mini-fab color="primary" aria-label="Example icon-button with a menu" (click)="addKnowledge()">
+    <mat-icon>add</mat-icon>
+  </button>
+
+
+  <table mat-table [dataSource]="tableObj.dataSource" class="mat-elevation-z8" style="width: 100%">
+    <ng-container [matColumnDef]="'name'">
+      <th mat-header-cell *matHeaderCellDef>Name</th>
+      <td mat-cell *matCellDef="let row">{{row.name}}</td>
+    </ng-container>
+    <ng-container [matColumnDef]="'llmType'">
+      <th mat-header-cell *matHeaderCellDef>Type</th>
+      <td mat-cell *matCellDef="let row">{{row.llmType}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef> Actions </th>
+      <td mat-cell *matCellDef="let row">
+        <button class="rowButton" mat-icon-button (click)="editKnowledge(row.id)" matTooltip="View">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button class="rowButton" mat-icon-button (click)="deleteKnowledge(row.name)" matTooltip="Delete"><mat-icon>remove</mat-icon></button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="tableObj.displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: tableObj.displayedColumns;"></tr>
+  </table>
+</div>
+}

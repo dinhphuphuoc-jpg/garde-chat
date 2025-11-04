@@ -1,0 +1,10 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    @if (hideCloseButton()) {
+    <button mat-icon-button class="close-button" (click)="closeDialog()">✖</button>
+    }
+  </div>
+  <div class="dialog-content">
+    <div id="yt-player" class="youtube-video"></div>
+  </div>
+</div>

@@ -1,0 +1,81 @@
+.toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+
+mat-drawer-container {
+  height: calc(96vh - 65px);
+}
+
+.menu-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-size: 1rem;
+
+  mat-icon {
+    margin-right: 8px;
+  }
+}
+
+
+mat-drawer {
+  margin: 16px;
+  width: 200px;
+  border-right: none;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+}
+
+.content {
+  height: calc(96vh - 130px);
+  border-radius: 10px;
+  margin: 16px;
+  margin-left: 32px;
+
+  padding: 16px;
+
+  overflow: auto;
+}
+
+.mat-footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  //background-color: #3f51b5;
+  //color: white;
+  justify-content: space-between;
+  padding: 0px;
+  border: 0px;
+}
+
+.copyright-text, .version-text {
+  margin: 10px;
+  font-size: small;
+  padding: 0px;
+  border: 0px;
+}
+
+.fading-border {
+  border-bottom: 4px solid;
+  border-image-source: linear-gradient(to right, rgb(178, 0, 21), white);
+  border-image-slice: 1;
+}
+
+::ng-deep mat-chip-row {
+  height: auto !important;
+
+  .mdc-evolution-chip__action--primary {
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+
+  .mat-mdc-chip-action-label {
+    white-space: normal !important;
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+  }
+}
+

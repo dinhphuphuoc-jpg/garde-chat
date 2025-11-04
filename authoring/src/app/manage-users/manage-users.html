@@ -1,0 +1,48 @@
+<h1>User Management</h1>
+
+@if(userAuthorized){
+  <button mat-fab color="primary" aria-label="" matTooltip="Create new user" (click)="newUserClick()">
+    <mat-icon>add</mat-icon>
+  </button>
+}
+@if(loading){
+  <mat-spinner>Loading...</mat-spinner>
+}
+
+@if(!loading && !userAuthorized) {
+  <h3 style="color: red">Ooops... It seems you're not authorized to manage users.</h3>
+}
+
+@if(!loading && userAuthorized) {
+  <table mat-table matSort [dataSource]="tableObj.dataSource" class="mat-elevation-z8" (matSortChange)="announceSortChange($event)">
+
+    @for (keyColumn of tableObj.displayedColumns; track keyColumn; let i = $index) {
+      <ng-container [matColumnDef]="keyColumn">
+        <th mat-header-cell *matHeaderCellDef  mat-sort-header sortActionDescription="Sort by {{keyColumn}}">{{getColumnTitle(keyColumn)}}</th>
+        <td mat-cell *matCellDef="let user">
+          @if(keyColumn!=='actions') {
+            <span>{{formatDataIfNeeded(user[keyColumn], keyColumn)}}</span>
+          }
+
+
+          @if(keyColumn==='actions') {
+            <span>
+                       <mat-slide-toggle class="rowSlideToggle" (change)="toggleUser($event, user)" [checked]="user.enabled" matTooltip="Enable/disable toggle"></mat-slide-toggle>
+                                  <button class="rowButton" mat-icon-button (click)="resetPasswordClick(user)" matTooltip="Reset password"><mat-icon>password</mat-icon></button>
+                                  <button class="rowButton" mat-icon-button (click)="editUserClick(user.id)" matTooltip="Edit user roles"><mat-icon>edit</mat-icon></button>
+                                  <button class="rowButton" mat-icon-button (click)="editUserChatbotCustodianshipClick(user.id)" matTooltip="Edit chatbot custidianship"><mat-icon>admin_panel_settings</mat-icon></button>
+            </span>
+          }
+        </td>
+      </ng-container>
+    }
+    <tr mat-header-row *matHeaderRowDef="tableObj.displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: tableObj.displayedColumns;"></tr>
+  </table>
+}
+
+<mat-paginator [pageSizeOptions]="[10, 20, 50, 100, 500, 1000]"
+               showFirstLastButtons
+               aria-label="Select page">
+</mat-paginator>
+

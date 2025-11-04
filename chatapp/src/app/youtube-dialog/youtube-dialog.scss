@@ -1,0 +1,39 @@
+/* Add this CSS to your component's stylesheet or global styles */
+.dialog-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: black; /* Optional: for video focus */
+  display: flex;
+  flex-direction: column;
+  padding: 0; /* Remove padding */
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px;
+}
+
+.close-button {
+  color: white; /* Ensure visibility on black background */
+  font-size: 24px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.dialog-content {
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0; /* No padding for content */
+}
+
+.youtube-video {
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+}

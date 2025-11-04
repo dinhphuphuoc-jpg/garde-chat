@@ -1,0 +1,50 @@
+<h1 mat-dialog-title>View Conversation Transcript</h1>
+
+
+@if(chatbotSession) {
+<mat-dialog-content>
+
+
+  <mat-label>Session ID: {{chatbotSession.sessionId}}</mat-label>
+  <p></p>
+  <mat-label>Session Label: {{chatbotSession.label}}</mat-label>
+  <p></p>
+  <mat-label>Create time: {{getStringDateFromMillis(chatbotSession.createTsMillis)}}</mat-label>
+  <p></p>
+  @if(chatbotSession.finishTsMillis) {
+    <mat-label>Finish time: {{getStringDateFromMillis(chatbotSession.finishTsMillis)}}</mat-label>
+  }
+  <p></p>
+  <mat-label>Status: {{chatbotSession.status}}</mat-label>
+  <p></p>
+  @if(chatbotSession.statusReason) {
+    <mat-label>Status reason: {{chatbotSession.statusReason}}</mat-label>
+  }
+  <p></p>
+
+
+
+  <div class="wrapper">
+    @for(message of chatbotSession.transcript.entries; track message) {
+      <div class="message-row">
+        @if(message.source === 'CHATBOT') {
+          <img [src]="chatbotSession.chatbotDisplayAvatar" class="avatar-right" [matTooltip]="chatbotSession.chatbotDisplayName" />
+        }
+        <div class="message-box" [ngClass]="{'left': message.source === 'USER', 'right': message.source === 'CHATBOT'}">
+          <markdown [data]="message.content.text" class="message-content"></markdown>
+          <span class="message-timestamp">{{getStringDateFromMillis(message.datetimeMillis) | date:'short'}}</span>
+        </div>
+        @if(message.source === 'USER') {
+          <img [src]="chatbotSession.userDisplayAvatar" class="avatar-left" [matTooltip]="chatbotSession.userDisplayName" />
+        }
+      </div>
+    }
+  </div>
+
+
+</mat-dialog-content>
+}
+
+<div mat-dialog-actions>
+  <button mat-button [mat-dialog-close]="" cdkFocusInitial>Ok</button>
+</div>

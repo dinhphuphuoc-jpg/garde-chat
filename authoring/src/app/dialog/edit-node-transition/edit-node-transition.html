@@ -1,0 +1,196 @@
+<h1 mat-dialog-title>Edit Node Transition</h1>
+<div mat-dialog-content>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Id (auto-generated)</mat-label>
+    <input matInput type="text" [(ngModel)]="nodeTransition.id">
+  </mat-form-field>
+  <p></p>
+
+  <mat-checkbox class="example-margin" [checked]="!!nodeTransition.passThroughTransition" (click)="passThroughCheckBoxClick($event)">Pass through transition</mat-checkbox>
+  @if(!!nodeTransition.passThroughTransition) {
+    <div>
+      <span style="color: red">Attention: Pass through will only work if the transition is the only transition available, unless it is from a decision node.</span>
+    </div>
+  }
+  <p></p>
+  @if(nodeTransition.passThroughTransition) {
+  <div>
+    <p></p>
+    <mat-form-field class="example-form-field" appearance="fill">
+      <mat-label>Condition Expression</mat-label>
+      <input matInput type="text" [(ngModel)]="nodeTransition.conditionExpression" placeholder="Enter condition expression. Leave empty if condition is not needed.">
+    </mat-form-field>
+  </div>
+  }
+
+  @if(!!!nodeTransition.passThroughTransition) {
+  <div>
+    <fieldset>
+      <legend>Label</legend>
+      <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Label</mat-label>
+        <input matInput type="text" [(ngModel)]="nodeTransition.text">
+      </mat-form-field>
+      <p></p>
+
+      <button [matMenuTriggerFor]="aboveMenu">
+        <mat-icon>translate</mat-icon>
+        Alternate languages label
+      </button>
+      <mat-menu #aboveMenu="matMenu" >
+        @for(supportedLanguage of supportedLanguages; track supportedLanguage) {
+        <button (click)="addAlternateLabelLanguage(supportedLanguage.code)" mat-menu-item>
+          <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(supportedLanguage.code)}}"></mat-icon>
+          {{supportedLanguage.name}}</button>
+        }
+      </mat-menu>
+      <p></p>
+
+      @for(altLanguage of nodeTransition.alternateLanguageLabelArray; let i = $index; track altLanguage.code) {
+      <div>
+        <mat-form-field class="example-form-field" appearance="fill">
+          <mat-label></mat-label>
+          <mat-icon matPrefix svgIcon="{{getFlagIconBasedOnLanguage(altLanguage.code)}}"></mat-icon>
+          <mat-icon matSuffix (click)="removeAlternateLabelLanguage(i)">remove</mat-icon>
+          <input matInput type="text" [(ngModel)]="altLanguage.value">
+        </mat-form-field>
+        <p></p>
+      </div>
+      }
+    </fieldset>
+    <p></p>
+    <fieldset>
+      <legend>Profile</legend>
+      @if(nodeTransition.profile === undefined) {
+      <button color="primary" mat-mini-fab (click)="addProfile()">
+        <mat-icon>add</mat-icon>
+      </button>
+      }
+      <p></p>
+      @if(nodeTransition.profile !== undefined) {
+      <div>
+        <mat-form-field class="example-form-field" appearance="fill">
+          <mat-label>Profile Name (multiple profiles, separate by "|")</mat-label>
+          <mat-icon matSuffix (click)="removeProfile()">remove</mat-icon>
+          <input matInput  placeholder="Profile name" type="text" [(ngModel)]="nodeTransition.profile">
+        </mat-form-field>
+      </div>
+      }
+    </fieldset>
+    <p></p>
+
+    <mat-checkbox class="example-margin" [(ngModel)]="useDataSlots" (change)="changeUseDataSlotButton($event)">Populate Data Slot</mat-checkbox>
+    <p></p>
+
+    @if(useDataSlots) {
+    <fieldset>
+      <legend>Data detection Parameters</legend>
+
+      <mat-chip-set>
+        @for(dataslot of dataSlots; track dataslot.name) {
+        <mat-chip-row mat-raised-button (click)="toggleDataSlotColumn(dataslot.name)">
+          @if(isDataSlotSelected(dataslot.name)) {
+          <mat-icon>done</mat-icon>
+          }
+          <label for="colname{{dataslot.name}}" [matTooltip]="dataslot.description">{{dataslot.name}}</label>
+        </mat-chip-row>
+        }
+      </mat-chip-set>
+
+      <p></p>
+
+      <mat-radio-group [(ngModel)]="nodeTransition.dataSlotSettingType"
+                       aria-labelledby="example-radio-group-label"
+                       class="example-radio-group">
+        <mat-radio-button class="example-radio-button" [value]="'LLM'"  (change)="buttonsOrLLMDetectToggle()"> Detect from user input </mat-radio-button>
+        <mat-radio-button class="example-radio-button" [value]="'BUTTONS'" (change)="buttonsOrLLMDetectToggle()"> Set with button options </mat-radio-button>
+      </mat-radio-group>
+      <p></p>
+
+      @if(nodeTransition.dataSlotSettingType === 'LLM') {
+      <mat-form-field class="example-form-field" appearance="fill">
+        <mat-select [(ngModel)]="this.nodeTransition.llmModelDataSlot" (selectionChange)="updateSelectedModel($event)">
+          @for(llmModelEntry of supportedModelsMap | keyvalue; track llmModelEntry.key) {
+          <mat-option value="{{llmModelEntry.key}}">{{llmModelEntry.value}}</mat-option>
+          }
+        </mat-select>
+        <mat-label>Select LLM model for data detection</mat-label>
+      </mat-form-field>
+      }
+
+      @if(nodeTransition.dataSlotSettingType === 'BUTTONS') {
+      <fieldset>
+        <legend>Buttons options</legend>
+        <button color="primary" mat-mini-fab (click)="addButtonOption()">
+          <mat-icon>add</mat-icon>
+        </button>
+        <table>
+          <thead>
+          <tr>
+            <th>Button label</th>
+            <th></th>
+            @for(dataSlotName of dataSlotsArray; track dataSlotName) {
+            <th>{{dataSlotName}}</th>
+            }
+            <th>Remove</th>
+          </tr>
+          </thead>
+          <tbody>
+            @for( buttonOption of nodeTransition.transitionDataSlotOptions; track buttonOption) {
+          <tr>
+            <td>
+              <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label>Search</mat-label>
+                <input matInput type="text" placeholder="Search" [(ngModel)]="buttonOption.label">
+                <mat-icon matSuffix [matMenuTriggerFor]="altLanguageMenu">translate</mat-icon>
+              </mat-form-field>
+
+              <mat-menu #altLanguageMenu="matMenu">
+                @for(supportedLanguage of supportedLanguages;track supportedLanguage.code) {
+                <button mat-menu-item (click)="editAlternateLanguageDataSlotOption(buttonOption, supportedLanguage.code)">
+                  <mat-icon [svgIcon]="getFlagIconBasedOnLanguage(supportedLanguage.code)"></mat-icon>
+                  {{supportedLanguage.name}}
+                </button>
+                }
+              </mat-menu>
+            </td>
+            <td>
+              @for(altLanguageEntry of buttonOption.alternateLanguageArray; track altLanguageEntry.code) {
+              <mat-icon
+                        (click)="editAlternateLanguageDataSlotOption(buttonOption, altLanguageEntry.code)"
+                        [matTooltip]="altLanguageEntry.value"
+                        [svgIcon]="getFlagIconBasedOnLanguage(altLanguageEntry.code)"></mat-icon>
+              }
+            </td>
+            @for(dataSlotName of dataSlotsArray; track dataSlotName) {
+            <td >
+
+              <mat-form-field class="example-form-field" appearance="fill">
+                <mat-label>{{dataSlotName}}</mat-label>
+                <input matInput type="text" placeholder="Enter value for {{dataSlotName}}" [value]="getTransitionDataOption(buttonOption, dataSlotName)?.dataSlotValue" (change)="updateTransitionDataOption(buttonOption, dataSlotName, $event)">
+              </mat-form-field>
+
+            </td>
+            }
+            <td><mat-icon matSuffix style="cursor: pointer" (click)="removeButtonOption(buttonOption)">remove</mat-icon></td>
+          </tr>
+            }
+
+          </tbody>
+
+        </table>
+      </fieldset>
+      }
+
+
+    </fieldset>
+    }
+  </div>
+  }
+</div>
+
+<div mat-dialog-actions>
+  <button mat-button (click)="onNoClick()">Cancel</button>
+  <button mat-button [mat-dialog-close]="nodeTransition" (click)="onOkClick()" cdkFocusInitial>Ok</button>
+</div>

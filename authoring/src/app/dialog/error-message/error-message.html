@@ -1,0 +1,23 @@
+<h1 mat-dialog-title>
+  <span></span>
+</h1>
+
+<div mat-dialog-content>
+  <fieldset>
+    <legend>ERROR</legend>
+    <label style="color: red">{{errorTitle}}</label>
+    @if(errorArray.length > 0) {
+      <ol>
+        @for (errorItem of errorArray; track errorItem) {
+          <li  style="color: red">{{errorItem}}</li>
+        }
+      </ol>
+    }
+
+  </fieldset>
+</div>
+
+<div mat-dialog-actions>
+  <button mat-button (click)="onNoClick()">Close</button>
+</div>
+

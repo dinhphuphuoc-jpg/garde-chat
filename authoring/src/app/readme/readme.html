@@ -1,0 +1,8 @@
+@if (!readme) {
+<div> Loading... </div>
+} @else {
+  <mat-card style="padding: 10px;">
+    <markdown emoji [data]="readme"></markdown>
+  </mat-card>
+}
+

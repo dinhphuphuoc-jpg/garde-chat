@@ -1,0 +1,182 @@
+<h1 mat-dialog-title>{{chatbot.title}} - New Chatbot Session</h1>
+
+
+<mat-dialog-content>
+
+  @if(chatbot.properties.allowAnonymousSession) {
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Link to Anonymous Session</mat-label>
+    <input matInput readonly [value]="anonymousSessionUrl()" #copyText>
+    <button mat-icon-button matSuffix [cdkCopyToClipboard]="copyText.value" (click)="notifyCopyToClipboard()">
+      <mat-icon>content_copy</mat-icon>
+    </button>
+  </mat-form-field>
+  }
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-select [(ngModel)]="registrationDescriptor.initialIntent" (valueChange)="updateInitialIntentNode($event)">
+      @for(initialNode of this.initialIntentNodes; track initialNode) {
+        <mat-option #matOption value="{{initialNode.id}}">{{initialNode.label}}</mat-option>
+      }
+    </mat-select>
+    <mat-label>Initial Node</mat-label>
+  </mat-form-field>
+  @if(showInitialNodeError){
+    <div style="color: red">Initial node is required.</div>
+  }
+  <p></p>
+
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Label</mat-label>
+    <input matInput type="text" [(ngModel)]="registrationDescriptor.label" matTooltip="This is the label that appears on the top of the bot web application" placeholder="Ex. CHATBOT" (blur)="computeIfOkayButtonShouldBeEnabled()">
+  </mat-form-field>
+  <p></p>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Profile (multiple profiles, separate by "|")</mat-label>
+    <input matInput type="text" [(ngModel)]="registrationDescriptor.profile" (blur)="computeIfOkayButtonShouldBeEnabled()">
+  </mat-form-field>
+  <p></p>
+
+  @if(initialData) {
+    <fieldset>
+      <legend>Data Slot Values</legend>
+      @for (dataSlotKey of initialData | keyvalue; track dataSlotKey.key) {
+        <mat-form-field class="example-form-field" appearance="fill">
+          <mat-label>{{ dataSlotKey.key }}</mat-label>
+          <input matInput type="text" [value]="dataSlotKey.value" (change)="updateValue($event, dataSlotKey.key)" name="mapedData{{dataSlotKey.key}}">
+        </mat-form-field>
+      }
+    </fieldset>
+    <p></p>
+  }
+
+
+  <mat-form-field>
+    <mat-label>Start By Date and Time</mat-label>
+    <input matInput [(ngModel)]="sStartByDate" placeholder="MM/DD/YYYY HH:MM"
+           pattern="(0[1-9]|1[0-2])/(0[1-9]|1[0-9]|2[0-9]|3[01])/([0-9]{4}) ([0-1][0-9]|2[0-3]):([0-5][0-9])" (change)="computeIfOkayButtonShouldBeEnabled()">
+  </mat-form-field>
+  @if(showStartByError) {
+    <div style="color: red">The start by date, if present, must be in the future. Format: MM/DD/YYYY HH:MM</div>
+  }
+  <p></p>
+
+
+  <mat-form-field>
+    <mat-label>Finish By Date and Time</mat-label>
+    <input matInput [(ngModel)]="sFinishByDate" placeholder="MM/DD/YYYY HH:MM"
+           pattern="(0[1-9]|1[0-2])/(0[1-9]|1[0-9]|2[0-9]|3[01])/([0-9]{4}) ([0-1][0-9]|2[0-3]):([0-5][0-9])" (change)="computeIfOkayButtonShouldBeEnabled()">
+  </mat-form-field>
+  @if(showFinishByError) {
+    <div style="color: red">The finish by date, if present, must be in the future and in a date past the start by date (if present). Format: MM/DD/YYYY HH:MM</div>
+  }
+  <p></p>
+
+  @if(chatbot.properties.sftpTarget) {
+    <mat-checkbox [(ngModel)]="registrationDescriptor.persistViaSftpWhenClosed"  (blur)="computeIfOkayButtonShouldBeEnabled()">Persist session on SFTP when finished.</mat-checkbox>
+  }
+  <p></p>
+
+  <mat-checkbox [(ngModel)]="registrationDescriptor.allowMappedTransitionInput"  (blur)="computeIfOkayButtonShouldBeEnabled()">Allow mapped transition input.</mat-checkbox>
+  <p></p>
+
+  <mat-checkbox [(ngModel)]="registrationDescriptor.offerMappedTransitionsInputUtterance" (blur)="computeIfOkayButtonShouldBeEnabled()">Offer mapped transition input options.</mat-checkbox>
+  <p></p>
+
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Callback URL</mat-label>
+    <input matInput type="text" [(ngModel)]="registrationDescriptor.callbackUrl"  (blur)="computeIfOkayButtonShouldBeEnabled()">
+  </mat-form-field>
+  <p></p>
+
+
+  @if(chatbot.twilioAccount && chatbot.twilioAccount.accountSid) {
+    <mat-form-field class="example-form-field" appearance="fill">
+      <mat-label>SMS Phone number (for chat via SMS)</mat-label>
+      <input matInput type="text" [(ngModel)]="registrationDescriptor.smsPhoneNumber" (blur)="computeIfOkayButtonShouldBeEnabled()" placeholder="555443322" matTooltip="Enter a valid 10 digit US number with no spaces. Ex. For a phone (555) 444-3322 enter 5554443322 ">
+    </mat-form-field>
+  }
+  @if(showSmsPhoneNumberError) {
+    <div style="color: red">The SMS phonenumber, if present, must be a valid US 10 digit phone number. Enter a valid 10 digit US number with no spaces. Ex. For a phone (555) 444-3322 enter 5554443322 </div>
+  }
+  <p></p>
+
+
+  <fieldset>
+    <legend>Chatbot display name and look</legend>
+    <mat-select placeholder="Select or enter Chatbot avatar"
+                [(ngModel)]="registrationDescriptor.chatbotDisplayAvatar" name="avatar" (blur)="computeIfOkayButtonShouldBeEnabled()">
+      <mat-label>Select or enter Chatbot avatar</mat-label>
+      <input matInput placeholder="search">
+      @for(avatar of avatars; track avatar) {
+        <mat-option [value]="avatar">
+          <img [src]="avatar" height="50" width="50"/>
+        </mat-option>
+      }
+    </mat-select>
+    <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+      <mat-label>Chatbot Avatar</mat-label>
+      <input matInput type="text" [(ngModel)]="registrationDescriptor.chatbotDisplayAvatar" (blur)="computeIfOkayButtonShouldBeEnabled()">
+    </mat-form-field>
+    <p></p>
+
+    @if(registrationDescriptor.chatbotDisplayAvatar) {
+      <img [src]="registrationDescriptor.chatbotDisplayAvatar">
+    }
+    <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+      <mat-label>Chatbot display name</mat-label>
+      <input matInput type="text" [(ngModel)]="registrationDescriptor.chatbotDisplayName" (blur)="computeIfOkayButtonShouldBeEnabled()">
+    </mat-form-field>
+    <p></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>User display name and look</legend>
+
+    <mat-select placeholder="Select or enter User avatar"
+                [(ngModel)]="registrationDescriptor.userDisplayAvatar" name="avatar" (blur)="computeIfOkayButtonShouldBeEnabled()">
+      <mat-label>Select or enter User avatar</mat-label>
+      <input matInput placeholder="search">
+      @for(avatar of avatars; track avatar) {
+        <mat-option [value]="avatar">
+          <img [src]="avatar" height="50" width="50"/>
+        </mat-option>
+      }
+    </mat-select>
+    <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+      <mat-label>User Avatar</mat-label>
+      <input matInput type="text" [(ngModel)]="registrationDescriptor.userDisplayAvatar" (blur)="computeIfOkayButtonShouldBeEnabled()">
+    </mat-form-field>
+    <p></p>
+
+    @if(registrationDescriptor.userDisplayAvatar) {
+      <img [src]="registrationDescriptor.userDisplayAvatar">
+    }
+    <p></p>
+
+    <mat-form-field class="example-form-field" appearance="fill">
+      <mat-label>User display name</mat-label>
+      <input matInput type="text" [(ngModel)]="registrationDescriptor.userDisplayName" (blur)="computeIfOkayButtonShouldBeEnabled()">
+    </mat-form-field>
+    <p></p>
+  </fieldset>
+
+
+
+</mat-dialog-content>
+
+<div mat-dialog-actions>
+  <button mat-button (click)="onNoClick()">Cancel</button>
+  @if(okButtonEnabled) {
+    <button mat-button [mat-dialog-close]="registrationDescriptor" cdkFocusInitial>Ok</button>
+  }
+</div>

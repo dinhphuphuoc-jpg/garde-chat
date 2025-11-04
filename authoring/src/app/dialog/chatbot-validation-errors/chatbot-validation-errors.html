@@ -1,0 +1,26 @@
+<h1 mat-dialog-title>
+  <span>Chatbot Validation Errors</span>
+</h1>
+
+<div mat-dialog-content>
+  <fieldset>
+    <legend>Error messages</legend>
+
+    @for(entry of validationEntries | keyvalue ; track entry.key) {
+    <div>
+      <h4>{{ entry.key }}</h4>
+      <ul>
+        @for(msg of entry.value ; track msg) {
+        <li>{{ msg }}</li>
+        }
+      </ul>
+    </div>
+    }
+
+  </fieldset>
+</div>
+
+<div mat-dialog-actions>
+  <button mat-button (click)="onNoClick()">Close</button>
+</div>
+

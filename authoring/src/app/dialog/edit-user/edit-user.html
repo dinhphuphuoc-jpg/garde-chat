@@ -1,0 +1,105 @@
+<h1 mat-dialog-title>
+  @if(user.id) {
+    <span>Modify</span>
+  } @else {
+    <span>Create</span>
+  }
+  <span> User</span>
+</h1>
+
+<div mat-dialog-content>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Username</mat-label>
+    <input matInput type="text" [(ngModel)]="user.userName" [disabled]="isUsernamePwdDisabled()">
+  </mat-form-field>
+  <p></p>
+
+  @if(!isUsernamePwdDisabled()) {
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Password</mat-label>
+    <input matInput type="text" [(ngModel)]="user.userPwd">
+  </mat-form-field>
+   <p></p>
+  }
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>First Name</mat-label>
+    <input matInput type="text" [(ngModel)]="user.firstName">
+  </mat-form-field>
+  <p></p>
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Last Name</mat-label>
+    <input matInput type="text" [(ngModel)]="user.lastName">
+  </mat-form-field>
+  <p></p>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Email</mat-label>
+    <input
+      matInput
+      type="email"
+      [(ngModel)]="user.email"
+      name="email"
+      #email="ngModel"
+      required
+      pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+    />
+
+    @if(email.invalid && email.touched) {
+    <mat-error>
+      Please enter a valid email address.
+    </mat-error>
+    }
+  </mat-form-field>
+  <p></p>
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Phone</mat-label>
+    <input
+      matInput
+      type="text"
+      [(ngModel)]="user.phone"
+      name="phone"
+      #phone="ngModel"
+      required
+      pattern="^\(?([0-9]{3})\)?[-.●]?([0-9]{3})[-.●]?([0-9]{4})$"
+    />
+    @if(phone.invalid && phone.touched) {
+    <mat-error>
+      Please enter a valid US phone number (e.g., 123-456-7890).
+    </mat-error>
+    }
+  </mat-form-field>
+  <p></p>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Comments</mat-label>
+    <input matInput type="text" [(ngModel)]="user.comments">
+  </mat-form-field>
+  <p></p>
+
+
+
+  <fieldset>
+    <legend>Roles</legend>
+
+    @for(role of user_roles; track role) {
+    <div>
+      <input [(ngModel)]="role.selected" name="{{ role.name }}" type="checkbox" id="{{role.name}}">
+      <label class="form-check-label" for="{{role.name}}">
+        {{role.name}}
+      </label>
+    </div>
+    }
+
+  </fieldset>
+  <p></p>
+
+</div>
+<div mat-dialog-actions>
+  <button matButton (click)="onNoClick()">Cancel</button>
+  @if(canClickOk()) {
+    <button matButton [mat-dialog-close]="user" (click)="onOkClick()" cdkFocusInitial>Ok</button>
+  }
+</div>
+

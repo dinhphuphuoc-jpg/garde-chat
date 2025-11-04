@@ -1,0 +1,7 @@
+@if(isImage()) {
+  <img [src]="url" alt="Image content" style="width: 100%;object-fit: fill"/>
+} @else if (isVideo()) {
+  <video [src]="url" style="width: 100%;object-fit: fill" autoplay controls>
+    Your browser does not support the video tag.
+  </video>
+}
