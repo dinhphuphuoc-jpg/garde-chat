@@ -6,7 +6,7 @@ external system can register, monitor, and get notifications about the status of
 include data content (discrete data collected by the chatbot), conversation transcript, and chatbot session metadata
 (when chatbot started and when it finished)
 
-GARDE-Chat project website (https://chatbot1.bmi.utah.edu/ubot/readme)
+GARDE-Chat project website (https://bitbucket.org/bmi-delfiol/GARDE-Chat-repository)
 GARDE project website (https://bitbucket.org/RickSlc/garde-project/)
 
 ## GARDE-Chat Project Tech
