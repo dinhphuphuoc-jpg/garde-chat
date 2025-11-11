@@ -1,12 +1,9 @@
 # GARDE-Chat - The University of Utah Chatbot Authoring Tool - README
 
-GARDE-Chat is a chatbot authoring tool and a chatbot engine that allows users to create rules based chatbot 
-as well chatbots based on Large Language Models (LLM) or a mix of the two. The tool also provides API integration so 
-external system can register, monitor, and get notifications about the status of chatbot sessions. Chatbot session data
-include data content (discrete data collected by the chatbot), conversation transcript, and chatbot session metadata
-(when chatbot started and when it finished)
+GARDE-Chat is an open-source platform designed to facilitate the development, deployment, and dissemination of chatbot-based digital health interventions across different domains and settings. GARDE-Chat allows users to create rules-based chatbots, Large Language Models (LLM)-based chatbots, or hybrid chatbots with rule-based and LLM-based components. The platform also provides API integration so external system can register, monitor, and receive notifications about the status of chatbot sessions. Chatbot sessions include data content (discrete data collected by the chatbot), conversation transcript, and chatbot session metadata (i.e., when a chatbot session started and when it finished).
 
-GARDE-Chat project website (https://chatbot1.bmi.utah.edu/ubot/readme)
+GARDE-Chat project website (https://bitbucket.org/bmi-delfiol/garde-chat-repository)
+
 GARDE project website (https://bitbucket.org/RickSlc/garde-project/)
 
 ## GARDE-Chat Project Tech
@@ -17,7 +14,7 @@ GARDE-Chat requires two servers:
 
 2. Database - a PostgreSQL database
 
-Each of the servers have been implemented using Docker as follows:
+Each one of the servers has been implemented using Docker as follows:
 
 | Project                                                 | Docker build                                    | Docker image               | Docker container  |
 |---------------------------------------------------------|-------------------------------------------------|----------------------------|-------------------|
