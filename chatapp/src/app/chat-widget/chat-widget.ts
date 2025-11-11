@@ -25,7 +25,7 @@ import "emoji-toolkit";
 import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
 import {MatTooltipModule} from '@angular/material/tooltip';
-// import { fadeIn, fadeInOut } from '../animations'
+import {Title} from '@angular/platform-browser';
 
 export interface MessageButton {
   title: string;
@@ -62,6 +62,7 @@ const rand = (max:any) => Math.floor(Math.random() * max)
 @Component({
   selector: 'chat-widget',
   standalone: true,
+  providers: [Title],
   imports: [
     NgClass,
     SharedMaterialModule,
@@ -115,6 +116,7 @@ export class ChatWidget {
               private dialog: MatDialog,
               private route: ActivatedRoute,
               private router: Router,
+              private titleService: Title,
               private changeDetectorRef: ChangeDetectorRef) {
   }
 
@@ -214,6 +216,7 @@ export class ChatWidget {
       {
         next: (result: any) => {
           this.isLaunched = true;
+          this.titleService.setTitle(result.label);
           this.sessionId = result.sessionId;
           if (result.transcript) {
             this.loadHistoryConversation(result.transcript);
