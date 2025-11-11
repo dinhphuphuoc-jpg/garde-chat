@@ -14,7 +14,7 @@ GARDE-Chat requires two servers:
 
 2. Database - a PostgreSQL database
 
-Each of the servers have been implemented using Docker as follows:
+Each one of the servers has been implemented using Docker as follows:
 
 | Project                                                 | Docker build                                    | Docker image               | Docker container  |
 |---------------------------------------------------------|-------------------------------------------------|----------------------------|-------------------|
