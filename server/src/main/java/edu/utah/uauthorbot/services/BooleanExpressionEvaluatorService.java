@@ -16,14 +16,26 @@ public class BooleanExpressionEvaluatorService {
     }
 
     public boolean evaluate(String rawExpression, Map<String, Object> variables) {
-        if (rawExpression == null || rawExpression.trim().isEmpty()) {return true;}
-        String expr = normalize(rawExpression.toUpperCase());
+        if (rawExpression == null || rawExpression.trim().isEmpty()) {
+            return true;
+        }
+        // Normalize the expression without converting to uppercase
+        String expr = normalize(rawExpression);
+
+        // Create the Jexl expression using the non-uppercase expression
         JexlExpression jexlExpression = jexlEngine.createExpression(expr);
-        Map<String, Object> variablesUpperCaseCopy = new HashMap<>();
-        variables.forEach((key, value) -> variablesUpperCaseCopy.put(key.toUpperCase(), value));
+
+        // Use a case-insensitive map wrapper for variables
+        Map<String, Object> caseInsensitiveVariables = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        caseInsensitiveVariables.putAll(variables);
+
+        // Create Jexl context and populate it with case-insensitive variables
         JexlContext ctx = new MapContext();
-        variablesUpperCaseCopy.forEach(ctx::set);
+        caseInsensitiveVariables.forEach(ctx::set);
+
+        // Evaluate the expression
         Object result = jexlExpression.evaluate(ctx);
+
         if (!(result instanceof Boolean)) {
             throw new IllegalArgumentException("Expression did not evaluate to boolean: " + rawExpression);
         }
