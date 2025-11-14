@@ -48,8 +48,10 @@ public class Utils {
                     Matcher matcher = pattern.matcher(text);
 
                     // Replace matched patterns with \n
-                    final String modifiedText = matcher.replaceAll("\n");
+                    String modifiedText = matcher.replaceAll("\n");
 
+//                    // Convert HTML anchor tags to plain text format
+                    modifiedText = convertHtmlAnchorsToPlainText(modifiedText);
 
                     messageContent.setText(modifiedText);
                     return messageContent;
@@ -57,4 +59,43 @@ public class Utils {
                 .collect(Collectors.toList())
         );
     }
+
+    /**
+     * Converts HTML anchor tags to plain text format by extracting the link text and URL,
+     * and formatting them as "link text (URL)".
+     *
+     * For example: <a href="https://www.utah.edu" target="_blank">Click here</a>
+     * becomes: Click here (https://www.utah.edu)
+     *
+     * @param text The text containing HTML anchor tags to be converted.
+     * @return The text with anchor tags converted to plain text format.
+     */
+    private static String convertHtmlAnchorsToPlainText(String text) {
+        // Pattern to match anchor tags with href attribute
+        // Captures: href value and link text
+        Pattern anchorPattern = Pattern.compile(
+                "<a\\s+[^>]*href=[\"']([^\"']+)[\"'][^>]*>([^<]+)</a>",
+                Pattern.CASE_INSENSITIVE
+        );
+        Matcher anchorMatcher = anchorPattern.matcher(text);
+        StringBuffer result = new StringBuffer();
+
+        while (anchorMatcher.find()) {
+            String url = anchorMatcher.group(1);
+            String linkText = anchorMatcher.group(2);
+            // Replace with "link text (URL) "
+            String replacement = linkText + " (" + url + ") ";
+            anchorMatcher.appendReplacement(result, Matcher.quoteReplacement(replacement));
+        }
+        anchorMatcher.appendTail(result);
+
+        return result.toString();
+    }
 }
+
+
+// <a href="https://www.utah.edu" target="_blank">Click here to visit Utah State University</a>
+
+// 1- Click here to visit Utah State University (https://www.utah.edu)
+// 2- https://www.utah.edu
+
