@@ -34,6 +34,16 @@ export class ViewTranscript {
     return date.toLocaleString();
   }
 
+
+  downloadSessionCsv() {
+    if (!this.chatbot || !this.sessionId) {
+      alert('Error: Session information not available for download');
+      return;
+    }
+      this.chatbotSessionService.downloadSessionCsv(this.chatbot, this.sessionId);
+  }
+
+
   ngOnInit(): void {
     this.retrieveChatbotSession();
   }

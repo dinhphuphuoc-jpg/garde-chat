@@ -132,6 +132,10 @@ export class ChatbotSessions {
     this.addToClipboard(linkToBot);
   }
 
+  downloadSessionCsvClick(data: any) {
+    this.chatbotSessionDataService.downloadSessionCsv(this.chatbot, data.chatbot_session_id);
+  }
+
   loadSessions(chatbotId: string) {
     this.chatbotService.getBotById(chatbotId).subscribe({
       next: (value: any) => {

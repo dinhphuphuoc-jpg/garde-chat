@@ -1,0 +1,134 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    <h2 mat-dialog-title>Number of Sessions: {{ chatbot.title }}</h2>
+    <button mat-icon-button (click)="onClose()" class="header-button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div mat-dialog-content class="dialog-content">
+    <!-- Loading indicator -->
+    @if (isLoading) {
+      <div class="loading-container">
+        <mat-spinner></mat-spinner>
+        <p>Loading session data...</p>
+      </div>
+    }
+
+    <!-- Main content when not loading -->
+    @if (!isLoading) {
+      <div class="dashboard-content">
+
+        @if (!showNoDataMessage) {
+          <div class="filter-controls">
+            <div class="filter-dropdowns">
+
+              <!-- Session Type Filter -->
+              <div class="filter-container">
+                <mat-form-field>
+                  <mat-label>Session Type</mat-label>
+                  <mat-select multiple [value]="selectedSessionTypes" (selectionChange)="onCategoricalSelectionChange('selectedSessionTypes', $event.value)">
+                    <mat-option value="all">All</mat-option>
+                    <mat-option value="anonymous">Anonymous</mat-option>
+                    <mat-option value="registered">Registered</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <!-- Language Filter -->
+              @if (availableLanguages.length > 0) {
+                <div class="filter-container">
+                  <mat-form-field>
+                    <mat-label>Language</mat-label>
+                    <mat-select multiple [value]="selectedLanguages" (selectionChange)="onCategoricalSelectionChange('selectedLanguages', $event.value)">
+                      <mat-option value="all">All</mat-option>
+                      @for (language of availableLanguages; track language) {
+                        <mat-option [value]="language">
+                          {{ formatLabel(language) }}
+                        </mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              }
+
+              <!-- Status Filter -->
+              @if (availableStatuses.length > 0) {
+                <div class="filter-container">
+                  <mat-form-field>
+                    <mat-label>Status</mat-label>
+                    <mat-select multiple [value]="selectedStatuses" (selectionChange)="onCategoricalSelectionChange('selectedStatuses', $event.value)">
+                      <mat-option value="all">All</mat-option>
+                      @for (status of availableStatuses; track status) {
+                        <mat-option [value]="status">
+                          {{ formatLabel(status) }}
+                        </mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              }
+
+
+              <!-- Delivery Mode Filter -->
+              @if (availableDeliveryModes.length > 0) {
+                <div class="filter-container">
+                  <mat-form-field>
+                    <mat-label>Delivery Mode</mat-label>
+                    <mat-select multiple [value]="selectedDeliveryModes" (selectionChange)="onCategoricalSelectionChange('selectedDeliveryModes', $event.value)">
+                      <mat-option value="all">All</mat-option>
+                      @for (mode of availableDeliveryModes; track mode) {
+                        <mat-option [value]="mode">
+                          {{ formatLabel(mode) }}
+                        </mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              }
+
+              <!-- Download button at the end -->
+              <button mat-icon-button (click)="dataDownloadClick()" matTooltip="Download session data detail as CSV"
+                      class="download-button">
+                <mat-icon>download</mat-icon>
+              </button>
+
+            </div>
+          </div>
+        }
+
+        @if (!showNoDataMessage) {
+          <div id="dashboard_div">
+            <!--Divs that will hold each control and chart-->
+            <div id="chart_div"></div>
+
+            <!-- Horizontal control bar - below chart, no labels -->
+            <div class="controls-row">
+              <mat-select [(value)]="selectedTimeInterval"
+                          (selectionChange)="onTimeIntervalChange($event.value)"
+                          class="time-interval-select">
+                @for (option of timeIntervalOptions; track option.value) {
+                  <mat-option [value]="option.value">
+                    {{option.label}}
+                  </mat-option>
+                }
+              </mat-select>
+              <div id="filter_div" class="inline-filter"></div>
+            </div>
+
+          </div>
+        }
+
+        <!-- No data message -->
+        @if (showNoDataMessage) {
+          <div class="no-data-message">
+            <mat-icon>info</mat-icon>
+            <h3>No Real Data Available</h3>
+            <p>No session data is available for this chatbot yet.</p>
+            <p>Start creating chatbot sessions to see analytics here.</p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
