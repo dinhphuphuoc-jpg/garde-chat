@@ -3,6 +3,7 @@ import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {Subscription} from 'rxjs';
 import {ChatbotSessionDataService} from '../../service/chatbot-session-data-service';
 import {ChatbotService} from '../../service/chatbot-service';
+import {SnackbarService} from '../../service/snackbar-service';
 import {Chatbot} from '../../models/chatbot.model';
 import {Language} from '../../models/language.model';
 import {DashboardSessionData} from '../../models/dashboard-session-data.model';
@@ -25,7 +26,6 @@ declare var google: any;
 export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
   chatbot: Chatbot;
   isLoading = true;
-  showNoDataMessage = true;
 
   // Subscription management for memory leak prevention
   private sessionDataSubscription?: Subscription;
@@ -86,22 +86,18 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
     @Inject(MAT_DIALOG_DATA) private data: any,
     private chatbotSessionDataService: ChatbotSessionDataService,
     private chatbotService: ChatbotService,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private snackbarService: SnackbarService
   ) {
+    // Data is just the Chatbot object
     this.chatbot = this.data;
   }
 
 
   async ngOnInit(): Promise<void> {
-    try{
-      // Load Google Charts and wait for it to be ready
-      await this.loadGoogleCharts();
-
-    } catch (error) {
-      console.error('Error loading Google Charts:', error);
-
-      this.showNoDataMessage = true;
-      this.isLoading = false;
+    // Load Google Charts and wait for it to be ready
+    const chartsLoaded = await this.loadGoogleCharts();
+    if (!chartsLoaded) {
       return;
     }
 
@@ -123,48 +119,66 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
   }
 
 
+  // ============================================================================
+  // INITIALIZATION METHODS
+  // ============================================================================
+
   /**
    * Load Google Charts library
+   * Returns true if successful, false if failed (with error handling)
    */
-  private loadGoogleCharts(): Promise<void> {
-    return new Promise((resolve, reject) => {
+  private async loadGoogleCharts(): Promise<boolean> {
+    try {
+      await new Promise<void>((resolve, reject) => {
 
-      // If Google Charts is already fully loaded, resolve immediately
-      if (typeof google !== 'undefined' && google.charts && google.visualization) {
-        resolve();
-        return;
-      }
-
-      // Function to load the packages after loader.js is available
-      const loadPackages = () => {
-        google.charts.load('current', {'packages': ['corechart', 'controls']});
-
-        // google.charts.load() returns a Promise!
-        google.charts.setOnLoadCallback(() => {
+        // If Google Charts is already fully loaded, resolve immediately
+        if (typeof google !== 'undefined' && google.charts && google.visualization) {
           resolve();
           return;
-        });
-      };
+        }
 
-      // Check if loader.js is already loaded
-      if (typeof google !== 'undefined' && google.charts) {
-        loadPackages();
-      } else {
-        // Need to load loader.js first
-        // console.log('Loading Google Charts loader.js...');
-        const script = document.createElement('script');
-        script.type = 'text/javascript';
-        script.src = 'https://www.gstatic.com/charts/loader.js';
-        script.onload = () => {
+        // Function to load the packages after loader.js is available
+        const loadPackages = () => {
+          google.charts.load('current', {'packages': ['corechart', 'controls']});
+
+          // google.charts.load() returns a Promise!
+          google.charts.setOnLoadCallback(() => {
+            resolve();
+            return;
+          });
+        };
+
+        // Check if loader.js is already loaded
+        if (typeof google !== 'undefined' && google.charts) {
           loadPackages();
-        };
-        script.onerror = () => {
-          console.error('Failed to load Google Charts');
-          reject(new Error('Failed to load Google Charts'));
-        };
-        document.head.appendChild(script);
-      }
-    });
+        } else {
+          // Need to load loader.js first
+          const script = document.createElement('script');
+          script.type = 'text/javascript';
+          script.src = 'https://www.gstatic.com/charts/loader.js';
+          script.onload = () => {
+            loadPackages();
+          };
+          script.onerror = () => {
+            reject(new Error('Failed to load Google Charts'));
+          };
+          document.head.appendChild(script);
+        }
+      });
+
+      return true;
+
+    } catch (error) {
+      console.error('Error loading Google Charts:', error);
+      this.snackbarService.openSnackBar(
+        'Error loading chart library. Please try again later.',
+        'error',
+        5000
+      );
+      this.isLoading = false;
+      this.dialogRef.close();
+      return false;
+    }
   }
 
 
@@ -192,31 +206,42 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
 
   /**
    * Load session data from backend, pre-process session data to extract all available categorical options, and identify date range
-   * and apply filters with default values (categorical = all, time interval = daily, and date range = all)
+   * and apply filters/selections with default values (categorical = all, time interval = daily, and date range = all)
    * and render dashboard
    */
   private loadSessionDataAndRenderDashboard() {
+    // Explicitly set loading state
     this.isLoading = true;
 
+    // Check if chatbot has an ID
     if (!this.chatbot?.id) {
       console.error('No chatbot ID provided');
+      this.snackbarService.openSnackBar(
+        'No chatbot ID provided. Unable to load session data.',
+        'error',
+        5000
+      );
       this.isLoading = false;
-      this.showNoDataMessage = true;
+      this.dialogRef.close();
       return;
     }
 
+    // Load data from backend
     this.sessionDataSubscription = this.chatbotSessionDataService.getChatbotSessionData(this.chatbot.id).subscribe({
       next: (data: DashboardSessionData[]) => {
-
         this.sessionData = data;
 
-        // Check if there's no data - handle immediately
+        // Check if there's no data
         if (this.sessionData.length === 0) {
-          this.showNoDataMessage = true;
+          this.snackbarService.openSnackBar(
+            'No session data is available for this chatbot yet. Start creating chatbot sessions to see analytics.',
+            'warning',
+            5000
+          );
           this.isLoading = false;
+          this.dialogRef.close();
           return;
         }
-
 
         // Pre-process session data to extract all available categorical options, and identify date range
         this.preProcessSessionData();
@@ -225,14 +250,16 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
         // onCategoricalFilterChange method cascades through all levels and render chart
         this.onCategoricalFilterChange();
 
-        this.isLoading = false;
-
-        this.showNoDataMessage = this.sessionData.length === 0;
       },
       error: (error) => {
         console.error('Error loading session data', error);
+        this.snackbarService.openSnackBar(
+          'Error loading session data. Please try again later.',
+          'error',
+          5000
+        );
         this.isLoading = false;
-        this.showNoDataMessage = true;
+        this.dialogRef.close();
       }
     });
   }
@@ -245,7 +272,6 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
    */
   private preProcessSessionData() {
     if (!this.sessionData || this.sessionData.length === 0) {
-      this.showNoDataMessage = true;
       return;
     }
 
@@ -299,276 +325,21 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
   }
 
 
-  /**
-   *  a helper method that helps consolidate sesssion data to daily basis
-   *  Convert/round milliseconds to local date label string and its milliseconds
-   *  Use dateLabel for time interval grouping, timestamp for calculations
-   */
-  private convertToLocalDateAndMs(utcMillis: number): [string, number] {
-    const dateLabel = new Date(utcMillis).toLocaleDateString('en-US');
-    const dateLabelMs = new Date(dateLabel).getTime();
-    return [dateLabel, dateLabelMs];
-  }
-
+  // ============================================================================
+  // EVENT HANDLERS (User Interactions)
+  // ============================================================================
 
   /**
-   *  Filter Count of sessions by current categorical selections
+   * Generic selection change handler that directly uses the property name
+   * Eliminates the need for mapping between filter types and property names
    */
-  private filterByCategory(inputSessions: DashboardSessionData[]): DashboardSessionData[] {
-    return inputSessions.filter(session => {
-      // Session type filter
-      if (!this.selectedSessionTypes.includes('all')) {
-        const sessionType = session.is_anonymous ? 'anonymous' : 'registered';
-        if (!this.selectedSessionTypes.includes(sessionType)) return false;
-      }
+  onCategoricalSelectionChange(propertyName: 'selectedSessionTypes' | 'selectedLanguages' | 'selectedStatuses' | 'selectedDeliveryModes', newSelections: string[]): void {
 
-      // Status filter
-      if (!this.selectedStatuses.includes('all')) {
-        if (!session.status || !this.selectedStatuses.includes(session.status)) return false;
-      }
+    const previousSelections = Reflect.get(this, propertyName);
+    Reflect.set(this, propertyName, this.handleAllMutualExclusivity(newSelections, previousSelections));
 
-      // Language filter
-      if (!this.selectedLanguages.includes('all')) {
-        const language = this.extractLanguageFromSession(session);
-        if (!this.selectedLanguages.includes(language)) return false;
-      }
-
-      // Delivery mode filter
-      if (!this.selectedDeliveryModes.includes('all')) {
-        if (!session.delivery_type || !this.selectedDeliveryModes.includes(session.delivery_type)) return false;
-      }
-
-      return true;
-    });
-  }
-
-
-  /**
-   *  Fill missing dates in the selected range and aggregate count of sessions to daily metrics
-   */
-  private fillMissingDatesAndAggregate(
-    filteredSessions: DashboardSessionData[],
-    startMs: number,
-    endMs: number
-  ): DashboardSessionMetrics[] {
-    // First, aggregate existing Count of sessions by date
-    const sessionsByDate = new Map<string, DashboardSessionData[]>();
-    filteredSessions.forEach(session => {
-      // Use local date label for aggregation
-      const dateLabel = this.convertToLocalDateAndMs(session.create_ts)[0];
-      if (!sessionsByDate.has(dateLabel)) {
-        sessionsByDate.set(dateLabel, []);
-      }
-      sessionsByDate.get(dateLabel)!.push(session);
-    });
-
-    // Then fill missing dates in range
-    const filledMetrics: DashboardSessionMetrics[] = [];
-
-    const startDate = startMs;
-    const endDate = endMs;
-    let currentDate = startDate;
-
-    while (currentDate <= endDate) {
-      const dateLabel = this.convertToLocalDateAndMs(currentDate)[0]; // this.formatLocalDate(currentDate);
-
-      if (sessionsByDate.has(dateLabel)) {
-        // Aggregate existing count of sessions of this date into daily metrics
-        const sessionsForDate = sessionsByDate.get(dateLabel)!;
-        filledMetrics.push({
-          dateLabel: dateLabel,
-          dateLabelMs: currentDate,
-          timeInterval: 'daily',
-          totalSessions: sessionsForDate.length // total Count of sessions of this date
-        });
-      } else {
-        // Fill zero-value metric for missing date
-        filledMetrics.push(this.createZeroMetric(dateLabel, currentDate));
-      }
-
-      // increment by 1 day in milliseconds
-      currentDate = currentDate + 86400000;
-    }
-
-    return filledMetrics;
-  }
-
-
-  /**
-   * Extract language from one session data
-   */
-  private extractLanguageFromSession(session: DashboardSessionData): string {
-    if (session.data_slots_json) {
-      try {
-        const dataSlots = JSON.parse(session.data_slots_json);
-        const languageCode = dataSlots.language || 'en';
-
-        const language = this.supportedLanguages.find(lang => lang.code === languageCode);
-        return language ? language.name : 'English';
-      } catch (e) {
-        return 'English';
-      }
-    }
-    return 'English';
-  }
-
-
-  /**
-   * Create zero-value metric for missing date
-   */
-  private createZeroMetric(dateLabel: string, dateMs: number, timeInterval: TimeInterval = 'daily'): DashboardSessionMetrics {
-    return {
-      dateLabel: dateLabel,
-      dateLabelMs: dateMs,
-      timeInterval: timeInterval,
-      totalSessions: 0,
-    };
-  }
-
-
-  /**
-   * Update finalChartMetrics based on the selected date range and time interval
-   */
-  private prepareChartMetrics(): void {
-    if (!this.fullDailyData || this.fullDailyData.length === 0) {
-      this.finalChartMetrics = [];
-      return;
-    }
-
-    // Filter daily data by current range using daily precision
-    const filteredDailyData = this.fullDailyData.filter(metric =>
-      metric.dateLabelMs >= this.sliderStartThumb && metric.dateLabelMs <= this.sliderEndThumb
-    );
-
-    // Aggregate filtered data based on selected time interval
-    switch (this.selectedTimeInterval) {
-      case 'daily':
-        this.finalChartMetrics = filteredDailyData;
-        break;
-      case 'weekly':
-        this.finalChartMetrics = this.aggregateToTimeInterval(filteredDailyData, 'weekly');
-        break;
-      case 'monthly':
-        this.finalChartMetrics = this.aggregateToTimeInterval(filteredDailyData, 'monthly');
-        break;
-      default:
-        this.finalChartMetrics = filteredDailyData;
-    }
-  }
-
-
-  /**
-   * Update main chart when time interval changes
-   * or when called from event handler after moving slider to change date range
-   *
-   */
-  private updateMainChart(): void {
-
-    // Sync our range variables from DateRangeFilter's current state
-    // This ensures we have the latest date range before aggregating
-    this.syncRangeFromDateRangeFilter();
-
-    // Re-aggregate chart metrics for current time interval using exact thumb dates
-    this.prepareChartMetrics();
-
-    // Draw the main chart with aggregated data
-    if (this.lineChart && this.finalChartMetrics.length > 0) {
-
-      const data = this.createDataTableFromMetrics(this.finalChartMetrics);
-
-      // Update only the main chart (run outside Angular zone for performance)
-      this.ngZone.runOutsideAngular(() => {
-        this.lineChart.setDataTable(data);
-        this.lineChart.draw();
-      });
-    }
-  }
-
-
-  /**
-   * Sync our range variables from DateRangeFilter's current state
-   */
-  private syncRangeFromDateRangeFilter(): void {
-    if (!this.dateRangeFilter) {
-      return;
-    }
-
-    try {
-      const dateState = this.dateRangeFilter.getState();
-
-      if (dateState?.range?.start && dateState?.range?.end) {
-
-        // Get raw values from Google Charts
-        const rawStartMs = dateState.range.start.getTime();
-        const rawEndMs = dateState.range.end.getTime();
-
-        // Normalize timestamps
-        this.sliderStartThumb = this.convertToLocalDateAndMs(rawStartMs)[1];
-        this.sliderEndThumb = this.convertToLocalDateAndMs(rawEndMs)[1];
-
-      } else {
-        console.warn('Could not sync range from DateRangeFilter, using current values');
-      }
-    } catch (error) {
-      console.warn('Error syncing range from DateRangeFilter:', error);
-    }
-  }
-
-
-  /**
-   * Aggregate daily metrics to weekly or monthly metrics
-   */
-  private aggregateToTimeInterval(dailyMetrics: DashboardSessionMetrics[], interval: 'weekly' | 'monthly'): DashboardSessionMetrics[] {
-    if (!dailyMetrics || dailyMetrics.length === 0) {
-      return [];
-    }
-
-    const aggregatedMap = new Map<string, DashboardSessionMetrics>();
-
-    dailyMetrics.forEach(dailyMetricForOneDay => {
-      const date = new Date(dailyMetricForOneDay.dateLabelMs);
-
-      let periodStart: Date;
-      let periodKey: string;
-
-      if (interval === 'weekly') {
-        // Get Sunday of the week for this date
-        periodStart = this.getSundayOfWeek(date);
-      } else { // monthly
-        // Get first day of the month for this date
-        periodStart = new Date(date.getFullYear(), date.getMonth(), 1);
-      }
-
-      periodKey = this.convertToLocalDateAndMs(periodStart.getTime())[0];
-
-      if (!aggregatedMap.has(periodKey)) {
-        // Create new aggregated metric
-        aggregatedMap.set(periodKey,
-            this.createZeroMetric(periodKey, periodStart.getTime(), interval));
-      }
-
-      // Aggregate daily metric into period metric
-      const aggregatedMetric = aggregatedMap.get(periodKey)!;
-      aggregatedMetric.totalSessions += dailyMetricForOneDay.totalSessions;
-
-    });
-
-    // Convert to sorted array
-    return Array.from(aggregatedMap.values()).sort((a, b) => a.dateLabelMs - b.dateLabelMs);
-  }
-
-
-  /**
-   * Get the Sunday of the week for a given date, used as the date label for weekly time interval
-   */
-  private getSundayOfWeek(date: Date): Date {
-
-    const daysToSubtract = date.getDay(); // Sunday = 0, so subtract 0; Monday = 1, so subtract 1, etc.
-
-    const sunday = new Date(date);
-    sunday.setDate(date.getDate() - daysToSubtract);
-
-    return sunday;
+    // Refresh the chart with new filter settings using hierarchical system
+    this.onCategoricalFilterChange();
   }
 
 
@@ -594,68 +365,6 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
 
 
   /**
-   * Format label for display in filter dropdowns
-   */
-  formatLabel(text: string): string {
-    // Convert text to more readable format (e.g., "USER_ENDED" → "User Ended")
-    // "SMS" is a special case that should not be converted
-    return text === "SMS" ? "SMS" : text.split('_').map(word =>
-      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-    ).join(' ');
-  }
-
-
-  /**
-   * Generic selection change handler that directly uses the property name
-   * Eliminates the need for mapping between filter types and property names
-   */
-  onCategoricalSelectionChange(propertyName: 'selectedSessionTypes' | 'selectedLanguages' | 'selectedStatuses' | 'selectedDeliveryModes', newSelections: string[]): void {
-
-    const previousSelections = Reflect.get(this, propertyName);
-    Reflect.set(this, propertyName, this.handleAllMutualExclusivity(newSelections, previousSelections));
-
-    // Refresh the chart with new filter settings using hierarchical system
-    this.onCategoricalFilterChange();
-  }
-
-
-  /**
-   * Handles the mutual exclusivity logic for "All" option
-   * - If user clicks "All", deselect everything else
-   * - If user clicks any other option, deselect "All"
-   * - If nothing is selected, default to "All"
-   */
-  private handleAllMutualExclusivity(newSelections: string[], previousSelections: string[]): string[] {
-    if (!newSelections || newSelections.length === 0) {
-      // If nothing selected, default to "All"
-      return ['all'];
-    }
-
-    // Detect what was added/removed by comparing with previous selections
-    const wasAllPreviouslySelected = previousSelections.includes('all');
-    const isAllCurrentlySelected = newSelections.includes('all');
-
-    if (isAllCurrentlySelected && !wasAllPreviouslySelected) {
-      // User just clicked "All" - deselect everything else
-      return ['all'];
-    }
-
-    if (!isAllCurrentlySelected && wasAllPreviouslySelected) {
-      // User deselected "All" - keep the other selections
-      return newSelections.filter(item => item !== 'all');
-    }
-
-    if (isAllCurrentlySelected && wasAllPreviouslySelected && newSelections.length > 1) {
-      // "All" was already selected, user clicked something else - deselect "All"
-      return newSelections.filter(item => item !== 'all');
-    }
-
-    // Default case - return selections as-is
-    return newSelections;
-  }
-
-
-  /**
    * User changes time interval
    */
   onTimeIntervalChange(newTimeInterval: TimeInterval): void {
@@ -666,9 +375,8 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
 
       this.updateMainChart();
 
-    } else {
+    } else { // If dashboard doesn't exist, need to set the date range and create dashboard
 
-      // If dashboard doesn't exist, need to set the date range and create dashboard
       this.prepareChartMetrics();
 
       this.createDashboard();
@@ -677,9 +385,53 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
 
 
   /**
-   *   Callback that creates and populates a data table,
-   *   instantiates a dashboard, a range slider and a pie chart,
-   *   passes in the data and draws it.
+   * Downloads chatbot session data as CSV files in a ZIP archive
+   */
+  dataDownloadClick(): void {
+    if (!this.chatbot || !this.chatbot.id) {
+      console.error('No chatbot ID available for download');
+      return;
+    }
+    this.chatbotSessionDataService.downloadChatbotSessionData(this.chatbot.id);
+  }
+
+
+  onClose(): void {
+    this.dialogRef.close();
+  }
+
+
+  // ============================================================================
+  // DASHBOARD CREATION & RENDERING
+  // ============================================================================
+
+  /**
+   * Defer to next macrotask (event loop cycle) to ensure DOM elements are ready.
+   */
+  private createDashboard() {
+
+    setTimeout(() => {
+      // Check if chart container exists in DOM
+      const chartDiv = document.getElementById('chart_div');
+      const dashboardDiv = document.getElementById('dashboard_div');
+
+      if (!chartDiv || !dashboardDiv || !this.finalChartMetrics || this.finalChartMetrics.length === 0) {
+        return;
+      }
+
+      this.initializeAndDrawDashboard();
+
+    }, 1);
+  }
+
+
+  /**
+   * Initializes the Google Charts Dashboard with all components:
+   * - Creates the dashboard instance
+   * - Sets up the date range filter (ChartRangeFilter)
+   * - Sets up the line chart
+   * - Configures event listeners
+   * - Draws the dashboard with the provided metrics
    */
   private initializeAndDrawDashboard() {
 
@@ -700,52 +452,13 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
 
 
   /**
-   *  Draw dashboard with given metrics
-   */
-  private drawDashboardWithMetrics(metrics: DashboardSessionMetrics[]) {
-
-    const data = this.createDataTableFromMetrics(metrics);
-
-    // Draw the dashboard outside Angular zone to avoid event conflicts
-    this.ngZone.runOutsideAngular(() => {
-
-      this.dashboard!.draw(data);
-
-      // Add thumb labels after dashboard is drawn
-      setTimeout(() => {
-        this.updateThumbDateLabels();
-      }, 1);
-
-    });
-  }
-
-
-  /**
-   * Creates a Google Charts DataTable from an array of dashboard metrics.
-   * Each metric is converted to a row with [Date, Sessions] format.
-   *
-   */
-  private createDataTableFromMetrics(metrics: DashboardSessionMetrics[]): any {
-    const data = new google.visualization.DataTable();
-    data.addColumn('date', 'Date');
-    data.addColumn('number', 'Sessions');
-
-    metrics.forEach(metric => {
-      data.addRow([new Date(metric.dateLabelMs), metric.totalSessions]);
-    });
-
-    return data;
-  }
-
-
-  /**
    * Initialize Google Charts Dashboard components
    */
   private initializeDashboard(): void {
 
     // Check if DOM elements exist
     const dashboardDiv = document.getElementById('dashboard_div');
-    const filterDiv = document.getElementById('filter_div');
+    const filterDiv = document.getElementById('date_range_slider_div');
     const chartDiv = document.getElementById('chart_div');
 
     if (!dashboardDiv || !filterDiv || !chartDiv) {
@@ -756,10 +469,10 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
     // Create dashboard instance
     this.dashboard = new google.visualization.Dashboard(dashboardDiv);
 
-    // Create dashboard dara range filter
+    // Create dashboard date range filter
     this.dateRangeFilter = new google.visualization.ControlWrapper({
       'controlType': 'ChartRangeFilter',
-      'containerId': 'filter_div',
+      'containerId': 'date_range_slider_div',
       'options': {
         'filterColumnIndex': 0,
         'ui': {
@@ -865,39 +578,390 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
 
 
   /**
-   *    Defer to next macrotask (event loop cycle) to ensure DOM elements are ready.
-   *     Why setTimeout is needed:
-   *     1. showNoDataMessage changes from true → false (triggers *ngIf to show dashboard_div)
-   *     2. Angular schedules change detection and DOM updates as microtasks
-   *     3. Without setTimeout, this code runs in the SAME cycle, before Angular renders
-   *     4. setTimeout(..., 0) defers to NEXT cycle, after Angular's microtasks complete
-   *     Event loop order: Current macrotask → ALL microtasks (Angular renders) → Render → NEXT macrotask (this callback)
+   * Draw dashboard with given metrics
    */
-  private createDashboard() {
+  private drawDashboardWithMetrics(metrics: DashboardSessionMetrics[]) {
 
-    setTimeout(() => {
-      // Check if chart container exists in DOM
-      const chartDiv = document.getElementById('chart_div');
-      const dashboardDiv = document.getElementById('dashboard_div');
+    const data = this.createDataTableFromMetrics(metrics);
 
-      if (!chartDiv || !dashboardDiv || !this.finalChartMetrics || this.finalChartMetrics.length === 0) {
-        // console.log('createDashboard: Skipping chart render - missing data or container');
-        return;
-      }
+    // Draw the dashboard outside Angular zone to avoid event conflicts
+    this.ngZone.runOutsideAngular(() => {
 
-      this.initializeAndDrawDashboard();
+      // Listen for the 'ready' event to know when chart is actually rendered
+      google.visualization.events.addOneTimeListener(this.dashboard, 'ready', () => {
+        // Set isLoading = false AFTER chart is actually rendered
+        this.ngZone.run(() => {
+          this.isLoading = false;
+        });
 
-    }, 1);
+        // Add thumb labels after dashboard is drawn
+        setTimeout(() => {
+          this.updateThumbDateLabels();
+        }, 1);
+      });
+
+      // Start drawing the dashboard (asynchronous)
+      this.dashboard!.draw(data);
+
+    });
   }
 
 
-  onClose(): void {
-    this.dialogRef.close();
+  // ============================================================================
+  // CHART UPDATE METHODS
+  // ============================================================================
+
+  /**
+   * Update main chart when time interval changes
+   * or when called from event handler after moving slider to change date range
+   */
+  private updateMainChart(): void {
+
+    // Sync our range variables from DateRangeFilter's current state
+    // This ensures we have the latest date range before aggregating
+    this.syncRangeFromDateRangeFilter();
+
+    // Re-aggregate chart metrics for current time interval using exact thumb dates
+    this.prepareChartMetrics();
+
+    // Draw the main chart with aggregated data
+    if (this.lineChart && this.finalChartMetrics.length > 0) {
+
+      const data = this.createDataTableFromMetrics(this.finalChartMetrics);
+
+      // Update only the main chart (run outside Angular zone for performance)
+      this.ngZone.runOutsideAngular(() => {
+        this.lineChart.setDataTable(data);
+        this.lineChart.draw();
+      });
+    }
   }
 
 
   /**
-   * Update thumb date labels to follow the range selector thumbs
+   * Sync our range variables from DateRangeFilter's current state
+   */
+  private syncRangeFromDateRangeFilter(): void {
+    if (!this.dateRangeFilter) {
+      return;
+    }
+
+    try {
+      const dateState = this.dateRangeFilter.getState();
+
+      if (dateState?.range?.start && dateState?.range?.end) {
+
+        // Get raw values from Google Charts
+        const rawStartMs = dateState.range.start.getTime();
+        const rawEndMs = dateState.range.end.getTime();
+
+        // Normalize timestamps
+        this.sliderStartThumb = this.convertToLocalDateAndMs(rawStartMs)[1];
+        this.sliderEndThumb = this.convertToLocalDateAndMs(rawEndMs)[1];
+
+      } else {
+        console.warn('Could not sync range from DateRangeFilter, using current values');
+      }
+    } catch (error) {
+      console.warn('Error syncing range from DateRangeFilter:', error);
+    }
+  }
+
+
+  /**
+   * Prepare the final ChartMetrics based on the selected date range and time interval
+   */
+  private prepareChartMetrics(): void {
+    if (!this.fullDailyData || this.fullDailyData.length === 0) {
+      this.finalChartMetrics = [];
+      return;
+    }
+
+    // Filter daily data by current range using daily precision
+    const filteredDailyData = this.fullDailyData.filter(metric =>
+      metric.dateLabelMs >= this.sliderStartThumb && metric.dateLabelMs <= this.sliderEndThumb
+    );
+
+    // Aggregate filtered data based on selected time interval
+    switch (this.selectedTimeInterval) {
+      case 'daily':
+        this.finalChartMetrics = filteredDailyData;
+        break;
+      case 'weekly':
+        this.finalChartMetrics = this.aggregateToTimeInterval(filteredDailyData, 'weekly');
+        break;
+      case 'monthly':
+        this.finalChartMetrics = this.aggregateToTimeInterval(filteredDailyData, 'monthly');
+        break;
+      default:
+        this.finalChartMetrics = filteredDailyData;
+    }
+  }
+
+
+  // ============================================================================
+  // DATA PROCESSING HELPERS
+  // ============================================================================
+
+  /**
+   * Filter each session by current categorical selections
+   */
+  private filterByCategory(inputSessions: DashboardSessionData[]): DashboardSessionData[] {
+    return inputSessions.filter(session => {
+      // Session type filter
+      if (!this.selectedSessionTypes.includes('all')) {
+        const sessionType = session.is_anonymous ? 'anonymous' : 'registered';
+        if (!this.selectedSessionTypes.includes(sessionType)) return false;
+      }
+
+      // Status filter
+      if (!this.selectedStatuses.includes('all')) {
+        if (!session.status || !this.selectedStatuses.includes(session.status)) return false;
+      }
+
+      // Language filter
+      if (!this.selectedLanguages.includes('all')) {
+        const language = this.extractLanguageFromSession(session);
+        if (!this.selectedLanguages.includes(language)) return false;
+      }
+
+      // Delivery mode filter
+      if (!this.selectedDeliveryModes.includes('all')) {
+        if (!session.delivery_type || !this.selectedDeliveryModes.includes(session.delivery_type)) return false;
+      }
+
+      return true;
+    });
+  }
+
+
+  /**
+   * Aggregate count of sessions to daily metrics and fill for missing dates in the selected date range
+   */
+  private fillMissingDatesAndAggregate(
+    filteredSessions: DashboardSessionData[],
+    startMs: number,
+    endMs: number
+  ): DashboardSessionMetrics[] {
+    // First, aggregate existing Count of sessions by date
+    const sessionsByDate = new Map<string, DashboardSessionData[]>();
+    filteredSessions.forEach(session => {
+      // Use local date label for aggregation
+      const dateLabel = this.convertToLocalDateAndMs(session.create_ts)[0];
+      if (!sessionsByDate.has(dateLabel)) {
+        sessionsByDate.set(dateLabel, []);
+      }
+      sessionsByDate.get(dateLabel)!.push(session);
+    });
+
+    // Then fill missing dates in range
+    const filledMetrics: DashboardSessionMetrics[] = [];
+
+    const startDate = startMs;
+    const endDate = endMs;
+    let currentDate = startDate;
+
+    while (currentDate <= endDate) {
+      const dateLabel = this.convertToLocalDateAndMs(currentDate)[0]; // this.formatLocalDate(currentDate);
+
+      if (sessionsByDate.has(dateLabel)) {
+        // Aggregate existing count of sessions of this date into daily metrics
+        const sessionsForDate = sessionsByDate.get(dateLabel)!;
+        filledMetrics.push({
+          dateLabel: dateLabel,
+          dateLabelMs: currentDate,
+          timeInterval: 'daily',
+          totalSessions: sessionsForDate.length // total Count of sessions of this date
+        });
+      } else {
+        // Fill zero-value metric for missing date
+        filledMetrics.push(this.createZeroMetric(dateLabel, currentDate));
+      }
+
+      // increment by 1 day in milliseconds
+      currentDate = currentDate + 86400000;
+    }
+
+    return filledMetrics;
+  }
+
+
+  /**
+   * Aggregate daily metrics to weekly or monthly metrics
+   */
+  private aggregateToTimeInterval(dailyMetrics: DashboardSessionMetrics[], interval: 'weekly' | 'monthly'): DashboardSessionMetrics[] {
+    if (!dailyMetrics || dailyMetrics.length === 0) {
+      return [];
+    }
+
+    const aggregatedMap = new Map<string, DashboardSessionMetrics>();
+
+    dailyMetrics.forEach(dailyMetricForOneDay => {
+      const date = new Date(dailyMetricForOneDay.dateLabelMs);
+
+      let periodStart: Date;
+      let periodKey: string;
+
+      if (interval === 'weekly') {
+        // Get Sunday of the week for this date
+        periodStart = this.getSundayOfWeek(date);
+      } else { // monthly
+        // Get first day of the month for this date
+        periodStart = new Date(date.getFullYear(), date.getMonth(), 1);
+      }
+
+      periodKey = this.convertToLocalDateAndMs(periodStart.getTime())[0];
+
+      if (!aggregatedMap.has(periodKey)) {
+        // Create new aggregated metric
+        aggregatedMap.set(periodKey,
+            this.createZeroMetric(periodKey, periodStart.getTime(), interval));
+      }
+
+      // Aggregate daily metric into period metric
+      const aggregatedMetric = aggregatedMap.get(periodKey)!;
+      aggregatedMetric.totalSessions += dailyMetricForOneDay.totalSessions;
+
+    });
+
+    // Convert to sorted array
+    return Array.from(aggregatedMap.values()).sort((a, b) => a.dateLabelMs - b.dateLabelMs);
+  }
+
+
+  /**
+   * Creates a Google Charts DataTable from an array of dashboard metrics.
+   * Each metric is converted to a row with [Date, Sessions] format.
+   */
+  private createDataTableFromMetrics(metrics: DashboardSessionMetrics[]): any {
+    const data = new google.visualization.DataTable();
+    data.addColumn('date', 'Date');
+    data.addColumn('number', 'Sessions');
+
+    metrics.forEach(metric => {
+      data.addRow([new Date(metric.dateLabelMs), metric.totalSessions]);
+    });
+
+    return data;
+  }
+
+
+  // ============================================================================
+  // UTILITY/HELPER METHODS
+  // ============================================================================
+
+  /**
+   * a helper method that helps consolidate session data to daily basis
+   * Convert/round milliseconds to local date label string and its milliseconds
+   * Use dateLabel for time interval grouping, timestamp for calculations
+   */
+  private convertToLocalDateAndMs(utcMillis: number): [string, number] {
+    const dateLabel = new Date(utcMillis).toLocaleDateString('en-US');
+    const dateLabelMs = new Date(dateLabel).getTime();
+    return [dateLabel, dateLabelMs];
+  }
+
+
+  /**
+   * Extract language from one session data
+   */
+  private extractLanguageFromSession(session: DashboardSessionData): string {
+    if (session.data_slots_json) {
+      try {
+        const dataSlots = JSON.parse(session.data_slots_json);
+        const languageCode = dataSlots.language || 'en';
+
+        const language = this.supportedLanguages.find(lang => lang.code === languageCode);
+        return language ? language.name : 'English';
+      } catch (e) {
+        return 'English';
+      }
+    }
+    return 'English';
+  }
+
+
+  /**
+   * Create zero-value metric for missing date
+   */
+  private createZeroMetric(dateLabel: string, dateMs: number, timeInterval: TimeInterval = 'daily'): DashboardSessionMetrics {
+    return {
+      dateLabel: dateLabel,
+      dateLabelMs: dateMs,
+      timeInterval: timeInterval,
+      totalSessions: 0,
+    };
+  }
+
+
+  /**
+   * Get the Sunday of the week for a given date, used as the date label for weekly time interval
+   */
+  private getSundayOfWeek(date: Date): Date {
+
+    const daysToSubtract = date.getDay(); // Sunday = 0, so subtract 0; Monday = 1, so subtract 1, etc.
+
+    const sunday = new Date(date);
+    sunday.setDate(date.getDate() - daysToSubtract);
+
+    return sunday;
+  }
+
+
+  /**
+   * Format label for display in categorical filter dropdowns
+   */
+  formatLabel(text: string): string {
+    // Convert text to more readable format (e.g., "USER_ENDED" → "User Ended")
+    // "SMS" is a special case that should not be converted
+    return text === "SMS" ? "SMS" : text.split('_').map(word =>
+      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    ).join(' ');
+  }
+
+
+  /**
+   * Handles the mutual exclusivity logic for "All" option
+   * - If user clicks "All", deselect everything else
+   * - If user clicks any other option, deselect "All"
+   * - If nothing is selected, default to "All"
+   */
+  private handleAllMutualExclusivity(newSelections: string[], previousSelections: string[]): string[] {
+    if (!newSelections || newSelections.length === 0) {
+      // If nothing selected, default to "All"
+      return ['all'];
+    }
+
+    // Detect what was added/removed by comparing with previous selections
+    const wasAllPreviouslySelected = previousSelections.includes('all');
+    const isAllCurrentlySelected = newSelections.includes('all');
+
+    if (isAllCurrentlySelected && !wasAllPreviouslySelected) {
+      // User just clicked "All" - deselect everything else
+      return ['all'];
+    }
+
+    if (!isAllCurrentlySelected && wasAllPreviouslySelected) {
+      // User deselected "All" - keep the other selections
+      return newSelections.filter(item => item !== 'all');
+    }
+
+    if (isAllCurrentlySelected && wasAllPreviouslySelected && newSelections.length > 1) {
+      // "All" was already selected, user clicked something else - deselect "All"
+      return newSelections.filter(item => item !== 'all');
+    }
+
+    // Default case - return selections as-is
+    return newSelections;
+  }
+
+
+  // ============================================================================
+  // UI HELPERS
+  // ============================================================================
+
+  /**
+   * Update thumb date labels to follow the date range selector thumbs
    */
   private updateThumbDateLabels(): void {
     // Remove existing labels
@@ -907,7 +971,7 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // Get the filter div to position labels relative to it
-    const filterDiv = document.getElementById('filter_div');
+    const filterDiv = document.getElementById('date_range_slider_div');
     if (!filterDiv) {
       return;
     }
@@ -952,7 +1016,7 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
     const usableWidth = 0.9; // 90% of total width
 
     // Get filter div width
-    const filterDiv = document.getElementById('filter_div');
+    const filterDiv = document.getElementById('date_range_slider_div');
     const totalWidth = filterDiv ? filterDiv.offsetWidth : 800;
 
     // Calculate data range ratios
@@ -1000,17 +1064,5 @@ export class ChatbotDashboard implements OnInit, AfterViewInit, OnDestroy {
     white-space: nowrap;
   `;
     return label;
-  }
-
-
-  /**
-   * Downloads chatbot session data as CSV files in a ZIP archive
-   */
-  dataDownloadClick(): void {
-    if (!this.chatbot || !this.chatbot.id) {
-      console.error('No chatbot ID available for download');
-      return;
-    }
-    this.chatbotSessionDataService.downloadChatbotSessionData(this.chatbot.id);
   }
 }
