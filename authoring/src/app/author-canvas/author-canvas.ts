@@ -41,7 +41,8 @@ import {
   RubberBandHandler,
   xmlUtils,
   DomHelpers, ModelXmlSerializer, ImageShape,
-  Rectangle, RhombusShape
+  Rectangle, RhombusShape,
+  Perimeter,
 
 } from '@maxgraph/core';
 
@@ -802,8 +803,15 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     const graph = new Graph(this.container);
     this.graph = graph;
 
+    this.graph.keepEdgesInForeground = true;
+
     // Enhance connector usability
     graph.setDisconnectOnMove(false); // Keep connections attached when moving nodes
+
+    // Ensure edges connect to the node perimeter (boundary) instead of the center
+    const defaultStyle = this.graph.getStylesheet().getDefaultVertexStyle();
+    defaultStyle.perimeter = Perimeter.RectanglePerimeter;
+
 
     this.graph.setConnectable(true);
     // Enables rubberband selection
