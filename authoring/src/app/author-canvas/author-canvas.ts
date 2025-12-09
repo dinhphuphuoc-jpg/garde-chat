@@ -30,23 +30,21 @@ import {EditNodeTransition} from '../dialog/edit-node-transition/edit-node-trans
 import {CanLeaveCanvas} from './can-leave-canvas';
 import {MatSliderModule} from '@angular/material/slider';
 import {DomSanitizer, SafeResourceUrl, SafeUrl} from '@angular/platform-browser';
+import {
+  Cell, CellOverlay, Codec,
+  ConnectionHandler, EditorToolbar,
+  Geometry,
+  Graph, GraphCodec, GraphDataModel,
+  ImageBox,
+  InternalEvent,
+  KeyHandler,
+  RubberBandHandler,
+  xmlUtils,
+  DomHelpers, ModelXmlSerializer, ImageShape,
+  Rectangle, RhombusShape
 
+} from '@maxgraph/core';
 
-declare var mxEvent: any;
-declare var mxGraph: any;
-declare var mxRubberband: any;
-declare var mxKeyHandler: any;
-declare var mxUtils: any;
-declare var mxCodec: any;
-declare var mxGeometry: any;
-declare var mxCell: any;
-declare var mxCellOverlay: any;
-declare var mxToolbar: any;
-declare var mxConnectionHandler: any;
-declare var mxConstants: any;
-declare var mxObjectCodec: any
-declare var mxCodecRegistry: any
-declare var mxImage: any;
 
 
 @Component({
@@ -58,7 +56,7 @@ declare var mxImage: any;
 export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
   @ViewChild("graphContainer") containerElementRef: ElementRef | any;
   @ViewChild("toolbarContainer") toolbarElementRef: ElementRef | any;
-  graph: any;
+  graph!: Graph;
   selectedNode: any;
   chatbot?: Chatbot;
   chatbotModified: boolean = false;
@@ -136,7 +134,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
 
   resetEdgesIds() {
     let vertices: any[] = this.graph.getChildVertices()
-    let edges: any[] = this.graph.getChildEdges();
+    let edges: any[] = this.graph.getChildEdges(this.graph.getDefaultParent());
     edges.forEach((edge: any) => {
       if (edge.nodeTransition) {
         let nodeTransitionObj: NodeTransition = JSON.parse(edge.nodeTransition);
@@ -265,15 +263,15 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     if (!this.chatbot)
       return;
 
-    let encoder = new mxCodec();
-    let node = encoder.encode(this.graph.getModel());
+    let encoder = new Codec();
+    let node = encoder.encode(this.graph.getDataModel());
 
-    let xmlContent = mxUtils.getPrettyXml(node);
+    let xmlContent = xmlUtils.getPrettyXml(node);
     let listOfChatNodes: ChatNode[] = [];
     let listOfNodeTransitions: NodeTransition[] = [];
 
     let vertices: any[] = this.graph.getChildVertices()
-    let edges: any[] = this.graph.getChildEdges();
+    let edges: any[] = this.graph.getChildEdges(this.graph.getDefaultParent());
 
     vertices.forEach(v => {
       if (v.chatnode) {
@@ -352,7 +350,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
 
   hideValidationErrorsOverlay() {
     let vertices: any[] = this.graph.getChildVertices()
-    let edges: any[] = this.graph.getChildEdges();
+    let edges: any[] = this.graph.getChildEdges(this.graph.getDefaultParent());
     vertices.forEach(v => {
       this.graph.removeCellOverlays(v);
     });
@@ -382,7 +380,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
 
   showValidationErrorsOverlay() {
     let vertices: any[] = this.graph.getChildVertices()
-    let edges: any[] = this.graph.getChildEdges();
+    let edges: any[] = this.graph.getChildEdges(this.graph.getDefaultParent());
 
 
     // this.graph.getModel().beginUpdate();
@@ -407,10 +405,10 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
   addErrorOverlay(cell: any) {
     let errorsArray: string[] | undefined = this.validationErrors.get(cell.id);
     let errors = errorsArray?.join("|");
-    let overlay = new mxCellOverlay(
-      new mxImage(`${environment.apiUrl}` + '/assets/images/overlays/error.png', 16, 16),
+    let overlay = new CellOverlay(
+      new ImageBox(`${environment.apiUrl}` + '/assets/images/overlays/error.png', 16, 16),
       errors);
-    overlay.addListener(mxEvent.CLICK, (sender: any, evt2: any) => {
+    overlay.addListener(InternalEvent.CLICK, (sender: any, evt2: any) => {
       this.showErrorMessage(errors);
     });
 
@@ -748,20 +746,25 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
   }
 
   private updateGraph() {
-    // this.graph.getModel().endUpdate();
+    // this.graph.getDataModel().endUpdate();
     // if (this.selectedNode)
     //   this.graph.refresh();
-
-    // this.saveBot(false);
+    //
+    // this.saveBot();
   }
+
 
   private setSelectedNodeBackgroundColor(color: string | null, selectedNode: any) {
-    let style = this.graph.getModel().getStyle(selectedNode);
-    let newStyle = mxUtils.setStyle(style, mxConstants.STYLE_FILLCOLOR, color);
-    let cs = new Array();
-    cs[0] = selectedNode;
-    this.graph.setCellStyle(newStyle, cs);
+    // Get the current style object from the cell
+    const style = selectedNode.style || {};
+
+    // Clone and update the fillColor
+    const newStyle = { ...style, fillColor: color ?? undefined };
+
+    // Apply the new style to the cell
+    this.graph.setCellStyle(newStyle, [selectedNode]);
   }
+
 
   openEditNodeTransitionDialog(selectedNode: any): void {
     if (!this.chatbotEditable) {
@@ -792,22 +795,36 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     });
   }
 
-
   loadGraphEditor() {
     // Disables the built-in context menu
-    mxEvent.disableContextMenu(this.container);
+    InternalEvent.disableContextMenu(this.container);
     // Creates the graph inside the given container
-    const graph = new mxGraph(this.container);
+    const graph = new Graph(this.container);
     this.graph = graph;
+
+    // Enhance connector usability
+    graph.setDisconnectOnMove(false); // Keep connections attached when moving nodes
+
     this.graph.setConnectable(true);
     // Enables rubberband selection
-    new mxRubberband(graph);
+    new RubberBandHandler(graph);
 
-    mxConnectionHandler.prototype.connectImage = new mxImage(`${environment.apiUrl}` + '/assets/images/connector.gif', 16, 16);
+    const imageSource: string = `${environment.apiUrl}` + '/assets/images/connector.gif';
 
-    const toolbar = new mxToolbar(this.tbContainer);
 
-    this.graph.addListener(mxEvent.CLICK, (sender: any, evt: any) => {
+    const connectionHandler: ConnectionHandler|undefined = graph.getPlugin('ConnectionHandler');
+    if (connectionHandler)
+    connectionHandler.connectImage = new ImageBox(
+      `${imageSource}`,
+      16,
+      16
+    );
+
+    const toolbar = new EditorToolbar(this.tbContainer);
+
+
+
+    this.graph.addListener(InternalEvent.CLICK, (sender: any, evt: any) => {
       const vertexID = evt.getProperty('cell');
       if (vertexID) {
         this.selectedNode = vertexID;
@@ -826,14 +843,15 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     });
 
     // Assuming `graph` is your instance of `mxGraph`
-    this.graph.getModel().addListener(mxEvent.CHANGE, (sender: any, evt: any) => {
+    this.graph.getDataModel().addListener(InternalEvent.CHANGE, (sender: any, evt: any) => {
       this.chatbotModified = true;
       this.resetEdgesIds();
       this.changeDetectorRef.detectChanges();
     });
 
-    this.graph.addListener(mxEvent.DOUBLE_CLICK, (sender: any, evt: any) => {
+    this.graph.addListener(InternalEvent.DOUBLE_CLICK, (sender: any, evt: any) => {
       const vertexID = evt.getProperty('cell');
+      console.log(' DBLclicked.', vertexID);
       if (vertexID) {
         this.selectedNode = vertexID;
         if (this.selectedNode.edge) {
@@ -858,78 +876,22 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     });
 
 
-    new mxKeyHandler(graph);
-    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rectangle.gif', 100, 40, '');
-    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rounded.gif', 100, 40, 'shape=rounded');
-    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/ellipse.gif', 40, 40, 'shape=ellipse');
-    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/rhombus.gif', 40, 40, 'shape=rhombus');
-    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/triangle.gif', 40, 40, 'shape=triangle');
-    // this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/cylinder.gif', 40, 40, 'shape=cylinder');
-//    this.addVertex(graph, toolbar, `${environment.apiUrl}` +'/assets/images/actor.gif', 30, 40, 'shape=actor');
+    new KeyHandler(graph);
 
 
     // Gets the default parent for inserting new cells. This
     // is normally the first child of the root (ie. layer 0).
     const parent = graph.getDefaultParent();
     // Adds cells to the model in a single step
-    graph.getModel().beginUpdate();
+    graph.getDataModel().beginUpdate();
     try {
       const helloBlock = graph.insertVertex(parent, '', "Hello,", 20, 150, 80, 30);
       const worldBlock = graph.insertVertex(parent, '', "World!", 200, 150, 80, 30);
       graph.insertEdge(parent, '', "", helloBlock, worldBlock);
     } finally {
       // Updates the display
-      graph.getModel().endUpdate();
+      graph.getDataModel().endUpdate();
     }
-  }
-
-  // addVertex(graph: any, toolbar: any, icon: any, w: any, h: any, style: any) {
-  //   const vertex = new mxCell(null, new mxGeometry(0, 0, w, h), style);
-  //   vertex.setVertex(true);
-  //   const img = this.addToolbarItem(graph, toolbar, vertex, icon);
-  //   img.enabled = true;
-  //   graph.getSelectionModel().addListener(mxEvent.CHANGE, function () {
-  //     const tmp = graph.isSelectionEmpty();
-  //     mxUtils.setOpacity(img, (tmp) ? 100 : 20);
-  //     img.enabled = tmp;
-  //   });
-  // }
-
-  addToolbarItem(graph: any, toolbar: any, prototype: any, image: any) {
-    // Function that is executed when the image is dropped on
-    // the graph. The cell argument points to the cell under
-    // the mousepointer if there is one.
-    const funct = function (graph: any, evt: any, cell: any, x: any, y: any) {
-      graph.stopEditing(false);
-      const vertex = graph.getModel().cloneCell(prototype);
-      vertex.geometry.x = x;
-      vertex.geometry.y = y;
-      graph.addCell(vertex);
-      graph.setSelectionCell(vertex);
-    }
-
-    // Creates the image which is used as the drag icon (preview)
-    const img = toolbar.addMode(null, image, function (evt: any, cell: any) {
-      const pt = graph.getPointForEvent(evt);
-      funct(graph, evt, cell, pt.x, pt.y);
-    });
-
-    // Disables dragging if element is disabled. This is a workaround
-    // for wrong event order in IE. Following is a dummy listener that
-    // is invoked as the last listener in IE.
-    mxEvent.addListener(img, 'mousedown', function (evt: any) {
-      // do nothing
-    });
-
-    // This listener is always called first before any other listener
-    // in all browsers.
-    mxEvent.addListener(img, 'mousedown', function (evt: any) {
-      if (img.enabled == false) {
-        mxEvent.consume(evt);
-      }
-    });
-    mxUtils.makeDraggable(img, graph, funct);
-    return img;
   }
 
 
@@ -943,18 +905,18 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
       return;
     const parent = this.graph.getDefaultParent();
 
-    this.graph.getModel().beginUpdate();
+    this.graph.getDataModel().beginUpdate();
     try {
       let cn: ChatNode = new ChatNode();
       cn.label = "New chatnode";
       cn.id = uuidv4();
 
-      const newNode = this.graph.insertVertex(parent, cn.id, cn.label, 20, 10, 80, 30);
+      const newNode: any = this.graph.insertVertex(parent, cn.id, cn.label, 20, 10, 80, 30);
       newNode.chatnode = this.authoringUtilsService.getJsonStringFromChatnode(cn);
 
     } finally {
       // Updates the display
-      this.graph.getModel().endUpdate();
+      this.graph.getDataModel().endUpdate();
     }
   }
 
@@ -968,41 +930,22 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
       return;
     const parent = this.graph.getDefaultParent();
 
-    this.graph.getModel().beginUpdate();
+    this.graph.getDataModel().beginUpdate();
     try {
       let dn: ChatNode = new ChatNode();
       dn.label = "DECISION NODE";
       dn.decisionNode = true;
       dn.id = uuidv4();
 
-      const newNode = this.graph.insertVertex(parent, dn.id, dn.label, 20, 10, 80, 30, 'shape=rhombus');
+      const newNode: any = this.graph.insertVertex(parent, dn.id, dn.label, 20, 10, 80, 30, { shape: 'rhombus' });
       newNode.chatnode = this.authoringUtilsService.getJsonStringFromChatnode(dn);
 
     } finally {
       // Updates the display
-      this.graph.getModel().endUpdate();
+      this.graph.getDataModel().endUpdate();
     }
   }
 
-  // addTransition() {
-  //   if (!this.graph)
-  //     return;
-  //   const parent = this.graph.getDefaultParent();
-  //
-  //   this.graph.getModel().beginUpdate();
-  //   try {
-  //     const edgeId = uuidv4();
-  //     const cells = this.graph.getChildVertices();
-  //
-  //     this.graph.insertEdge(parent, edgeId, "FROIDS", cells[0], cells[1]);
-  //
-  //
-  //   } finally {
-  //     // Updates the display
-  //     this.graph.getModel().endUpdate();
-  //   }
-  //
-  // }
 
 
   removeStrayTransitions() {
@@ -1015,7 +958,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
       return;
 
 
-    let edges: any[] = this.graph.getChildEdges();
+    let edges: any[] = this.graph.getChildEdges(this.graph.getDefaultParent());
     let cellsToRemove: any[] = [];
 
     edges.forEach(e => {
@@ -1024,13 +967,13 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     });
     // console.log('Edges to be removed:', cellsToRemove)
 
-    this.graph.getModel().beginUpdate();
+    this.graph.getDataModel().beginUpdate();
     try {
       this.graph.removeCells(cellsToRemove, true);
       this.selectedNode = null;
     } finally {
       // Updates the display
-      this.graph.getModel().endUpdate();
+      this.graph.getDataModel().endUpdate();
     }
   }
 
@@ -1046,7 +989,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     if (!this.selectedNode)
       return;
 
-    this.graph.getModel().beginUpdate();
+    this.graph.getDataModel().beginUpdate();
     try {
       let cellsToRemove: any[] = [];
       cellsToRemove.push(this.selectedNode);
@@ -1054,22 +997,22 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
       this.selectedNode = null;
     } finally {
       // Updates the display
-      this.graph.getModel().endUpdate();
+      this.graph.getDataModel().endUpdate();
     }
   }
 
   clearGraph() {
     if (!this.graph)
       return;
-    this.graph.getModel().beginUpdate();
+    this.graph.getDataModel().beginUpdate();
     try {
-      let cellsToRemove: any[] = this.graph.getChildCells();
+      let cellsToRemove: Cell[] = this.graph.getChildCells();
       cellsToRemove.push(this.selectedNode);
       this.graph.removeCells(cellsToRemove, true);
       this.selectedNode = null;
     } finally {
       // Updates the display
-      this.graph.getModel().endUpdate();
+      this.graph.getDataModel().endUpdate();
     }
   }
 
@@ -1087,7 +1030,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
   }
 
   buildNodeTransitionFromEdge(edge: any): NodeTransition {
-    // if (!edge.value || !edge.source || !edge.target) return null;
+    // // if (!edge.value || !edge.source || !edge.target) return null;
     let nodeTransition: NodeTransition = new NodeTransition(
       edge.value ? edge.value : "",
       edge.source ? edge.source.id : "",
@@ -1108,13 +1051,6 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
   }
 
   decorateButtonsAndGraphBasedOnChatbotEditability() {
-    // const graph = new mxGraph(this.container);
-    //
-    // this.graph = graph;
-    // this.graph.setConnectable(true);
-    //
-    // if (!!!this.chatbot)
-    //   return;
 
     this.chatbotEditable = !!this.chatbot?.editable;
     if (!this.chatbotEditable) {
@@ -1136,14 +1072,10 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     } catch (e) {
       xml = chatbotContent;
     }
-    // let xml =  chatbotContent;  //this.localStorageService.getItem("graphbot");//mxUtils.getTextContent(container);
 
-    let xmlDocument = mxUtils.parseXml(xml);
-
-    let decoder = new mxCodec(xmlDocument);
-    let node = xmlDocument.documentElement;
-
-    decoder.decode(node, this.graph.getModel());
+    // let model = new GraphDataModel();
+    const serializer = new ModelXmlSerializer(this.graph.getDataModel());
+    serializer.import(xml);
   }
 
   navigateToMediaLibraryComponent() {
@@ -1173,7 +1105,6 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     this.demoSessionId = undefined;
     this.demoChatbotUrl = undefined;
     this.displayChatbotWidget = false;
-    // stopChatBotWidget();
   }
 
 }

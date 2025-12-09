@@ -23,20 +23,12 @@
               "zone.js"
             ],
             "scripts": [
-              "src/config/mxgraph-config.js",
-              "node_modules/mxgraph/javascript/mxClient.js",
               "node_modules/emoji-toolkit/lib/js/joypixels.min.js"
             ],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
-              "src/assets",
-              {
-                "glob": "**/*",
-                "input": "./node_modules/mxgraph/javascript/src",
-                "output": "./assets/mxgraph"
-
-              }
+              "src/assets"
             ],
             "styles": [
               "src/styles.scss",
