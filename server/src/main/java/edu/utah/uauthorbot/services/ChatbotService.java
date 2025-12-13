@@ -5,6 +5,7 @@ import edu.utah.uauthorbot.exceptions.ChatbotValidationErrorException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.NodeTransition;
+import edu.utah.uauthorbot.model.Utterance;
 import edu.utah.uauthorbot.model.descriptors.*;
 import edu.utah.uauthorbot.model.entities.*;
 import edu.utah.uauthorbot.model.enums.Role;
@@ -143,6 +144,52 @@ public class ChatbotService {
 
         return exportDescriptor;
     }
+
+
+    /**
+     * Generates a formatted textual representation of a chatbot, including its chat nodes
+     * with associated details and transitions.
+     *
+     * @param chatbotId the unique identifier of the chatbot to generate the text for
+     * @return a string containing the textual representation of the chatbot, including its chat nodes and transitions
+     * @throws ChatbotException if the chatbot does not exist or the user is not a custodian of the chatbot
+     */
+    public String generateTextPrintChatbot(String chatbotId) throws ChatbotException{
+        Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
+        if (chatbot == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        }
+
+        User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
+        //verify is the user is a custodian of the bot
+        if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(chatbot))) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("Chatbot: " + chatbot.getTitle() + "\n");
+        sb.append("CHAT NODES\n");
+        for (ChatNode chatNode : chatbot.getChatNodes()) {
+            sb.append("\nID: " + chatNode.getId() + "\n");
+            sb.append("Label: " + chatNode.getId() + "\n");
+            sb.append("Utterances:\n");
+            for (Utterance utterance : chatNode.getUtterances()) {
+               sb.append("   - " + utterance.getUtteranceText()+"\n");
+            };
+        }
+
+        sb.append("TRANSITIONS\n");
+        for(NodeTransition nodeTransition : chatbot.getNodeTransitions()) {
+            sb.append("\nID: " + nodeTransition.getId() + "\n");
+            sb.append("Label: " + nodeTransition.getText() + "\n");
+            sb.append("Source: " + nodeTransition.getSourceId() + "\n");
+            sb.append("Target: " + nodeTransition.getTargetId() + "\n");
+        }
+
+        return sb.toString();
+    }
+
 
     /**
      * The following steps are performed to import the chatbot.

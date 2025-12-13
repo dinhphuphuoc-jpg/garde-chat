@@ -30,6 +30,12 @@ export class ChatbotService {
     });
   }
 
+  getChatbotText(id: string): Observable<any> {
+    let treatedUrl = `${this.url}/${id}/printtext`.replace("//", "/");
+    return this.http.get(treatedUrl);
+  }
+
+
   importChatbot(id: string, fileContentToImport: any): Observable<any> {
     let treatedUrl = `${this.url}/${id}/import`.replace("//", "/");
     return this.http.put(treatedUrl, fileContentToImport);

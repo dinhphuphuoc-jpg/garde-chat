@@ -45,6 +45,7 @@ import {
   Perimeter,
 
 } from '@maxgraph/core';
+import {SnackbarService} from '../service/snackbar-service';
 
 
 
@@ -90,6 +91,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     private authService: AuthService,
     private aiAssistantService: ChatbotAiAssistantService,
     private authoringUtilsService: AuthoringUtilsService,
+    private snackbarService: SnackbarService,
     private route: ActivatedRoute, private router: Router) {
   }
 
@@ -415,6 +417,30 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
 
     this.graph.addCellOverlay(cell, overlay);
   }
+
+  /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
+  printTextBot() {
+    this.chatbotService.getChatbotText(this.chatbotId).subscribe({
+      next: (data: any) => {
+
+        this.addToClipboard(data.text);
+
+      },
+      error: (err: any) => {
+        this.showErrorMessage(err);
+      }
+    });
+  }
+
+  async addToClipboard(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      this.snackbarService.openSnackBar("Chatbot text copied to clipboard", "success");
+    } catch (err) {
+      this.snackbarService.openSnackBar("FAILED to copy chatbot text to clipboard", "error");
+    }
+  }
+
 
   /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
   saveBot() {
@@ -1010,16 +1036,22 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
   }
 
   clearGraph() {
-    if (!this.graph)
-      return;
+    if (!this.graph) return;
+
+    const parent = this.graph.getDefaultParent();
+
     this.graph.getDataModel().beginUpdate();
     try {
-      let cellsToRemove: Cell[] = this.graph.getChildCells();
-      cellsToRemove.push(this.selectedNode);
-      this.graph.removeCells(cellsToRemove, true);
+      // Get all vertices + edges under the default layer (not the root)
+      const cellsToRemove: Cell[] = this.graph.getChildCells(parent, true, true);
+
+      if (cellsToRemove.length > 0) {
+        this.graph.removeCells(cellsToRemove, true);
+      }
+
       this.selectedNode = null;
+      this.graph.clearSelection();
     } finally {
-      // Updates the display
       this.graph.getDataModel().endUpdate();
     }
   }

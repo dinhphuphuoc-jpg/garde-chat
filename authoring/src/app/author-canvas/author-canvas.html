@@ -36,6 +36,11 @@
         </button>
 
         <mat-divider aria-orientation="horizontal"></mat-divider>
+        <button class="side_menu" mat-raised-button (click)="printTextBot()" [disabled]="!chatbot">
+          Send bot text to clipboard
+        </button>
+
+        <mat-divider aria-orientation="horizontal"></mat-divider>
         <button class="side_menu" mat-raised-button (click)="removeSelected()" [disabled]="!chatbot">
           Remove Selected
         </button>

@@ -99,6 +99,33 @@ public class AuthorBotController {
     }
 
 
+    /**
+     * This method publishes a summary of chatbot in text.
+     * @param id
+     * @return
+     * @throws Exception
+     */
+    @GetMapping(value = "/{id}/printtext")
+    public ResponseEntity<Map<String, String>> printTextBot(@PathVariable("id") String id) throws Exception {
+        try {
+            String printChatbot = this.chatbotService.generateTextPrintChatbot(id);
+
+            HttpHeaders headers = new HttpHeaders();
+            Map<String, String> map = new HashMap<>();
+            map.put("text", printChatbot);
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(map);
+        } catch (ChatbotException ex) {
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
+            return new ResponseEntity<>(headers, HttpStatus.NOT_FOUND);
+        } catch (Exception ex) {
+            logger.error("Error occurred while exporting chatbot", ex);
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+    }
 
     /**
      * This method retrieves a ChatbotExportImportDescriptor, serializes the content into JSON
