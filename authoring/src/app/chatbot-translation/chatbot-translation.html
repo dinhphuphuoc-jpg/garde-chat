@@ -1,0 +1,97 @@
+<h1>Chatbot Translation</h1>
+@if(loading){
+  <mat-spinner>Loading...</mat-spinner>
+} @else {
+
+<fieldset>
+  <legend>Chatbot</legend>
+  <p>Chatbot ID: {{chatbot.id}}</p>
+  <p>Chatbot Name: {{chatbot.title}}</p>
+  <button mat-raised-button color="primary" (click)="saveChatbot()">Save</button>
+  <button mat-raised-button color="primary" (click)="exportToExcel(`TableData_${chatbot.title}.xlsx`)">Export to Excel</button>
+  <input type="file" class="file-upload" accept=".xlsx" (change)="onFileUpload($event)">
+  <mat-chip-set>
+    @for(language of supportedLanguages; track language.code) {
+      <mat-chip-row  mat-raised-button (click)="toggleSelectedLanguage(language)">
+        @if(isLanguageSelected(language.code)) {
+          <mat-icon [inline]="true">check_box</mat-icon>
+        } @else {
+          <mat-icon [inline]="true">check_box_outline_blank</mat-icon>
+        }
+        <label>{{language.name}}</label>
+      </mat-chip-row>
+    }
+  </mat-chip-set>
+</fieldset>
+
+<mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+  <mat-tab label="Utterances">
+
+    <table mat-table [dataSource]="dataSourceUtterances" >
+      @for(displayedColumn of tableUtterancesDisplayColumns; track displayedColumn) {
+        @if (!displayedColumn.endsWith('_utteranceText')) {
+          <ng-container matColumnDef="{{displayedColumn}}">
+            <th mat-header-cell *matHeaderCellDef> {{ displayedColumn }} </th>
+            <td mat-cell *matCellDef="let element"> {{element[displayedColumn]}} </td>
+          </ng-container>
+        } @else {
+          <ng-container matColumnDef="{{displayedColumn}}">
+            <th mat-header-cell *matHeaderCellDef> {{ getLanguageName(displayedColumn.substring(0,2)) }} </th>
+            <td mat-cell *matCellDef="let element">
+              <mat-form-field appearance="fill">
+                    <textarea
+                      matInput
+                      cdkTextareaAutosize
+                      #autosize="cdkTextareaAutosize"
+                      [(ngModel)]="element[displayedColumn]"
+                      (keydown.enter)="$event.preventDefault()"
+                      placeholder="">
+                    </textarea>
+              </mat-form-field>
+            </td>
+          </ng-container>
+        }
+      }
+
+      <tr mat-header-row *matHeaderRowDef="tableUtterancesDisplayColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: tableUtterancesDisplayColumns;"></tr>
+    </table>
+
+  </mat-tab>
+  <mat-tab label="Transitions">
+    <table mat-table [dataSource]="dataSourceNodeTransitions" >
+      @for(displayedColumn of tableNodeTransitionsDisplayColumns; track displayedColumn) {
+        @if (!displayedColumn.endsWith('_transitionText')) {
+          <ng-container matColumnDef="{{displayedColumn}}">
+            <th mat-header-cell *matHeaderCellDef> {{ displayedColumn }} </th>
+            <td mat-cell *matCellDef="let element"> {{element[displayedColumn]}} </td>
+          </ng-container>
+        } @else {
+          <ng-container matColumnDef="{{displayedColumn}}">
+            <th mat-header-cell *matHeaderCellDef> {{ getLanguageName(displayedColumn.substring(0,2)) }} </th>
+            <td mat-cell *matCellDef="let element">
+              <mat-form-field appearance="fill">
+                    <textarea
+                      matInput
+                      cdkTextareaAutosize
+                      #autosize="cdkTextareaAutosize"
+                      [(ngModel)]="element[displayedColumn]"
+                      (keydown.enter)="$event.preventDefault()"
+                      placeholder="">
+                    </textarea>
+              </mat-form-field>
+            </td>
+          </ng-container>
+        }
+      }
+
+      <tr mat-header-row *matHeaderRowDef="tableNodeTransitionsDisplayColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: tableNodeTransitionsDisplayColumns;"></tr>
+    </table>
+
+
+  </mat-tab>
+
+</mat-tab-group>
+
+}

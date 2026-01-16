@@ -46,6 +46,8 @@ import {
 
 } from '@maxgraph/core';
 import {SnackbarService} from '../service/snackbar-service';
+import {catchError, map} from 'rxjs/operators';
+import {of} from 'rxjs';
 
 
 
@@ -166,7 +168,8 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
         if (err.headers.get('chatbot-error-message')) {
           errorMessage = err.headers.get('chatbot-error-message');
         }
-        alert(errorMessage);
+        this.snackbarService.openSnackBar(errorMessage, "error");
+
         this.router.navigateByUrl("clientManageBots");
       },
       complete: () => {
@@ -417,30 +420,6 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
 
     this.graph.addCellOverlay(cell, overlay);
   }
-
-  /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
-  printTextBot() {
-    this.chatbotService.getChatbotText(this.chatbotId).subscribe({
-      next: (data: any) => {
-
-        this.addToClipboard(data.text);
-
-      },
-      error: (err: any) => {
-        this.showErrorMessage(err);
-      }
-    });
-  }
-
-  async addToClipboard(text: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      this.snackbarService.openSnackBar("Chatbot text copied to clipboard", "success");
-    } catch (err) {
-      this.snackbarService.openSnackBar("FAILED to copy chatbot text to clipboard", "error");
-    }
-  }
-
 
   /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
   saveBot() {
@@ -734,41 +713,49 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     }
 
     let jsonChatNode: string = selectedNode.chatnode;
-    let chatNode = this.authoringUtilsService.getChatNodeFromJson(jsonChatNode);
+    let graphChatNode: ChatNode = this.authoringUtilsService.getChatNodeFromJson(jsonChatNode);
+    let chatNodeUuid:string = graphChatNode.uuid;
+    if(!this.chatbot || !this.chatbot.id) return;
 
-    const dialogRef = this.dialog.open(EditChatnode, {
-      width: '80%',
-      disableClose: true,
-      data: {
-        chatNode: chatNode,
-        chatbotMediaList: this.chatbotMediaList,
-        chatbotAiAssistantList: this.chatbotAiAssistantList,
-        currentNode: selectedNode,
-        dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
-      },
-    });
+    let chatbotId:string = this.chatbot.id;
 
-    dialogRef.afterClosed().subscribe((result: any) => {
-      if (result) {
-        if (selectedNode) {
-          selectedNode.chatnode = this.authoringUtilsService.getJsonStringFromChatnode(result);
-          selectedNode.value = result.label;
-          selectedNode.id = result.id;
+    this.chatbotService.getBotChatNodeByUuid(chatbotId, chatNodeUuid).pipe(
+      map((chatNode: ChatNode) => chatNode ? chatNode : graphChatNode)
+    ).subscribe((chatNode: ChatNode) => {
+      const dialogRef = this.dialog.open(EditChatnode, {
+        width: '80%',
+        disableClose: true,
+        data: {
+          chatNode: chatNode,
+          chatbotMediaList: this.chatbotMediaList,
+          chatbotAiAssistantList: this.chatbotAiAssistantList,
+          currentNode: selectedNode,
+          dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
+        },
+      });
 
-          if (result.startNode === false && result.finishNode === false) {
-            this.setSelectedNodeBackgroundColor(null, selectedNode);
-          } else {
-            if (result.startNode == true) {
-              this.setSelectedNodeBackgroundColor('lightgreen', selectedNode)
-            }
-            if (result.finishNode == true) {
-              this.setSelectedNodeBackgroundColor('#ffcccb', selectedNode);
+      dialogRef.afterClosed().subscribe((result: any) => {
+        if (result) {
+          if (selectedNode) {
+            selectedNode.chatnode = this.authoringUtilsService.getJsonStringFromChatnode(result);
+            selectedNode.value = result.label;
+            selectedNode.id = result.id;
+
+            if (result.startNode === false && result.finishNode === false) {
+              this.setSelectedNodeBackgroundColor(null, selectedNode);
+            } else {
+              if (result.startNode == true) {
+                this.setSelectedNodeBackgroundColor('lightgreen', selectedNode)
+              }
+              if (result.finishNode == true) {
+                this.setSelectedNodeBackgroundColor('#ffcccb', selectedNode);
+              }
             }
           }
+          this.chatbotModified = true;
+          this.updateGraph();
         }
-        this.chatbotModified = true;
-        this.updateGraph();
-      }
+      });
     });
   }
 
@@ -800,26 +787,37 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     }
 
     let jsonNodeTransition: string = selectedNode.nodeTransition;
-    let nodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(jsonNodeTransition);
-    const dialogRef = this.dialog.open(EditNodeTransition, {
-      width: '80%',
-      data: {
-        nodeTransition: nodeTransition,
-        supportedModelsMap: this.supportedModelsMap,
-        dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
-      },
-    });
+    let graphNodeTransition = this.authoringUtilsService.getNodeTransitionFromJson(jsonNodeTransition);
+    if (!graphNodeTransition || !graphNodeTransition.id ||!this.chatbot || !this.chatbot.id) return;
 
-    dialogRef.afterClosed().subscribe((result: any) => {
-      if (result) {
-        if (selectedNode) {
-          selectedNode.nodeTransition = this.authoringUtilsService.getJsonStringFromNodeTransition(result);
-          selectedNode.value = result.text;
-        }
-        this.chatbotModified = true;
-        this.updateGraph();
-      }
-    });
+    let nodeTransitionId:string = graphNodeTransition.id;
+    let chatbotId:string = this.chatbot.id;
+
+    this.chatbotService.getBotNodeTransitionById(chatbotId, nodeTransitionId).pipe(
+      map((nodeTransition: NodeTransition) => nodeTransition ? nodeTransition : graphNodeTransition)
+    )
+      .subscribe((nodeTransition: NodeTransition) => {
+        const dialogRef = this.dialog.open(EditNodeTransition, {
+          width: '80%',
+          data: {
+            nodeTransition: nodeTransition,
+            supportedModelsMap: this.supportedModelsMap,
+            dataSlots: this.chatbot ? this.chatbot.properties.dataSlots : []
+          },
+        });
+
+        dialogRef.afterClosed().subscribe((result: any) => {
+          if (result) {
+            if (selectedNode) {
+              selectedNode.nodeTransition = this.authoringUtilsService.getJsonStringFromNodeTransition(result);
+              selectedNode.value = result.text;
+            }
+            this.chatbotModified = true;
+            this.updateGraph();
+          }
+        });
+      });
+
   }
 
   loadGraphEditor() {
@@ -885,7 +883,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
 
     this.graph.addListener(InternalEvent.DOUBLE_CLICK, (sender: any, evt: any) => {
       const vertexID = evt.getProperty('cell');
-      console.log(' DBLclicked.', vertexID);
+      // console.log(' DBLclicked.', vertexID);
       if (vertexID) {
         this.selectedNode = vertexID;
         if (this.selectedNode.edge) {
@@ -1077,7 +1075,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
       edge.target ? edge.target.id : "",
       edge.id ? edge.id : null);
     if (!edge.value || !edge.source || !edge.target)
-      console.log(edge);
+      //console.log(edge);
 
     //try to extract the ID from the transition if present
     if (edge.nodeTransition) {
@@ -1119,9 +1117,14 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
   }
 
   navigateToMediaLibraryComponent() {
-    console.log('navigate to media library. bot id: ', this.chatbotId);
+    // console.log('navigate to media library. bot id: ', this.chatbotId);
     this.router.navigateByUrl('/authorcanvas/'+ this.chatbotId +'/media-library');
   }
+
+  navigateToTranslation() {
+    this.router.navigateByUrl('/authorcanvas/'+ this.chatbotId +'/chatbot-translation');
+  }
+
 
   navigateToAiAssistantsComponent() {
     if (!this.chatbotEditable) {

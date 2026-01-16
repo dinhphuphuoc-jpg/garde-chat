@@ -30,11 +30,6 @@ export class ChatbotService {
     });
   }
 
-  getChatbotText(id: string): Observable<any> {
-    let treatedUrl = `${this.url}/${id}/printtext`.replace("//", "/");
-    return this.http.get(treatedUrl);
-  }
-
 
   importChatbot(id: string, fileContentToImport: any): Observable<any> {
     let treatedUrl = `${this.url}/${id}/import`.replace("//", "/");
@@ -45,6 +40,17 @@ export class ChatbotService {
     let treatedUrl = `${this.url}/${id}`.replace("//", "/");
     return this.http.get(treatedUrl);
   }
+
+  getBotChatNodeByUuid(chatbotId: string, chatNodeUuid: string): Observable<any> {
+    let treatedUrl = `${this.url}/${chatbotId}/chatNode/${chatNodeUuid}`.replace("//", "/");
+    return this.http.get(treatedUrl);
+  }
+
+  getBotNodeTransitionById(chatbotId: string, nodeTransitionId: string): Observable<any> {
+    let treatedUrl = `${this.url}/${chatbotId}/nodeTransition/${nodeTransitionId}`.replace("//", "/");
+    return this.http.get(treatedUrl);
+  }
+
 
   getSupportedLanguages(): Observable<Language[]> {
     let treatedUrl = `${this.url}/supported-languages`.replace("//", "/");
