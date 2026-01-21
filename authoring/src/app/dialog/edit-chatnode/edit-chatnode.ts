@@ -57,7 +57,7 @@ export class EditChatnode  implements OnInit {
     this.chatbotAiAssistantList = data.chatbotAiAssistantList;
     this.currentNode = data.currentNode;
     if (this.currentNode.edges) {
-      this.outboundTransitions = this.currentNode.edges.filter((edge: any) => edge.source.mxObjectId === this.currentNode.mxObjectId);
+      this.outboundTransitions = this.currentNode.edges.filter((edge: any) => edge.source.id === this.currentNode.id);
     }
 
     this.outboundTransitions = this.outboundTransitions.sort((a, b) => {

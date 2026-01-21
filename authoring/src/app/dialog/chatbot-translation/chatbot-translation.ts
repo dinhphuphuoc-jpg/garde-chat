@@ -1,35 +1,32 @@
-import {Component, OnInit} from '@angular/core';
-import {SharedMaterialModule} from '../shared-material.module';
+import {Component, Inject, OnInit} from '@angular/core';
+import {SharedMaterialModule} from '../../shared-material.module';
 import {FormsModule} from '@angular/forms';
-import {ChatbotService} from '../service/chatbot-service';
-import {DomSanitizer} from '@angular/platform-browser';
-import {environment} from "../../environments/environment";
-import {AuthService} from '../service/auth-service';
-import {AuthoringUtilsService} from '../service/authoring-utils-service';
-import {SnackbarService} from '../service/snackbar-service';
-import {ActivatedRoute, Router} from '@angular/router';
-import {Chatbot} from '../models/chatbot.model';
+import {TextFieldModule} from '@angular/cdk/text-field';
+import {ChatbotService} from '../../service/chatbot-service';
+import {environment} from "../../../environments/environment";
+import {AuthoringUtilsService} from '../../service/authoring-utils-service';
+import {SnackbarService} from '../../service/snackbar-service';
+import {Chatbot} from '../../models/chatbot.model';
 import {provideNativeDateAdapter} from '@angular/material/core';
-import {ChatNode} from '../models/chat-node.model';
-import {Language} from '../models/language.model';
-import {Utterance} from '../models/utterance.model';
-import {AlternateLanguageEntry} from '../models/alternate-language-entry.model';
-import {NodeTransition} from '../models/node-transition.model';
+import {ChatNode} from '../../models/chat-node.model';
+import {Language} from '../../models/language.model';
+import {Utterance} from '../../models/utterance.model';
+import {AlternateLanguageEntry} from '../../models/alternate-language-entry.model';
+import {NodeTransition} from '../../models/node-transition.model';
 import * as XLSX from 'xlsx';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 
 // Add TextFieldModule to your @Component imports
 
 @Component({
   selector: 'app-chatbot-translation',
-  imports: [SharedMaterialModule, FormsModule],
+  imports: [SharedMaterialModule, FormsModule, TextFieldModule],
   providers: [provideNativeDateAdapter()],
   templateUrl: './chatbot-translation.html',
   styleUrl: './chatbot-translation.scss',
-  // changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatbotTranslation implements OnInit {
   environmentApiUrl: string = '';
-  chatbotId: string = '';
   chatbot: any|Chatbot = null;
   chatbotModified: boolean = false;
   loading: boolean = false;
@@ -41,40 +38,34 @@ export class ChatbotTranslation implements OnInit {
   selectedLanguages: Language[] = [];
 
   constructor(
-    private chatbotService: ChatbotService,
-    private domSanitizer: DomSanitizer,
-    private authService: AuthService,
-    private snackbarService: SnackbarService,
     private authoringUtilsService: AuthoringUtilsService,
-    private route: ActivatedRoute, private router: Router
+    private chatbotService: ChatbotService,
+    private snackbarService: SnackbarService,
+    public dialogRef: MatDialogRef<ChatbotTranslation>,
+    @Inject(MAT_DIALOG_DATA) public data: any
   ) {
 
 
   }
 
   ngOnInit(): void {
-    this.signInCheck();
     this.environmentApiUrl = environment.apiUrl;
-    this.route.paramMap.subscribe((params: any) => {
-      let id = params.get('chatbotId');
-      this.chatbotId = id;
-      this.loading = true;
+    this.chatbot = this.data.chatbot;
+    this.loading = true;
 
-      this.chatbotService.getSupportedLanguages().subscribe({
-        next: (value: any) => {
-          this.supportedLanguages = value;
-          // this.supportedLanguages.forEach((sl: Language) => this.columnsToDisplayUtterances.push(sl.code + '_utteranceText'));
-          // this.columnsToDisplayUtterances.push(...this.supportedLanguages.map(sl => `${sl.code}_utteranceText`));
-          this.loadChatbot();
-        },
-        error: (err: any) => {
-          let errorMessage: string = 'Error loading the chatbot';
-          if (err.headers.get('chatbot-error-message')) {
-            errorMessage = err.headers.get('chatbot-error-message');
-          }
-          this.snackbarService.openSnackBar(errorMessage, "error");
-        },
-      });
+    this.chatbotService.getSupportedLanguages().subscribe({
+      next: (value: any) => {
+        this.supportedLanguages = value;
+        this.flattenChatbot();
+        this.loading = false;
+      },
+      error: (err: any) => {
+        let errorMessage: string = 'Error loading the chatbot';
+        if (err.headers.get('chatbot-error-message')) {
+          errorMessage = err.headers.get('chatbot-error-message');
+        }
+        this.snackbarService.openSnackBar(errorMessage, "error");
+      },
     });
   }
 
@@ -163,23 +154,6 @@ export class ChatbotTranslation implements OnInit {
 
   }
 
-  // updateTableData(newRows: any[]) {
-  //   const currentData = [...this.dataSource.data];
-  //
-  //   newRows.forEach(newRow => {
-  //     const index = currentData.findIndex(item => item.id === newRow.id);
-  //     if (index > -1) {
-  //       // If ID exists, update the row
-  //       currentData[index] = { ...currentData[index], ...newRow };
-  //     } else {
-  //       // Optional: If ID doesn't exist, you could push it as a new record
-  //       currentData.push(newRow);
-  //     }
-  //   });
-  //
-  //   this.dataSource.data = currentData;
-  // }
-
   getLanguageName(languageCode: string): string {
     const language = this.supportedLanguages.find(lang => lang.code === languageCode);
     return language ? language.name : 'Unknown';
@@ -199,38 +173,6 @@ export class ChatbotTranslation implements OnInit {
     return this.authoringUtilsService.getFlagIconBasedOnLanguage(languageCode);
   }
 
-  signInCheck() {
-    if (!this.authService.isUserSignedin()) {
-      this.router.navigateByUrl('clientsignin');
-      return;
-    }
-  }
-
-  findUtteranceByChatNodeAndUtteranceId(chatNodeUuid: string, utteranceId: string): Utterance|undefined {
-    return this.chatbot.chatNodes.find((cn: { uuid: string; }) => cn.uuid === chatNodeUuid)?.utterances.find((u: { id: string; }) => u.id === utteranceId);
-  }
-
-  saveChatbot() {
-    this.applyTranslationsToChatbotDescriptor();
-    this.chatbotService.saveBot(this.chatbot).subscribe({
-      next: (value: any) => {
-        this.snackbarService.openSnackBar('Chatbot saved successfully', "success");
-      },
-      error: (err: any) => {
-        let errorMessage: string = 'Error saving the chatbot';
-        if (err.headers.get('chatbot-error-message')) {
-          errorMessage = err.headers.get('chatbot-error-message');
-        }
-        this.snackbarService.openSnackBar(errorMessage, "error");
-      },
-      complete: () => {
-        this.chatbotModified = false;
-        this.snackbarService.openSnackBar('Chatbot saved successfully', "success");
-      }
-    }
-
-    );
-  }
 
   /**
    * Applies translations from a flattened data structure to the chatbot descriptor.
@@ -275,29 +217,10 @@ export class ChatbotTranslation implements OnInit {
 
   }
 
-  loadChatbot() {
-    this.chatbotService.getBotById(this.chatbotId).subscribe({
-      next: (value: any) => {
-        this.chatbot = value;
-        this.flattenUtterances();
-        this.flattenNodeTransitions();
-        this.resetTablesDisplayColumns();
-
-      },
-      error: (err: any) => {
-        let errorMessage: string = 'Error loading the chatbot';
-        if (err.headers.get('chatbot-error-message')) {
-          errorMessage = err.headers.get('chatbot-error-message');
-        }
-        this.snackbarService.openSnackBar(errorMessage, "error");
-
-        this.router.navigateByUrl("clientManageBots");
-      },
-      complete: () => {
-        this.chatbotModified = false;
-        this.loading = false;
-      },
-    });
+  flattenChatbot() {
+      this.flattenUtterances();
+      this.flattenNodeTransitions();
+      this.resetTablesDisplayColumns();
   }
 
   /**
@@ -402,6 +325,16 @@ export class ChatbotTranslation implements OnInit {
     if (!altLanguageEntry)
       return '';
     return altLanguageEntry.value;
+  }
+
+
+  onCancelClick(): void {
+    this.dialogRef.close();
+  }
+
+  onOkClick(): void {
+    this.applyTranslationsToChatbotDescriptor();
+    this.dialogRef.close(this.chatbot);
   }
 
 }

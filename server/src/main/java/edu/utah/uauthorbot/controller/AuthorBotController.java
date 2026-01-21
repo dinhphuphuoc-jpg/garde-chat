@@ -2,9 +2,7 @@ package edu.utah.uauthorbot.controller;
 
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.ChatbotValidationErrorException;
-import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.Language;
-import edu.utah.uauthorbot.model.NodeTransition;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotExportImportDescriptor;
 import edu.utah.uauthorbot.services.ChatbotCustodianService;
@@ -65,33 +63,6 @@ public class AuthorBotController {
             chatbotDescriptor.setOpenAiApiKey(null); //we set null so we don't want to disclose the api key to the client.
         return new ResponseEntity<>(chatbotDescriptor, HttpStatus.OK);
     }
-
-    @GetMapping("/{id}/chatNode/{chatNodeUuid}")
-    public ResponseEntity<ChatNode> getBotChatNode(@PathVariable("id") String id, @PathVariable("chatNodeUuid") String chatNodeUuid) {
-        ChatNode chatNode = null;
-        try {
-            chatNode = this.chatbotService.getChatbotChatnodeByUuid(id, chatNodeUuid, true);
-        } catch (ChatbotException ex) {
-            HttpHeaders headers = new HttpHeaders();
-            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
-            return new ResponseEntity<>(headers, HttpStatus.NOT_FOUND);
-        }
-        return new ResponseEntity<>(chatNode, HttpStatus.OK);
-    }
-
-    @GetMapping("/{id}/nodeTransition/{nodeTransitionId}")
-    public ResponseEntity<NodeTransition> getBotNodeTransition(@PathVariable("id") String id, @PathVariable("nodeTransitionId") String nodeTransitionId) {
-        NodeTransition nodeTransition = null;
-        try {
-            nodeTransition = this.chatbotService.getChatbotNodeTransitionById(id, nodeTransitionId, true);
-        } catch (ChatbotException ex) {
-            HttpHeaders headers = new HttpHeaders();
-            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
-            return new ResponseEntity<>(headers, HttpStatus.NOT_FOUND);
-        }
-        return new ResponseEntity<>(nodeTransition, HttpStatus.OK);
-    }
-
 
     @GetMapping("/{id}/checkin/")
     public ResponseEntity<Map<String, String>> checkinEditBot(@PathVariable("id") String id) {

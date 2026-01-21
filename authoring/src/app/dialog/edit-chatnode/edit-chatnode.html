@@ -269,7 +269,7 @@
       @for (edge of outboundTransitions; track edge.id) {
         <div class="example-box" cdkDrag (dblclick)="openEditNodeTransitionDialog(edge)">
           {{ getLabelAndConditionExpressionNodeTransition(edge) }}
-          @for (alternateLanguageEntry of getEdgeLanguagesArray(edge); track alternateLanguageEntry) {
+          @for (alternateLanguageEntry of getEdgeLanguagesArray(edge); track alternateLanguageEntry.code) {
             <span>
               <mat-icon svgIcon="{{getFlagIconBasedOnLanguage(alternateLanguageEntry.code)}}"></mat-icon>
             </span>
