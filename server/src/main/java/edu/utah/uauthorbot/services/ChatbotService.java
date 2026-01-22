@@ -289,12 +289,44 @@ public class ChatbotService {
 
         //decorate the descriptor to check if the chatbot is editable.
         chatbotCustodianService.decorateChatbotDescriptorForEditableChatbotAndCustodians(chatbotDescriptor);
-
-
         return chatbotDescriptor;
     }
 
-    
+    /**
+     * Retrieves a specific chat node by its UUID from a chatbot identified by its ID.
+     * Optionally enforces custodianship checks during the operation.
+     *
+     * @param chatbotId The identifier of the chatbot from which the chat node should be retrieved.
+     * @param chatnodeUuid The UUID of the chat node to be retrieved.
+     * @param enforceCustodianshipCheck Indicates whether custodianship checks should be enforced.
+     * @return The chat node corresponding to the specified UUID, or null if no such chat node exists or the chatbot is not found.
+     * @throws ChatbotException If there is an error in retrieving the chatbot or performing the operation.
+     */
+    public ChatNode getChatbotChatnodeByUuid(String chatbotId, String chatnodeUuid, boolean enforceCustodianshipCheck) throws ChatbotException{
+        ChatbotDescriptor chatbotDescriptor = this.getChatbotById(chatbotId, enforceCustodianshipCheck);
+        if (chatbotDescriptor == null) return null;
+        ChatNode resultChatNode = chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.getUuid().equals(chatnodeUuid)).findAny().orElse(null);
+        return resultChatNode;
+    }
+
+
+    /**
+     * Retrieves a specific NodeTransition for a given chatbot based on the provided chatbot ID
+     * and node transition ID. Optionally enforces a custodianship check during the process.
+     *
+     * @param chatbotId the unique identifier of the chatbot whose node transition is to be retrieved
+     * @param nodeTransitionId the unique identifier of the node transition to retrieve
+     * @param enforceCustodianshipCheck a flag indicating whether custodianship validation should be enforced
+     * @return the NodeTransition object matching the provided nodeTransitionId, or null if not found
+     * @throws ChatbotException if an error occurs while retrieving the chatbot or its node transitions
+     */
+    public NodeTransition getChatbotNodeTransitionById(String chatbotId, String nodeTransitionId, boolean enforceCustodianshipCheck) throws ChatbotException{
+        ChatbotDescriptor chatbotDescriptor = this.getChatbotById(chatbotId, enforceCustodianshipCheck);
+        if (chatbotDescriptor == null) return null;
+        NodeTransition resultNodeTransition = chatbotDescriptor.getNodeTransitions().stream().filter(nodeTransition -> nodeTransition.getId().equals(nodeTransitionId)).findAny().orElse(null);
+        return resultNodeTransition;
+    }
+
     public String getChatbotIdByUrlId(String urlId) {
         try {
             String chatbotId = jdbcTemplate.queryForObject("select id from chatbot where url_id = ? ", String.class, urlId);

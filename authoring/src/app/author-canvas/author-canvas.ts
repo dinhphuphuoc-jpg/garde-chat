@@ -46,6 +46,9 @@ import {
 
 } from '@maxgraph/core';
 import {SnackbarService} from '../service/snackbar-service';
+import {catchError, map} from 'rxjs/operators';
+import {of} from 'rxjs';
+import {ChatbotTranslation} from '../dialog/chatbot-translation/chatbot-translation';
 
 
 
@@ -166,7 +169,8 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
         if (err.headers.get('chatbot-error-message')) {
           errorMessage = err.headers.get('chatbot-error-message');
         }
-        alert(errorMessage);
+        this.snackbarService.openSnackBar(errorMessage, "error");
+
         this.router.navigateByUrl("clientManageBots");
       },
       complete: () => {
@@ -417,30 +421,6 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
 
     this.graph.addCellOverlay(cell, overlay);
   }
-
-  /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
-  printTextBot() {
-    this.chatbotService.getChatbotText(this.chatbotId).subscribe({
-      next: (data: any) => {
-
-        this.addToClipboard(data.text);
-
-      },
-      error: (err: any) => {
-        this.showErrorMessage(err);
-      }
-    });
-  }
-
-  async addToClipboard(text: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      this.snackbarService.openSnackBar("Chatbot text copied to clipboard", "success");
-    } catch (err) {
-      this.snackbarService.openSnackBar("FAILED to copy chatbot text to clipboard", "error");
-    }
-  }
-
 
   /*When we save a bot, if the bot is new we show a dialog asking for the bot title. Then save*/
   saveBot() {
@@ -885,7 +865,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
 
     this.graph.addListener(InternalEvent.DOUBLE_CLICK, (sender: any, evt: any) => {
       const vertexID = evt.getProperty('cell');
-      console.log(' DBLclicked.', vertexID);
+      // console.log(' DBLclicked.', vertexID);
       if (vertexID) {
         this.selectedNode = vertexID;
         if (this.selectedNode.edge) {
@@ -1077,7 +1057,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
       edge.target ? edge.target.id : "",
       edge.id ? edge.id : null);
     if (!edge.value || !edge.source || !edge.target)
-      console.log(edge);
+      //console.log(edge);
 
     //try to extract the ID from the transition if present
     if (edge.nodeTransition) {
@@ -1119,9 +1099,81 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
   }
 
   navigateToMediaLibraryComponent() {
-    console.log('navigate to media library. bot id: ', this.chatbotId);
+    // console.log('navigate to media library. bot id: ', this.chatbotId);
     this.router.navigateByUrl('/authorcanvas/'+ this.chatbotId +'/media-library');
   }
+
+  openDialogChatbotTranslation() {
+    if (!this.chatbotEditable) {
+      this.showErrorMessage("Chatbot not editable.");
+      return;
+    }
+
+    this.populateChatbotNodesAndTransitionsFromGraph();
+
+    //open dialog here to populate session register dada
+    const dialogRef = this.dialog.open(ChatbotTranslation, {
+      width: '80%',
+      height: '95%',
+      disableClose: true,
+      data: {
+        chatbot: this.chatbot
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result: any) => {
+      if (result) {
+        this.chatbotModified = true;
+
+        //apply nodes and transtions to graph
+        this.applyNodesAndTransitionsFromChatbotToGraph(this.chatbot);
+
+        console.log('user clicked OK', result);
+        console.log('user clicked OK', this.chatbot);
+
+      } else {
+        console.log('user clicked cancel');
+      }
+    });
+  }
+
+
+  findChatNodeById(chatNodeId: string): ChatNode | undefined {
+    return this.chatbot?.chatNodes.find((node) => node.id === chatNodeId);
+  }
+
+  findNodeTransitionById(nodeTransitionId: string): NodeTransition | undefined {
+    return this.chatbot?.nodeTransitions.find((transition) => transition.id === nodeTransitionId);
+  }
+
+  applyNodesAndTransitionsFromChatbotToGraph(chatbot: Chatbot | undefined) {
+    if (!chatbot) return;
+    let vertices: any[] = this.graph.getChildVertices()
+    let edges: any[] = this.graph.getChildEdges(this.graph.getDefaultParent());
+    edges.forEach((edge: any) => {
+      if (edge.nodeTransition) {
+        let nodeTransition = this.findNodeTransitionById(edge.id);
+        if (nodeTransition) {
+          edge.nodeTransition = JSON.stringify(nodeTransition);
+        }
+      }
+    });
+
+    vertices.forEach((vertice: any) => {
+      if (vertice.chatnode) {
+        let chatNode = this.findChatNodeById(vertice.id);
+        if (chatNode) {
+          vertice.chatnode = this.authoringUtilsService.getJsonStringFromChatnode(chatNode);
+        }
+      }
+    });
+
+
+  }
+
+
+
+
 
   navigateToAiAssistantsComponent() {
     if (!this.chatbotEditable) {

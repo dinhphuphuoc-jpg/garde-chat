@@ -1,4 +1,3 @@
-import {YoutubeVideo} from "./youtube-video.model";
 import {AlternateLanguageEntry} from "./alternate-language-entry.model";
 
 

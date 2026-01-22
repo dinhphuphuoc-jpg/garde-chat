@@ -1,6 +1,5 @@
 package edu.utah.uauthorbot.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.ChatbotValidationErrorException;
 import edu.utah.uauthorbot.model.Language;
@@ -30,14 +29,11 @@ public class AuthorBotController {
     private final ChatbotCustodianService chatbotCustodianService;
     private final Serialization serialization;
 
-    private final ObjectMapper objectMapper;
 
-
-    public AuthorBotController(ChatbotService chatbotService, ChatbotCustodianService chatbotCustodianService, Serialization serialization, ObjectMapper objectMapper) {
+    public AuthorBotController(ChatbotService chatbotService, ChatbotCustodianService chatbotCustodianService, Serialization serialization) {
         this.chatbotService = chatbotService;
         this.chatbotCustodianService = chatbotCustodianService;
         this.serialization = serialization;
-        this.objectMapper = objectMapper;
     }
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -100,34 +96,6 @@ public class AuthorBotController {
 
 
     /**
-     * This method publishes a summary of chatbot in text.
-     * @param id
-     * @return
-     * @throws Exception
-     */
-    @GetMapping(value = "/{id}/printtext")
-    public ResponseEntity<Map<String, String>> printTextBot(@PathVariable("id") String id) throws Exception {
-        try {
-            String printChatbot = this.chatbotService.generateTextPrintChatbot(id);
-
-            HttpHeaders headers = new HttpHeaders();
-            Map<String, String> map = new HashMap<>();
-            map.put("text", printChatbot);
-
-            return ResponseEntity.ok()
-                    .headers(headers)
-                    .body(map);
-        } catch (ChatbotException ex) {
-            HttpHeaders headers = new HttpHeaders();
-            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
-            return new ResponseEntity<>(headers, HttpStatus.NOT_FOUND);
-        } catch (Exception ex) {
-            logger.error("Error occurred while exporting chatbot", ex);
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-        }
-    }
-
-    /**
      * This method retrieves a ChatbotExportImportDescriptor, serializes the content into JSON
      * @param id
      * @return
@@ -155,7 +123,6 @@ public class AuthorBotController {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
     }
-
 
     /**
      * This method recieves a ChatbotExportImportDescriptor, and sends to the service to import the content
