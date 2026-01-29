@@ -83,6 +83,9 @@ public class ChatbotSession {
     @Column(name = "chatbot_display_name")
     private String chatbotDisplayName;
 
+    @Column(name = "launch_ip_address")
+    private String launchIpAddress;
+
     @Column(name = "user_display_avatar", columnDefinition="TEXT")
     private String userDisplayAvatar;
 
@@ -269,6 +272,14 @@ public class ChatbotSession {
 
     public void setChatbotDisplayName(String chatbotDisplayName) {
         this.chatbotDisplayName = chatbotDisplayName;
+    }
+
+    public String getLaunchIpAddress() {
+        return launchIpAddress;
+    }
+
+    public void setLaunchIpAddress(String launchIpAddress) {
+        this.launchIpAddress = launchIpAddress;
     }
 
     public String getUserDisplayAvatar() {

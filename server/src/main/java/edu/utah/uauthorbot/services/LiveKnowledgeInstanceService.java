@@ -75,10 +75,10 @@ public class LiveKnowledgeInstanceService {
      * @param chatbotSessionId the chatbot session id; used if the live knowledge instance is session-specific
      * @return the retrieved or newly created LiveKnowledgeInstance, or null if the specified knowledge is static or does not exist
      */
-    public LiveKnowledgeInstance retrieveOrCreateLiveKnowledgeIfNeeded(String chatbotKnowledgeId, String chabotSessionId) {
+    public LiveKnowledgeInstance retrieveOrCreateLiveKnowledgeIfNeeded(String chatbotKnowledgeId, String chatbotSessionId) {
         boolean sessionSpecific = false;
         ChatbotKnowledge chatbotKnowledge = chatbotKnowledgeRepository.findById(chatbotKnowledgeId).orElse(null);
-        ChatbotSession chatbotSession = chatbotSessionRepository.findById(chabotSessionId).orElse(null);
+        ChatbotSession chatbotSession = chatbotSessionRepository.findById(chatbotSessionId).orElse(null);
 
         if (chatbotKnowledge == null || chatbotKnowledge.getKnowledgeType() == KnowledgeType.STATIC) return null;
 
@@ -86,7 +86,7 @@ public class LiveKnowledgeInstanceService {
         if (chatbotKnowledge.getLiveKnowledgeProperties().isSessionSpecific())
             sessionSpecific = true;
 
-        LiveKnowledgeInstance liveKnowledgeInstance = sessionSpecific && chatbotSession != null && chabotSessionId != null && !chatbotSession.getId().trim().isEmpty() && !chatbotSession.getId().trim().isBlank() ?
+        LiveKnowledgeInstance liveKnowledgeInstance = sessionSpecific && chatbotSession != null && chatbotSessionId != null && !chatbotSession.getId().trim().isEmpty() && !chatbotSession.getId().trim().isBlank() ?
                 this.retrievePreciseLiveKnowledge(chatbotKnowledge, chatbotSession.getId()) :
                 this.retrievePreciseLiveKnowledge(chatbotKnowledge, null);
 

@@ -80,6 +80,7 @@ public class ChatbotSessionDataService {
                 "    cs.status,\n" +
                 "    cs.status_reason,\n" +
                 "    cs.user_display_name,\n" +
+                "    cs.launch_ip_address,\n" +
                 "    cs.profile,\n" +
                 "    cs.chatbot_id,\n" +
                 "    cs.callback,\n" +

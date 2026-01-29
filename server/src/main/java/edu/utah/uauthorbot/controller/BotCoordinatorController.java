@@ -8,6 +8,7 @@ import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.CoordinatorService;
 import edu.utah.uauthorbot.services.VideoViewingEventLogService;
 import edu.utah.uauthorbot.services.llm.LlmConversationService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -69,7 +70,7 @@ public class BotCoordinatorController {
     }
 
     @GetMapping("/launch/{sessionId}")
-    public ResponseEntity<Map<String, Object>> launchChatbot(@PathVariable String sessionId, @RequestParam(required = false) Map<String, String> valuesMap) {
+    public ResponseEntity<Map<String, Object>> launchChatbot(@PathVariable("sessionId") String sessionId, @RequestParam(required = false) Map<String, String> valuesMap, HttpServletRequest servletRequest) {
         try {
             String profile = null;
             String initialIntent = null;
@@ -91,6 +92,7 @@ public class BotCoordinatorController {
                     }
                 }
             }
+            String launchIpAddress = servletRequest.getRemoteAddr();
             return new ResponseEntity<>(this.coordinatorService.launchChatbotSession(sessionId, profile, initialIntent, persistSftp,slotData), HttpStatus.OK);
         } catch (ChatbotException ex) {
             return ControllerUtils.generateErrorResponse(ex);
@@ -98,7 +100,7 @@ public class BotCoordinatorController {
     }
 
     @GetMapping("/chatbot/{chatbotUrlId}")
-    public ResponseEntity<Map<String, Object>> chatbotServerStatus(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret) {
+    public ResponseEntity<Map<String, Object>> chatbotServerStatus(@PathVariable("chatbotUrlId") String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret) {
         String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
         if (!chatbotId.isEmpty())
             return new ResponseEntity<>(new HashMap<>(), HttpStatus.OK);
@@ -106,7 +108,7 @@ public class BotCoordinatorController {
     }
 
     @GetMapping("/chatbot/{chatbotUrlId}/session/{sessionId}")
-    public ResponseEntity<ChatbotSessionDescriptor> retrieveChatbotSession(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @PathVariable String sessionId) {
+    public ResponseEntity<ChatbotSessionDescriptor> retrieveChatbotSession(@PathVariable("chatbotUrlId") String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @PathVariable("sessionId") String sessionId) {
         try {
             String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
             return new ResponseEntity<>(this.coordinatorService.getChatbotSessionDescriptor(chatbotId, chatbotSecret, sessionId), HttpStatus.OK );
@@ -116,7 +118,7 @@ public class BotCoordinatorController {
     }
 
     @GetMapping(value = "/chatbot/{chatbotUrlId}/mediareport/{name}", produces = "application/json")
-    public ResponseEntity<List<Map<String, Object>>> retrieveMediaAccessReport(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @PathVariable String name, @RequestParam(required = false) Map<String, String> filter) {
+    public ResponseEntity<List<Map<String, Object>>> retrieveMediaAccessReport(@PathVariable("chatbotUrlId") String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @PathVariable("name") String name, @RequestParam(required = false) Map<String, String> filter) {
         try {
             return new ResponseEntity<>(this.chatbotMediaAccessLogService.getMediaAccessReport(name, chatbotUrlId, chatbotSecret, filter), HttpStatus.OK );
         } catch (ChatbotException ex) {
@@ -125,7 +127,7 @@ public class BotCoordinatorController {
     }
 
     @DeleteMapping("/chatbot/{chatbotUrlId}/session/{sessionId}")
-    public ResponseEntity<Void> finishChatbotSession(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @PathVariable String sessionId) {
+    public ResponseEntity<Void> finishChatbotSession(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @PathVariable("sessionId") String sessionId) {
         try {
             String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
             this.coordinatorService.finishChatbotSession(chatbotId, chatbotSecret, sessionId);
@@ -145,7 +147,7 @@ public class BotCoordinatorController {
      *         otherwise, a ResponseEntity with HTTP status UNAUTHORIZED in case of errors or failed authorization
      */
     @PostMapping("/chatbot/{chatbotUrlId}/classifyTextInput")
-    public ResponseEntity<Map<String, Object>> classifyTextInput(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @RequestBody ClassificationRequestDescriptor classificationRequestDescriptor) {
+    public ResponseEntity<Map<String, Object>> classifyTextInput(@PathVariable("chatbotUrlId") String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @RequestBody ClassificationRequestDescriptor classificationRequestDescriptor) {
         try {
             String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
             if (chatbotId == null)
@@ -170,7 +172,7 @@ public class BotCoordinatorController {
      * @return a {@code ResponseEntity} containing a map with detected data and an HTTP status code
      */
     @PostMapping("/chatbot/{chatbotUrlId}/detectData")
-    public ResponseEntity<Map<String, Object>> detectData(@PathVariable String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @RequestBody EntityDetectionRequestDescriptor centityDetectionRequestDescriptor) {
+    public ResponseEntity<Map<String, Object>> detectData(@PathVariable("chatbotUrlId") String chatbotUrlId, @RequestHeader("Chatbot-Secret") String chatbotSecret, @RequestBody EntityDetectionRequestDescriptor centityDetectionRequestDescriptor) {
         try {
             String chatbotId = this.chatbotService.getChatbotIdByUrlId(chatbotUrlId);
             if (chatbotId == null)
