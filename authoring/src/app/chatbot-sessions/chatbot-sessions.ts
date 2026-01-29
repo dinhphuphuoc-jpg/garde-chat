@@ -54,9 +54,9 @@ export class ChatbotSessions {
     { columnName: "transcript_json", isDisplayed: false, columnTitle: "Transcript" },
     { columnName: "sms_session_id", isDisplayed: false, columnTitle: "SMS Session ID" },
     { columnName: "delivery_type", isDisplayed: true, columnTitle: "Delivery Type" },
+    { columnName: "launch_ip_address", isDisplayed: true, columnTitle: "Launch IP Address" },
     { columnName: "actions", isDisplayed: true, columnTitle: "Actions" }
   ];
-
 
 
   // @ts-ignore

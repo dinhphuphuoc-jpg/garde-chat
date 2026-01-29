@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot.services;
 
 import edu.utah.uauthorbot.model.ApiRequestInput;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpEntity;
@@ -9,6 +10,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -63,6 +66,28 @@ public class HttpRequestService {
             logger.error("Error when executing http request: " + ex.getMessage(), ex);
         }
         return fetchedContent;
+    }
+
+    public String resolveRequesterIpAddress() {
+        ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attrs == null) return null;
+
+        HttpServletRequest request = attrs.getRequest();
+        if (request == null) return null;
+
+        // Prefer proxy headers if present
+        String xff = request.getHeader("X-Forwarded-For");
+        if (xff != null && !xff.isBlank()) {
+            // May contain: "client, proxy1, proxy2"
+            String first = xff.split(",")[0].trim();
+            if (!first.isBlank()) return first;
+        }
+
+        String xRealIp = request.getHeader("X-Real-IP");
+        if (xRealIp != null && !xRealIp.isBlank()) {
+            return xRealIp.trim();
+        }
+        return request.getRemoteAddr();
     }
 
     private void validateResponseSize(ResponseEntity<String> response, final long maxResponseSizeInMB) {

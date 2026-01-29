@@ -30,18 +30,20 @@ public class ChatbotSessionService {
     private final JdbcTemplate jdbcTemplate;
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final HttpRequestService httpRequestService;
 
     public ChatbotSessionService(
             ChatbotService chatbotService,
             ChatbotSessionRepository chatbotSessionRepository,
             RedcapService redcapService,
             DescriptorService descriptorService,
-            JdbcTemplate jdbcTemplate) {
+            JdbcTemplate jdbcTemplate, HttpRequestService httpRequestService) {
         this.chatbotService = chatbotService;
         this.chatbotSessionRepository = chatbotSessionRepository;
         this.descriptorService = descriptorService;
         this.redcapService = redcapService;
         this.jdbcTemplate = jdbcTemplate;
+        this.httpRequestService = httpRequestService;
     }
 
 
@@ -231,6 +233,7 @@ public class ChatbotSessionService {
         //start chatbot session if needed
         if (chatbotSession.getStatus() == ChatbotSessionStatus.CREATED) {
             chatbotSession.setStatus(ChatbotSessionStatus.IN_PROGRESS);
+            chatbotSession.setLaunchIpAddress(httpRequestService.resolveRequesterIpAddress());
             chatbotSession.setStartTs(Utils.now());
             chatbotSessionRepository.save(chatbotSession);
         }

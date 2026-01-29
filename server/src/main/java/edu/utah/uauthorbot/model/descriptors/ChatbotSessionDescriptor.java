@@ -16,6 +16,7 @@ public class ChatbotSessionDescriptor {
     private String chatbotDisplayName;
     private String userDisplayAvatar;
     private String chatbotDisplayAvatar;
+    private String launchIpAddress;
 
 
     // The mapped transition input means that buttons, if offered,
@@ -106,6 +107,13 @@ public class ChatbotSessionDescriptor {
 
     public String getChatbotDisplayAvatar() {
         return chatbotDisplayAvatar;
+    }
+
+    public String getLaunchIpAddress() {
+        return launchIpAddress;
+    }
+    public void setLaunchIpAddress(String launchIpAddress) {
+        this.launchIpAddress = launchIpAddress;
     }
 
     public void setChatbotDisplayAvatar(String chatbotDisplayAvatar) {
