@@ -21,9 +21,6 @@ public class ChatbotCustodian {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private User user;
 
-    @Column
-    private Date editCheckoutTs;
-
     public String getId() {
         return id;
     }
@@ -48,11 +45,4 @@ public class ChatbotCustodian {
         this.user = user;
     }
 
-    public Date getEditCheckoutTs() {
-        return editCheckoutTs;
-    }
-
-    public void setEditCheckoutTs(Date editCheckoutTs) {
-        this.editCheckoutTs = editCheckoutTs;
-    }
 }

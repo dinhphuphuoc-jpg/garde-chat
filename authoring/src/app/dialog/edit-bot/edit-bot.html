@@ -8,20 +8,13 @@
     }
   </h1>
 
+  @if (!bot.editable) {
+    <div class="read-only-status">
+      Read-only: This chatbot is being edited by another user ({{ bot?.editLock?.username }}).
+    </div>
+  }
+
   <div mat-dialog-content>
-    @if (bot.id) {
-      <div>
-        <button class="rowButton" mat-icon-button (click)="toggleCheckOut()" matTooltip="Check-out/Check-in toggle">
-          @if (bot.editable) {
-            <mat-icon>toggle_on</mat-icon>
-          } @else {
-            <mat-icon>toggle_off</mat-icon>
-          }
-        </button>
-        <span>Toggle check-in/check-out for editing.</span>
-        <p></p>
-      </div>
-    }
 
     <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
       <mat-tab label="General">
@@ -29,16 +22,16 @@
         <br/>
         <mat-form-field class="example-form-field" appearance="fill">
           <mat-label>Title</mat-label>
-          <input matInput type="text" [(ngModel)]="bot.title" [disabled]="!isBotEditable()">
+          <input matInput type="text" [(ngModel)]="bot.title" [disabled]="!bot.editable">
         </mat-form-field>
         <p></p>
         <mat-form-field class="example-form-field" appearance="fill">
           <mat-label>URL Id</mat-label>
-          <input matInput type="text" [(ngModel)]="bot.urlId" [disabled]="!isBotEditable()">
+          <input matInput type="text" [(ngModel)]="bot.urlId" [disabled]="!bot.editable">
         </mat-form-field>
         <mat-form-field class="example-form-field" appearance="fill">
           <mat-label>Description</mat-label>
-          <input matInput type="text" [(ngModel)]="bot.description" matTooltip="Include other info like associated IRB approval, descriptive text, etc." [disabled]="!isBotEditable()">
+          <input matInput type="text" [(ngModel)]="bot.description" matTooltip="Include other info like associated IRB approval, descriptive text." [disabled]="!bot.editable">
         </mat-form-field>
       </mat-tab>
 
@@ -47,7 +40,7 @@
         <br/>
         <mat-form-field class="example-form-field" appearance="fill">
           <mat-label>OpenAi API Key (not readable, you can only set)</mat-label>
-          <input matInput type="text" (change)="setOpenAiApiKey()" [(ngModel)]="botOpenAiApiKey" [disabled]="!isBotEditable()">
+          <input matInput type="text" (change)="setOpenAiApiKey()" [(ngModel)]="botOpenAiApiKey" [disabled]="!bot.editable">
         </mat-form-field>
       </mat-tab>
 
@@ -58,17 +51,17 @@
           <legend>Twilio Account</legend>
           <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>SID</mat-label>
-            <input matInput type="text" [(ngModel)]="bot.twilioAccount.accountSid" [disabled]="!isBotEditable()">
+            <input matInput type="text" [(ngModel)]="bot.twilioAccount.accountSid" [disabled]="!bot.editable">
           </mat-form-field>
           <p></p>
           <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>Auth Token</mat-label>
-            <input matInput type="text" [(ngModel)]="bot.twilioAccount.authToken" [disabled]="!isBotEditable()">
+            <input matInput type="text" [(ngModel)]="bot.twilioAccount.authToken" [disabled]="!bot.editable">
           </mat-form-field>
           <p></p>
           <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>Phone Number</mat-label>
-            <input matInput type="text" [(ngModel)]="bot.twilioAccount.phoneNumber" [disabled]="!isBotEditable()">
+            <input matInput type="text" [(ngModel)]="bot.twilioAccount.phoneNumber" [disabled]="!bot.editable">
           </mat-form-field>
           <p></p>
         </fieldset>
@@ -81,20 +74,20 @@
           <legend>REDCap Account Info</legend>
           <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>Server URL</mat-label>
-            <input matInput type="text" [(ngModel)]="bot.redcapAccount.serverUrl" [disabled]="!isBotEditable()">
+            <input matInput type="text" [(ngModel)]="bot.redcapAccount.serverUrl" [disabled]="!bot.editable">
           </mat-form-field>
           <p></p>
           <mat-form-field class="example-form-field" appearance="fill">
             <mat-label>API Token</mat-label>
-            <input matInput type="text" [(ngModel)]="bot.redcapAccount.apiToken" [disabled]="!isBotEditable()">
+            <input matInput type="text" [(ngModel)]="bot.redcapAccount.apiToken" [disabled]="!bot.editable">
           </mat-form-field>
           <p></p>
           <fieldset>
             <legend>REDCap/Chatbot Session Cardinality</legend>
-            <mat-radio-group aria-label="Select an option" [(ngModel)]="bot.redcapAccount.sessionCardinalityType">
+            <mat-radio-group aria-label="Select an option" [(ngModel)]="bot.redcapAccount.sessionCardinalityType" [disabled]="!bot.editable">
               @for (item of cardinalityTypes; track item) {
                 <div>
-                  <mat-radio-button [value]="item" [matTooltip]="getCardinalityTooltip(item)" [disabled]="!isBotEditable()">
+                  <mat-radio-button [value]="item" [matTooltip]="getCardinalityTooltip(item)" [disabled]="!bot.editable">
                     {{item}}
                   </mat-radio-button>
                 </div>
@@ -108,7 +101,7 @@
 
   <div mat-dialog-actions class="footer">
     <button mat-button (click)="onNoClick()">Cancel</button>
-    @if (canClickOk()) {
+    @if (canClickOk() && bot.editable) {
       <button mat-button [mat-dialog-close]="bot" cdkFocusInitial>Ok</button>
     }
   </div>

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import {finalize, Observable, of} from 'rxjs';
 import {UserDescriptor} from '../models/user-descriptor.model';
 import {environment} from "../../environments/environment";
-import {map} from "rxjs/operators";
+import {catchError, tap, map} from "rxjs/operators";
 
 @Injectable({
   providedIn: 'root'
@@ -53,11 +53,22 @@ export class AuthService {
   }
 
 
-  signout() {
-    sessionStorage.removeItem('user');
-    sessionStorage.removeItem('token');
-    this.stopRefreshTokenTimer();
-    this.router.navigateByUrl('clientsignin');
+  signout(): Observable<any> {
+    // console.log('signout called');
+    //   return this.http.post(this.baseUrl + '/signout/', {});
+
+
+    return this.http.post<any>(this.baseUrl + '/logout/', {}, { withCredentials: true })
+      .pipe(
+        catchError(() => of(null)), // still clear local session even if server signout fails
+        finalize(() => {
+          console.log('signout complete');
+          sessionStorage.removeItem('user');
+          sessionStorage.removeItem('token');
+          this.stopRefreshTokenTimer();
+          this.router.navigateByUrl('clientsignin');
+        })
+      );
   }
 
   isUserSignedin() {

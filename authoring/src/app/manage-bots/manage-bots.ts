@@ -16,6 +16,7 @@ import {ViewCustodiansChatbot} from '../dialog/view-custodians-chatbot/view-cust
 import {EditBot} from '../dialog/edit-bot/edit-bot';
 import {HttpResponse} from '@angular/common/http';
 import {saveAs} from 'file-saver';
+import {catchError} from 'rxjs/operators';
 
 @Component({
   selector: 'app-manage-bots',
@@ -42,6 +43,7 @@ export class ManageBots  implements OnInit {
     { columnName: "title", isDisplayed: true, columnTitle: "Title" },
     { columnName: "urlId", isDisplayed: true, columnTitle: "URL ID" },
     { columnName: "custodians", isDisplayed: true, columnTitle: "Custodians" },
+    { columnName: "editLockBy", isDisplayed: true, columnTitle: "Edit Lock by" },
     { columnName: "actions", isDisplayed: true, columnTitle: "Actions" }
   ];
 
@@ -63,10 +65,8 @@ export class ManageBots  implements OnInit {
   }
 
   ngOnInit(): void {
-
     this.loadBots();
     this.resetDisplayColumns();
-
   }
 
 
@@ -158,17 +158,22 @@ export class ManageBots  implements OnInit {
     this.chatbotService.getBots().subscribe(
       {
         next: (v: any) => {
+          console.log("success");
           this.bots = v;
           this.loading = false;
+
           // @ts-ignore
           this.tableObj.dataSource = new MatTableDataSource(this.bots);
           this.tableObj.dataSource.sort = this.sort;
           this.tableObj.dataSource.paginator = this.paginator;
         },
         error: (e: Error) => {
+          console.log("error");
           this.loading = false;
         },
         complete: () => {/*do nothing*/
+          console.log("complete");
+
         }
       }
     );
@@ -268,6 +273,11 @@ export class ManageBots  implements OnInit {
   custodiansListString(bot: Chatbot): string {
     if (!bot || !bot.custodianSet) return '';
     return bot.custodianSet.join(", ");
+  }
+
+  editLockedBy(bot: Chatbot): string {
+    if (!bot || !bot.editLock) return '';
+    return bot.editLock.username;
   }
 
   generateAndDownloadNewCSVData(chatbotId: string) {

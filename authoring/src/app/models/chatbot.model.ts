@@ -3,6 +3,7 @@ import {NodeTransition} from "./node-transition.model";
 import {Properties} from "./properties.model";
 import {TwilioAccount} from "./twilio-account.model";
 import {RedcapAccount} from "./redcap-account.model";
+import {ChatbotEditLock} from './chatbot-edit-lock.model';
 
 export interface Chatbot {
     id?: string;
@@ -16,8 +17,7 @@ export interface Chatbot {
     properties: Properties;
     twilioAccount: TwilioAccount;
     redcapAccount: RedcapAccount;
+    editLock?: ChatbotEditLock;
     editable?: boolean;
-    editCheckoutInfo?: string;
-    editCheckoutDate?: Date;
     description?: string;
 }

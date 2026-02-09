@@ -103,7 +103,9 @@ export class App implements OnInit, AfterViewInit{
   }
 
   signoutClick() {
-    this.authService.signout();
+    this.authService.signout().subscribe(value => {
+      this.router.navigateByUrl('clientsignin');
+    });
   }
 
   passwordChangeClick() {

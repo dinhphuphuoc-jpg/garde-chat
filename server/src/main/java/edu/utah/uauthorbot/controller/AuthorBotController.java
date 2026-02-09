@@ -64,37 +64,6 @@ public class AuthorBotController {
         return new ResponseEntity<>(chatbotDescriptor, HttpStatus.OK);
     }
 
-    @GetMapping("/{id}/checkin/")
-    public ResponseEntity<Map<String, String>> checkinEditBot(@PathVariable("id") String id) {
-        try {
-            ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(id, true);
-            this.chatbotCustodianService.checkinChatbotEditing(chatbotDescriptor);
-        } catch (ChatbotException ex) {
-            HttpHeaders headers = new HttpHeaders();
-            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
-            return new ResponseEntity<>(headers, HttpStatus.BAD_REQUEST);
-        }
-        Map<String, String> map = new HashMap<>();
-        map.put("status", "ok");
-        return new ResponseEntity<>(map, HttpStatus.OK);
-    }
-
-    @GetMapping("/{id}/checkout/")
-    public ResponseEntity<Map<String, String>> checkoutEditBot(@PathVariable("id") String id) {
-        try {
-            ChatbotDescriptor chatbotDescriptor = this.chatbotService.getChatbotById(id, true);
-            this.chatbotCustodianService.checkoutChatbotEditing(chatbotDescriptor);
-        } catch (ChatbotException ex) {
-            HttpHeaders headers = new HttpHeaders();
-            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
-            return new ResponseEntity<>(headers, HttpStatus.BAD_REQUEST);
-        }
-        Map<String, String> map = new HashMap<>();
-        map.put("status", "ok");
-        return new ResponseEntity<>(map, HttpStatus.OK);
-    }
-
-
     /**
      * This method retrieves a ChatbotExportImportDescriptor, serializes the content into JSON
      * @param id

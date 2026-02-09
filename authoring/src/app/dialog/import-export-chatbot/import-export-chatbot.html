@@ -3,19 +3,6 @@
 </h1>
 
 <div mat-dialog-content>
-  @if (bot.id) {
-    <div>
-      <button class="rowButton" mat-icon-button (click)="toggleCheckOut()" matTooltip="Check-out/Check-in toggle">
-        @if (bot.editable) {
-          <mat-icon>toggle_on</mat-icon>
-        } @else {
-          <mat-icon>toggle_off</mat-icon>
-        }
-      </button>
-      <span>Toggle check-in/check-out to allow import.</span>
-      <p></p>
-    </div>
-  }
 
   @if (showButtons) {
     <button mat-button matTooltip="Download" (click)="exportBotClick()">EXPORT</button>
@@ -30,7 +17,7 @@
       </label>
       <p></p>
       @if (!fileSelected) {
-        <input type="file" (change)="onFileSelected($event)" title="IMPORT" accept="application/json" [disabled]="!bot.editable" />
+        <input type="file" (change)="onFileSelected($event)" title="IMPORT" accept="application/json" />
       }
     </fieldset>
   }

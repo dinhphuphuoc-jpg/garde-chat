@@ -5,18 +5,14 @@ import edu.utah.uauthorbot.exceptions.ChatbotValidationErrorException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.ChatNode;
 import edu.utah.uauthorbot.model.NodeTransition;
-import edu.utah.uauthorbot.model.Utterance;
 import edu.utah.uauthorbot.model.descriptors.*;
 import edu.utah.uauthorbot.model.entities.*;
 import edu.utah.uauthorbot.model.enums.Role;
-import edu.utah.uauthorbot.repository.AiAssistantRepository;
-import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
-import edu.utah.uauthorbot.repository.ChatbotRepository;
+import edu.utah.uauthorbot.repository.*;
 import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.expression.ExpressionParser;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +38,8 @@ public class ChatbotService {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private final BooleanExpressionEvaluatorService booleanExpressionEvaluatorService;
+    private final ChatbotEditLockRepository chatbotEditLockRepository;
+    private final UserRepository userRepository;
 
     public ChatbotService(
             ChatbotRepository chatbotRepository,
@@ -56,7 +54,7 @@ public class ChatbotService {
             JdbcTemplate jdbcTemplate,
             EntityManager entityManager,
 
-            BooleanExpressionEvaluatorService booleanExpressionEvaluatorService) {
+            BooleanExpressionEvaluatorService booleanExpressionEvaluatorService, ChatbotEditLockRepository chatbotEditLockRepository, UserRepository userRepository) {
         this.chatbotRepository = chatbotRepository;
         this.userService = userService;
         this.chatbotCustodianService = chatbotCustodianService;
@@ -69,6 +67,8 @@ public class ChatbotService {
         this.jdbcTemplate = jdbcTemplate;
         this.entityManager = entityManager;
         this.booleanExpressionEvaluatorService = booleanExpressionEvaluatorService;
+        this.chatbotEditLockRepository = chatbotEditLockRepository;
+        this.userRepository = userRepository;
     }
 
     
@@ -98,16 +98,31 @@ public class ChatbotService {
             chatbotDescriptor.setChatNodes(null);
             chatbotDescriptor.setNodeTransitions(null);
 
-            //decorate the descriptor to check if the chatbot is editable.
-            chatbotCustodianService.decorateChatbotDescriptorForEditableChatbotAndCustodians(chatbotDescriptor);
+            decorateDescriptorChatbotLock(chatbotDescriptor);
+            chatbotCustodianService.decorateChatbotDescriptorCustodians(chatbotDescriptor);
             chatbotDescriptors.add(chatbotDescriptor);
         } );
-
 
         return chatbotDescriptors;
     }
 
-    
+    private void decorateDescriptorChatbotLock(ChatbotDescriptor chatbotDescriptor) {
+        ChatbotEditLock chatbotEditLock = chatbotEditLockRepository.findAllByChatbotId(chatbotDescriptor.getId()).stream().findAny().orElse(null);
+        if (chatbotEditLock != null) {
+            chatbotDescriptor.setEditLock( new ChatbotEditLockDescriptor(chatbotEditLock.getId(), chatbotEditLock.getUser().getUserName(), chatbotEditLock.getLockedTs().toEpochMilli()));
+            String loggedUsername = userService.getUsernameFromLoggedUser();
+            if (loggedUsername != null && loggedUsername.equals(chatbotEditLock.getUser().getUserName())) {
+                chatbotDescriptor.setEditable(true);
+            } else {
+                chatbotDescriptor.setEditable(false);
+            }
+        }
+        else {
+            chatbotDescriptor.setEditable(true);
+        }
+    }
+
+
     public ChatbotExportImportDescriptor generateChatbotExport(String chatbotId) throws ChatbotException{
         Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
         if (chatbot == null) {
@@ -147,51 +162,6 @@ public class ChatbotService {
 
 
     /**
-     * Generates a formatted textual representation of a chatbot, including its chat nodes
-     * with associated details and transitions.
-     *
-     * @param chatbotId the unique identifier of the chatbot to generate the text for
-     * @return a string containing the textual representation of the chatbot, including its chat nodes and transitions
-     * @throws ChatbotException if the chatbot does not exist or the user is not a custodian of the chatbot
-     */
-    public String generateTextPrintChatbot(String chatbotId) throws ChatbotException{
-        Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
-        if (chatbot == null) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
-        }
-
-        User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
-        //verify is the user is a custodian of the bot
-        if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(chatbot))) {
-            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
-        }
-
-        StringBuilder sb = new StringBuilder();
-
-        sb.append("Chatbot: " + chatbot.getTitle() + "\n");
-        sb.append("CHAT NODES\n");
-        for (ChatNode chatNode : chatbot.getChatNodes()) {
-            sb.append("\nID: " + chatNode.getId() + "\n");
-            sb.append("Label: " + chatNode.getId() + "\n");
-            sb.append("Utterances:\n");
-            for (Utterance utterance : chatNode.getUtterances()) {
-               sb.append("   - " + utterance.getUtteranceText()+"\n");
-            };
-        }
-
-        sb.append("TRANSITIONS\n");
-        for(NodeTransition nodeTransition : chatbot.getNodeTransitions()) {
-            sb.append("\nID: " + nodeTransition.getId() + "\n");
-            sb.append("Label: " + nodeTransition.getText() + "\n");
-            sb.append("Source: " + nodeTransition.getSourceId() + "\n");
-            sb.append("Target: " + nodeTransition.getTargetId() + "\n");
-        }
-
-        return sb.toString();
-    }
-
-
-    /**
      * The following steps are performed to import the chatbot.
      * 1. Check if the user has custodianship privileges on the target chatbot (chatbotId). Throws ChatbotException if not
      * 2. If the imported chatbot, contains content that must be created in OpenAi, like Assistants, and files, the target chatbot must have an OpenAI API Key. Throws exception if not.
@@ -205,7 +175,6 @@ public class ChatbotService {
      * @throws ChatbotException
      */
     @Transactional
-    
     public void importChatbot(String chatbotId, ChatbotExportImportDescriptor descriptor, boolean enforceCustodianshipCheck) throws ChatbotException {
         //step 1.
         Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
@@ -215,16 +184,10 @@ public class ChatbotService {
 
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor(chatbot);
         if (enforceCustodianshipCheck) {
-//
-//            User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
-//            if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(chatbot))) {
-//                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
-//            }
-//
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
         }
-        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
 
+        chatbotCustodianService.verifyChatbotEditable(chatbotDescriptor);
 
         //Step 2
         if ( (descriptor.getAiAssistantList() != null && !descriptor.getAiAssistantList().isEmpty()) ||
@@ -253,7 +216,7 @@ public class ChatbotService {
 
         //Step 5
         for (ChatbotKnowledgeDescriptor knowledgeDescriptor : descriptor.getKnowledgeList()) {
-            ChatbotKnowledgeDescriptor newKnowledgeDescriptor = chatbotKnowledgeService.create(knowledgeDescriptor, chatbotId, enforceCustodianshipCheck);
+            chatbotKnowledgeService.create(knowledgeDescriptor, chatbotId, enforceCustodianshipCheck);
         }
 
         //Step 6
@@ -287,44 +250,11 @@ public class ChatbotService {
         if (enforceCustodianshipCheck)
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
 
-        //decorate the descriptor to check if the chatbot is editable.
-        chatbotCustodianService.decorateChatbotDescriptorForEditableChatbotAndCustodians(chatbotDescriptor);
+        //attempt lock for the user
+        chatbotCustodianService.lockChatbotForEditingForLoggedUser(chatbotDescriptor);
+        chatbotCustodianService.decorateChatbotDescriptorCustodians(chatbotDescriptor);
+
         return chatbotDescriptor;
-    }
-
-    /**
-     * Retrieves a specific chat node by its UUID from a chatbot identified by its ID.
-     * Optionally enforces custodianship checks during the operation.
-     *
-     * @param chatbotId The identifier of the chatbot from which the chat node should be retrieved.
-     * @param chatnodeUuid The UUID of the chat node to be retrieved.
-     * @param enforceCustodianshipCheck Indicates whether custodianship checks should be enforced.
-     * @return The chat node corresponding to the specified UUID, or null if no such chat node exists or the chatbot is not found.
-     * @throws ChatbotException If there is an error in retrieving the chatbot or performing the operation.
-     */
-    public ChatNode getChatbotChatnodeByUuid(String chatbotId, String chatnodeUuid, boolean enforceCustodianshipCheck) throws ChatbotException{
-        ChatbotDescriptor chatbotDescriptor = this.getChatbotById(chatbotId, enforceCustodianshipCheck);
-        if (chatbotDescriptor == null) return null;
-        ChatNode resultChatNode = chatbotDescriptor.getChatNodes().stream().filter(chatNode -> chatNode.getUuid().equals(chatnodeUuid)).findAny().orElse(null);
-        return resultChatNode;
-    }
-
-
-    /**
-     * Retrieves a specific NodeTransition for a given chatbot based on the provided chatbot ID
-     * and node transition ID. Optionally enforces a custodianship check during the process.
-     *
-     * @param chatbotId the unique identifier of the chatbot whose node transition is to be retrieved
-     * @param nodeTransitionId the unique identifier of the node transition to retrieve
-     * @param enforceCustodianshipCheck a flag indicating whether custodianship validation should be enforced
-     * @return the NodeTransition object matching the provided nodeTransitionId, or null if not found
-     * @throws ChatbotException if an error occurs while retrieving the chatbot or its node transitions
-     */
-    public NodeTransition getChatbotNodeTransitionById(String chatbotId, String nodeTransitionId, boolean enforceCustodianshipCheck) throws ChatbotException{
-        ChatbotDescriptor chatbotDescriptor = this.getChatbotById(chatbotId, enforceCustodianshipCheck);
-        if (chatbotDescriptor == null) return null;
-        NodeTransition resultNodeTransition = chatbotDescriptor.getNodeTransitions().stream().filter(nodeTransition -> nodeTransition.getId().equals(nodeTransitionId)).findAny().orElse(null);
-        return resultNodeTransition;
     }
 
     public String getChatbotIdByUrlId(String urlId) {
@@ -346,6 +276,7 @@ public class ChatbotService {
 
         Chatbot chatbot = descriptorService.buildChatbot(bot);
         String newChatbotId = UUID.randomUUID().toString();
+        bot.setId(newChatbotId);
         chatbot.setId(newChatbotId);
         chatbot.setCreateTs(Instant.now());
 
@@ -380,7 +311,7 @@ public class ChatbotService {
         Chatbot existingBot = optionalChatbot.get();
         ChatbotDescriptor existingBotDescriptor = descriptorService.buildChatbotDescriptor(existingBot);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot( existingBotDescriptor);
-        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser( existingBotDescriptor);
+        chatbotCustodianService.verifyChatbotEditable(existingBotDescriptor);
 
         existingBot.setTitle(bot.getTitle());
 
@@ -426,7 +357,7 @@ public class ChatbotService {
         }
 
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
-        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
+        chatbotCustodianService.verifyChatbotEditable(chatbotDescriptor);
 
         bot.setTitle(chatbotDescriptor.getTitle());
         bot.setDescription(chatbotDescriptor.getDescription());

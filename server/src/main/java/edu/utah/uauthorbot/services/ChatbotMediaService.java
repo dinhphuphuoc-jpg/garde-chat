@@ -161,7 +161,7 @@ public class ChatbotMediaService {
         if (enforceCustodianshipCheck) {
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
         }
-        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
+        chatbotCustodianService.lockChatbotForEditingForLoggedUser(chatbotDescriptor);
 
         ChatbotMedia chatbotMedia = new ChatbotMedia(chatbotMediaDescriptor);
         chatbotMedia.setChatbot(chatbot);
@@ -185,7 +185,7 @@ public class ChatbotMediaService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
 
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
-        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
+        chatbotCustodianService.verifyChatbotEditable(chatbotDescriptor);
 
 
         //need to make sure the media is present on the current chatbot.
@@ -209,7 +209,7 @@ public class ChatbotMediaService {
         if (chatbotDescriptor == null)
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
-        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
+        chatbotCustodianService.lockChatbotForEditingForLoggedUser(chatbotDescriptor);
 
         chatbotMediaRepository.deleteById(id);
     }
@@ -221,7 +221,7 @@ public class ChatbotMediaService {
             throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
         if (enforceCustodianshipCheck)
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
-        chatbotCustodianService.verifyIfChatbotEditingIsCheckedOutByLoggedUser(chatbotDescriptor);
+        chatbotCustodianService.lockChatbotForEditingForLoggedUser(chatbotDescriptor);
         chatbotMediaRepository.deleteAllByChatbot(chatbot);
     }
 }
