@@ -162,17 +162,6 @@ public class CoordinatorService {
                 String redcapRecordId = slotData.get(REDCAPRECORDID);
                 slotData.remove(REDCAPRECORDID);
                 chatbotSession = getOrCreateRedcapChatbotSession(chatbotDescriptor, slotData, profile, initialIntent, sftpPersist, redcapRecordId );
-//                RedcapAccount redcapAccount = chatbotDescriptor.getRedcapAccount();
-//
-//                //now we need to know what kind of cardinality we are having for the redcap tied session with the chatbot
-//                String redcapRecordId = slotData.get("redcapRecordId");
-//                ChatbotSession existingActiveChatbotSession = chatbotSessionService.findNonClosedSessionBasedOnRedcapRecordId(chatbotId, redcapRecordId);
-//
-//
-//                if (redcapAccount.getSessionCardinalityType() == RedcapSessionCardinalityType.UNIQUE)
-//                if (existingActiveChatbotSession == null)
-//                    //here we register an anonymous session on the fly
-//                    chatbotSession = this.chatbotSessionService.createAnonymousSession(chatbotId, profile, initialIntent, sftpPersist, slotData);
             }
 
         } else {

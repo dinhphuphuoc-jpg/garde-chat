@@ -13,6 +13,7 @@ public class Properties {
     private int botTypingCharactersPerSecond;
     private int readDelayCharactersPerSecond;
     private SftpTarget sftpTarget;
+    private LoggingConfig loggingConfig;
 
 
     public Properties() {
@@ -104,5 +105,13 @@ public class Properties {
 
     public void setSftpTarget(SftpTarget sftpTarget) {
         this.sftpTarget = sftpTarget;
+    }
+
+    public LoggingConfig getLoggingConfig() {
+        return loggingConfig;
+    }
+
+    public void setLoggingConfig(LoggingConfig loggingConfig) {
+        this.loggingConfig = loggingConfig;
     }
 }

@@ -92,7 +92,7 @@ public class BotCoordinatorController {
                     }
                 }
             }
-            String launchIpAddress = servletRequest.getRemoteAddr();
+
             return new ResponseEntity<>(this.coordinatorService.launchChatbotSession(sessionId, profile, initialIntent, persistSftp,slotData), HttpStatus.OK);
         } catch (ChatbotException ex) {
             return ControllerUtils.generateErrorResponse(ex);

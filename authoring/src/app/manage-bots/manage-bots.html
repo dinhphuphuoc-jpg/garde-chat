@@ -38,7 +38,7 @@
     }
 
 
-    <tr mat-header-row *matHeaderRowDef="tableObj.displayedColumns"></tr>
+    <tr mat-header-row *matHeaderRowDef="tableObj.displayedColumns; sticky: true"></tr>
     <tr mat-row *matRowDef="let row; columns: tableObj.displayedColumns;"  (click)="authorCanvasClick($event, row)"
     ></tr>
   </table>
