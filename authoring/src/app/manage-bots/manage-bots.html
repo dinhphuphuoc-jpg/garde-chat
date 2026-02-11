@@ -16,7 +16,11 @@
         <th mat-header-cell *matHeaderCellDef  mat-sort-header sortActionDescription="Sort by {{keyColumn}}">{{getColumnTitle(keyColumn)}}</th>
         <td mat-cell *matCellDef="let bot">
             @if(keyColumn==='custodians') {
-              <span>{{custodiansListString(bot)}}</span>
+              <span>
+                {{custodiansListString(bot)}}
+              </span>
+            } @else if(keyColumn==='editLockBy') {
+              <span>{{editLockedBy(bot)}}</span>
             } @else if(keyColumn!=='actions') {
               <span>{{formatDataIfNeeded(bot[keyColumn], keyColumn)}}</span>
             } @else if (keyColumn==='actions') {
@@ -34,7 +38,7 @@
     }
 
 
-    <tr mat-header-row *matHeaderRowDef="tableObj.displayedColumns"></tr>
+    <tr mat-header-row *matHeaderRowDef="tableObj.displayedColumns; sticky: true"></tr>
     <tr mat-row *matRowDef="let row; columns: tableObj.displayedColumns;"  (click)="authorCanvasClick($event, row)"
     ></tr>
   </table>

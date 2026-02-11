@@ -65,6 +65,17 @@
 
   </fieldset>
   <p></p>
+  <fieldset>
+    <legend>Logging configuration</legend>
+    <mat-checkbox
+      [ngModel]="sessionLoggingEnabled"
+      (ngModelChange)="sessionLoggingEnabled = $event">
+      Log session launch IP address
+    </mat-checkbox>
+  </fieldset>
+  <p></p>
+
+
 
   <mat-form-field class="example-form-field" appearance="fill">
     <mat-label>Create Session Secret</mat-label>

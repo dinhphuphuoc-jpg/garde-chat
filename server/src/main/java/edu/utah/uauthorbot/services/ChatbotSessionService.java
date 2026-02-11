@@ -4,6 +4,7 @@ import edu.utah.uauthorbot.Utils;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.DataSlot;
+import edu.utah.uauthorbot.model.LoggingConfig;
 import edu.utah.uauthorbot.model.RedcapAccount;
 import edu.utah.uauthorbot.model.Transcript;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
@@ -233,7 +234,10 @@ public class ChatbotSessionService {
         //start chatbot session if needed
         if (chatbotSession.getStatus() == ChatbotSessionStatus.CREATED) {
             chatbotSession.setStatus(ChatbotSessionStatus.IN_PROGRESS);
-            chatbotSession.setLaunchIpAddress(httpRequestService.resolveRequesterIpAddress());
+            LoggingConfig loggingConfig = chatbotSession.getChatbot().getProperties().getLoggingConfig();
+            if (loggingConfig != null && loggingConfig.isSessionLaunchIpAddress()) {
+                chatbotSession.setLaunchIpAddress(httpRequestService.resolveRequesterIpAddress());
+            }
             chatbotSession.setStartTs(Utils.now());
             chatbotSessionRepository.save(chatbotSession);
         }

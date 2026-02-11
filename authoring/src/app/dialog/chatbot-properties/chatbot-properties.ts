@@ -38,6 +38,19 @@ export class ChatbotProperties implements OnInit {
     this.dialogRef.close();
   }
 
+  get sessionLoggingEnabled(): boolean {
+    return !!this.chatbot.properties.loggingConfig?.sessionLaunchIpAddress;
+  }
+
+  set sessionLoggingEnabled(value: boolean) {
+    if (!this.chatbot.properties.loggingConfig) {
+      this.chatbot.properties.loggingConfig = {
+        sessionLaunchIpAddress: false
+      };
+    }
+    this.chatbot.properties.loggingConfig.sessionLaunchIpAddress = value;
+  }
+
   addSFTPTargetServer() {
     if (!this.chatbot.properties.sftpTarget) {
       this.chatbot.properties.sftpTarget = {

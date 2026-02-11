@@ -5,19 +5,16 @@
   }
 </mat-label>
 
+@if (!isChatbotEditable) {
+  <div class="read-only-status">
+    Read-only: This chatbot is being edited by another user ({{ chatbot?.editLock?.username }}).
+  </div>
+}
+
 <mat-drawer-container class="example-container" autosize>
+  @if(isChatbotEditable) {
   <mat-drawer [opened]="drawerOpened" #drawer class="example-sidenav" mode="side">
     <mat-divider aria-orientation="horizontal"></mat-divider>
-    @if(!chatbotEditable) {
-      <button class="side_menu" mat-raised-button (click)="toggleEdit()" [matTooltip]="getCheckoutInfo()">
-        Edit Check-out
-      </button>
-    }
-    <mat-divider aria-orientation="horizontal"></mat-divider>
-    @if(chatbotEditable) {
-      <button class="side_menu" mat-raised-button (click)="toggleEdit()">
-        Edit Check-in
-      </button>
 
       <div>
         <mat-divider aria-orientation="horizontal"></mat-divider>
@@ -30,97 +27,92 @@
         </button>
 
 
-        <mat-divider aria-orientation="horizontal"></mat-divider>
-        <button [ngStyle]="{'background-color': chatbotModified === true ? 'rgb(192,237,145)' : 'lightgrey'}" class="side_menu" mat-raised-button (click)="saveBot()" [disabled]="!chatbot">
-          Save
-        </button>
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button [ngStyle]="{'background-color': chatbotModified === true ? 'rgb(192,237,145)' : 'lightgrey'}" class="side_menu" mat-raised-button (click)="saveBot()" [disabled]="!chatbot">
+        Save
+      </button>
 
-        <mat-divider aria-orientation="horizontal"></mat-divider>
-        <button class="side_menu" mat-raised-button (click)="openDialogChatbotTranslation()" [disabled]="!chatbot">
-          Translation
-        </button>
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="openDialogChatbotTranslation()" [disabled]="!chatbot">
+        Translation
+      </button>
 
-        <mat-divider aria-orientation="horizontal"></mat-divider>
-        <button class="side_menu" mat-raised-button (click)="removeSelected()" [disabled]="!chatbot">
-          Remove Selected
-        </button>
-        <!--            <mat-divider aria-orientation="horizontal"></mat-divider>-->
-        <!--            <button class="side_menu" mat-raised-button (click)="removeStrayTransitions()" [disabled]="!chatbot">-->
-        <!--                Remove Stray Transitions-->
-        <!--            </button>-->
-        <mat-divider aria-orientation="horizontal"></mat-divider>
-        <button class="side_menu" mat-raised-button (click)="navigateToMediaLibraryComponent()"
-                [disabled]="!chatbot">
-          Media Library
-        </button>
-
-
-        <mat-divider aria-orientation="horizontal"></mat-divider>
-        <button class="side_menu" mat-raised-button (click)="navigateToAiAssistantsComponent()"
-                [disabled]="!chatbot">
-          AI Assistants
-        </button>
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="removeSelected()" [disabled]="!chatbot">
+        Remove Selected
+      </button>
+      <!--            <mat-divider aria-orientation="horizontal"></mat-divider>-->
+      <!--            <button class="side_menu" mat-raised-button (click)="removeStrayTransitions()" [disabled]="!chatbot">-->
+      <!--                Remove Stray Transitions-->
+      <!--            </button>-->
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="navigateToMediaLibraryComponent()"
+              [disabled]="!chatbot">
+        Media Library
+      </button>
 
 
-        <mat-divider aria-orientation="horizontal"></mat-divider>
-        <button class="side_menu" mat-raised-button (click)="navigateToKnowledgeComponent()" [disabled]="!chatbot">
-          Knowledge Library
-        </button>
-
-        <mat-divider aria-orientation="horizontal"></mat-divider>
-        <button class="side_menu" mat-raised-button (click)="openDialogBotProperties()" [disabled]="!chatbot">
-          Bot properties
-        </button>
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="navigateToAiAssistantsComponent()"
+              [disabled]="!chatbot">
+        AI Assistants
+      </button>
 
 
-        <mat-divider aria-orientation="horizontal"></mat-divider>
-        <button class="side_menu" mat-raised-button (click)="initializeDemoChatSession()" [disabled]="!chatbot">
-          Start chat with bot
-        </button>
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="navigateToKnowledgeComponent()" [disabled]="!chatbot">
+        Knowledge Library
+      </button>
 
-        <mat-divider aria-orientation="horizontal"></mat-divider>
-        <button class="side_menu" mat-raised-button (click)="endChatWithBotClick()" [disabled]="!chatbot">
-          End chat with bot
-        </button>
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="openDialogBotProperties()" [disabled]="!chatbot">
+        Bot properties
+      </button>
 
 
-        <mat-divider></mat-divider>
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="initializeDemoChatSession()" [disabled]="!chatbot">
+        Start chat with bot
+      </button>
 
-        @if (chatbot) {
-          <div>
-            <mat-list>
-              <mat-list-item>
-                <span matListItemTitle>Data Slots
-                <button mat-icon-button (click)="openCreateDataSlotDialog(-1)">
-                  <mat-icon>add</mat-icon>
-                </button>
+      <mat-divider aria-orientation="horizontal"></mat-divider>
+      <button class="side_menu" mat-raised-button (click)="endChatWithBotClick()" [disabled]="!chatbot">
+        End chat with bot
+      </button>
+
+
+      <mat-divider></mat-divider>
+      @if (chatbot) {
+        <div>
+          <mat-list>
+            <mat-list-item>
+              <span matListItemTitle>Data Slots
+              <button mat-icon-button (click)="openCreateDataSlotDialog(-1)">
+                <mat-icon>add</mat-icon>
+              </button>
 </span>
-                <mat-divider></mat-divider>
+              <mat-divider></mat-divider>
+            </mat-list-item>
+          </mat-list>
+          <mat-divider></mat-divider>
+          <mat-list>
+            @for(slot of chatbot.properties.dataSlots ; let slotIndex = $index; track slot.name) {
+              <mat-list-item>
+
+                <span matListItemTitle (dblclick)="openCreateDataSlotDialog(slotIndex)">
+                  <button mat-icon-button (click)="removeSlot(slot.name)">
+                  <mat-icon>remove</mat-icon>
+                  </button>
+                  {{ slot.name }} ({{ slot.dataType }})
+                </span>
               </mat-list-item>
-            </mat-list>
 
-            <mat-divider></mat-divider>
+            }
+          </mat-list>
+        </div>
+      }
+    </div>
 
-            <mat-list>
-              @for(slot of chatbot.properties.dataSlots ; let slotIndex = $index; track slot.name) {
-                <mat-list-item>
-
-                  <span matListItemTitle (dblclick)="openCreateDataSlotDialog(slotIndex)">
-                    <button mat-icon-button (click)="removeSlot(slot.name)">
-                    <mat-icon>remove</mat-icon>
-                    </button>
-                    {{ slot.name }} ({{ slot.dataType }})
-                  </span>
-                </mat-list-item>
-
-              }
-            </mat-list>
-
-          </div>
-        }
-      </div>
-
-    }
 
 
     @if (displayChatbotWidget) {
@@ -137,6 +129,7 @@
     </button> -->
 
   </mat-drawer>
+  }
 
   <div class="example-sidenav-content">
     <div class="graph-toolbar-div" #toolbarContainer></div>

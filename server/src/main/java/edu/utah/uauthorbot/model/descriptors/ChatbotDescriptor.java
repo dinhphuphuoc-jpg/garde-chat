@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot.model.descriptors;
 
 import edu.utah.uauthorbot.model.*;
+import edu.utah.uauthorbot.model.entities.ChatbotEditLock;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -19,10 +20,8 @@ public class ChatbotDescriptor {
     private RedcapAccount redcapAccount;
     private String description;
     private List<String> custodianSet;
-
-    private boolean editable;
-    private String editCheckoutInfo;
-    private Date editCheckoutDate;
+    private ChatbotEditLockDescriptor editLock;
+    private boolean isEditable;
 
     public ChatbotDescriptor() {
     }
@@ -120,35 +119,27 @@ public class ChatbotDescriptor {
         this.redcapAccount = redcapAccount;
     }
 
-    public boolean isEditable() {
-        return editable;
-    }
-
-    public void setEditable(boolean editable) {
-        this.editable = editable;
-    }
-
-    public String getEditCheckoutInfo() {
-        return editCheckoutInfo;
-    }
-
-    public void setEditCheckoutInfo(String editCheckoutInfo) {
-        this.editCheckoutInfo = editCheckoutInfo;
-    }
-
-    public Date getEditCheckoutDate() {
-        return editCheckoutDate;
-    }
-
-    public void setEditCheckoutDate(Date editCheckoutDate) {
-        this.editCheckoutDate = editCheckoutDate;
-    }
-
     public String getDescription() {
         return description;
     }
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public ChatbotEditLockDescriptor getEditLock() {
+        return editLock;
+    }
+
+    public void setEditLock(ChatbotEditLockDescriptor editLock) {
+        this.editLock = editLock;
+    }
+
+    public boolean isEditable() {
+        return isEditable;
+    }
+
+    public void setEditable(boolean editable) {
+        isEditable = editable;
     }
 }

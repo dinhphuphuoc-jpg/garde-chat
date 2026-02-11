@@ -143,46 +143,6 @@ export class ImportExportChatbot {
     }
   }
 
-  toggleCheckOut() {
-    if (!this.bot || !this.bot.id) return;
-    if (!!this.bot.editable) {
-      //check in
-      this.chatbotService.checkinEdit(this.bot.id).subscribe({
-        next: (data: any) => {
-          this.bot.editable = false;
-        },
-        error: (err: any) => {
-          if (err.headers.get('Chatbot-Error-Message'))
-            this.showError(err.headers.get('Chatbot-Error-Message'));
-          else
-            this.showError('Error checking in the bot. Please try again later.');
-
-        },
-        complete: () => {
-
-        }
-      });
-    } else {
-      //check out
-      this.chatbotService.checkoutEdit(this.bot.id).subscribe( {
-        next: (data: any) => {
-          this.bot.editable = true;
-        },
-        error: (err: any) => {
-          if (err.headers.get('Chatbot-Error-Message'))
-            this.showError(err.headers.get('Chatbot-Error-Message'));
-          else
-            this.showError('Error checking out the bot. Please try again later.');
-
-        },
-        complete: () => {
-
-        }
-      });
-    }
-
-  }
-
   showError(err: string) {
     this.snackBarService.openSnackBar(err, "error");
   }

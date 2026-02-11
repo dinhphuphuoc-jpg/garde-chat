@@ -2,6 +2,15 @@ table {
   width: 100%;
 }
 
+.mat-mdc-header-row {
+  background-color: #fff;
+  z-index: 2;
+}
+
+.mat-mdc-header-cell {
+  background-color: #fff;
+}
+
 .mat-mdc-row:hover {
   background-color: gainsboro;
 }

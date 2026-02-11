@@ -28,7 +28,9 @@ export class Home implements OnInit{
   }
 
   doSignout() {
-    this.authService.signout();
+    this.authService.signout().subscribe(value => {
+      this.router.navigateByUrl('clientsignin');
+    });
   }
 
 

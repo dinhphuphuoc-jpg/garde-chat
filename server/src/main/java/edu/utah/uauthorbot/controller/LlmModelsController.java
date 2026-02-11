@@ -4,6 +4,8 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.LlmModel;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.LlmModelsDescriptor;
+import edu.utah.uauthorbot.model.entities.Chatbot;
+import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.services.ChatbotService;
 import edu.utah.uauthorbot.services.llm.LlmModelsService;
 import org.slf4j.Logger;
@@ -21,16 +23,16 @@ import java.util.Map;
 public class LlmModelsController {
 
     private final LlmModelsService llmModelsService;
-    private final ChatbotService chatbotService;
+    private final ChatbotRepository chatbotRepository;
+
 
     @Value("#{${uauthorbot.llmserver.openai.supported-models-map}}")
     private Map<String, String> openAiSupportedModelsMap;
 
 
-    public LlmModelsController( LlmModelsService llmModelsService, ChatbotService chatbotService) {
+    public LlmModelsController(LlmModelsService llmModelsService, ChatbotRepository chatbotRepository) {
         this.llmModelsService = llmModelsService;
-        this.chatbotService = chatbotService;
-
+        this.chatbotRepository = chatbotRepository;
     }
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -49,14 +51,14 @@ public class LlmModelsController {
     @GetMapping("/{chatbotId}")
     public HttpEntity<LlmModelsDescriptor> getLlmModelsPerChatbot(@PathVariable("chatbotId") String chatbotId) {
         try {
-            ChatbotDescriptor chatbotDescriptor = chatbotService.getChatbotById(chatbotId, true);
-            if (chatbotDescriptor == null) {
+            Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
+            if (chatbot == null) {
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }
 
             LlmModelsDescriptor llmModelsDescriptor = llmModelsService.getLlmModels();
 
-            if (chatbotDescriptor.getOpenAiApiKey() != null && !chatbotDescriptor.getOpenAiApiKey().isEmpty() && !chatbotDescriptor.getOpenAiApiKey().isBlank()) {
+            if (chatbot.getOpenAiApiKey() != null && !chatbot.getOpenAiApiKey().isEmpty() && !chatbot.getOpenAiApiKey().isBlank()) {
                 this.openAiSupportedModelsMap.forEach( (modelKey, modelName) -> {
                     LlmModel llmModel = new LlmModel();
                     llmModel.setModel("openai-"+modelKey);

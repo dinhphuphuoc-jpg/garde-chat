@@ -1,6 +1,9 @@
 package edu.utah.uauthorbot.filter;
 
 import edu.utah.uauthorbot.JwtUtil;
+import edu.utah.uauthorbot.exceptions.security.JwtTokenMalformedException;
+import edu.utah.uauthorbot.exceptions.security.JwtTokenMissingException;
+import edu.utah.uauthorbot.services.AccessTokenService;
 import edu.utah.uauthorbot.services.UserAuthService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -21,12 +24,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
     private final UserAuthService userAuthService;
+    private final AccessTokenService accessTokenService;
 
     public JwtAuthenticationFilter(
             JwtUtil jwtUtil,
-            UserAuthService userAuthService){
+            UserAuthService userAuthService, AccessTokenService accessTokenService){
         this.jwtUtil = jwtUtil;
         this.userAuthService = userAuthService;
+        this.accessTokenService = accessTokenService;
     }
 
     @Override
@@ -44,6 +49,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // Optional - verification
         jwtUtil.validateToken(token);
+        try {
+            accessTokenService.isAccessTokenValidAndWhiteListed(token);
+        } catch (Exception e) {
+            throw new JwtTokenMissingException("Invalid JWT token");
+        }
 
         String userName = jwtUtil.getUserName(token);
 

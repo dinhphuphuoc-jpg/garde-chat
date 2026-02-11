@@ -23,6 +23,8 @@ const PROXY_CONFIG = [
             "/signup",
           "/refreshToken",
           "/refreshToken/",
+          "/logout",
+          "/logout/",
             "/videoViewingLog/event",
             "/changePassword",
             "/system",

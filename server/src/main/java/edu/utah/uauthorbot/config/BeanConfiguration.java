@@ -1,6 +1,7 @@
 package edu.utah.uauthorbot.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import edu.utah.uauthorbot.adapters.LocalDateAdapter;
@@ -103,7 +104,9 @@ public class BeanConfiguration {
     //   {"build":{"artifact":"uauthorbot","name":"uauthorbot","time":"2024-02-13T21:32:43.161Z","version":"1.0-SNAPSHOT","group":"edu.utah"}}
     @Bean
     public ObjectMapper objectMapper() {
-        return new ObjectMapper();
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        return mapper;
     }
 
 }
