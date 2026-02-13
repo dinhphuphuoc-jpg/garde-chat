@@ -235,7 +235,8 @@ export class ManageBots  implements OnInit {
         serverUrl: '',
         apiToken: '',
         sessionCardinalityType: 'UNIQUE_ACTIVE',
-      }
+      },
+      editable: true,
     }
     this.openEditDialog(newBot);
   }
@@ -247,10 +248,6 @@ export class ManageBots  implements OnInit {
     event.stopPropagation();
   }
 
-  dataReportsClick(event: MouseEvent, bot: Chatbot) {
-    this.router.navigateByUrl('/clientreports/' + bot.id);
-    event.stopPropagation();
-  }
 
   dataDownloadClick(event: MouseEvent, bot: Chatbot) {
     if (bot.id)
