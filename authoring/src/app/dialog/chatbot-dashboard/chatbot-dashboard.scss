@@ -1,0 +1,93 @@
+/* ===== STRUCTURAL ELEMENTS ===== */
+/* Dialog Container */
+.dialog-container {
+  position: relative;
+}
+
+/* Dialog Header */
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 6px;
+  border-bottom: 1px solid #e0e0e0;
+
+  h2 {
+    margin: 0;
+    color: #3f51b5;
+  }
+}
+
+/* Dialog Content */
+.dialog-content {
+  padding: 12px;
+  max-height: 80vh;
+  min-height: 400px;
+  overflow-y: auto;
+}
+
+/* ===== OVERLAYS & SPECIAL STATES ===== */
+/* Loading Overlay - Covers entire dialog including header */
+.loading-overlay-full-dialog {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1010;
+
+  p {
+    margin-top: 16px;
+    color: #666;
+  }
+}
+
+/* ===== CONTENT COMPONENTS ===== */
+/* Filter Controls */
+.filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+
+  .categorical-filter {
+    min-width: 150px;
+    flex: 0 0 auto;
+
+    mat-form-field {
+      width: 100%;
+    }
+  }
+
+  .download-button {
+    color: #3f51b5;
+    margin-top: 8px;
+    flex: 0 0 auto;
+  }
+}
+
+/* Time Controls */
+.time-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 4px 0 30px 0;
+
+  .time-interval-select {
+    flex-shrink: 0;
+    width: 120px;
+  }
+
+  .date-range-slider {
+    flex: 1;
+    height: 40px;
+    display: flex;
+    align-items: center;
+  }
+}

@@ -16,6 +16,8 @@ import {ViewCustodiansChatbot} from '../dialog/view-custodians-chatbot/view-cust
 import {EditBot} from '../dialog/edit-bot/edit-bot';
 import {HttpResponse} from '@angular/common/http';
 import {saveAs} from 'file-saver';
+import {ChatbotDashboard} from "../dialog/chatbot-dashboard/chatbot-dashboard";
+
 import {catchError} from 'rxjs/operators';
 
 @Component({
@@ -385,4 +387,19 @@ export class ManageBots  implements OnInit {
     });
   }
 
+  chatbotDashboardClick(event: MouseEvent, bot: Chatbot) {
+    event.stopPropagation();
+    this.openChatbotDashboardDialog(bot);
+  }
+
+  private openChatbotDashboardDialog(chatbot: Chatbot) {
+    const dialogRef = this.dialog.open(ChatbotDashboard, {
+      data: chatbot,
+      disableClose: true,
+    });
+
+    dialogRef.afterClosed().subscribe((result: any) => {
+      // No action needed after closing the dashboard dialog
+      });
+    }
 }

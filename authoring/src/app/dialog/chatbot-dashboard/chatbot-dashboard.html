@@ -1,0 +1,111 @@
+<div class="dialog-container">
+  <!-- Loading overlay - covers ENTIRE dialog including header -->
+  @if (isLoading) {
+    <div class="loading-overlay-full-dialog">
+      <mat-spinner></mat-spinner>
+      <p>Loading session data...</p>
+    </div>
+  }
+
+  <!-- Dialog Header -->
+  <div class="dialog-header">
+    <h2 mat-dialog-title>Number of Sessions: {{ chatbot.title }}</h2>
+    <button mat-icon-button (click)="onClose()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Dialog Content -->
+  <div mat-dialog-content class="dialog-content">
+    <!-- Categorical filters and action buttons -->
+    <div class="filter-controls">
+      <div class="categorical-filter">
+        <mat-form-field>
+          <mat-label>Session Type</mat-label>
+          <mat-select multiple [value]="selectedSessionTypes" (selectionChange)="onCategoricalSelectionChange('selectedSessionTypes', $event.value)">
+            <mat-option value="all">All</mat-option>
+            <mat-option value="anonymous">Anonymous</mat-option>
+            <mat-option value="registered">Registered</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      @if (availableLanguages.length > 0) {
+        <div class="categorical-filter">
+          <mat-form-field>
+            <mat-label>Language</mat-label>
+            <mat-select multiple [value]="selectedLanguages" (selectionChange)="onCategoricalSelectionChange('selectedLanguages', $event.value)">
+              <mat-option value="all">All</mat-option>
+              @for (language of availableLanguages; track language) {
+                <mat-option [value]="language">
+                  {{ formatLabel(language) }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      }
+
+      @if (availableStatuses.length > 0) {
+        <div class="categorical-filter">
+          <mat-form-field>
+            <mat-label>Status</mat-label>
+            <mat-select multiple [value]="selectedStatuses" (selectionChange)="onCategoricalSelectionChange('selectedStatuses', $event.value)">
+              <mat-option value="all">All</mat-option>
+              @for (status of availableStatuses; track status) {
+                <mat-option [value]="status">
+                  {{ formatLabel(status) }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      }
+
+      @if (availableDeliveryModes.length > 0) {
+        <div class="categorical-filter">
+          <mat-form-field>
+            <mat-label>Delivery Mode</mat-label>
+            <mat-select multiple [value]="selectedDeliveryModes" (selectionChange)="onCategoricalSelectionChange('selectedDeliveryModes', $event.value)">
+              <mat-option value="all">All</mat-option>
+              @for (mode of availableDeliveryModes; track mode) {
+                <mat-option [value]="mode">
+                  {{ formatLabel(mode) }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      }
+
+      <!-- Download button -->
+      <button mat-icon-button (click)="dataDownloadClick()" matTooltip="Download session data detail as CSV"
+              class="download-button">
+        <mat-icon>download</mat-icon>
+      </button>
+    </div>
+
+    <!-- Dashboard chart and controls -->
+    <div id="dashboard_div">
+      <!-- Main chart -->
+      <div id="chart_div"></div>
+
+      <!-- Control bar -->
+      <div class="time-controls">
+        <!-- Time Interval Selector -->
+        <mat-select [(value)]="selectedTimeInterval"
+                    (selectionChange)="onTimeIntervalChange($event.value)"
+                    class="time-interval-select">
+          @for (option of timeIntervalOptions; track option.value) {
+            <mat-option [value]="option.value">
+              {{option.label}}
+            </mat-option>
+          }
+        </mat-select>
+
+        <!-- Date Range Slider -->
+        <div id="date_range_slider_div" class="date-range-slider"></div>
+      </div>
+    </div>
+  </div>
+</div>

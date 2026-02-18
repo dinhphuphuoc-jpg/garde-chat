@@ -6,6 +6,11 @@
 
 
   <mat-label>Session ID: {{chatbotSession.sessionId}}</mat-label>
+
+  <button class="rowButton" mat-icon-button (click)="downloadSessionCsv()" matTooltip="Download Session Transcript as CSV">
+    <mat-icon>download</mat-icon>
+  </button>
+
   <p></p>
   <mat-label>Session Label: {{chatbotSession.label}}</mat-label>
   <p></p>

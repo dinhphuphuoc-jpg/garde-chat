@@ -30,6 +30,7 @@
                   <button mat-icon-button class="rowButton" (click)="editClick($event, bot)" matTooltip="Edit bot"><mat-icon>edit</mat-icon></button>
                   <button mat-icon-button class="rowButton" (click)="dataDownloadClick($event, bot)" matTooltip="Data session download"><mat-icon>download</mat-icon></button>
                   <button mat-icon-button class="rowButton" (click)="importExportBotClick($event, bot)" matTooltip="Import/Export chatbot"><mat-icon>sync</mat-icon></button>
+                  <button mat-icon-button class="rowButton" (click)="chatbotDashboardClick($event, bot)" matTooltip="Chatbot dashboard"><mat-icon>dashboard</mat-icon></button>
                   <button mat-icon-button class="rowButton" (click)="viewCustodiansClick($event, bot)" matTooltip="Chatbot custodians (read-only): {{custodiansListString(bot)}}"><mat-icon>group</mat-icon></button>
               </span>
           }
