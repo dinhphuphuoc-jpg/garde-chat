@@ -212,9 +212,9 @@ public class LlmConversationService {
             llmResponse.setOutputTokenCount(responseAnswer.tokenUsage().outputTokenCount() );
 
         } catch (Exception e) {
-            answer = "Error running the assistant. Assistant timeout is set to " +chatTimeoutSeconds+ " seconds. \nError message: " +  e.getMessage();
+            answer = "Error running the assistant. \nError message: " +  e.getMessage();
             llmResponse.setAssistantId(assistantId);
-            llmResponse.setResponse(null);
+            llmResponse.setResponse(answer);
             llmResponse.setError(answer);
             logger.error("Error running the assistant.", e);
         }
@@ -280,6 +280,8 @@ public class LlmConversationService {
                     .topP(topP)
                     .logRequests(false)
                     .logResponses(false)
+                    .maxRetries(0)
+                    .returnThinking(false)
                     .timeout(Duration.ofSeconds(chatTimeoutSeconds))
                     .build();
         } else {
@@ -288,7 +290,9 @@ public class LlmConversationService {
                     .modelName(modelName)
                     .temperature(temperature)
                     .topP(topP)
+                    .maxRetries(0)
                     .logRequests(false)
+                    .returnThinking(false)
                     .logResponses(false)
                     .timeout(Duration.ofSeconds(chatTimeoutSeconds))
                     .build();

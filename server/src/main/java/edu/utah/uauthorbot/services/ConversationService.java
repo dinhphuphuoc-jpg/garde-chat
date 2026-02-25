@@ -861,7 +861,6 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             logger.error("Error when running request to LLM processor", e);
             llmResponse = new LlmResponse();
             llmResponse.setError("Error on LLM module to process message message. " + e.getMessage() );
-            throw new RuntimeException(e);
         }
 
         return llmResponse;

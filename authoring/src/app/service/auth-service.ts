@@ -96,6 +96,10 @@ export class AuthService {
         // console.log('token refreshed. NEW token ' + this.getToken());
         this.startRefreshTokenTimer();
         return resp;
+      }),
+      catchError(() => {
+        this.handleAutoLogout();
+        return of(null);
       }));
   }
 
@@ -114,6 +118,14 @@ export class AuthService {
   private stopRefreshTokenTimer() {
     if (this.refreshTokenTimeout)
       clearTimeout(this.refreshTokenTimeout);
+  }
+
+  private handleAutoLogout() {
+    sessionStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    this.stopRefreshTokenTimer();
+    alert('Your session expired. Please sign in again.');
+    this.router.navigateByUrl('clientsignin');
   }
 
 }
