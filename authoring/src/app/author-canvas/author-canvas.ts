@@ -43,6 +43,7 @@ import {
   DomHelpers, ModelXmlSerializer, ImageShape,
   Rectangle, RhombusShape,
   Perimeter,
+  registerModelCodecs,
 
 } from '@maxgraph/core';
 import {SnackbarService} from '../service/snackbar-service';
@@ -59,6 +60,7 @@ import {ChatbotTranslation} from '../dialog/chatbot-translation/chatbot-translat
   styleUrl: './author-canvas.scss'
 })
 export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
+  private static modelCodecsRegistered = false;
   @ViewChild("graphContainer") containerElementRef: ElementRef | any;
   @ViewChild("toolbarContainer") toolbarElementRef: ElementRef | any;
   graph!: Graph;
@@ -100,6 +102,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
   }
 
   ngOnInit(): void {
+    this.ensureModelCodecsRegistered();
     this.environmentApiUrl = environment.apiUrl;
     this.signInCheck();
     this.route.paramMap.subscribe((params: any) => {
@@ -108,6 +111,12 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
       this.initSupportedModelsMap();
       this.loadChatbot();
     })
+  }
+
+  private ensureModelCodecsRegistered(): void {
+    if (AuthorCanvas.modelCodecsRegistered) return;
+    registerModelCodecs();
+    AuthorCanvas.modelCodecsRegistered = true;
   }
 
 

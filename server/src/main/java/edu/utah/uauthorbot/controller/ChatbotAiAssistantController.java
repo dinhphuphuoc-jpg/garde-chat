@@ -74,6 +74,8 @@ public class ChatbotAiAssistantController {
             LlmResponse response = assistantService.testChatbotAssistant(knowledgeFiles, userMessage, chatbotId, model, instructions, sessionId, temperature, topP, maxHistoryMessages );
             returnMap.put("response", response.getResponse() );
             returnMap.put("responseTimeMillis", response.getResponseTimeMs());
+            returnMap.put("inputTokenCount", response.getInputTokenCount() );
+            returnMap.put("outputTokenCount", response.getOutputTokenCount());
 
             return new ResponseEntity<>(returnMap, HttpStatus.OK);
         } catch (ChatbotException chatbotException) {

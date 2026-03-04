@@ -12,10 +12,11 @@ import {EditUser} from '../dialog/edit-user/edit-user';
 
 import {SharedMaterialModule} from '../shared-material.module';
 import {MatPaginator} from '@angular/material/paginator';
+import {FormsModule} from '@angular/forms';
 
 @Component({
   selector: 'app-manage-users',
-  imports: [SharedMaterialModule],
+  imports: [SharedMaterialModule, FormsModule],
   templateUrl: './manage-users.html',
   styleUrl: './manage-users.scss'
 })
@@ -29,6 +30,9 @@ export class ManageUsers implements OnInit{
     "displayedColumns":[],
     "dataSource":new MatTableDataSource()
   }
+
+  filterField: string = "userName";
+  filterValue: string = "";
 
   public keysOfTableDataArray: Array<{ columnName: string, isDisplayed: boolean, columnTitle: string }> = [
     { columnName: "id", isDisplayed: false, columnTitle: "ID" },
@@ -60,6 +64,9 @@ export class ManageUsers implements OnInit{
               private _liveAnnouncer: LiveAnnouncer,) { }
 
   ngOnInit(): void {
+    if (!this.keysOfTableDataArray.some(item => item.columnName === this.filterField)) {
+      this.filterField = this.keysOfTableDataArray[0]?.columnName ?? "";
+    }
     this.loadUsers();
     this.resetDisplayColumns();
   }
@@ -94,6 +101,8 @@ export class ManageUsers implements OnInit{
           this.tableObj.dataSource = new MatTableDataSource(this.users);
           this.tableObj.dataSource.sort = this.sort;
           this.tableObj.dataSource.paginator = this.paginator;
+          this.configureFilterPredicate();
+          this.applyFilter();
         },
         error: (e: Error) => {
           this.loading = false;
@@ -140,6 +149,31 @@ export class ManageUsers implements OnInit{
         // @ts-ignore
         this.tableObj.displayedColumns.push(item.columnName);
     }
+  }
+
+  get filterableColumns() {
+    return this.keysOfTableDataArray.filter(item => item.columnName !== "actions");
+  }
+
+  applyFilter() {
+    const filterText = (this.filterValue || "").trim().toLowerCase();
+    this.tableObj.dataSource.filter = filterText;
+    if (this.tableObj.dataSource.paginator) {
+      this.tableObj.dataSource.paginator.firstPage();
+    }
+  }
+
+  clearFilter() {
+    this.filterValue = "";
+    this.applyFilter();
+  }
+
+  private configureFilterPredicate() {
+    this.tableObj.dataSource.filterPredicate = (data: any, filter: string) => {
+      const field = this.filterField || "userName";
+      const rawValue = (data as any)?.[field];
+      return String(rawValue ?? "").toLowerCase().includes(filter);
+    };
   }
 
   resetPasswordClick(user: UserDescriptor) {

@@ -140,7 +140,7 @@
           <div
             [ngClass]="message.sender === 'User' ? 'user-message' : 'system-message'"
           >
-            <strong>{{ message.sender }} @if(message.sender === 'System'){<span> ({{message.responseTime}})</span>}:</strong>
+            <strong>{{ message.sender }} @if(message.sender === 'System'){<span> (Time: {{message.responseTime}}; Tokens: {{message.inputTokenCount}}/{{message.outputTokenCount}})</span>}:</strong>
             @if(message.sender === 'System') {
             <div>
               <!-- Use Markdown for system messages -->

@@ -40,7 +40,7 @@ export class ComposeChatbotAiAssistant implements OnInit, AfterViewChecked {
   loading: boolean = false;
   supportedModelsMap: Map<string, string> = new Map();
   public knowledgeList: ChatbotKnowledge[] = [];
-  conversation: { sender: string, message: string, responseTime: string }[] = []; // Stores the conversation history
+  conversation: { sender: string, message: string, responseTime: string, inputTokenCount: number, outputTokenCount: number }[] = []; // Stores the conversation history
   userInput: string = ''; // Holds the user's current message
   testChatSessionId: string = '';
   isUserManuallyScrolling: boolean = false;
@@ -96,7 +96,7 @@ export class ComposeChatbotAiAssistant implements OnInit, AfterViewChecked {
     this.isUserManuallyScrolling = false;
     this.sendEnabled = false;
     // Add user's message to conversation
-    this.conversation.push({ sender: 'User', message: this.userInput, responseTime: ''});
+    this.conversation.push({ sender: 'User', message: this.userInput, responseTime: '', inputTokenCount: 0, outputTokenCount: 0});
 
     let aiTestRequest = {
       model: this.chatbotAiAssistant.llmModel,
@@ -118,7 +118,7 @@ export class ComposeChatbotAiAssistant implements OnInit, AfterViewChecked {
         const responseTime:string = this.formatTimeDuration(responseTimeMillis);
         //transform millis
 
-        this.conversation.push({ sender: 'System', message: systemResponse, responseTime: responseTime });
+        this.conversation.push({ sender: 'System', message: systemResponse, responseTime: responseTime, inputTokenCount: value.inputTokenCount, outputTokenCount: value.outputTokenCount });
         this.sendEnabled = true;
       },
       error: (err: any) => {
