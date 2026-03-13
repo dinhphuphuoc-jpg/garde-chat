@@ -20,3 +20,35 @@
 td {
   padding-right: 8px;
 }
+
+.section-description {
+  margin: 0 0 12px 0;
+  color: #334155;
+}
+
+.field-description {
+  margin: 0 0 8px 0;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.guidance-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.guidance-box p {
+  margin: 0 0 8px 0;
+}
+
+.guidance-box p:last-child {
+  margin-bottom: 0;
+}
+
+.error-text {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  margin-top: 4px;
+}

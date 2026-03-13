@@ -22,7 +22,7 @@ export class ChatbotKnowledgeLibrary  implements OnInit {
   chatbotKnowledgeList: ChatbotKnowledge[] = [];
 
   tableObj={
-    "displayedColumns":['name', 'actions'],
+    "displayedColumns":['name', 'knowledgeType', 'contentSearchType', 'actions'],
     "dataSource":new MatTableDataSource()
   }
 
@@ -104,6 +104,7 @@ export class ChatbotKnowledgeLibrary  implements OnInit {
       name: '',
       knowledgeText: '',
       knowledgeType: 'STATIC',
+      contentSearchType: 'SEMANTIC',
       liveKnowledgeProperties: liveKnowledgeProperties
     }
     return chatbotKnowledge;

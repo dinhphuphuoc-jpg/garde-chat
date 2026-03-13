@@ -4,7 +4,10 @@ import dev.langchain4j.classification.ClassificationResult;
 import dev.langchain4j.classification.EmbeddingModelTextClassifier;
 import dev.langchain4j.classification.ScoredLabel;
 import dev.langchain4j.classification.TextClassifier;
+import dev.langchain4j.data.document.Document;
+import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatModel;
@@ -15,21 +18,27 @@ import dev.langchain4j.model.chat.request.json.JsonObjectSchema;
 import dev.langchain4j.model.chat.request.json.JsonSchema;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.embedding.EmbeddingModel;
+import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel;
 import dev.langchain4j.model.ollama.OllamaChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.model.output.Response;
+import dev.langchain4j.rag.content.Content;
+import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.store.embedding.EmbeddingStore;
+import dev.langchain4j.store.embedding.EmbeddingStoreIngestor;
 import dev.langchain4j.store.embedding.filter.Filter;
+import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.DataSlot;
 import edu.utah.uauthorbot.model.LlmResponse;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.EntityDetectionRequestDescriptor;
 import edu.utah.uauthorbot.model.entities.*;
+import edu.utah.uauthorbot.model.enums.ContentSearchType;
 import edu.utah.uauthorbot.model.enums.KnowledgeType;
 import edu.utah.uauthorbot.repository.AiAssistantRepository;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
@@ -134,6 +143,15 @@ public class LlmConversationService {
                 aiAssistant.getParameters().getMaxMessagesHx() );
     }
 
+    private boolean shouldUseSemantic (ChatbotKnowledge chatbotKnowledge) {
+        return chatbotKnowledge.getContentSearchType() != ContentSearchType.SEMANTIC || chatbotKnowledge.getContentSearchType() == ContentSearchType.HYBRID;
+    }
+
+    private boolean shouldUseTextSearch (ChatbotKnowledge chatbotKnowledge) {
+        return chatbotKnowledge.getContentSearchType() != ContentSearchType.TEXT || chatbotKnowledge.getContentSearchType() == ContentSearchType.HYBRID;
+    }
+
+
 
     public LlmResponse runTheAssistant(String assistantId, List<String> staticKnowledgeIdList, List<String> liveKnowledgeIdList, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages) {
         ChatModel chatModel = buildChatModel(modelName, openAiApiKey, temperature, topP);
@@ -141,39 +159,84 @@ public class LlmConversationService {
         Instant start = Instant.now();
         LlmResponse llmResponse = new LlmResponse();
 
+        List<Document> textSearchDocumentList = new ArrayList<>();
+
+        filter = metadataKey("chatbot_knowledge_id").isEqualTo("0000000"); //this is just to add a filter that won't match any content in repository to represent no knowledge is being used.
         for (String liveChatbotKnowlegeId : liveKnowledgeIdList) {
             LiveKnowledgeInstance liveKnowledgeInstance = liveKnowledgeInstanceService.retrieveOrCreateLiveKnowledgeIfNeeded(liveChatbotKnowlegeId, chatbotSessionId);
-            if (liveKnowledgeInstance!= null) {
-                if (filter == null) {
-                    filter = metadataKey("live_knowledge_instance_id").isEqualTo(liveKnowledgeInstance.getId());
-                } else {
-                    filter = filter.or(metadataKey("live_knowledge_instance_id").isEqualTo(liveKnowledgeInstance.getId()));
-                }
+            if (liveKnowledgeInstance!= null && shouldUseSemantic(liveKnowledgeInstance.getChatbotKnowledge())) {
+                filter = filter.or(metadataKey("live_knowledge_instance_id").isEqualTo(liveKnowledgeInstance.getId()));
+            }
+
+            if (liveKnowledgeInstance!= null && shouldUseTextSearch(liveKnowledgeInstance.getChatbotKnowledge())) {
+                Document document = Document.from(liveKnowledgeInstance.getChatbotKnowledge().getKnowledgeText());
+                //TODO: ADD METADATA HERE document.metadata().put("content", "Products bought by Emerson");
+                textSearchDocumentList.add(document);
             }
         };
+
 
         if (staticKnowledgeIdList != null && staticKnowledgeIdList.size() > 0) {
             for (int i = 0; i < staticKnowledgeIdList.size(); i++) {
                 String knowledgeId = staticKnowledgeIdList.get(i);
-                if (filter == null) {
-                    filter = metadataKey("chatbot_knowledge_id").isEqualTo(knowledgeId);
-                } else {
+                ChatbotKnowledge chatbotKnowledge = chatbotKnowledgeRepository.findById(knowledgeId).orElse(null);
+                if (chatbotKnowledge == null) continue;
+
+                if (shouldUseSemantic(chatbotKnowledge)) {
                     filter = filter.or(metadataKey("chatbot_knowledge_id").isEqualTo(knowledgeId));
+                }
+
+                if (shouldUseTextSearch(chatbotKnowledge)) {
+                    Document document = Document.from(chatbotKnowledge.getKnowledgeText());
+                    //TODO: ADD METADATA HERE document.metadata().put("content", "Products bought by Emerson");
+                    textSearchDocumentList.add(document);
                 }
             }
         }
 
+
+        /********BEGIN: NO VECTOR EMBEDDING***********/
+        // 2. Create the shared In-Memory store
+        InMemoryEmbeddingStore<TextSegment> inMemoryEmbeddingStore = new InMemoryEmbeddingStore<>();
+        // 3. Ingest all documents at once
+        EmbeddingStoreIngestor embeddingStoreIngestor = EmbeddingStoreIngestor.builder()
+                .documentSplitter(DocumentSplitters.recursive(1000, 200)) // Chunks of 1000 chars
+                .embeddingStore(inMemoryEmbeddingStore)
+                .embeddingModel(new AllMiniLmL6V2EmbeddingModel()) // Runs locally
+                .build();
+
+        if (textSearchDocumentList.size() > 0) {
+            embeddingStoreIngestor.ingest(textSearchDocumentList);
+        }
+
+
+        EmbeddingStoreContentRetriever.EmbeddingStoreContentRetrieverBuilder embeddingStoreContentRetrieverInMemoryBuilder = EmbeddingStoreContentRetriever.builder()
+                .embeddingStore(inMemoryEmbeddingStore)
+                .embeddingModel(new AllMiniLmL6V2EmbeddingModel())
+                .maxResults(3);
+        /********END: NO VECTOR EMBEDDING***********/
+
+
+        /********BEGIN: VECTOR EMBEDDING***********/
         EmbeddingStoreContentRetriever.EmbeddingStoreContentRetrieverBuilder embeddingStoreContentRetrieverBuilder = EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(embeddingStore)
+                .filter(filter)
                 .embeddingModel(embeddingModel)
                 .maxResults(3);
+        /********END: VECTOR EMBEDDING***********/
 
-        if (filter != null) {
-            embeddingStoreContentRetrieverBuilder.filter(filter);
-        }
 
         EmbeddingStoreContentRetriever embeddingStoreContentRetriever =
                 embeddingStoreContentRetrieverBuilder.build();
+        EmbeddingStoreContentRetriever embeddingStoreContentRetrieverInMemory =
+                embeddingStoreContentRetrieverInMemoryBuilder.build();
+
+        ContentRetriever compositeRetriever = query -> {
+            List<Content> results = new ArrayList<>();
+            results.addAll(embeddingStoreContentRetriever.retrieve(query));
+            results.addAll(embeddingStoreContentRetrieverInMemory.retrieve(query));
+            return results;
+        };
 
         ChatMemoryProvider chatMemoryProvider = memoryId -> MessageWindowChatMemory.builder()
                 .id(memoryId)
@@ -182,21 +245,21 @@ public class LlmConversationService {
                 .build();
 
         Assistant assistant;
-        if (filter != null) {
+//        if (filter != null) {
             embeddingStoreContentRetrieverBuilder.filter(filter);
             assistant = AiServices.builder(Assistant.class)
                     .systemMessageProvider(chatMemoryId -> instructions)
                     .chatMemoryProvider(chatMemoryProvider)
                     .chatModel(chatModel)
-                    .contentRetriever(embeddingStoreContentRetriever)
+                    .contentRetriever(compositeRetriever)
                     .build();
-        } else {
-            assistant = AiServices.builder(Assistant.class)
-                    .systemMessageProvider(chatMemoryId -> instructions)
-                    .chatMemoryProvider(chatMemoryProvider)
-                    .chatModel(chatModel)
-                    .build();
-        }
+//        } else {
+//            assistant = AiServices.builder(Assistant.class)
+//                    .systemMessageProvider(chatMemoryId -> instructions)
+//                    .chatMemoryProvider(chatMemoryProvider)
+//                    .chatModel(chatModel)
+//                    .build();
+//        }
 
         Response<String> responseAnswer;
         String answer = "";

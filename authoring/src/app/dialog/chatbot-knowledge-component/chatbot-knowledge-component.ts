@@ -201,5 +201,9 @@ export class ChatbotKnowledgeComponent  implements OnInit {
       this.chatbotKnowledge.knowledgeType = 'STATIC';
 
   }
+
+  setContentTypeSearch(contentTypeSearch: 'SEMANTIC' | 'TEXT' | 'HYBRID'  ) {
+    this.chatbotKnowledge.contentSearchType = contentTypeSearch;
+  }
 }
 

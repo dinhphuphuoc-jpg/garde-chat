@@ -4,6 +4,7 @@ package edu.utah.uauthorbot.model.descriptors;
 import edu.utah.uauthorbot.model.ApiRequestInput;
 import edu.utah.uauthorbot.model.LiveKnowledgeProperties;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
+import edu.utah.uauthorbot.model.enums.ContentSearchType;
 import edu.utah.uauthorbot.model.enums.KnowledgeType;
 
 
@@ -14,6 +15,7 @@ public class ChatbotKnowledgeDescriptor {
     private String name;
     private String knowledgeText;
     private KnowledgeType knowledgeType;
+    private ContentSearchType contentSearchType;
     private LiveKnowledgeProperties liveKnowledgeProperties;
 
 
@@ -34,6 +36,7 @@ public class ChatbotKnowledgeDescriptor {
         this.knowledgeType = chatbotKnowledge.getKnowledgeType();
         if (this.knowledgeType == null)
             this.knowledgeType = KnowledgeType.STATIC;
+        this.contentSearchType = chatbotKnowledge.getContentSearchType();
         this.liveKnowledgeProperties = chatbotKnowledge.getLiveKnowledgeProperties();
         if (this.liveKnowledgeProperties == null) {
             this.liveKnowledgeProperties = new LiveKnowledgeProperties();
@@ -89,6 +92,14 @@ public class ChatbotKnowledgeDescriptor {
 
     public void setKnowledgeType(KnowledgeType knowledgeType) {
         this.knowledgeType = knowledgeType;
+    }
+
+    public ContentSearchType getContentSearchType() {
+        return contentSearchType;
+    }
+
+    public void setContentSearchType(ContentSearchType contentSearchType) {
+        this.contentSearchType = contentSearchType;
     }
 
     public LiveKnowledgeProperties getLiveKnowledgeProperties() {
