@@ -19,9 +19,11 @@ import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.LiveKnowledgeInstanceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;
 
@@ -38,6 +40,9 @@ public class ChatbotKnowledgeService {
     private final DescriptorService descriptorService;
     private final EmbeddingModel embeddingModel;
     private final EmbeddingStore embeddingStore;
+
+    @Value("${uauthorbot.llmserver.knowledge-max-content-size-mbytes:1}")
+    private long knowledgeMaxContentSizeMBytes;
 
     public ChatbotKnowledgeService(
             ChatbotRepository chatbotRepository,
@@ -119,6 +124,7 @@ public class ChatbotKnowledgeService {
         if (enforceCustodianshipCheck) {
             chatbotCustodianService.verifyLoggedUserIsCustodianOfChatbot(chatbotDescriptor);
         }
+        validateKnowledgeTextMaxSize(chatbotKnowledgeDescriptor.getKnowledgeText());
 
         ChatbotKnowledge chatbotKnowledge = new ChatbotKnowledge(chatbotKnowledgeDescriptor);
         chatbotKnowledge.setChatbot(descriptorService.buildChatbot(chatbotDescriptor));
@@ -191,6 +197,7 @@ public class ChatbotKnowledgeService {
         }
 
         knowledgeToUpdate.setName(chatbotKnowledgeDescriptor.getName());
+        validateKnowledgeTextMaxSize(chatbotKnowledgeDescriptor.getKnowledgeText());
         knowledgeToUpdate.setKnowledgeText(chatbotKnowledgeDescriptor.getKnowledgeText());
         knowledgeToUpdate.setKnowledgeType(chatbotKnowledgeDescriptor.getKnowledgeType());
         knowledgeToUpdate.setLiveKnowledgeProperties(chatbotKnowledgeDescriptor.getLiveKnowledgeProperties() );
@@ -247,6 +254,25 @@ public class ChatbotKnowledgeService {
             List<String> embeddingIds = Arrays.asList(chatbotKnowledge.getEmbeddingsIdList().split(","));
             embeddingStore.removeAll(embeddingIds);
             logger.info("Deleted embeddings for knowledge id: " + chatbotKnowledge.getId());
+        }
+    }
+
+    private void validateKnowledgeTextMaxSize(String knowledgeText) throws ChatbotException {
+        if (knowledgeText == null || knowledgeText.trim().isEmpty()) {
+            return;
+        }
+
+        long maxAllowedBytes = knowledgeMaxContentSizeMBytes * 1024 * 1024;
+        long knowledgeTextSizeBytes = knowledgeText.getBytes(StandardCharsets.UTF_8).length;
+
+        if (knowledgeTextSizeBytes > maxAllowedBytes) {
+            logger.warn(
+                    "Knowledge content size {} bytes exceeds configured max {} bytes ({} MB).",
+                    knowledgeTextSizeBytes,
+                    maxAllowedBytes,
+                    knowledgeMaxContentSizeMBytes
+            );
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_KNOWLEDGE_CONTENT_TOO_LARGE);
         }
     }
 }

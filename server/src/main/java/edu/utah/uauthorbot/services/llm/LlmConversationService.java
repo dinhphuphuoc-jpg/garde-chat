@@ -170,7 +170,7 @@ public class LlmConversationService {
 
             if (liveKnowledgeInstance!= null && shouldUseTextSearch(liveKnowledgeInstance.getChatbotKnowledge())) {
                 Document document = Document.from(liveKnowledgeInstance.getChatbotKnowledge().getKnowledgeText());
-                //TODO: ADD METADATA HERE document.metadata().put("content", "Products bought by Emerson");
+                decorateDocumentWithKnowledge(document, liveKnowledgeInstance.getChatbotKnowledge());
                 textSearchDocumentList.add(document);
             }
         };
@@ -188,7 +188,7 @@ public class LlmConversationService {
 
                 if (shouldUseTextSearch(chatbotKnowledge)) {
                     Document document = Document.from(chatbotKnowledge.getKnowledgeText());
-                    //TODO: ADD METADATA HERE document.metadata().put("content", "Products bought by Emerson");
+                    decorateDocumentWithKnowledge(document, chatbotKnowledge);
                     textSearchDocumentList.add(document);
                 }
             }
@@ -196,9 +196,7 @@ public class LlmConversationService {
 
 
         /********BEGIN: NO VECTOR EMBEDDING***********/
-        // 2. Create the shared In-Memory store
         InMemoryEmbeddingStore<TextSegment> inMemoryEmbeddingStore = new InMemoryEmbeddingStore<>();
-        // 3. Ingest all documents at once
         EmbeddingStoreIngestor embeddingStoreIngestor = EmbeddingStoreIngestor.builder()
                 .documentSplitter(DocumentSplitters.recursive(1000, 200)) // Chunks of 1000 chars
                 .embeddingStore(inMemoryEmbeddingStore)
@@ -245,21 +243,13 @@ public class LlmConversationService {
                 .build();
 
         Assistant assistant;
-//        if (filter != null) {
-            embeddingStoreContentRetrieverBuilder.filter(filter);
-            assistant = AiServices.builder(Assistant.class)
-                    .systemMessageProvider(chatMemoryId -> instructions)
-                    .chatMemoryProvider(chatMemoryProvider)
-                    .chatModel(chatModel)
-                    .contentRetriever(compositeRetriever)
-                    .build();
-//        } else {
-//            assistant = AiServices.builder(Assistant.class)
-//                    .systemMessageProvider(chatMemoryId -> instructions)
-//                    .chatMemoryProvider(chatMemoryProvider)
-//                    .chatModel(chatModel)
-//                    .build();
-//        }
+        embeddingStoreContentRetrieverBuilder.filter(filter);
+        assistant = AiServices.builder(Assistant.class)
+                .systemMessageProvider(chatMemoryId -> instructions)
+                .chatMemoryProvider(chatMemoryProvider)
+                .chatModel(chatModel)
+                .contentRetriever(compositeRetriever)
+                .build();
 
         Response<String> responseAnswer;
         String answer = "";
@@ -303,6 +293,11 @@ public class LlmConversationService {
             return null;
         }
         return highestScored.label();
+    }
+
+    private void decorateDocumentWithKnowledge(Document document, ChatbotKnowledge chatbotKnowledge) {
+        document.metadata().put("knowledge_id", chatbotKnowledge.getId());
+        document.metadata().put("knowledge_name", chatbotKnowledge.getKnowledgeType().name());
     }
 
     public Map<String, Object> classifyAndScoreUserTextInput(String usertext, Map<String, List<String>> valueMatchingList) {
