@@ -283,7 +283,7 @@ public class AssistantService {
         }
 
 
-        LlmResponse response = llmConversationService.runTheAssistant(null, staticKnowledgeIds, liveKnowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages);
+        LlmResponse response = llmConversationService.runTheAssistant(null, staticKnowledgeIds, liveKnowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages, null);
         return response;
     }
 }

@@ -127,7 +127,6 @@ export class EditChatnode  implements OnInit {
   }
 
   setNodeType(e: any) {
-    console.log(e);
     if (e.currentTarget.id !== "cbxStartNode") this.chatNode.startNode = false;
     if (e.currentTarget.id !== "cbxFinishNode") this.chatNode.finishNode = false;
     if (e.currentTarget.id !== "cbxAiAssistantNode") this.chatNode.aiAssistantNode = false;

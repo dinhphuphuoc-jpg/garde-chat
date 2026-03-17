@@ -2,6 +2,7 @@ package edu.utah.uauthorbot.model.descriptors;
 
 import edu.utah.uauthorbot.model.Transcript;
 
+import java.util.List;
 import java.util.Map;
 
 public class ChatbotSessionDescriptor {
@@ -17,6 +18,7 @@ public class ChatbotSessionDescriptor {
     private String userDisplayAvatar;
     private String chatbotDisplayAvatar;
     private String launchIpAddress;
+    private List<String> previousSessionIds;
 
 
     // The mapped transition input means that buttons, if offered,
@@ -158,5 +160,13 @@ public class ChatbotSessionDescriptor {
 
     public void setTranscript(Transcript transcript) {
         this.transcript = transcript;
+    }
+
+    public List<String> getPreviousSessionIds() {
+        return previousSessionIds;
+    }
+
+    public void setPreviousSessionIds(List<String> previousSessionIds) {
+        this.previousSessionIds = previousSessionIds;
     }
 }

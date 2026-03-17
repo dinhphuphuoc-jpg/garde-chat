@@ -77,6 +77,8 @@
           </mat-select>
         </mat-form-field>
         <p></p>
+        <mat-checkbox id="cbxUseConversationHx" class="example-margin" [(ngModel)]="chatNode.useConversationHistory">Use conversation history</mat-checkbox>
+        <p></p>
         <mat-form-field style="width: 100%">
           <mat-label>AI Additional Instructions</mat-label>
           <input matInput type="text" [(ngModel)]="chatNode.additionalInstructions">

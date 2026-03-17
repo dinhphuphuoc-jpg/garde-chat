@@ -16,6 +16,7 @@ public class ChatNode {
     private boolean finishNode;
     private boolean decisionNode;
     private boolean aiAssistantNode;
+    private boolean useConversationHistory;
     private String aiAssistantName;
     private String dataSlotPreCondition;
     private List<Utterance> utterances;
@@ -89,6 +90,14 @@ public class ChatNode {
 
     public void setAiAssistantNode(boolean aiAssistantNode) {
         this.aiAssistantNode = aiAssistantNode;
+    }
+
+    public boolean isUseConversationHistory() {
+        return useConversationHistory;
+    }
+
+    public void setUseConversationHistory(boolean useConversationHistory) {
+        this.useConversationHistory = useConversationHistory;
     }
 
     public boolean isDecisionNode() {

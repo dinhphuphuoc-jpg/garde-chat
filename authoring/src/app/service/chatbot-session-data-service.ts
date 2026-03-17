@@ -3,7 +3,6 @@ import {HttpClient, HttpHeaders, HttpResponse} from "@angular/common/http";
 import {environment} from "../../environments/environment";
 import {Observable} from "rxjs";
 import { saveAs } from 'file-saver';
-import {SessionRegisterModel} from "../models/session-register.model";
 import {RegistrationDescriptor} from "../models/registration-descriptor.model";
 
 @Injectable({
@@ -44,7 +43,7 @@ export class ChatbotSessionDataService {
     };
 
     registrationDescriptor.initialData = Object.fromEntries(registrationDescriptor.initialData);
-    console.log(  JSON.stringify(registrationDescriptor) );
+    // console.log(  JSON.stringify(registrationDescriptor) );
     return this.http.post(`${sessionRegisterUrl}`, registrationDescriptor, headers);
   }
 

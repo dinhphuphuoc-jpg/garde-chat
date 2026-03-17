@@ -363,6 +363,9 @@ public class CoordinatorService {
         chatbotSession.setPersistViaSftpWhenClosed(registrationDescriptor.isPersistViaSftpWhenClosed());
         chatbotSession.setAllowMappedTransitionInput(registrationDescriptor.getAllowMappedTransitionInput());
         chatbotSession.setOfferMappedTransitionsInputUtterance(registrationDescriptor.getOfferMappedTransitionsInputUtterance());
+        if (registrationDescriptor.getPreviousSessionIds() != null) {
+            chatbotSession.setPreviousSessionIds(Arrays.asList(registrationDescriptor.getPreviousSessionIds()));
+        }
 
         chatbotSessionService.createSession(chatbotSession);
         this.createSmsSessionIfNeeded(chatbotSession, registrationDescriptor);

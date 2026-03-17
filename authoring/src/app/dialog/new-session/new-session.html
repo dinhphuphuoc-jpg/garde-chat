@@ -52,6 +52,22 @@
     <p></p>
   }
 
+  <fieldset matTooltip="Previous sessions can be used to provide context to the chatbot.">
+    <legend>Previous Session IDs</legend>
+    <button mat-mini-fab color="primary" (click)="addPreviousSessionId()">
+      <mat-icon>add</mat-icon>
+    </button>
+    @for (previousSessionId of registrationDescriptor.previousSessionIds; track previousSessionId; let i = $index) {
+      <mat-form-field class="example-form-field" appearance="fill">
+        <mat-label>Id</mat-label>
+        <input matInput type="text" [value]="previousSessionId" (change)="updatePreviousSessionId($event, i)">
+        <button mat-icon-button matSuffix (click)="removePreviousSessionId(i)"><mat-icon>delete</mat-icon></button>
+      </mat-form-field>
+    }
+  </fieldset>
+  <p></p>
+
+
 
   <mat-form-field>
     <mat-label>Start By Date and Time</mat-label>

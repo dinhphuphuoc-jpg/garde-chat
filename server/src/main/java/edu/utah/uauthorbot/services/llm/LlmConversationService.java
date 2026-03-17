@@ -5,6 +5,7 @@ import dev.langchain4j.classification.EmbeddingModelTextClassifier;
 import dev.langchain4j.classification.ScoredLabel;
 import dev.langchain4j.classification.TextClassifier;
 import dev.langchain4j.data.document.Document;
+import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.segment.TextSegment;
@@ -32,6 +33,7 @@ import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.EmbeddingStoreIngestor;
 import dev.langchain4j.store.embedding.filter.Filter;
 import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
+import edu.utah.uauthorbot.config.ApplicationContextProvider;
 import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.model.DataSlot;
 import edu.utah.uauthorbot.model.LlmResponse;
@@ -43,6 +45,7 @@ import edu.utah.uauthorbot.model.enums.KnowledgeType;
 import edu.utah.uauthorbot.repository.AiAssistantRepository;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
+import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
 import edu.utah.uauthorbot.services.LiveKnowledgeInstanceService;
 import edu.utah.uauthorbot.services.Serialization;
 import org.slf4j.Logger;
@@ -72,6 +75,7 @@ public class LlmConversationService {
     private final Serialization serialization;
     private final ChatbotRepository chatbotRepository;
     private final LiveKnowledgeInstanceService liveKnowledgeInstanceService;
+    private final ChatbotSessionRepository chatbotSessionRepository;
 
     @Value("${uauthorbot.llmserver.ollama.entity-detection-default-model}")
     private String entityDetectionDefaultModel; // default model for entity detection
@@ -89,7 +93,7 @@ public class LlmConversationService {
             PersistentChatMemoryStoreService chatMemoryStoreService,
             AiAssistantRepository aiAssistantRepository,
             ChatbotKnowledgeRepository chatbotKnowledgeRepository,
-            Serialization serialization, ChatbotRepository chatbotRepository, LiveKnowledgeInstanceService liveKnowledgeInstanceService) {
+            Serialization serialization, ChatbotRepository chatbotRepository, LiveKnowledgeInstanceService liveKnowledgeInstanceService, ChatbotSessionRepository chatbotSessionRepository) {
         this.embeddingModel = embeddingModel;
         this.embeddingStore = embeddingStore;
         this.chatMemoryStoreService = chatMemoryStoreService;
@@ -100,10 +104,11 @@ public class LlmConversationService {
         this.serialization = serialization;
         this.chatbotRepository = chatbotRepository;
         this.liveKnowledgeInstanceService = liveKnowledgeInstanceService;
+        this.chatbotSessionRepository = chatbotSessionRepository;
     }
 
 
-    public LlmResponse runAssistant(String assistantId, ChatbotDescriptor chatbotDescriptor, String question, String additionalInstructions, ChatbotSession chatbotSession) throws ChatbotException
+    public LlmResponse runAssistant(String assistantId, ChatbotDescriptor chatbotDescriptor, String question, String additionalInstructions, ChatbotSession chatbotSession, boolean useConversationHistoryForContext) throws ChatbotException
     {
         AiAssistant aiAssistant = aiAssistantRepository.findById(assistantId).orElse(null);
 
@@ -130,7 +135,12 @@ public class LlmConversationService {
 
         List<String> staticKnowledgeIdList = staticKnowledgeList.stream().map(ChatbotKnowledge::getId).collect(Collectors.toList());
         List<String> liveKnowledgeIdList = liveKnowledgeList.stream().map(ChatbotKnowledge::getId).collect(Collectors.toList());
+        List<String> documentSessionHx = new ArrayList<>();
 
+        if (useConversationHistoryForContext) {
+            documentSessionHx.add(chatbotSession.getId());
+            documentSessionHx.addAll(chatbotSession.getPreviousSessionIds() );
+        }
 
         return runTheAssistant( assistantId, staticKnowledgeIdList, liveKnowledgeIdList,//aiAssistant.getKnowledgeReferenceIds(),
                 aiAssistant.getLlmModel(),
@@ -140,7 +150,8 @@ public class LlmConversationService {
                 chatbotDescriptor.getOpenAiApiKey(),
                 aiAssistant.getParameters().getTemperature(),
                 aiAssistant.getParameters().getTopP(),
-                aiAssistant.getParameters().getMaxMessagesHx() );
+                aiAssistant.getParameters().getMaxMessagesHx(),
+                documentSessionHx);
     }
 
     private boolean shouldUseSemantic (ChatbotKnowledge chatbotKnowledge) {
@@ -151,15 +162,60 @@ public class LlmConversationService {
         return chatbotKnowledge.getContentSearchType() != ContentSearchType.TEXT || chatbotKnowledge.getContentSearchType() == ContentSearchType.HYBRID;
     }
 
+    private Document buildDocumentFromChatbotSession(String chatbotSessionId) {
+        ChatbotSession chatbotSession = chatbotSessionRepository.findById(chatbotSessionId).orElse(null);
+        return buildDocumentFromChatbotSession(chatbotSession);
+    }
 
+    private Document buildDocumentFromChatbotSession(ChatbotSession chatbotSession) {
+        if (chatbotSession == null) return null;
 
-    public LlmResponse runTheAssistant(String assistantId, List<String> staticKnowledgeIdList, List<String> liveKnowledgeIdList, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages) {
+        Metadata metadata = new Metadata();
+        metadata.put("chatbot_session_id", chatbotSession.getId());
+        metadata.put("chatbot_session_create_datetime", chatbotSession.getCreateTs().toString());
+        if (chatbotSession.getStartTs() != null) {
+            metadata.put("chatbot_session_start_datetime", chatbotSession.getStartTs().toString());
+        }
+        metadata.put("chatbot_session_status", chatbotSession.getStatus().name());
+        if (chatbotSession.getProfile() != null && !chatbotSession.getProfile().isEmpty()) {
+            metadata.put("profile", chatbotSession.getProfile());
+        }
+        if (chatbotSession.getChatbotDisplayName() != null && !chatbotSession.getChatbotDisplayName().isEmpty()) {
+            metadata.put("chatbot_bot_name", chatbotSession.getChatbotDisplayName());
+        }
+        if (chatbotSession.getUserDisplayName() != null && !chatbotSession.getUserDisplayName().isEmpty()) {
+            metadata.put("chatbot_user_name", chatbotSession.getUserDisplayName());
+        }
+        if (chatbotSession.getLastInteractionTs() != null) {
+            metadata.put("last_last_interaction_datetime", chatbotSession.getLastInteractionTs().toString());
+        }
+
+        Map<String, Object> documentContent = new HashMap<>();
+        documentContent.put("transcript", chatbotSession.getTranscript());
+        documentContent.put("data", chatbotSession.getDataSlots());
+
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
+        String conversationTranscript = serialization.serializePojo(documentContent);
+        Document document = Document.from(conversationTranscript, metadata);
+        return document;
+    }
+
+    public LlmResponse runTheAssistant(String assistantId, List<String> staticKnowledgeIdList, List<String> liveKnowledgeIdList, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages, List<String> documentSessionsHx) {
         ChatModel chatModel = buildChatModel(modelName, openAiApiKey, temperature, topP);
         Filter filter = null;
         Instant start = Instant.now();
         LlmResponse llmResponse = new LlmResponse();
 
         List<Document> textSearchDocumentList = new ArrayList<>();
+
+        //add History.
+        for (String contextDocumentSessionId : documentSessionsHx) {
+            Document document = buildDocumentFromChatbotSession(contextDocumentSessionId);
+            if (document != null) {
+                textSearchDocumentList.add(document);
+            }
+        }
+
 
         filter = metadataKey("chatbot_knowledge_id").isEqualTo("0000000"); //this is just to add a filter that won't match any content in repository to represent no knowledge is being used.
         for (String liveChatbotKnowlegeId : liveKnowledgeIdList) {

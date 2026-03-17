@@ -13,6 +13,7 @@ export class ChatNode {
     finishNode: boolean = false;
     aiAssistantNode: boolean = false;
     aiAssistantName: string | undefined;
+    useConversationHistory: boolean | undefined = false;
     dataSlotPreCondition: string | undefined;
     utterances: Utterance[] = [];
     matchingExamples: string[] = [];

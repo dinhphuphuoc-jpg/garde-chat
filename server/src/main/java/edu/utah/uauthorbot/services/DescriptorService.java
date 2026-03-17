@@ -164,6 +164,7 @@ public class DescriptorService {
         chatbotSessionDescriptor.setUserDisplayAvatar(chatbotSession.getUserDisplayAvatar());
         chatbotSessionDescriptor.setUserDisplayName(chatbotSession.getUserDisplayName());
         chatbotSessionDescriptor.setLaunchIpAddress(chatbotSession.getLaunchIpAddress());
+        chatbotSessionDescriptor.setPreviousSessionIds(chatbotSession.getPreviousSessionIds());
 
         return chatbotSessionDescriptor;
     }

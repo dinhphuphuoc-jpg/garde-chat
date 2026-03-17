@@ -849,7 +849,7 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             if (chatNode.getAdditionalInstructions() != null && !chatNode.getAdditionalInstructions().isEmpty())
                 additionalInstructions = dataSlotUtilsService.replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
             if (this.isAssistantEnabled(assistantId))
-                llmResponse = llmConversationService.runAssistant(assistantId, descriptor, userText, additionalInstructions, chatbotSession);
+                llmResponse = llmConversationService.runAssistant(assistantId, descriptor, userText, additionalInstructions, chatbotSession, chatNode.isUseConversationHistory());
             else
                 llmResponse = buildLlmResponseForInactiveAssistant(assistantId, getLanguageCodeFromSession(chatbotSession));
         } catch (ChatbotException cbex) {

@@ -64,7 +64,7 @@ public class  RegistrationDescriptor {
     private String userDisplayAvatar;
 
     /**
-     * Optional. Indicates what is the chat display avatar. If not informed a default will be displayed on the
+     * Optional. Indicates what the chat display avatar. If not informed a default will be displayed on the
      * chatbot widget. The format can be a base64 encoded image or an image URL.
      */
     private String chatbotDisplayAvatar;
@@ -72,15 +72,17 @@ public class  RegistrationDescriptor {
 
     /**
      * Optional. Indicates what is the user display name (e.g. first name, or nickname).
-     * If not informed a default "You" will be displayed on the chatbot widget.
+     * If not informed, a default "You" will be displayed on the chatbot widget.
      */
     private String userDisplayName;
 
     /**
      * Optional. Indicates what is the chatbot display name (e.g. GIA - Genetic Information Assistant.).
-     * If not informed a default "Chatbot" will be displayed on the chatbot widget.
+     * If not informed, a default "Chatbot" will be displayed on the chatbot widget.
      */
     private String chatbotDisplayName;
+
+    private String[] previousSessionIds;
 
     private String createSessionSecret;
 
@@ -238,6 +240,14 @@ public class  RegistrationDescriptor {
 
     public void setProfile(String profile) {
         this.profile = profile;
+    }
+
+    public String[] getPreviousSessionIds() {
+        return previousSessionIds;
+    }
+
+    public void setPreviousSessionIds(String[] previousSessionIds) {
+        this.previousSessionIds = previousSessionIds;
     }
 
     public String getSmsPhoneNumber() {

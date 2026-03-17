@@ -12,8 +12,7 @@ import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import java.util.Date;
-import java.util.Map;
+import java.util.*;
 
 @Entity
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
@@ -98,6 +97,9 @@ public class ChatbotSession {
     //@Lob
     @Column(name = "transcript_json", columnDefinition="TEXT")
     private String transcript;
+
+    @Column(name = "previous_session_ids", columnDefinition="TEXT")
+    private String previousSessionIds;
 
     public ChatbotSession() {
     }
@@ -292,6 +294,21 @@ public class ChatbotSession {
 
     public String getChatbotDisplayAvatar() {
         return chatbotDisplayAvatar;
+    }
+
+    public List<String> getPreviousSessionIds() {
+        if (this.previousSessionIds == null || this.previousSessionIds.isBlank() || this.previousSessionIds.isEmpty()) {
+            return new ArrayList<String>();
+        }
+        return Arrays.asList(this.previousSessionIds.split(","));
+    }
+
+    public void setPreviousSessionIds(List<String> previousSessionIds) {
+        if (previousSessionIds == null || previousSessionIds.isEmpty()) {
+            this.previousSessionIds = null;
+            return;
+        }
+        this.previousSessionIds = String.join(",", previousSessionIds);
     }
 
     public void setChatbotDisplayAvatar(String chatbotDisplayAvatar) {
