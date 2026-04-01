@@ -34,6 +34,8 @@ public enum ChatbotExceptionErrorMessagesEnum {
     CHATBOT_SECURITY_USER_NOT_ADMIN_TO_CREATE_CHATBOT("User must be an administrator to create chatbot."),
     CHATBOT_SECURITY_PASSWORD_NOT_STRONG("Password entered is not strong enough. Password must contain at least 8 characters, 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character (e.g. ! @ # $."),
     CHATBOT_SECURITY_ACCESS_TOKEN_EXPIRED("The informed access token has expired."),
+    CHATBOT_SECURITY_USER_NOT_ADMIN_TO_MANAGE_LLM_CONFIGS("User must be an administrator manage LLM configs."),
+
 
     CHATBOT_TRAINING_LOADING_ERROR("Error during training and loading chatbot. Contact system administrator."),
 

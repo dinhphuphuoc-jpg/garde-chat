@@ -283,7 +283,11 @@ public class UserService {
         }
     }
 
-    
+    /**
+     * Retrieves the username of the currently logged-in user from the security context.
+     *
+     * @return the username of the logged-in user, or null if the username cannot be retrieved
+     */
     public String getUsernameFromLoggedUser() {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -294,11 +298,35 @@ public class UserService {
         }
     }
 
-    public User getUserFromUsername(String username) {
-        Optional<User> userOptional = userRepository.findByUserName(username);
-        if (!userOptional.isPresent())
+    /**
+     * Checks if the currently logged-in user has an admin role.
+     *
+     * @return true if the logged-in user has a role of "ROLE_ADMIN", false otherwise
+     */
+    public boolean isLoggedUserAdmin() {
+        String username = getUsernameFromLoggedUser();
+        User user = getUserFromUsername(username);
+        if (user == null)
+            return false;
+
+        return user.getUserRoles().stream().anyMatch(r -> r.getRole().equals(Role.ROLE_ADMIN));
+    }
+
+    /**
+     * Retrieves a user based on the provided username.
+     *
+     * @param username the username of the user to be retrieved; must not be null, empty, or blank.
+     * @return the {@code User} object if found and enabled; otherwise, returns {@code null}.
+     */
+    public User getUserFromUsername(final String username) {
+        if (username == null)
             return null;
-        return userOptional.get();
+        if (username.trim().isEmpty() || username.trim().isBlank())
+            return null;
+        final User user = userRepository.findByUserName(username).orElse(null);
+        if (user == null || !user.isEnabled())
+            return null;
+        return user;
     }
 
 

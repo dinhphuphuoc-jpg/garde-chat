@@ -53,7 +53,7 @@ public class  RegistrationDescriptor {
     private Boolean allowMappedTransitionInput;
 
     /**
-     * Boolean flag indicating whether the offer mapped transitions input utterance is enabled. If set to true, every time the bot answers the user it sends an extra ulterance saying the transition options. For instance "Press 1 for Yes, Press 2 for No
+     * Boolean flag indicating whether the offer mapped transitions input utterance is enabled. If set to true, every time the bot answers the user it sends an extra utterance saying the transition options. For instance "Press 1 for Yes, Press 2 for No
      */
     private Boolean offerMappedTransitionsInputUtterance;
 

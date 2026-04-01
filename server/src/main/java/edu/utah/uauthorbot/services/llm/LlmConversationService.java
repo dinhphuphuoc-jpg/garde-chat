@@ -53,8 +53,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import javax.script.ScriptEngine;
-import javax.script.ScriptEngineManager;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -209,10 +207,12 @@ public class LlmConversationService {
         List<Document> textSearchDocumentList = new ArrayList<>();
 
         //add History.
-        for (String contextDocumentSessionId : documentSessionsHx) {
-            Document document = buildDocumentFromChatbotSession(contextDocumentSessionId);
-            if (document != null) {
-                textSearchDocumentList.add(document);
+        if (documentSessionsHx != null && documentSessionsHx.size() > 0) {
+            for (String contextDocumentSessionId : documentSessionsHx) {
+                Document document = buildDocumentFromChatbotSession(contextDocumentSessionId);
+                if (document != null) {
+                    textSearchDocumentList.add(document);
+                }
             }
         }
 
@@ -353,7 +353,6 @@ public class LlmConversationService {
 
     private void decorateDocumentWithKnowledge(Document document, ChatbotKnowledge chatbotKnowledge) {
         document.metadata().put("knowledge_id", chatbotKnowledge.getId());
-        document.metadata().put("knowledge_name", chatbotKnowledge.getKnowledgeType().name());
     }
 
     public Map<String, Object> classifyAndScoreUserTextInput(String usertext, Map<String, List<String>> valueMatchingList) {
