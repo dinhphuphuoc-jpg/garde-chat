@@ -8,11 +8,10 @@ import {Chatbot} from '../models/chatbot.model';
 import {ChatbotMedia} from '../models/chatbot-media.model';
 import {ChatbotAiAssistant} from '../models/chatbot-ai-assistant.model';
 import {ChatbotService} from '../service/chatbot-service';
-import {LlmModelsService} from '../service/llm-models-service';
 import {MatDialog} from '@angular/material/dialog';
 import {AuthService} from '../service/auth-service';
 import {ActivatedRoute, Router} from '@angular/router';
-import {LlmModelDescriptor} from '../models/llm-model-descriptor.model';
+import {OllamaModelDescriptor} from '../models/llm-model-descriptor.model';
 import {NodeTransition} from '../models/node-transition.model';
 import {DataSlot} from '../models/data-slot.model';
 import { v4 as uuidv4 } from 'uuid';
@@ -43,12 +42,12 @@ import {
   DomHelpers, ModelXmlSerializer, ImageShape,
   Rectangle, RhombusShape,
   Perimeter,
+  registerModelCodecs,
 
 } from '@maxgraph/core';
 import {SnackbarService} from '../service/snackbar-service';
-import {catchError, map} from 'rxjs/operators';
-import {of} from 'rxjs';
 import {ChatbotTranslation} from '../dialog/chatbot-translation/chatbot-translation';
+import {LlmModelConfig} from '../models/llm-model-config.model';
 
 
 
@@ -59,6 +58,7 @@ import {ChatbotTranslation} from '../dialog/chatbot-translation/chatbot-translat
   styleUrl: './author-canvas.scss'
 })
 export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
+  private static modelCodecsRegistered = false;
   @ViewChild("graphContainer") containerElementRef: ElementRef | any;
   @ViewChild("toolbarContainer") toolbarElementRef: ElementRef | any;
   graph!: Graph;
@@ -88,7 +88,6 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     private changeDetectorRef: ChangeDetectorRef,
     private chatbotService: ChatbotService,
     private domSanitizer: DomSanitizer,
-    private llmModelsService: LlmModelsService,
     private mediaService: ChatbotMediaLibraryService,
     private dialog: MatDialog,
     private authService: AuthService,
@@ -100,6 +99,7 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
   }
 
   ngOnInit(): void {
+    this.ensureModelCodecsRegistered();
     this.environmentApiUrl = environment.apiUrl;
     this.signInCheck();
     this.route.paramMap.subscribe((params: any) => {
@@ -110,18 +110,24 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     })
   }
 
+  private ensureModelCodecsRegistered(): void {
+    if (AuthorCanvas.modelCodecsRegistered) return;
+    registerModelCodecs();
+    AuthorCanvas.modelCodecsRegistered = true;
+  }
+
 
   initSupportedModelsMap() {
 
-    this.llmModelsService.getAllByChatbot(this.chatbotId).subscribe({
+    this.chatbotService.getCombinedLLMConfigs(this.chatbotId).subscribe({
 
-      next: (value: any) => {
+      next: (value: LlmModelConfig[]) => {
         this.supportedModelsMap = new Map();
-        let modelDescriptorList = value.models;
+        let modelDescriptorList = value;
 
-        modelDescriptorList.forEach((modelDescriptor: LlmModelDescriptor) => {
-          if (modelDescriptor.model.startsWith('nomic-embed')) return;
-          this.supportedModelsMap.set(modelDescriptor.model, modelDescriptor.name);
+        modelDescriptorList.forEach((modelDescriptor: LlmModelConfig) => {
+          if (modelDescriptor.modelName.startsWith('nomic-embed')) return;
+          this.supportedModelsMap.set(modelDescriptor.configName, modelDescriptor.modelName);
         });
       },
       error: (err: any) => {
@@ -1072,6 +1078,12 @@ export class AuthorCanvas implements OnInit, AfterViewInit, CanLeaveCanvas {
     // console.log('navigate to media library. bot id: ', this.chatbotId);
     this.router.navigateByUrl('/authorcanvas/'+ this.chatbotId +'/media-library');
   }
+
+  navigateToLocalLLMConfigComponent() {
+    // console.log('navigate to media library. bot id: ', this.chatbotId);
+    this.router.navigateByUrl('/authorcanvas/'+ this.chatbotId +'/local-llm-config');
+  }
+
 
   openDialogChatbotTranslation() {
     if (!this.isChatbotEditable) {

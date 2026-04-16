@@ -41,6 +41,7 @@ public class ChatbotService {
     private final ChatbotEditLockRepository chatbotEditLockRepository;
     private final UserRepository userRepository;
 
+
     public ChatbotService(
             ChatbotRepository chatbotRepository,
             UserService userService,
@@ -69,6 +70,7 @@ public class ChatbotService {
         this.booleanExpressionEvaluatorService = booleanExpressionEvaluatorService;
         this.chatbotEditLockRepository = chatbotEditLockRepository;
         this.userRepository = userRepository;
+
     }
 
     
@@ -94,7 +96,6 @@ public class ChatbotService {
 
             //when we get the list of bots, we don't send the content, hence setting the following properties to null
             chatbotDescriptor.setContent(null);
-            chatbotDescriptor.setOpenAiApiKey(null);
             chatbotDescriptor.setChatNodes(null);
             chatbotDescriptor.setNodeTransitions(null);
 
@@ -105,6 +106,56 @@ public class ChatbotService {
 
         return chatbotDescriptors;
     }
+
+    /**
+     * Retrieves the local Large Language Model (LLM) configuration descriptors associated
+     * with a specific chatbot, provided the user is a custodian of the chatbot.
+     *
+     * @param chatbotId The unique identifier of the chatbot for which the local LLM
+     *                  configuration descriptors are to be retrieved.
+     * @return A list of {@code LLMModelConfigDescriptor} objects representing the local
+     *         LLM configurations of the specified chatbot.
+     * @throws ChatbotException If the chatbot does not exist or if the user is not a custodian
+     *                          of the specified chatbot.
+     */
+    public List<LLMModelConfigDescriptor> getLocalLLMConfigsPerChatbot(String chatbotId) throws ChatbotException {
+        Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
+        if (chatbot == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        }
+
+        User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
+        //verify is the user is a custodian of the bot
+        if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(chatbot))) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN);
+        }
+        return chatbot.getLocalLlmModelConfig();
+    }
+
+
+    /**
+     * Updates the local LLM (Large Language Model) configuration descriptors for a specific chatbot.
+     *
+     * @param chatbotId The unique identifier of the chatbot whose local LLM model configurations are to be updated.
+     * @param descriptorList A list of {@code LLMModelConfigDescriptor} objects representing the new model configuration settings for the chatbot.
+     * @throws ChatbotException If the chatbot does not exist or if the user is not authorized as a custodian of the chatbot.
+     */
+    public void updateLocalLLMConfigsPerChatbot(String chatbotId, List<LLMModelConfigDescriptor> descriptorList) throws ChatbotException {
+        Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
+        if (chatbot == null) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_DOES_NOT_EXIST);
+        }
+
+        User user = userService.getUserFromUsername(userService.getUsernameFromLoggedUser());
+        //verify is the user is a custodian of the bot
+        if (!chatbotCustodianService.isUserCustodianOfChatbot(user, descriptorService.buildChatbotDescriptor(chatbot))) {
+            throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN);
+        }
+        chatbot.setLocalLlmModelConfig(descriptorList);
+        chatbotRepository.save(chatbot);
+
+    }
+
 
     private void decorateDescriptorChatbotLock(ChatbotDescriptor chatbotDescriptor) {
         ChatbotEditLock chatbotEditLock = chatbotEditLockRepository.findAllByChatbotId(chatbotDescriptor.getId()).stream().findAny().orElse(null);
@@ -150,12 +201,12 @@ public class ChatbotService {
             exportDescriptor.getKnowledgeList().add(new ChatbotKnowledgeDescriptor(chatbotKnowledge, true));
         }
 
+        //set the local LLM Model configs
+        exportDescriptor.setLlmModelConfigDescriptorList(chatbot.getLocalLlmModelConfig());
+
         //lastly we set the chatbot media
         List<ChatbotMediaDescriptor> chatbotMedias = chatbotMediaService.getAll(chatbotId);
         exportDescriptor.setMediaList(chatbotMedias);
-
-        //here we remove the openAiApi key from the descriptor before we return it
-        exportDescriptor.getChatbot().setOpenAiApiKey(null);
 
         return exportDescriptor;
     }
@@ -164,12 +215,11 @@ public class ChatbotService {
     /**
      * The following steps are performed to import the chatbot.
      * 1. Check if the user has custodianship privileges on the target chatbot (chatbotId). Throws ChatbotException if not
-     * 2. If the imported chatbot, contains content that must be created in OpenAi, like Assistants, and files, the target chatbot must have an OpenAI API Key. Throws exception if not.
-     * 3. Delete the content from the existing bot. This includes Media Library, Assistants and Knowledge Library items
-     * 4. Create Media Library items based on the descriptor content
-     * 5. Create Knowledge Items and persist them in OpenAI. The new knowledge items will have new IDs, and we need to update the IDs
-     * 6. Same as step 5, but for assistants.
-     * 7. Copy the chatbot content from the Descriptor, except urlid and openai api key, and title
+     * 2. Delete the content from the existing bot. This includes Media Library, Assistants and Knowledge Library items
+     * 3. Create Media Library items based on the descriptor content
+     * 4. Create Knowledge Items and persist them in OpenAI. The new knowledge items will have new IDs, and we need to update the IDs
+     * 5. Same as step 5, but for assistants.
+     * 6. Copy the chatbot content from the Descriptor, except urlid and openai api key, and title
      * @param chatbotId
      * @param descriptor
      * @throws ChatbotException
@@ -189,46 +239,39 @@ public class ChatbotService {
 
         chatbotCustodianService.verifyChatbotEditable(chatbotDescriptor);
 
-        //Step 2
-        if ( (descriptor.getAiAssistantList() != null && !descriptor.getAiAssistantList().isEmpty()) ||
-                (descriptor.getKnowledgeList() != null && !descriptor.getKnowledgeList().isEmpty())
-        ) {
-            if (chatbot.getOpenAiApiKey() == null || chatbot.getOpenAiApiKey().isEmpty()) {
-                throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_MISSING_OPENAI_API_KEY);
-            }
-        }
 
-        //Step 3.a - Delete existing media
+        //Step 2.a - Delete existing media
         chatbotMediaService.deleteAll(chatbot, enforceCustodianshipCheck);
-        //Step 3.b - Delete existing AI Assistants
+        //Step 2.b - Delete existing AI Assistants
         assistantRepository.deleteAllByChatbot(chatbot);
-        //Step 3.c - Delete all knowledge
+        //Step 2.c - Delete all knowledge
         chatbotKnowledgeRepository.deleteAllByChatbot(chatbot);
 
         //these two lines is to force a transaction to take place.
         this.entityManager.flush();
         this.entityManager.clear();
 
-        //Step 4
+        //Step 3
         for (ChatbotMediaDescriptor mediaDescriptor : descriptor.getMediaList()) {
             chatbotMediaService.create(mediaDescriptor, chatbotId, enforceCustodianshipCheck);
         }
 
-        //Step 5
+        //Step 4
         for (ChatbotKnowledgeDescriptor knowledgeDescriptor : descriptor.getKnowledgeList()) {
             chatbotKnowledgeService.create(knowledgeDescriptor, chatbotId, enforceCustodianshipCheck);
         }
 
-        //Step 6
+        //Step 5
         for (AiAssistantDescriptor aiAssistantDescriptor : descriptor.getAiAssistantList()) {
             assistantService.create(aiAssistantDescriptor, chatbotId, false);
         }
 
-        //Step 7
+        //Step 6
         chatbot.setChatNodes( descriptor.getChatbot().getChatNodes() );
         chatbot.setContent(descriptor.getChatbot().getContent());
         chatbot.setNodeTransitions(descriptor.getChatbot().getNodeTransitions() );
         chatbot.setProperties(descriptor.getChatbot().getProperties());
+        chatbot.setLocalLlmModelConfig(descriptor.getLlmModelConfigDescriptorList());
         chatbotRepository.save(chatbot);
 
     }
@@ -333,6 +376,9 @@ public class ChatbotService {
             bot.setOpenAiApiKey(existingBot.getOpenAiApiKey());
         }
 
+        /* here we set the local LLM Model configs because we don't keee that on the descriptors exchanges.*/
+        bot.setLocalLlmModelConfig(existingBot.getLocalLlmModelConfig());
+
         bot.setUpdateTs(Instant.now());
         chatbotRepository.save(bot);
     }
@@ -362,9 +408,7 @@ public class ChatbotService {
         bot.setTitle(chatbotDescriptor.getTitle());
         bot.setDescription(chatbotDescriptor.getDescription());
         bot.setUrlId(chatbotDescriptor.getUrlId());
-        if (chatbotDescriptor.getOpenAiApiKey()!= null && !chatbotDescriptor.getOpenAiApiKey().trim().isEmpty() && !chatbotDescriptor.getOpenAiApiKey().trim().isBlank()) {
-            bot.setOpenAiApiKey(chatbotDescriptor.getOpenAiApiKey());
-        }
+
         bot.setTwilioAccount(chatbotDescriptor.getTwilioAccount());
         bot.setRedcapAccount(chatbotDescriptor.getRedcapAccount());
 

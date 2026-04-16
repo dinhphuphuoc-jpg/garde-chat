@@ -17,4 +17,5 @@ export interface RegistrationDescriptor {
     label?: string;
     profile?: string;
     smsPhoneNumber?: string;
+    previousSessionIds?: string[];
 }

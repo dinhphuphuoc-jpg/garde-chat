@@ -27,7 +27,7 @@ public class AiAssistant {
     private String name;
 
     @Column(name="llm_model")
-    private String llmModel;
+    private String llmModelConfigName;
 
     @Column(columnDefinition = "TEXT", name="parameters_json")
     private String parameters;
@@ -75,12 +75,12 @@ public class AiAssistant {
         this.name = openaiName;
     }
 
-    public String getLlmModel() {
-        return llmModel;
+    public String getLlmModelConfigName() {
+        return llmModelConfigName;
     }
 
-    public void setLlmModel(String openaiModel) {
-        this.llmModel = openaiModel;
+    public void setLlmModelConfigName(String openaiModel) {
+        this.llmModelConfigName = openaiModel;
     }
 
     public String getDescription() {

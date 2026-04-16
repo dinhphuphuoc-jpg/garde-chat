@@ -7,5 +7,6 @@ export interface ChatbotKnowledge {
     name: string;
     knowledgeText: string;
     knowledgeType: 'STATIC' | 'LIVEDATA';
+    contentSearchType: 'SEMANTIC' | 'TEXT' | 'HYBRID';
     liveKnowledgeProperties: LiveKnowledgeProperties;
 }

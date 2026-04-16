@@ -8,6 +8,7 @@ public class ChatbotExportImportDescriptor {
     private List<ChatbotMediaDescriptor> mediaList;
     private List<ChatbotKnowledgeDescriptor> knowledgeList;
     private List<AiAssistantDescriptor> aiAssistantList;
+    private List<LLMModelConfigDescriptor> llmModelConfigDescriptorList;
 
     public ChatbotExportImportDescriptor() {
     }
@@ -46,5 +47,15 @@ public class ChatbotExportImportDescriptor {
 
     public void setAiAssistantList(List<AiAssistantDescriptor> aiAssistantList) {
         this.aiAssistantList = aiAssistantList;
+    }
+
+    public List<LLMModelConfigDescriptor> getLlmModelConfigDescriptorList() {
+        if (llmModelConfigDescriptorList == null)
+            llmModelConfigDescriptorList = new ArrayList<>();
+        return llmModelConfigDescriptorList;
+    }
+
+    public void setLlmModelConfigDescriptorList(List<LLMModelConfigDescriptor> llmModelConfigDescriptorList) {
+        this.llmModelConfigDescriptorList = llmModelConfigDescriptorList;
     }
 }

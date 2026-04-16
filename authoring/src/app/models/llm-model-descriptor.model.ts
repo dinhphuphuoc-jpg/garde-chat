@@ -1,4 +1,4 @@
-export interface LlmModelDescriptor {
+export interface OllamaModelDescriptor {
     name: string;
     model: string;
     modifiedAt: string;

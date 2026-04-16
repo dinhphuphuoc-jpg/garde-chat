@@ -13,6 +13,7 @@ import edu.utah.uauthorbot.model.ApiRequestInput;
 import edu.utah.uauthorbot.model.entities.ChatbotKnowledge;
 import edu.utah.uauthorbot.model.entities.ChatbotSession;
 import edu.utah.uauthorbot.model.entities.LiveKnowledgeInstance;
+import edu.utah.uauthorbot.model.enums.ContentSearchType;
 import edu.utah.uauthorbot.model.enums.KnowledgeType;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
@@ -107,6 +108,7 @@ public class LiveKnowledgeInstanceService {
 
         retrieveAndIngestAndEmbedLiveKnowledgeContent(liveKnowledgeInstance, chatbotSession);
 
+
         liveKnowledgeInstance = liveKnowledgeInstanceRepository.save(liveKnowledgeInstance);
         return liveKnowledgeInstance;
     }
@@ -134,27 +136,29 @@ public class LiveKnowledgeInstanceService {
             return;
         requestResult = HtmlUtils.stripHtmlIfPresent(requestResult);
 
-        DocumentByParagraphSplitter splitter = new DocumentByParagraphSplitter(1024, 0);
-        Metadata metadata = new Metadata();
-        metadata.put("chatbot_knowledge_id", liveKnowledgeInstance.getChatbotKnowledge().getId());
-        metadata.put("live_knowledge_instance_id", liveKnowledgeInstance.getId());
-        if (chatbotSession != null) metadata.put("chatbot_session_id", chatbotSession.getId());
-        metadata.put("chatbot_knowledge_reference_id", liveKnowledgeInstance.getChatbotKnowledge().getReferenceId());
-        metadata.put("chatbot_id", liveKnowledgeInstance.getChatbotKnowledge().getChatbot().getId());
-        metadata.put("embed_ts_ms", Instant.now().toEpochMilli());
+        if (liveKnowledgeInstance.getChatbotKnowledge().getContentSearchType() == ContentSearchType.HYBRID || liveKnowledgeInstance.getChatbotKnowledge().getContentSearchType() == ContentSearchType.SEMANTIC) {
+            DocumentByParagraphSplitter splitter = new DocumentByParagraphSplitter(1024, 0);
+            Metadata metadata = new Metadata();
+            metadata.put("chatbot_knowledge_id", liveKnowledgeInstance.getChatbotKnowledge().getId());
+            metadata.put("live_knowledge_instance_id", liveKnowledgeInstance.getId());
+            if (chatbotSession != null) metadata.put("chatbot_session_id", chatbotSession.getId());
+            metadata.put("chatbot_knowledge_reference_id", liveKnowledgeInstance.getChatbotKnowledge().getReferenceId());
+            metadata.put("chatbot_id", liveKnowledgeInstance.getChatbotKnowledge().getChatbot().getId());
+            metadata.put("embed_ts_ms", Instant.now().toEpochMilli());
 
-        Document document = Document.from(requestResult, metadata);
-        List<TextSegment> textSegments = splitter.split(document);
-        List<String> embedIds = new ArrayList<>();
+            Document document = Document.from(requestResult, metadata);
+            List<TextSegment> textSegments = splitter.split(document);
+            List<String> embedIds = new ArrayList<>();
 
-        for (TextSegment textSegment : textSegments) {
-            Embedding embedding = embeddingModel.embed(textSegment).content();
-            String embeddingId = embeddingStore.add(embedding, textSegment);
-            embedIds.add(embeddingId);
+            for (TextSegment textSegment : textSegments) {
+                Embedding embedding = embeddingModel.embed(textSegment).content();
+                String embeddingId = embeddingStore.add(embedding, textSegment);
+                embedIds.add(embeddingId);
+            }
+            liveKnowledgeInstance.setEmbeddingsIdList(String.join(",", embedIds));
         }
-        liveKnowledgeInstance.setEmbeddingsIdList(String.join(",", embedIds));
         liveKnowledgeInstance.setKnowledgeContentText(requestResult);
-        logger.info("Stored new embeddings for live knowledge id: " + liveKnowledgeInstance.getId());
+        logger.info("Stored content for live knowledge id: " + liveKnowledgeInstance.getId());
     }
 
 

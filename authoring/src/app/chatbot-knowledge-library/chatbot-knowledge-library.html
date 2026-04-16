@@ -17,9 +17,13 @@
       <th mat-header-cell *matHeaderCellDef>Name</th>
       <td mat-cell *matCellDef="let row">{{row.name}}</td>
     </ng-container>
-    <ng-container [matColumnDef]="'llmType'">
+    <ng-container [matColumnDef]="'knowledgeType'">
       <th mat-header-cell *matHeaderCellDef>Type</th>
-      <td mat-cell *matCellDef="let row">{{row.llmType}}</td>
+      <td mat-cell *matCellDef="let row">{{row.knowledgeType}}</td>
+    </ng-container>
+    <ng-container [matColumnDef]="'contentSearchType'">
+      <th mat-header-cell *matHeaderCellDef>Search Type</th>
+      <td mat-cell *matCellDef="let row">{{row.contentSearchType}}</td>
     </ng-container>
 
     <ng-container matColumnDef="actions">

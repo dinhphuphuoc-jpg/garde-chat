@@ -5,6 +5,32 @@
     <mat-icon>add</mat-icon>
   </button>
 }
+<div class="controls-row">
+  <div class="filter-bar">
+    <mat-form-field appearance="outline">
+      <mat-label>Filter field</mat-label>
+      <mat-select [(ngModel)]="filterField" (selectionChange)="applyFilter()">
+        @for (field of filterableColumns; track field.columnName) {
+          <mat-option [value]="field.columnName">{{field.columnTitle}}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-input">
+      <mat-label>Filter</mat-label>
+      <input matInput [(ngModel)]="filterValue" (input)="applyFilter()" placeholder="Type to filter" />
+      <button mat-icon-button matSuffix type="button" aria-label="Clear filter"
+              (click)="clearFilter()" [disabled]="!filterValue">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+
+  <mat-paginator [pageSizeOptions]="[10, 20, 50, 100, 500, 1000]"
+                 showFirstLastButtons
+                 aria-label="Select page">
+  </mat-paginator>
+</div>
 @if(loading){
   <mat-spinner>Loading...</mat-spinner>
 }
@@ -40,9 +66,3 @@
     <tr mat-row *matRowDef="let row; columns: tableObj.displayedColumns;"></tr>
   </table>
 }
-
-<mat-paginator [pageSizeOptions]="[10, 20, 50, 100, 500, 1000]"
-               showFirstLastButtons
-               aria-label="Select page">
-</mat-paginator>
-

@@ -4,7 +4,7 @@ export interface ChatbotAiAssistant {
     id?: string;
     chatbotId: string;
     name: string;
-    llmModel: string;
+    llmModelConfigName: string;
     description?: string;
     instructions?: string;
     knowledgeReferenceIds?: string[];

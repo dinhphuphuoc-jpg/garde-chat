@@ -19,10 +19,11 @@ import {saveAs} from 'file-saver';
 import {ChatbotDashboard} from "../dialog/chatbot-dashboard/chatbot-dashboard";
 
 import {catchError} from 'rxjs/operators';
+import {FormsModule} from '@angular/forms';
 
 @Component({
   selector: 'app-manage-bots',
-  imports: [SharedMaterialModule],
+  imports: [SharedMaterialModule, FormsModule],
   templateUrl: './manage-bots.html',
   styleUrl: './manage-bots.scss'
 })
@@ -39,6 +40,9 @@ export class ManageBots  implements OnInit {
     "displayedColumns":[],
     "dataSource":new MatTableDataSource()
   }
+
+  filterField: string = "title";
+  filterValue: string = "";
 
   public keysOfTableDataArray: Array<{ columnName: string, isDisplayed: boolean, columnTitle: string }> = [
     { columnName: "id", isDisplayed: true, columnTitle: "ID" },
@@ -67,6 +71,9 @@ export class ManageBots  implements OnInit {
   }
 
   ngOnInit(): void {
+    if (!this.keysOfTableDataArray.some(item => item.columnName === this.filterField)) {
+      this.filterField = this.keysOfTableDataArray[0]?.columnName ?? "";
+    }
     this.loadBots();
     this.resetDisplayColumns();
   }
@@ -168,6 +175,8 @@ export class ManageBots  implements OnInit {
           this.tableObj.dataSource = new MatTableDataSource(this.bots);
           this.tableObj.dataSource.sort = this.sort;
           this.tableObj.dataSource.paginator = this.paginator;
+          this.configureFilterPredicate();
+          this.applyFilter();
         },
         error: (e: Error) => {
           console.log("error");
@@ -199,6 +208,38 @@ export class ManageBots  implements OnInit {
         // @ts-ignore
         this.tableObj.displayedColumns.push(item.columnName);
     }
+  }
+
+  get filterableColumns() {
+    return this.keysOfTableDataArray.filter(item => item.columnName !== "actions");
+  }
+
+  applyFilter() {
+    const filterText = (this.filterValue || "").trim().toLowerCase();
+    this.tableObj.dataSource.filter = filterText;
+    if (this.tableObj.dataSource.paginator) {
+      this.tableObj.dataSource.paginator.firstPage();
+    }
+  }
+
+  clearFilter() {
+    this.filterValue = "";
+    this.applyFilter();
+  }
+
+  private configureFilterPredicate() {
+    this.tableObj.dataSource.filterPredicate = (data: any, filter: string) => {
+      const field = this.filterField || "title";
+      let rawValue: any = (data as any)?.[field];
+
+      if (field === "custodians") {
+        rawValue = this.custodiansListString(data);
+      } else if (field === "editLockBy") {
+        rawValue = this.editLockedBy(data);
+      }
+
+      return String(rawValue ?? "").toLowerCase().includes(filter);
+    };
   }
 
 

@@ -96,6 +96,23 @@ export class NewSession {
     this.computeIfOkayButtonShouldBeEnabled();
   }
 
+  updatePreviousSessionId(event: Event, index: number) {
+    if (!this.registrationDescriptor.previousSessionIds) return;
+    this.registrationDescriptor.previousSessionIds[index] = (event.target as HTMLInputElement).value;
+    this.computeIfOkayButtonShouldBeEnabled();
+  }
+
+  removePreviousSessionId(index: number) {
+    if (!this.registrationDescriptor.previousSessionIds) return;
+    this.registrationDescriptor.previousSessionIds.splice(index, 1);
+  }
+
+  addPreviousSessionId() {
+    if (!this.registrationDescriptor.previousSessionIds) this.registrationDescriptor.previousSessionIds = [];
+    this.registrationDescriptor.previousSessionIds.push('');
+  }
+
+
   computeIfOkayButtonShouldBeEnabled() {
     this.clearAllErrorMessages();
     this.registrationDescriptor.initialData = this.initialData;

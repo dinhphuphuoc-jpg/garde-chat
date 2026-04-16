@@ -2,6 +2,27 @@ table {
   width: 100%;
 }
 
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-input {
+  min-width: 240px;
+  flex: 1 1 240px;
+}
+
 .mat-mdc-row:hover {
   background-color: gainsboro;
 }

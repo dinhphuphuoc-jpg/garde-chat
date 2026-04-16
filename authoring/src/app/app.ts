@@ -28,6 +28,7 @@ export class App implements OnInit, AfterViewInit{
               private domSanitizer: DomSanitizer) {
 
     this.matIconRegistry.addSvgIcon("UofULogo", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/UofU_logo.svg"));
+    this.matIconRegistry.addSvgIcon("ollamaLogo", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/ollama.svg"));
     this.matIconRegistry.addSvgIcon("usFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/us.svg"));
     this.matIconRegistry.addSvgIcon("brazilFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/br.svg"));
     this.matIconRegistry.addSvgIcon("spainFlag", this.domSanitizer.bypassSecurityTrustResourceUrl("assets/images/flags/4x3/es.svg"));
@@ -67,6 +68,13 @@ export class App implements OnInit, AfterViewInit{
 
   getUsername(): string {
     return this.authService.getSignedinUser()
+  }
+
+  isLoggedUserAdmin(): boolean {
+    const roles: string | null = sessionStorage.getItem('user_roles');
+    if (!roles)
+      return false;
+    return roles.includes('ROLE_ADMIN');
   }
 
   signInCheck() {
@@ -120,6 +128,12 @@ export class App implements OnInit, AfterViewInit{
     this.router.navigateByUrl('clientManageLlmModels');
     return;
   }
+
+  manageLlmModelConfigClick() {
+    this.router.navigateByUrl('clientManageLlmModelConfig');
+    return;
+  }
+
   botsClick() {
     this.router.navigateByUrl('clientManageBots');
     return;

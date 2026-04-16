@@ -135,8 +135,8 @@ public class WebSecurityConfig {
 
         http.authorizeHttpRequests(auth ->
                         auth.requestMatchers("/bots", "/bots/**").hasAnyRole("USER", "ADMIN")
-                                .requestMatchers("/llm-models").hasAnyRole("USER", "ADMIN")
-                                .requestMatchers("/llm-models/install/**", "/llm-models/uninstall/**").hasAnyRole("ADMIN")
+                                .requestMatchers("/ollama-mgmnt").hasAnyRole("ADMIN")
+                                .requestMatchers("/ollama-mgmnt/install/**", "/ollama-mgmnt/uninstall/**").hasAnyRole("ADMIN")
                                 .requestMatchers("/changePassword").hasAnyRole("USER", "ADMIN")
                                 .requestMatchers("/user", "/user/", "/user/**").hasAnyRole("ADMIN")
                                 .requestMatchers("/greet/user").hasAnyRole("USER")

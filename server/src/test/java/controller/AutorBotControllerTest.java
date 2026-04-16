@@ -101,7 +101,7 @@ public class AutorBotControllerTest {
         ChatbotDescriptor retrievedChatbot = serialization.deserializeFromJson(retrievedChatbotString, ChatbotDescriptor.class);
 
         assertEquals(createdBotId, retrievedChatbot.getId());
-        assertNull(retrievedChatbot.getOpenAiApiKey()); //make sure the open api key isn't exposed.
+
         assertNotNull(retrievedChatbot.getProperties());
         assertNotNull(retrievedChatbot.getTwilioAccount());
 
@@ -131,7 +131,7 @@ public class AutorBotControllerTest {
         ChatbotDescriptor newBot = new ChatbotDescriptor();
         newBot.setTitle(CHATBOT_TITLE);
         newBot.setUrlId(urlId);
-        newBot.setOpenAiApiKey(OPEN_AI_API_KEY);
+
 
         TwilioAccount twilioAccount = new TwilioAccount();
         twilioAccount.setAccountSid(TWILIO_ACCOUNT_SID);

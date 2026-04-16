@@ -1,0 +1,59 @@
+<h1>LLM Model Config Management</h1>
+
+@if (userAuthorized) {
+  <button mat-fab color="primary" aria-label="" matTooltip="Create new LLM model config" (click)="newConfigClick()">
+    <mat-icon>add</mat-icon>
+  </button>
+}
+
+@if (loading) {
+  <mat-spinner>Loading...</mat-spinner>
+}
+
+@if (!loading && !userAuthorized) {
+  <h3 style="color: red">Ooops... It seems you're not authorized to manage LLM model configs.</h3>
+}
+
+@if (!loading && userAuthorized) {
+  <table mat-table [dataSource]="llmModelConfigs" class="mat-elevation-z8">
+    <ng-container matColumnDef="configName">
+      <th mat-header-cell *matHeaderCellDef>Config Name</th>
+      <td mat-cell *matCellDef="let llmModelConfig">{{llmModelConfig.configName}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="provider">
+      <th mat-header-cell *matHeaderCellDef>Provider</th>
+      <td mat-cell *matCellDef="let llmModelConfig">{{llmModelConfig.provider}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="modelName">
+      <th mat-header-cell *matHeaderCellDef>Model Name</th>
+      <td mat-cell *matCellDef="let llmModelConfig">{{llmModelConfig.modelName}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="baseUrl">
+      <th mat-header-cell *matHeaderCellDef>Base URL</th>
+      <td mat-cell *matCellDef="let llmModelConfig">{{llmModelConfig.baseUrl}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="hipaaCompliant">
+      <th mat-header-cell *matHeaderCellDef>HIPAA</th>
+      <td mat-cell *matCellDef="let llmModelConfig">{{llmModelConfig.hipaaCompliant ? 'Yes' : 'No'}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let llmModelConfig">
+        <button class="rowButton" mat-icon-button (click)="editConfigClick(llmModelConfig)" matTooltip="Edit LLM model config">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button class="rowButton" mat-icon-button (click)="deleteConfigClick(llmModelConfig)" matTooltip="Delete LLM model config">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  </table>
+}

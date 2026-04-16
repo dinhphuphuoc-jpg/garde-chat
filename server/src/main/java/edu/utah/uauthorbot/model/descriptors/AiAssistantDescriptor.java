@@ -10,7 +10,7 @@ public class AiAssistantDescriptor {
     private String id;
     private String chatbotId;
     private String name;
-    private String llmModel;
+    private String llmModelConfigName;
     private String description;
     private String instructions;
     private List<String> knowledgeReferenceIds;
@@ -44,12 +44,12 @@ public class AiAssistantDescriptor {
         this.name = name;
     }
 
-    public String getLlmModel() {
-        return llmModel;
+    public String getLlmModelConfigName() {
+        return llmModelConfigName;
     }
 
-    public void setLlmModel(String llmModel) {
-        this.llmModel = llmModel;
+    public void setLlmModelConfigName(String llmModelConfigName) {
+        this.llmModelConfigName = llmModelConfigName;
     }
 
     public String getDescription() {

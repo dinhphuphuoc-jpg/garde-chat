@@ -272,7 +272,7 @@ public class ConversationService {
         EntityDetectionRequestDescriptor entityDetectionRequestDescriptor = new EntityDetectionRequestDescriptor();
         entityDetectionRequestDescriptor.setDataDictionary( dataSlotList );
         entityDetectionRequestDescriptor.setText(payloadInput);
-        entityDetectionRequestDescriptor.setModel(nodeTransition.getLlmModelDataSlot());
+        entityDetectionRequestDescriptor.setLlmConfigName(nodeTransition.getLlmModelDataSlot());
         Map<String , Object> data = llmConversationService.detectDataFromString(entityDetectionRequestDescriptor, chatbotDescriptor);
 
         if (data == null || data.isEmpty()) {
@@ -849,7 +849,7 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             if (chatNode.getAdditionalInstructions() != null && !chatNode.getAdditionalInstructions().isEmpty())
                 additionalInstructions = dataSlotUtilsService.replaceStringWithSlotValue(chatNode.getAdditionalInstructions(), chatbotSession);
             if (this.isAssistantEnabled(assistantId))
-                llmResponse = llmConversationService.runAssistant(assistantId, descriptor, userText, additionalInstructions, chatbotSession);
+                llmResponse = llmConversationService.runAssistant(assistantId, descriptor, userText, additionalInstructions, chatbotSession, chatNode.isUseConversationHistory());
             else
                 llmResponse = buildLlmResponseForInactiveAssistant(assistantId, getLanguageCodeFromSession(chatbotSession));
         } catch (ChatbotException cbex) {
@@ -861,7 +861,6 @@ private boolean isValidInitialNode(String nodeId, ChatbotDescriptor descriptor, 
             logger.error("Error when running request to LLM processor", e);
             llmResponse = new LlmResponse();
             llmResponse.setError("Error on LLM module to process message message. " + e.getMessage() );
-            throw new RuntimeException(e);
         }
 
         return llmResponse;

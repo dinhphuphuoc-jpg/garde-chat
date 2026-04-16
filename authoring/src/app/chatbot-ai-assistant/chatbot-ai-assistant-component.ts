@@ -113,7 +113,7 @@ export class ChatbotAiAssistantComponent  implements OnInit {
     let chatbotAiAssistant: ChatbotAiAssistant = {
       chatbotId: chatbotId,
       name: '',
-      llmModel: 'gpt-4o',
+      llmModelConfigName: 'gpt-4o',
       parameters: {
         temperature: 0.5,
         topP: 0.5,

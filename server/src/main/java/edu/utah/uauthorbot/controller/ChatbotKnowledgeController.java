@@ -4,6 +4,7 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
 import edu.utah.uauthorbot.services.ChatbotKnowledgeService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,10 @@ import java.util.List;
 @RequestMapping("/bots")
 public class ChatbotKnowledgeController {
     private final ChatbotKnowledgeService chatbotKnowledgeService;
+
+    @Value("${uauthorbot.llmserver.knowledge-max-content-size-mbytes:2}")
+    private long knowledgeMaxContentSizeMBytes;
+
 
     public ChatbotKnowledgeController (ChatbotKnowledgeService chatbotKnowledgeService) {
         this.chatbotKnowledgeService = chatbotKnowledgeService;
@@ -60,6 +65,10 @@ public class ChatbotKnowledgeController {
         } catch (ChatbotException ex) {
             if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_CHATBOT_CUSTODIAN)
                 return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.FORBIDDEN);
+            else if (ex.getChatbotError() == ChatbotExceptionErrorMessagesEnum.CHATBOT_KNOWLEDGE_CONTENT_TOO_LARGE) {
+                String errorMessage = ex.getChatbotError().getErrorMessage() + " Maximum allowed size is " + knowledgeMaxContentSizeMBytes + " MBytes.";
+                return new ResponseEntity<>(errorMessage, HttpStatus.NOT_FOUND);
+            }
             else
                 return new ResponseEntity<>(ex.getChatbotError().getErrorMessage(), HttpStatus.BAD_REQUEST);
         }

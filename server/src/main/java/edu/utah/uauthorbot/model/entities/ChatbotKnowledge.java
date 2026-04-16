@@ -2,6 +2,7 @@
 package edu.utah.uauthorbot.model.entities;
 
 import edu.utah.uauthorbot.config.ApplicationContextProvider;
+import edu.utah.uauthorbot.model.enums.ContentSearchType;
 import edu.utah.uauthorbot.model.LiveKnowledgeProperties;
 import edu.utah.uauthorbot.model.descriptors.ChatbotKnowledgeDescriptor;
 import edu.utah.uauthorbot.model.enums.KnowledgeType;
@@ -37,6 +38,10 @@ public class ChatbotKnowledge {
     @Column(name = "knowledge_type", length = 10)
     @Enumerated(EnumType.STRING)
     private KnowledgeType knowledgeType;
+
+    @Column(name = "content_search_type", columnDefinition = "VARCHAR(10) DEFAULT 'SEMANTIC'")
+    @Enumerated(EnumType.STRING)
+    private ContentSearchType contentSearchType;
 
     @Column(name = "live_knowledge_properties_json", columnDefinition = "TEXT")
     private String liveKnowledgeProperties;
@@ -105,6 +110,14 @@ public class ChatbotKnowledge {
 
     public void setKnowledgeType(KnowledgeType knowledgeType) {
         this.knowledgeType = knowledgeType;
+    }
+
+    public ContentSearchType getContentSearchType() {
+        return contentSearchType;
+    }
+
+    public void setContentSearchType(ContentSearchType contentSearchType) {
+        this.contentSearchType = contentSearchType;
     }
 
     public LiveKnowledgeProperties getLiveKnowledgeProperties() {

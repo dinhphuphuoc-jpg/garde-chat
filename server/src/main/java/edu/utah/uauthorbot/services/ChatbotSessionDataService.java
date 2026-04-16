@@ -295,16 +295,42 @@ public class ChatbotSessionDataService {
         return sb.toString();
     }
 
-    private String cleanStringForCSV(String input) {
-        if (input == null || input.isBlank() || input.isEmpty())
-            return "";
-        // Remove commas, line breaks, and double quotes
-        String cleanedString = input.replaceAll(",", "<comma>")
-                .replaceAll("\\r|\\n", "<linebreak>")
-                .replaceAll("\"", "<doublequote>");
+//    private String cleanStringForCSV(String input) {
+//        if (input == null || input.isBlank() || input.isEmpty())
+//            return "";
+//        // Remove commas, line breaks, and double quotes
+//        String cleanedString = input.replaceAll(",", "<comma>")
+//                .replaceAll("\\r|\\n", "<linebreak>")
+//                .replaceAll("\"", "<doublequote>");
+//
+//        return cleanedString;
+//    }
 
-        return cleanedString;
+    private static String cleanStringForCSV(String value) {
+        if (value == null) {
+            return "";
+        }
+
+        // Escape internal quotes by doubling them
+        String cleaned = value.replace("\"", "\"\"");
+
+        // Fields must be quoted if they contain:
+        // comma, quote, newline, carriage return, or leading/trailing spaces
+        boolean mustQuote =
+                cleaned.contains(",") ||
+                cleaned.contains("\"") ||
+                cleaned.contains("\n") ||
+                cleaned.contains("\r") ||
+                cleaned.startsWith(" ") ||
+                cleaned.endsWith(" ");
+
+        if (mustQuote) {
+            cleaned = "\"" + cleaned + "\"";
+        }
+
+        return cleaned;
     }
+
 
 }
 

@@ -7,6 +7,7 @@ import edu.utah.uauthorbot.model.LlmResponse;
 import edu.utah.uauthorbot.model.descriptors.AiAssistantChatHxDescriptor;
 import edu.utah.uauthorbot.model.descriptors.AiAssistantDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
+import edu.utah.uauthorbot.model.descriptors.LLMModelConfigDescriptor;
 import edu.utah.uauthorbot.model.entities.AiAssistant;
 import edu.utah.uauthorbot.model.entities.Chatbot;
 import edu.utah.uauthorbot.model.enums.KnowledgeType;
@@ -21,10 +22,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class AssistantService {
@@ -39,13 +37,14 @@ public class AssistantService {
     private final ChatbotKnowledgeRepository chatbotKnowledgeRepository;
     private final ChatbotSessionRepository chatbotSessionRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final LLMModelConfigMergeService lLMModelConfigMergeService;
 
     public AssistantService(
             ChatbotRepository chatbotRepository,
             ChatbotCustodianService chatbotCustodianService,
             DescriptorService descriptorService,
             AiAssistantRepository aiAssistantRepository,
-            LlmConversationService llmConversationService, ChatbotKnowledgeRepository chatbotKnowledgeRepository, ChatbotSessionRepository chatbotSessionRepository, JdbcTemplate jdbcTemplate) {
+            LlmConversationService llmConversationService, ChatbotKnowledgeRepository chatbotKnowledgeRepository, ChatbotSessionRepository chatbotSessionRepository, JdbcTemplate jdbcTemplate, LLMModelConfigMergeService lLMModelConfigMergeService) {
         this.chatbotRepository = chatbotRepository;
         this.chatbotCustodianService = chatbotCustodianService;
         this.descriptorService = descriptorService;
@@ -54,6 +53,7 @@ public class AssistantService {
         this.chatbotKnowledgeRepository = chatbotKnowledgeRepository;
         this.chatbotSessionRepository = chatbotSessionRepository;
         this.jdbcTemplate = jdbcTemplate;
+        this.lLMModelConfigMergeService = lLMModelConfigMergeService;
     }
 
 
@@ -191,7 +191,7 @@ public class AssistantService {
 
         aiAssistant.setName(aiAssistantDescriptor.getName());
         aiAssistant.setInstructions(aiAssistantDescriptor.getInstructions());
-        aiAssistant.setLlmModel(aiAssistantDescriptor.getLlmModel());
+        aiAssistant.setLlmModelConfigName(aiAssistantDescriptor.getLlmModelConfigName());
         aiAssistant.setDescription(aiAssistantDescriptor.getDescription());
         aiAssistant.setKnowledgeReferenceIds(aiAssistantDescriptor.getKnowledgeReferenceIds());
         aiAssistant.setParameters(aiAssistantDescriptor.getParameters());
@@ -260,7 +260,7 @@ public class AssistantService {
     }
 
 
-    public LlmResponse testChatbotAssistant(List<String> knowledgeIds, String message, String chatbotId, String model, String instructions, String chatbotSessionId, Double temperature, Double topP, int historyMaxMessages) throws ChatbotException {
+    public LlmResponse testChatbotAssistant(List<String> knowledgeIds, String message, String chatbotId, String llmConfigName, String instructions, String chatbotSessionId, Double temperature, Double topP, int historyMaxMessages) throws ChatbotException {
         Chatbot chatbot = chatbotRepository.findById(chatbotId).orElse(null);
         ChatbotDescriptor chatbotDescriptor = descriptorService.buildChatbotDescriptor( chatbot);
         if (chatbotDescriptor == null)
@@ -283,7 +283,10 @@ public class AssistantService {
         }
 
 
-        LlmResponse response = llmConversationService.runTheAssistant(null, staticKnowledgeIds, liveKnowledgeIds, model, message, instructions, chatbotSessionId, chatbotDescriptor.getOpenAiApiKey(), temperature, topP, historyMaxMessages);
+        Map<String, LLMModelConfigDescriptor> llmModelConfigDescriptorMap = lLMModelConfigMergeService.getMergedLLMModelConfigs(chatbotId, true);
+        LLMModelConfigDescriptor llmModelConfigDescriptor = llmModelConfigDescriptorMap.get(llmConfigName);
+
+        LlmResponse response = llmConversationService.runTheAssistant(null, staticKnowledgeIds, liveKnowledgeIds, llmModelConfigDescriptor, message, instructions, chatbotSessionId, temperature, topP, historyMaxMessages, null);
         return response;
     }
 }

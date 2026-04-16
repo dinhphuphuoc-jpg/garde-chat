@@ -1,12 +1,16 @@
 package edu.utah.uauthorbot.model.entities;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.utah.uauthorbot.config.ApplicationContextProvider;
 import edu.utah.uauthorbot.model.*;
+import edu.utah.uauthorbot.model.descriptors.LLMModelConfigDescriptor;
 import edu.utah.uauthorbot.services.Serialization;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JavaType;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -44,6 +48,10 @@ public class Chatbot {
 
     @Column(name="redcap_account_json", columnDefinition="TEXT")
     private String redcapAccount;
+
+    @Column(name="local_llm_model_config_json", columnDefinition="TEXT")
+    private String LocalLlmModelConfig;
+
 
     @Column(columnDefinition="TEXT")
     private String description;
@@ -146,6 +154,19 @@ public class Chatbot {
     public void setRedcapAccount(RedcapAccount redcapAccount) {
         Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
         this.redcapAccount = serialization.serializePojo(redcapAccount);
+    }
+
+    public List<LLMModelConfigDescriptor> getLocalLlmModelConfig() {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
+        List<LLMModelConfigDescriptor> returnList = serialization.deserializeListFromJson(this.LocalLlmModelConfig, LLMModelConfigDescriptor.class);
+        return returnList;
+
+
+    }
+
+    public void setLocalLlmModelConfig(List<LLMModelConfigDescriptor> LocalLlmModelConfig) {
+        Serialization serialization = ApplicationContextProvider.getApplicationContext().getBean(Serialization.class);
+        this.LocalLlmModelConfig = serialization.serializePojo(LocalLlmModelConfig);
     }
 
     public String getDescription() {
