@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import {OllamaDescriptor} from '../models/llm-models-descriptor.model';
+import {OllamaDescriptor} from '../models/ollama-descriptor.model';
 import {OllamaMgmntService} from '../service/ollama-mgmnt.service';
 import {SharedMaterialModule} from '../shared-material.module';
 import {FormsModule} from '@angular/forms';

@@ -70,6 +70,13 @@ export class App implements OnInit, AfterViewInit{
     return this.authService.getSignedinUser()
   }
 
+  isLoggedUserAdmin(): boolean {
+    const roles: string | null = sessionStorage.getItem('user_roles');
+    if (!roles)
+      return false;
+    return roles.includes('ROLE_ADMIN');
+  }
+
   signInCheck() {
     if (this.isChatapp || this.isReadme)
       return;

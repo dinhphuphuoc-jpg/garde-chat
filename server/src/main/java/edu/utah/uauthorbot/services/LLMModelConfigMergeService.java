@@ -68,17 +68,21 @@ public class LLMModelConfigMergeService {
     private Map<String, LLMModelConfigDescriptor> combineLLMConfigs(List<LLMModelConfigDescriptor> local, List<LLMModelConfigDescriptor> global) {
         Map<String, LLMModelConfigDescriptor> combinedLLMConfigs = new HashMap<>();
         //getting the global models first.
-        for( LLMModelConfigDescriptor llmModelConfig : global) {
-            llmModelConfig.setLocal(false);
-            combinedLLMConfigs.put(llmModelConfig.getConfigName(), llmModelConfig);
-        };
+        if (global != null) {
+            for (LLMModelConfigDescriptor llmModelConfig : global) {
+                llmModelConfig.setLocal(false);
+                combinedLLMConfigs.put(llmModelConfig.getConfigName(), llmModelConfig);
+            }
+        }
 
         //getting the local models
-        for (Object llmModelConfig : local ){
-            LLMModelConfigDescriptor llmModelConfigDescriptor = (LLMModelConfigDescriptor) llmModelConfig;
-            llmModelConfigDescriptor.setLocal(true);
-            combinedLLMConfigs.put(llmModelConfigDescriptor.getConfigName(), llmModelConfigDescriptor);
-        };
+        if (local != null) {
+            for (Object llmModelConfig : local) {
+                LLMModelConfigDescriptor llmModelConfigDescriptor = (LLMModelConfigDescriptor) llmModelConfig;
+                llmModelConfigDescriptor.setLocal(true);
+                combinedLLMConfigs.put(llmModelConfigDescriptor.getConfigName(), llmModelConfigDescriptor);
+            }
+        }
         return combinedLLMConfigs;
     }
 

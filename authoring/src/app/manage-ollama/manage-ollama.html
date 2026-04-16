@@ -23,8 +23,8 @@
   <mat-spinner>Loading...</mat-spinner>
 }
 
-@if (llmModels && !loading && !userAuthorized) {
-  <h3 style="color: red">Ooops... It seems you're not authorized to manage LLM models.</h3>
+@if (!userAuthorized) {
+  <h3 style="color: red">Ooops... It seems you're not authorized to manage Ollama Server.</h3>
 }
 
 @if (llmModels && !loading && userAuthorized) {

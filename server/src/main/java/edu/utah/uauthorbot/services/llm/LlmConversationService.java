@@ -229,7 +229,7 @@ public class LlmConversationService {
             }
 
             if (liveKnowledgeInstance!= null && shouldUseTextSearch(liveKnowledgeInstance.getChatbotKnowledge())) {
-                Document document = Document.from(liveKnowledgeInstance.getChatbotKnowledge().getKnowledgeText());
+                Document document = Document.from(liveKnowledgeInstance.getKnowledgeContentText());
                 decorateDocumentWithKnowledge(document, liveKnowledgeInstance.getChatbotKnowledge());
                 textSearchDocumentList.add(document);
             }

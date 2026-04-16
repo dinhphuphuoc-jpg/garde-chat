@@ -21,6 +21,7 @@ export class AuthService {
       .pipe(map((resp: any) => {
         sessionStorage.setItem('user', userDescriptor.userName);
         sessionStorage.setItem('token', 'HTTP_TOKEN ' + resp.token);
+        sessionStorage.setItem('user_roles', resp.roles ? resp.roles.join(','):'');
         this.startRefreshTokenTimer();
         return resp;
       }));
@@ -65,6 +66,7 @@ export class AuthService {
           console.log('signout complete');
           sessionStorage.removeItem('user');
           sessionStorage.removeItem('token');
+          sessionStorage.removeItem('user_roles');
           this.stopRefreshTokenTimer();
           this.router.navigateByUrl('clientsignin');
         })
@@ -123,6 +125,7 @@ export class AuthService {
   private handleAutoLogout() {
     sessionStorage.removeItem('user');
     sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user_roles');
     this.stopRefreshTokenTimer();
     alert('Your session expired. Please sign in again.');
     this.router.navigateByUrl('clientsignin');

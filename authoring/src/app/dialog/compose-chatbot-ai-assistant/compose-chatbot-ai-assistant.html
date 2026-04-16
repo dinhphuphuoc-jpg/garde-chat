@@ -43,7 +43,7 @@
         <mat-select required [(value)]="chatbotAiAssistant.llmModelConfigName" (selectionChange)="validateAiAssistantName()">
           @for(modelEntry of supportedModelsMap | keyvalue; track modelEntry.key) {
           <mat-option [value]="modelEntry.key">
-            {{modelEntry.value.configName}}{{modelEntry.value.local ? ' - Local' : ' - Global'}}
+            {{modelEntry.value.configName}}{{modelEntry.value.local ? '' : ' - System'}}
           </mat-option>
           }
         </mat-select>
