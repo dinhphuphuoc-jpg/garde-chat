@@ -2,7 +2,6 @@ package edu.utah.uauthorbot.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-@Deprecated
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class OllamaLlmModel {
     private String name;
