@@ -51,7 +51,7 @@ public class ChatbotAiAssistantController {
     @PostMapping("/{chatbotId}/ai-assistant/testchat/")
     public ResponseEntity<Map<String, Object>> testChat(@RequestBody Map<String, Object> chatRequestPayload, @PathVariable("chatbotId") String chatbotId) {
 
-        String model = (String) chatRequestPayload.get("model");
+        String llmConfigName = (String) chatRequestPayload.get("llmConfigName");
         String instructions = (String) chatRequestPayload.get("instructions");
         String userMessage = (String) chatRequestPayload.get("userMessage");
         String sessionId = (String) chatRequestPayload.get("sessionId");
@@ -71,7 +71,7 @@ public class ChatbotAiAssistantController {
 
         try {
             Map<String, Object> returnMap = new HashMap<>();
-            LlmResponse response = assistantService.testChatbotAssistant(knowledgeFiles, userMessage, chatbotId, model, instructions, sessionId, temperature, topP, maxHistoryMessages );
+            LlmResponse response = assistantService.testChatbotAssistant(knowledgeFiles, userMessage, chatbotId, llmConfigName, instructions, sessionId, temperature, topP, maxHistoryMessages );
             returnMap.put("response", response.getResponse() );
             returnMap.put("responseTimeMillis", response.getResponseTimeMs());
             returnMap.put("inputTokenCount", response.getInputTokenCount() );

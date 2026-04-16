@@ -4,13 +4,13 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Deprecated
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class LlmModel {
+public class OllamaLlmModel {
     private String name;
     private String model;
     private String modifiedAt;
     private Double size;
 
-    public LlmModel() {
+    public OllamaLlmModel() {
     }
 
     public String getName() {

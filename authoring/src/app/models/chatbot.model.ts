@@ -4,11 +4,11 @@ import {Properties} from "./properties.model";
 import {TwilioAccount} from "./twilio-account.model";
 import {RedcapAccount} from "./redcap-account.model";
 import {ChatbotEditLock} from './chatbot-edit-lock.model';
+import {LlmModelConfig} from './llm-model-config.model';
 
 export interface Chatbot {
     id?: string;
     urlId: string;
-    openAiApiKey?: string;
     title: string;
     content: string;
     chatNodes: ChatNode[];

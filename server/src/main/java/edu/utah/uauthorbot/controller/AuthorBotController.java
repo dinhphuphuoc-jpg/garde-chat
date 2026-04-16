@@ -5,9 +5,8 @@ import edu.utah.uauthorbot.exceptions.ChatbotValidationErrorException;
 import edu.utah.uauthorbot.model.Language;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.ChatbotExportImportDescriptor;
-import edu.utah.uauthorbot.services.ChatbotCustodianService;
-import edu.utah.uauthorbot.services.ChatbotService;
-import edu.utah.uauthorbot.services.Serialization;
+import edu.utah.uauthorbot.model.descriptors.LLMModelConfigDescriptor;
+import edu.utah.uauthorbot.services.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,12 +27,16 @@ public class AuthorBotController {
     private final ChatbotService chatbotService;
     private final ChatbotCustodianService chatbotCustodianService;
     private final Serialization serialization;
+    private final LLMModelConfigService lLMModelConfigService;
+    private final LLMModelConfigMergeService lLMModelConfigMergeService;
 
 
-    public AuthorBotController(ChatbotService chatbotService, ChatbotCustodianService chatbotCustodianService, Serialization serialization) {
+    public AuthorBotController(ChatbotService chatbotService, ChatbotCustodianService chatbotCustodianService, Serialization serialization, LLMModelConfigService lLMModelConfigService, LLMModelConfigMergeService lLMModelConfigMergeService) {
         this.chatbotService = chatbotService;
         this.chatbotCustodianService = chatbotCustodianService;
         this.serialization = serialization;
+        this.lLMModelConfigService = lLMModelConfigService;
+        this.lLMModelConfigMergeService = lLMModelConfigMergeService;
     }
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -59,8 +62,6 @@ public class AuthorBotController {
             headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
             return new ResponseEntity<>(headers, HttpStatus.NOT_FOUND);
         }
-        if (chatbotDescriptor != null)
-            chatbotDescriptor.setOpenAiApiKey(null); //we set null so we don't want to disclose the api key to the client.
         return new ResponseEntity<>(chatbotDescriptor, HttpStatus.OK);
     }
 
@@ -124,7 +125,7 @@ public class AuthorBotController {
 
 
     @PostMapping("/")
-        public ResponseEntity<Map<String, String>> createBot(@RequestBody ChatbotDescriptor bot) {
+    public ResponseEntity<Map<String, String>> createBot(@RequestBody ChatbotDescriptor bot) {
 
         try {
             //only admin can create new bots
@@ -185,4 +186,49 @@ public class AuthorBotController {
         this.supportedLanguagesMap.forEach( (k,v) -> languages.add(new Language(k, v)) );
         return languages;
     }
+
+    @GetMapping("/{id}/local-llm-configs")
+    public ResponseEntity<List<LLMModelConfigDescriptor>> getLocalLLMConfigs(@PathVariable("id") String id) {
+        try {
+            List<LLMModelConfigDescriptor> descriptorList = this.chatbotService.getLocalLLMConfigsPerChatbot(id);
+            return new ResponseEntity<>(descriptorList,HttpStatus.OK);
+        } catch (ChatbotException ex) {
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
+            return new ResponseEntity<>(headers, HttpStatus.NOT_FOUND);
+        } catch (Exception ex) {
+            logger.error("Error occurred while exporting chatbot", ex);
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @GetMapping("/{id}/combined-llm-configs")
+    public ResponseEntity<List<LLMModelConfigDescriptor>> getCombinedlLLMConfigs(@PathVariable("id") String id) {
+        try {
+            Map<String, LLMModelConfigDescriptor> combinedLLMConfigs = lLMModelConfigMergeService.getMergedLLMModelConfigs(id, false);
+            List<LLMModelConfigDescriptor> descriptorList = new ArrayList<>(combinedLLMConfigs.values()!=null?combinedLLMConfigs.values():new ArrayList<>());
+            return new ResponseEntity<>(descriptorList,HttpStatus.OK);
+        } catch (Exception ex) {
+            logger.error("Error occurred while exporting chatbot", ex);
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+
+    @PutMapping("/{id}/local-llm-configs")
+    public ResponseEntity<Void> updateLocalLLMConfigs(@PathVariable("id") String id, @RequestBody List<LLMModelConfigDescriptor> llmModelConfigDescriptors) {
+        try {
+            this.chatbotService.updateLocalLLMConfigsPerChatbot(id, llmModelConfigDescriptors);
+            return new ResponseEntity<>(HttpStatus.OK);
+        } catch (ChatbotException ex) {
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("chatbot-error-message", ex.getChatbotError().getErrorMessage());
+            return new ResponseEntity<>(headers, HttpStatus.NOT_FOUND);
+        } catch (Exception ex) {
+            logger.error("Error occurred while exporting chatbot", ex);
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+
 }

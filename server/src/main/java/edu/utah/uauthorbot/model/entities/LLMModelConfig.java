@@ -31,13 +31,14 @@ public class LLMModelConfig {
     public LLMModelConfig() {
     }
 
-    public LLMModelConfig(String configName, LLMProvider provider, String modelName, String apiKey, String baseUrl, boolean hipaaCompliant) {
-        this.configName = configName;
-        this.provider = provider;
-        this.modelName = modelName;
-        this.apiKey = apiKey;
-        this.baseUrl = baseUrl;
-        this.hipaaCompliant = hipaaCompliant;
+    private LLMModelConfig(Builder builder) {
+        this.id = builder.id;
+        this.configName = builder.configName;
+        this.provider = builder.provider;
+        this.modelName = builder.modelName;
+        this.apiKey = builder.apiKey;
+        this.baseUrl = builder.baseUrl;
+        this.hipaaCompliant = builder.hipaaCompliant;
     }
 
     public String getId() {
@@ -94,5 +95,59 @@ public class LLMModelConfig {
 
     public void setHipaaCompliant(boolean hipaaCompliant) {
         this.hipaaCompliant = hipaaCompliant;
+    }
+
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static class Builder {
+        private String id;
+        private String configName;
+        private LLMProvider provider;
+        private String modelName;
+        private String apiKey;
+        private String baseUrl;
+        private boolean hipaaCompliant;
+
+        public Builder id(String id) {
+            this.id = id;
+            return this;
+        }
+
+        public Builder configName(String configName) {
+            this.configName = configName;
+            return this;
+        }
+
+        public Builder provider(LLMProvider provider) {
+            this.provider = provider;
+            return this;
+        }
+
+        public Builder modelName(String modelName) {
+            this.modelName = modelName;
+            return this;
+        }
+
+        public Builder apiKey(String apiKey) {
+            this.apiKey = apiKey;
+            return this;
+        }
+
+        public Builder baseUrl(String baseUrl) {
+            this.baseUrl = baseUrl;
+            return this;
+        }
+
+        public Builder hipaaCompliant(boolean hipaaCompliant) {
+            this.hipaaCompliant = hipaaCompliant;
+            return this;
+        }
+
+        public LLMModelConfig build() {
+            return new LLMModelConfig(this);
+        }
     }
 }

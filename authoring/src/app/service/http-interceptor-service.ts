@@ -23,7 +23,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         if (err instanceof HttpErrorResponse && err.status === 401) {
           console.error(err);
           // Prevent automatic logout for some routes
-          if (!(err.url?.endsWith('/user/') || err.url?.endsWith('/llm-models/'))) {
+          if (!(err.url?.endsWith('/user/') || err.url?.endsWith('/ollama-mgmnt/'))) {
             authService.signout();
           }
         }

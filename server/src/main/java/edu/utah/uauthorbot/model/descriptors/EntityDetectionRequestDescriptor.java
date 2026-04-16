@@ -7,7 +7,7 @@ import java.util.List;
 public class EntityDetectionRequestDescriptor {
     private String text;
     private List<DataSlot> dataDictionary;
-    private String model;
+    private String llmConfigName;
     private Double topP;
     private Double temperature;
 
@@ -31,12 +31,12 @@ public class EntityDetectionRequestDescriptor {
         this.dataDictionary = dataDictionary;
     }
 
-    public String getModel() {
-        return model;
+    public String getLlmConfigName() {
+        return llmConfigName;
     }
 
-    public void setModel(String model) {
-        this.model = model;
+    public void setLlmConfigName(String llmConfigName) {
+        this.llmConfigName = llmConfigName;
     }
 
     public Double getTopP() {

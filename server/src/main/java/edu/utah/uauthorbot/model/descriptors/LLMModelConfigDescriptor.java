@@ -1,7 +1,9 @@
 package edu.utah.uauthorbot.model.descriptors;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import edu.utah.uauthorbot.model.enums.LLMProvider;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class LLMModelConfigDescriptor {
     private String id;
     private String configName;      // e.g., "Production-HIPAA-OpenAI"
@@ -10,8 +12,20 @@ public class LLMModelConfigDescriptor {
     private String apiKey;          // Optional for local/BAA models
     private String baseUrl;         // Crucial for HIPAA BAA or Local Ollama
     private boolean hipaaCompliant; // Metadata for audit trails
+    private boolean isLocal;
 
     public LLMModelConfigDescriptor() {
+    }
+
+    public LLMModelConfigDescriptor(String id, String configName, LLMProvider provider, String modelName, String apiKey, String baseUrl, boolean hipaaCompliant, boolean isLocal) {
+        this.id = id;
+        this.configName = configName;
+        this.provider = provider;
+        this.modelName = modelName;
+        this.apiKey = apiKey;
+        this.baseUrl = baseUrl;
+        this.hipaaCompliant = hipaaCompliant;
+        this.isLocal = isLocal;
     }
 
     public String getId() {
@@ -68,5 +82,13 @@ public class LLMModelConfigDescriptor {
 
     public void setHipaaCompliant(boolean hipaaCompliant) {
         this.hipaaCompliant = hipaaCompliant;
+    }
+
+    public boolean isLocal() {
+        return isLocal;
+    }
+
+    public void setLocal(boolean local) {
+        isLocal = local;
     }
 }

@@ -4,16 +4,15 @@ import edu.utah.uauthorbot.exceptions.ChatbotException;
 import edu.utah.uauthorbot.exceptions.enums.ChatbotExceptionErrorMessagesEnum;
 import edu.utah.uauthorbot.model.descriptors.LLMModelConfigDescriptor;
 import edu.utah.uauthorbot.model.entities.LLMModelConfig;
+import edu.utah.uauthorbot.model.enums.LLMProvider;
 import edu.utah.uauthorbot.repository.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.beans.Transient;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class LLMModelConfigService {
@@ -21,11 +20,26 @@ public class LLMModelConfigService {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private final UserService userService;
+    private final ChatbotRepository chatbotRepository;
+
+    @Value("${uauthorbot.llmserver.ollama.embed-text-model}")
+    private String embedTextModel; // Embed text model
+    @Value("${uauthorbot.llmserver.ollama.url}")
+    private String ollamaServerBaseURL;
+    @Value("${uauthorbot.llmserver.ollama.supported-models}")
+    private String supportedModels; // Comma-separated string from the property file
+    @Value("${uauthorbot.llmserver.ollama.entity-detection-default-model}")
+    private String entityDetectionDefaultModel; // default model for entity detection
+    @Value("#{${uauthorbot.llmserver.openai.supported-models-map}}")
+    private Map<String, String> openAiSupportedModelsMap;
+
+
 
     public LLMModelConfigService(
-            LLMModelConfigRepository llmModelConfigRepository, UserService userService) {
+            LLMModelConfigRepository llmModelConfigRepository, UserService userService, ChatbotRepository chatbotRepository) {
         this.llmModelConfigRepository = llmModelConfigRepository;
         this.userService = userService;
+        this.chatbotRepository = chatbotRepository;
     }
 
 
@@ -43,14 +57,15 @@ public class LLMModelConfigService {
             return false;
         }
 
-        LLMModelConfig llmModelConfig = new LLMModelConfig();
-        llmModelConfig.setId(UUID.randomUUID().toString());
-        llmModelConfig.setConfigName(llmModelConfigDescriptor.getConfigName());
-        llmModelConfig.setModelName(llmModelConfigDescriptor.getModelName());
-        llmModelConfig.setApiKey(llmModelConfigDescriptor.getApiKey());
-        llmModelConfig.setHipaaCompliant(llmModelConfigDescriptor.isHipaaCompliant());
-        llmModelConfig.setProvider(llmModelConfigDescriptor.getProvider());
-        llmModelConfig.setBaseUrl(llmModelConfigDescriptor.getBaseUrl());
+        LLMModelConfig llmModelConfig = LLMModelConfig.builder()
+                .id(UUID.randomUUID().toString())
+                .configName(llmModelConfigDescriptor.getConfigName())
+                .modelName(llmModelConfigDescriptor.getModelName())
+                .apiKey(llmModelConfigDescriptor.getApiKey())
+                .hipaaCompliant(llmModelConfigDescriptor.isHipaaCompliant())
+                .provider(llmModelConfigDescriptor.getProvider())
+                .baseUrl(llmModelConfigDescriptor.getBaseUrl())
+                .build();
 
         llmModelConfigRepository.save(llmModelConfig);
         return true;
@@ -61,7 +76,7 @@ public class LLMModelConfigService {
             return;
         logger.info("Logged User not an Admin Role.");
 
-        throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_ADMIN_TO_CREATE_CHATBOT);
+        throw new ChatbotException(ChatbotExceptionErrorMessagesEnum.CHATBOT_SECURITY_USER_NOT_ADMIN_TO_MANAGE_LLM_CONFIGS);
     }
 
 
@@ -72,24 +87,79 @@ public class LLMModelConfigService {
         return true;
     }
 
-    public boolean deleteByConfigName(String configName) throws ChatbotException {
-        verifyLoggedUserAdmin();
-        llmModelConfigRepository.findByConfigName(configName).ifPresent(llmModelConfig -> llmModelConfigRepository.delete(llmModelConfig));
-        return true;
+    public void importLegacyLocalModelsIfNeeded() {
+        if (!this.llmModelConfigRepository.findAll().isEmpty()) {
+            logger.info("LLM Model Configs found, importing legacy LLM Models is not needed.");
+            return;
+        }
+
+
+        logger.info("Importing legacy local models if needed...");
+        Set<String> supportedModelsSet = new HashSet<>();
+        supportedModelsSet.addAll(Arrays.asList(supportedModels.split(",")));
+        supportedModelsSet.add(embedTextModel);
+        supportedModelsSet.add(entityDetectionDefaultModel);
+
+        List<LLMModelConfig> llmModelConfigs = new ArrayList<>();
+        supportedModelsSet.forEach(supportedModelItem -> {
+            LLMModelConfig llmModelConfig = LLMModelConfig.builder()
+                    .id(UUID.randomUUID().toString())
+                    .configName(supportedModelItem)
+                    .modelName(supportedModelItem)
+                    .apiKey(null)
+                    .hipaaCompliant(false)
+                    .provider(LLMProvider.OLLAMA)
+                    .baseUrl(ollamaServerBaseURL)
+                    .build();
+            llmModelConfigs.add(llmModelConfig);
+        });
+
+        if (!llmModelConfigs.isEmpty()) {
+            logger.info("Imported {} legacy local models.", llmModelConfigs.size());
+            llmModelConfigRepository.saveAll(llmModelConfigs);
+        } else {
+            logger.info("No legacy local models found to import.");
+        }
+
+        //now, import the open ai models for every chatbbot that has an OpenAi api key
+
+        chatbotRepository.findAll().forEach( chatbot -> {
+            List<LLMModelConfigDescriptor> openAiLlmModelConfigs = new ArrayList<>();
+           if (chatbot.getOpenAiApiKey() != null && !chatbot.getOpenAiApiKey().isEmpty() && !chatbot.getOpenAiApiKey().isBlank()) {
+               this.openAiSupportedModelsMap.forEach( (modelKey, modelName) -> {
+                   LLMModelConfigDescriptor llmModelConfigDescriptor = new LLMModelConfigDescriptor(
+                           UUID.randomUUID().toString(),
+                           "openai-"+modelKey,
+                           LLMProvider.OPENAI,
+                           modelKey,
+                           chatbot.getOpenAiApiKey(),
+                           "https://api.openai.com/v1",
+                           false,
+                           false);
+                   openAiLlmModelConfigs.add(llmModelConfigDescriptor);
+               });
+           }
+           chatbot.setLocalLlmModelConfig(openAiLlmModelConfigs);
+           chatbotRepository.save(chatbot);
+        });
     }
 
 
 
+
     public LLMModelConfigDescriptor getById(String id, boolean discloseApiKey) throws ChatbotException {
+        if (discloseApiKey) {
+            verifyLoggedUserAdmin();
+        }
         LLMModelConfig llmModelConfig = llmModelConfigRepository.findById(id).orElse(null);
         if (llmModelConfig == null) {return null;}
         return toDescriptor(llmModelConfig, discloseApiKey);
     }
 
-    public LLMModelConfigDescriptor getByConfigName(String configName, boolean discloseApiKey) throws ChatbotException {
+    public LLMModelConfigDescriptor getByConfigName(String configName) throws ChatbotException {
         LLMModelConfig llmModelConfig = llmModelConfigRepository.findByConfigName(configName).orElse(null);
         if (llmModelConfig == null) {return null;}
-        return toDescriptor(llmModelConfig, discloseApiKey);
+        return toDescriptor(llmModelConfig, true);
     }
 
     private LLMModelConfigDescriptor toDescriptor(LLMModelConfig config, boolean discloseApiKey) {
@@ -117,6 +187,8 @@ public class LLMModelConfigService {
      *         or retrieving the configurations.
      */
     public List<LLMModelConfigDescriptor> getAll() throws ChatbotException {
+        importLegacyLocalModelsIfNeeded();
+
         List<LLMModelConfig> llmModelConfigs = llmModelConfigRepository.findAll();
         List<LLMModelConfigDescriptor> llmModelConfigDescriptors = new ArrayList<>();
         llmModelConfigs.forEach( llmModelConfig -> {

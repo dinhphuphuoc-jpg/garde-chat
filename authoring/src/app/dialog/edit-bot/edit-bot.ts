@@ -4,8 +4,6 @@ import {SharedMaterialModule} from '../../shared-material.module';
 import {Chatbot} from '../../models/chatbot.model';
 import {RedcapSessionCardinalityType} from '../../models/redcap-account.model';
 import {MAT_DIALOG_DATA, MatDialogClose, MatDialogRef} from '@angular/material/dialog';
-import {ChatbotService} from '../../service/chatbot-service';
-import {SnackbarService} from '../../service/snackbar-service';
 
 @Component({
   selector: 'app-edit-bot',
@@ -20,8 +18,6 @@ export class EditBot {
 
   constructor(
     public dialogRef: MatDialogRef<EditBot>,
-    private chatbotService: ChatbotService,
-    private snackBarService: SnackbarService,
     @Inject(MAT_DIALOG_DATA) private data: Chatbot,
   ) {
     this.bot = data;
@@ -45,12 +41,6 @@ export class EditBot {
     this.dialogRef.close();
   }
 
-  setOpenAiApiKey() {
-    if (this.botOpenAiApiKey && this.botOpenAiApiKey.length > 0) {
-      this.bot.openAiApiKey = this.botOpenAiApiKey;
-    }
-  }
-
   getCardinalityTooltip(item: RedcapSessionCardinalityType): string {
     switch (item) {
       case 'UNIQUE':
@@ -63,11 +53,4 @@ export class EditBot {
         return '';
     }
   }
-
-
-  showError(err: string) {
-    this.snackBarService.openSnackBar(err, "error");
-  }
-
-
 }

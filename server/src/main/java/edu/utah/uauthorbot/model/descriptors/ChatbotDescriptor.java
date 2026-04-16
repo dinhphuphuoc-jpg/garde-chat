@@ -12,7 +12,6 @@ public class ChatbotDescriptor {
     private String title;
     private String content;
     private String urlId;
-    private String openAiApiKey;
     private Properties properties;
     private List<ChatNode> chatNodes;
     private List<NodeTransition> nodeTransitions;
@@ -56,14 +55,6 @@ public class ChatbotDescriptor {
 
     public void setUrlId(String urlId) {
         this.urlId = urlId;
-    }
-
-    public String getOpenAiApiKey() {
-        return openAiApiKey;
-    }
-
-    public void setOpenAiApiKey(String openAiApiKey) {
-        this.openAiApiKey = openAiApiKey;
     }
 
     public Properties getProperties() {

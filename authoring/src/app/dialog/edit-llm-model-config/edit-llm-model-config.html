@@ -1,0 +1,76 @@
+<h1 mat-dialog-title>
+  @if(llmModelConfig.id) {
+    <span>Edit</span>
+  } @else {
+    <span>Create</span>
+  }
+  <span> LLM Model Config</span>
+</h1>
+
+<div mat-dialog-content>
+  @if(llmModelConfig.id) {
+    <mat-form-field class="example-form-field" appearance="fill">
+      <mat-label>Id</mat-label>
+      <input matInput type="text" [(ngModel)]="llmModelConfig.id" readonly>
+    </mat-form-field>
+    <p></p>
+  }
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Config Name
+      @if(!!llmModelConfig.id) {
+        <span style="color: red">(cannot be changed)</span>
+      }
+    </mat-label>
+    <input matInput type="text" [(ngModel)]="llmModelConfig.configName" (ngModelChange)="validateConfigName()" [readonly]="!!llmModelConfig.id">
+    @if(!isValidConfigName) {
+      <div style="color: red">Invalid config name</div>
+    }
+  </mat-form-field>
+  <p></p>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Provider</mat-label>
+    <mat-select [(ngModel)]="llmModelConfig.provider">
+      @for(provider of providers; track provider) {
+        <mat-option [value]="provider">{{provider}}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <p></p>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Model Name</mat-label>
+    <input matInput type="text" [(ngModel)]="llmModelConfig.modelName">
+  </mat-form-field>
+  <p></p>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>Base URL</mat-label>
+    <input matInput type="text" [(ngModel)]="llmModelConfig.baseUrl">
+  </mat-form-field>
+  <p></p>
+
+  <mat-form-field class="example-form-field" appearance="fill">
+    <mat-label>API Key</mat-label>
+    <input matInput [type]="showApiKey ? 'text' : 'password'" [(ngModel)]="llmModelConfig.apiKey">
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      [attr.aria-label]="showApiKey ? 'Hide API key' : 'Show API key'"
+      (click)="toggleApiKeyVisibility()">
+      <mat-icon>{{showApiKey ? 'visibility_off' : 'visibility'}}</mat-icon>
+    </button>
+  </mat-form-field>
+  <p></p>
+
+  <mat-checkbox [(ngModel)]="llmModelConfig.hipaaCompliant">HIPAA Compliant</mat-checkbox>
+</div>
+
+<div mat-dialog-actions>
+  <button matButton (click)="onNoClick()">Cancel</button>
+  @if(canClickOk()) {
+    <button matButton [mat-dialog-close]="llmModelConfig" cdkFocusInitial>Ok</button>
+  }
+</div>

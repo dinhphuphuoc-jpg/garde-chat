@@ -5,10 +5,8 @@ import {ChatbotAiAssistant} from '../../models/chatbot-ai-assistant.model';
 import {ChatbotKnowledge} from '../../models/chatbot-knowledge.model';
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {ChatbotAiAssistantService} from '../../service/chatbot-ai-assistant-service';
-import {LlmModelsService} from '../../service/llm-models-service';
 import {ChatbotKnowledgeService} from '../../service/chatbot-knowledge-service';
 import { v4 as uuidv4 } from 'uuid';
-import {LlmModelDescriptor} from '../../models/llm-model-descriptor.model';
 import {KeyValuePipe, NgClass} from '@angular/common';
 import {MarkdownModule} from 'ngx-markdown';
 import {MatButtonModule} from '@angular/material/button';
@@ -26,6 +24,9 @@ import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {MatSliderModule} from '@angular/material/slider';
 import {MatTabsModule} from '@angular/material/tabs';
 import {MatTooltipModule} from '@angular/material/tooltip';
+import {LlmModelConfigService} from '../../service/llm-model-config-service';
+import {ChatbotService} from '../../service/chatbot-service';
+import {LlmModelConfig} from '../../models/llm-model-config.model';
 
 @Component({
   selector: 'app-compose-chatbot-ai-assistant',
@@ -38,7 +39,7 @@ export class ComposeChatbotAiAssistant implements OnInit, AfterViewChecked {
   isValidAiAssistantName: boolean = true;
   isNameProvided: boolean = false;
   loading: boolean = false;
-  supportedModelsMap: Map<string, string> = new Map();
+  supportedModelsMap: Map<string, LlmModelConfig> = new Map();
   public knowledgeList: ChatbotKnowledge[] = [];
   conversation: { sender: string, message: string, responseTime: string, inputTokenCount: number, outputTokenCount: number }[] = []; // Stores the conversation history
   userInput: string = ''; // Holds the user's current message
@@ -51,7 +52,8 @@ export class ComposeChatbotAiAssistant implements OnInit, AfterViewChecked {
 
   constructor(public dialogRef: MatDialogRef<ComposeChatbotAiAssistant>,
               private aiAssistantService: ChatbotAiAssistantService,
-              private llmModelsService: LlmModelsService,
+              private llmModelsService: LlmModelConfigService,
+              private chatbotService: ChatbotService,
               private chatbotKnowledgeService: ChatbotKnowledgeService,
               @Inject(MAT_DIALOG_DATA) public data: any,
   ) {
@@ -99,7 +101,7 @@ export class ComposeChatbotAiAssistant implements OnInit, AfterViewChecked {
     this.conversation.push({ sender: 'User', message: this.userInput, responseTime: '', inputTokenCount: 0, outputTokenCount: 0});
 
     let aiTestRequest = {
-      model: this.chatbotAiAssistant.llmModel,
+      llmConfigName: this.chatbotAiAssistant.llmModelConfigName,
       instructions: this.chatbotAiAssistant.instructions,
       knowledgeFiles: this.chatbotAiAssistant.knowledgeReferenceIds,
       userMessage: this.userInput,
@@ -168,16 +170,16 @@ export class ComposeChatbotAiAssistant implements OnInit, AfterViewChecked {
 
 
   initSupportedModelsMap(){
+    let chatbotId = this.chatbotAiAssistant.chatbotId;
 
-    this.llmModelsService.getAllByChatbot(this.chatbotAiAssistant.chatbotId).subscribe({
-
-      next: (value: any) => {
+    this.chatbotService.getCombinedLLMConfigs(chatbotId).subscribe({
+      next: (value: LlmModelConfig[]) => {
         this.supportedModelsMap  = new Map();
-        let modelDescriptorList = value.models;
+        let modelDescriptorList: LlmModelConfig[] = value;
 
-        modelDescriptorList.forEach( (modelDescriptor: LlmModelDescriptor) => {
-          if (modelDescriptor.model.startsWith('nomic-embed')) return;
-          this.supportedModelsMap.set(modelDescriptor.model, modelDescriptor.name);
+        modelDescriptorList.forEach( (modelDescriptor: LlmModelConfig) => {
+          if (modelDescriptor.modelName.startsWith('nomic-embed')) return;
+          this.supportedModelsMap.set(modelDescriptor.configName, modelDescriptor);
         });
       },
       error: (err: any) => {

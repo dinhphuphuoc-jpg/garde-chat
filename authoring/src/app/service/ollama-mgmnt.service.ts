@@ -3,43 +3,43 @@ import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {ActivatedRoute, Router} from "@angular/router";
 import {Observable} from "rxjs";
 import {environment} from "../../environments/environment";
-import {LlmModelsDescriptor} from "../models/llm-models-descriptor.model";
+import {OllamaDescriptor} from "../models/llm-models-descriptor.model";
 
 @Injectable({
   providedIn: 'root'
 })
 @Injectable()
-export class LlmModelsService {
+export class OllamaMgmntService {
   private baseUrl: string = '';
   constructor(private route: ActivatedRoute, private router: Router, private http: HttpClient) {
-    this.baseUrl = `${environment.apiUrl}` + '/llm-models/';
+    this.baseUrl = `${environment.apiUrl}` + '/ollama-mgmnt/';
   }
 
-  getAll(): Observable<LlmModelsDescriptor[]> {
+  getAll(): Observable<OllamaDescriptor[]> {
     let headersParam =
       {headers: new HttpHeaders({ 'Content-Type': 'application/json' })}
-    return this.http.get<LlmModelsDescriptor[]>(this.baseUrl , headersParam);
+    return this.http.get<OllamaDescriptor[]>(this.baseUrl , headersParam);
   }
 
-  getAllByChatbot(chatbotId:string): Observable<LlmModelsDescriptor[]> {
-    let headersParam =
-      {headers: new HttpHeaders({ 'Content-Type': 'application/json' })}
-    return this.http.get<LlmModelsDescriptor[]>(this.baseUrl + chatbotId , headersParam);
-  }
+  // getAllByChatbot(chatbotId:string): Observable<OllamaDescriptor[]> {
+  //   let headersParam =
+  //     {headers: new HttpHeaders({ 'Content-Type': 'application/json' })}
+  //   return this.http.get<OllamaDescriptor[]>(this.baseUrl + chatbotId , headersParam);
+  // }
 
 
   installModel(model: string): Observable<any> {
     let headersParam =
       {headers: new HttpHeaders({ 'Content-Type': 'application/json' })}
 
-    return this.http.put<LlmModelsDescriptor[]>(this.baseUrl + 'install/' + model, headersParam);
+    return this.http.put<OllamaDescriptor[]>(this.baseUrl + 'install/' + model, headersParam);
   }
 
   uninstallModel(model: string): Observable<any> {
     let headersParam =
       {headers: new HttpHeaders({ 'Content-Type': 'application/json' })}
 
-    return this.http.delete<LlmModelsDescriptor[]>(this.baseUrl + 'uninstall/' + model, headersParam );
+    return this.http.delete<OllamaDescriptor[]>(this.baseUrl + 'uninstall/' + model, headersParam );
 
   }
 

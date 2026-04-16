@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import {LlmModelsDescriptor} from '../models/llm-models-descriptor.model';
-import {LlmModelsService} from '../service/llm-models-service';
+import {OllamaDescriptor} from '../models/llm-models-descriptor.model';
+import {OllamaMgmntService} from '../service/ollama-mgmnt.service';
 import {SharedMaterialModule} from '../shared-material.module';
 import {FormsModule} from '@angular/forms';
 
@@ -10,16 +10,16 @@ import {FormsModule} from '@angular/forms';
       SharedMaterialModule,
       FormsModule
     ],
-  templateUrl: './manage-llm-models.html',
-  styleUrl: './manage-llm-models.scss'
+  templateUrl: './manage-ollama.html',
+  styleUrl: './manage-ollama.scss'
 })
-export class ManageLlmModels {
-  public llmModels: LlmModelsDescriptor | undefined;
+export class ManageOllama {
+  public llmModels: OllamaDescriptor | undefined;
   displayedColumns: string[] = ['name', 'model','modifiedAt', 'size', 'actions'];
   loading: boolean = false;
   userAuthorized = false;
 
-  constructor(private llmModelsService: LlmModelsService) { }
+  constructor(private llmModelsService: OllamaMgmntService) { }
 
   ngOnInit(): void {
     this.loadLlmModels();

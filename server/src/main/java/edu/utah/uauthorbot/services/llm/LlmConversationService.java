@@ -39,6 +39,7 @@ import edu.utah.uauthorbot.model.DataSlot;
 import edu.utah.uauthorbot.model.LlmResponse;
 import edu.utah.uauthorbot.model.descriptors.ChatbotDescriptor;
 import edu.utah.uauthorbot.model.descriptors.EntityDetectionRequestDescriptor;
+import edu.utah.uauthorbot.model.descriptors.LLMModelConfigDescriptor;
 import edu.utah.uauthorbot.model.entities.*;
 import edu.utah.uauthorbot.model.enums.ContentSearchType;
 import edu.utah.uauthorbot.model.enums.KnowledgeType;
@@ -46,6 +47,7 @@ import edu.utah.uauthorbot.repository.AiAssistantRepository;
 import edu.utah.uauthorbot.repository.ChatbotKnowledgeRepository;
 import edu.utah.uauthorbot.repository.ChatbotRepository;
 import edu.utah.uauthorbot.repository.ChatbotSessionRepository;
+import edu.utah.uauthorbot.services.LLMModelConfigMergeService;
 import edu.utah.uauthorbot.services.LiveKnowledgeInstanceService;
 import edu.utah.uauthorbot.services.Serialization;
 import org.slf4j.Logger;
@@ -74,11 +76,10 @@ public class LlmConversationService {
     private final ChatbotRepository chatbotRepository;
     private final LiveKnowledgeInstanceService liveKnowledgeInstanceService;
     private final ChatbotSessionRepository chatbotSessionRepository;
+    private final LLMModelConfigMergeService lLMModelConfigMergeService;
 
     @Value("${uauthorbot.llmserver.ollama.entity-detection-default-model}")
     private String entityDetectionDefaultModel; // default model for entity detection
-    @Value("${uauthorbot.llmserver.ollama.url}")
-    private String ollamaServerBaseURL;
     @Value("${uauthorbot.llmserver.chat-timeout:60}")
     private Long chatTimeoutSeconds;
 
@@ -91,7 +92,7 @@ public class LlmConversationService {
             PersistentChatMemoryStoreService chatMemoryStoreService,
             AiAssistantRepository aiAssistantRepository,
             ChatbotKnowledgeRepository chatbotKnowledgeRepository,
-            Serialization serialization, ChatbotRepository chatbotRepository, LiveKnowledgeInstanceService liveKnowledgeInstanceService, ChatbotSessionRepository chatbotSessionRepository) {
+            Serialization serialization, ChatbotRepository chatbotRepository, LiveKnowledgeInstanceService liveKnowledgeInstanceService, ChatbotSessionRepository chatbotSessionRepository, LLMModelConfigMergeService lLMModelConfigMergeService) {
         this.embeddingModel = embeddingModel;
         this.embeddingStore = embeddingStore;
         this.chatMemoryStoreService = chatMemoryStoreService;
@@ -103,6 +104,7 @@ public class LlmConversationService {
         this.chatbotRepository = chatbotRepository;
         this.liveKnowledgeInstanceService = liveKnowledgeInstanceService;
         this.chatbotSessionRepository = chatbotSessionRepository;
+        this.lLMModelConfigMergeService = lLMModelConfigMergeService;
     }
 
 
@@ -116,6 +118,9 @@ public class LlmConversationService {
             instructions = instructions + "\n\n"+ additionalInstructions;
 
         Chatbot chatbot = chatbotRepository.findById(chatbotDescriptor.getId()).get();
+
+        Map<String, LLMModelConfigDescriptor> combinedLLMConfigs = lLMModelConfigMergeService.getMergedLLMModelConfigs(chatbot.getId(),true);
+        LLMModelConfigDescriptor llmModelConfigDescriptor = combinedLLMConfigs.get(aiAssistant.getLlmModelConfigName());
 
 
         List<ChatbotKnowledge> staticKnowledgeList = new ArrayList<>();
@@ -141,11 +146,10 @@ public class LlmConversationService {
         }
 
         return runTheAssistant( assistantId, staticKnowledgeIdList, liveKnowledgeIdList,//aiAssistant.getKnowledgeReferenceIds(),
-                aiAssistant.getLlmModel(),
+                llmModelConfigDescriptor,
                 question,
                 instructions,
                 chatbotSession.getId(),
-                chatbotDescriptor.getOpenAiApiKey(),
                 aiAssistant.getParameters().getTemperature(),
                 aiAssistant.getParameters().getTopP(),
                 aiAssistant.getParameters().getMaxMessagesHx(),
@@ -198,8 +202,8 @@ public class LlmConversationService {
         return document;
     }
 
-    public LlmResponse runTheAssistant(String assistantId, List<String> staticKnowledgeIdList, List<String> liveKnowledgeIdList, String modelName, String question, String instructions, String chatbotSessionId, String openAiApiKey, Double temperature, Double topP, int historyMaxMessages, List<String> documentSessionsHx) {
-        ChatModel chatModel = buildChatModel(modelName, openAiApiKey, temperature, topP);
+    public LlmResponse runTheAssistant(String assistantId, List<String> staticKnowledgeIdList, List<String> liveKnowledgeIdList, LLMModelConfigDescriptor llmModelConfig, String question, String instructions, String chatbotSessionId, Double temperature, Double topP, int historyMaxMessages, List<String> documentSessionsHx) {
+        ChatModel chatModel = buildChatModel(llmModelConfig, temperature, topP);
         Filter filter = null;
         Instant start = Instant.now();
         LlmResponse llmResponse = new LlmResponse();
@@ -316,7 +320,7 @@ public class LlmConversationService {
             answer = aiMessage.text();
             llmResponse.setAssistantId(assistantId);
             llmResponse.setResponse(answer.replaceAll("(?s)<think>.*?</think>", "").trim());
-            llmResponse.setModelName(modelName);
+            llmResponse.setModelName(llmModelConfig.getModelName());
             llmResponse.setInputTokenCount( responseAnswer.tokenUsage().inputTokenCount() );
             llmResponse.setOutputTokenCount(responseAnswer.tokenUsage().outputTokenCount() );
 
@@ -383,32 +387,37 @@ public class LlmConversationService {
     }
 
 
-    private ChatModel buildChatModel(String modelName, String openAiApiKey, Double temperature, Double topP) {
-        if (modelName.toLowerCase().startsWith("openai-")) {
-            String openAiModelName = modelName.substring(7);
-            return OpenAiChatModel.builder()
-                    .apiKey(openAiApiKey)
-                    .modelName(openAiModelName)
+    private ChatModel buildChatModel(LLMModelConfigDescriptor llmModelConfigDescriptor, Double temperature, Double topP) {
+        switch (llmModelConfigDescriptor.getProvider()) {
+            case OPENAI -> {
+                return OpenAiChatModel.builder()
+                        .apiKey(llmModelConfigDescriptor.getApiKey())
+                        .baseUrl(llmModelConfigDescriptor.getBaseUrl())
+                        .modelName(llmModelConfigDescriptor.getModelName())
 //                    .temperature(temperature)
-                    .topP(topP)
-                    .logRequests(false)
-                    .logResponses(false)
-                    .maxRetries(0)
-                    .returnThinking(false)
-                    .timeout(Duration.ofSeconds(chatTimeoutSeconds))
-                    .build();
-        } else {
-            return OllamaChatModel.builder()
-                    .baseUrl(ollamaServerBaseURL)
-                    .modelName(modelName)
-                    .temperature(temperature)
-                    .topP(topP)
-                    .maxRetries(0)
-                    .logRequests(false)
-                    .returnThinking(false)
-                    .logResponses(false)
-                    .timeout(Duration.ofSeconds(chatTimeoutSeconds))
-                    .build();
+                        .topP(topP)
+                        .logRequests(false)
+                        .logResponses(false)
+                        .maxRetries(0)
+                        .returnThinking(false)
+                        .timeout(Duration.ofSeconds(chatTimeoutSeconds))
+                        .build();
+            }
+
+            case OLLAMA -> {
+                return OllamaChatModel.builder()
+                        .baseUrl(llmModelConfigDescriptor.getBaseUrl())
+                        .modelName(llmModelConfigDescriptor.getModelName())
+                        .temperature(temperature)
+                        .topP(topP)
+                        .maxRetries(0)
+                        .logRequests(false)
+                        .returnThinking(false)
+                        .logResponses(false)
+                        .timeout(Duration.ofSeconds(chatTimeoutSeconds))
+                        .build();
+            }
+            default -> throw new IllegalArgumentException("Unknown provider: " + llmModelConfigDescriptor.getProvider());
         }
     }
 
@@ -419,7 +428,8 @@ public class LlmConversationService {
         }
 
         //apply defaults if needed
-        String modelName = descriptor.getModel() == null || descriptor.getModel().isEmpty() ? entityDetectionDefaultModel : descriptor.getModel();
+
+        String llmConfigName = descriptor.getLlmConfigName() == null || descriptor.getLlmConfigName().isEmpty() ? entityDetectionDefaultModel : descriptor.getLlmConfigName();
         Double temperature = descriptor.getTemperature() == null ? 0.2 : descriptor.getTemperature();
         Double topP = descriptor.getTopP() == null ? 0.2 : descriptor.getTopP();
 
@@ -453,7 +463,10 @@ public class LlmConversationService {
                     .responseFormat(responseFormat)
                     .messages(userMessage)
                     .build();
-            ChatModel chatModel = buildChatModel(modelName, chatbotDescriptor.getOpenAiApiKey(), temperature, topP);
+
+            LLMModelConfigDescriptor llmModelConfigDescriptor = lLMModelConfigMergeService.getMergedLLMModelConfigs(chatbotDescriptor.getId(),true).get(llmConfigName);
+
+            ChatModel chatModel = buildChatModel(llmModelConfigDescriptor, temperature, topP);
             ChatResponse chatResponse = chatModel.chat(chatRequest);
             String output = chatResponse.aiMessage().text();
             returnData = this.serialization.deserializeFromJson(output, Map.class);

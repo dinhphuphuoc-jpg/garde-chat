@@ -272,7 +272,7 @@ public class ConversationService {
         EntityDetectionRequestDescriptor entityDetectionRequestDescriptor = new EntityDetectionRequestDescriptor();
         entityDetectionRequestDescriptor.setDataDictionary( dataSlotList );
         entityDetectionRequestDescriptor.setText(payloadInput);
-        entityDetectionRequestDescriptor.setModel(nodeTransition.getLlmModelDataSlot());
+        entityDetectionRequestDescriptor.setLlmConfigName(nodeTransition.getLlmModelDataSlot());
         Map<String , Object> data = llmConversationService.detectDataFromString(entityDetectionRequestDescriptor, chatbotDescriptor);
 
         if (data == null || data.isEmpty()) {

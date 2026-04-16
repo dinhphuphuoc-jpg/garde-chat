@@ -1,16 +1,16 @@
 package edu.utah.uauthorbot.model.descriptors;
 
-import edu.utah.uauthorbot.model.LlmModel;
+import edu.utah.uauthorbot.model.OllamaLlmModel;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class LlmModelsDescriptor {
+public class OllamaDescriptor {
     private String ollamaServerUrl;
-    private List<LlmModel> models;
+    private List<OllamaLlmModel> models;
     private List<String> modelsAvailableToInstall;
 
-    public LlmModelsDescriptor() {
+    public OllamaDescriptor() {
     }
 
     public String getOllamaServerUrl() {
@@ -21,14 +21,14 @@ public class LlmModelsDescriptor {
         this.ollamaServerUrl = ollamaServerUrl;
     }
 
-    public List<LlmModel> getModels() {
+    public List<OllamaLlmModel> getModels() {
         if (this.models == null) {
             this.models = new ArrayList<>();
         }
         return models;
     }
 
-    public void setModels(List<LlmModel> models) {
+    public void setModels(List<OllamaLlmModel> models) {
         this.models = models;
     }
 

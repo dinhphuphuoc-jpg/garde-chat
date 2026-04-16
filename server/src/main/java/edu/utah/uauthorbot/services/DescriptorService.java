@@ -29,7 +29,6 @@ public class DescriptorService {
         chatbotDescriptor.setTitle( chatbot.getTitle() );
         chatbotDescriptor.setContent( chatbot.getContent() );
         chatbotDescriptor.setUrlId(chatbot.getUrlId());
-        chatbotDescriptor.setOpenAiApiKey(chatbot.getOpenAiApiKey() );
         chatbotDescriptor.setProperties( chatbot.getProperties() );
         chatbotDescriptor.setChatNodes( chatbot.getChatNodes() );
         chatbotDescriptor.setProperties( chatbot.getProperties() );
@@ -57,7 +56,6 @@ public class DescriptorService {
         chatbot.setTitle( chatbotDescriptor.getTitle() );
         chatbot.setContent( chatbotDescriptor.getContent() );
         chatbot.setUrlId(chatbotDescriptor.getUrlId());
-        chatbot.setOpenAiApiKey(chatbotDescriptor.getOpenAiApiKey() ); //this is null so we don't disclose the API to the client
 
         chatbot.setProperties(chatbotDescriptor.getProperties());
 
@@ -77,7 +75,7 @@ public class DescriptorService {
         descriptor.setId( aiAssistant.getId() );
         descriptor.setChatbotId(aiAssistant.getChatbot().getId());
         descriptor.setName(aiAssistant.getName());
-        descriptor.setLlmModel(aiAssistant.getLlmModel());
+        descriptor.setLlmModelConfigName(aiAssistant.getLlmModelConfigName());
         descriptor.setDescription(aiAssistant.getDescription());
         descriptor.setInstructions(aiAssistant.getInstructions());
         descriptor.setKnowledgeReferenceIds(aiAssistant.getKnowledgeReferenceIds());
@@ -93,7 +91,7 @@ public class DescriptorService {
         aiAssistant.setChatbot( chatbotRepository.findById(descriptor.getChatbotId()).get() );
         aiAssistant.setKnowledgeReferenceIds(descriptor.getKnowledgeReferenceIds());
         aiAssistant.setName(descriptor.getName());
-        aiAssistant.setLlmModel(descriptor.getLlmModel());
+        aiAssistant.setLlmModelConfigName(descriptor.getLlmModelConfigName());
         aiAssistant.setDescription(descriptor.getDescription());
         aiAssistant.setInstructions(descriptor.getInstructions());
         aiAssistant.setParameters(descriptor.getParameters());

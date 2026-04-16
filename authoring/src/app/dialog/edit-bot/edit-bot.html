@@ -10,7 +10,7 @@
 
   @if (!bot.editable) {
     <div class="read-only-status">
-      Read-only: This chatbot is being edited by another user ({{ bot?.editLock?.username }}).
+      Read-only: This chatbot is being edited by another user ({{ bot.editLock?.username }}).
     </div>
   }
 
@@ -32,15 +32,6 @@
         <mat-form-field class="example-form-field" appearance="fill">
           <mat-label>Description</mat-label>
           <input matInput type="text" [(ngModel)]="bot.description" matTooltip="Include other info like associated IRB approval, descriptive text." [disabled]="!bot.editable">
-        </mat-form-field>
-      </mat-tab>
-
-      <mat-tab label="OpenAI Integration">
-        <br/>
-        <br/>
-        <mat-form-field class="example-form-field" appearance="fill">
-          <mat-label>OpenAi API Key (not readable, you can only set)</mat-label>
-          <input matInput type="text" (change)="setOpenAiApiKey()" [(ngModel)]="botOpenAiApiKey" [disabled]="!bot.editable">
         </mat-form-field>
       </mat-tab>
 

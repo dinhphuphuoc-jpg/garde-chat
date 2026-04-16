@@ -1,8 +1,8 @@
-import {LlmModelDescriptor} from "./llm-model-descriptor.model";
+import {OllamaModelDescriptor} from "./llm-model-descriptor.model";
 
-export interface LlmModelsDescriptor {
+export interface OllamaDescriptor {
     ollamaServerUrl: string;
-    models: LlmModelDescriptor[];
+    models: OllamaModelDescriptor[];
     modelsAvailableToInstall: string[];
 }
 

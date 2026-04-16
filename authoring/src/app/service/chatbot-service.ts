@@ -5,6 +5,7 @@ import {Chatbot} from "../models/chatbot.model";
 import {Observable} from "rxjs";
 import {Language} from "../models/language.model";
 import {catchError} from 'rxjs/operators';
+import {LlmModelConfig} from '../models/llm-model-config.model';
 
 @Injectable({
   providedIn: 'root'
@@ -65,6 +66,19 @@ export class ChatbotService {
     let registerUrl = this.baseUrl + '/coordinator/registerSession';
     return this.http.post(registerUrl, data);
   }
+
+  updateLocalLLMConfigs(botId: string, data: LlmModelConfig[]): Observable<any> {
+    return (this.http.put(`${this.url}${botId}/local-llm-configs`, data) as Observable<any>);
+  }
+
+  getLocalLLMConfigs(botId: string): Observable<LlmModelConfig[]> {
+    return (this.http.get(`${this.url}${botId}/local-llm-configs`) as Observable<LlmModelConfig[]>);
+  }
+
+  getCombinedLLMConfigs(botId: string): Observable<LlmModelConfig[]> {
+    return (this.http.get(`${this.url}${botId}/combined-llm-configs`) as Observable<LlmModelConfig[]>);
+  }
+
 
 
 }
