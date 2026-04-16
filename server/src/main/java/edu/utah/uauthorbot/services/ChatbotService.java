@@ -371,11 +371,6 @@ public class ChatbotService {
         }
 
 
-        //this prevents erasing the bot content if empty content is passed.
-        if (bot.getOpenAiApiKey() == null || bot.getOpenAiApiKey().trim().isEmpty() || bot.getOpenAiApiKey().trim().isBlank()) {
-            bot.setOpenAiApiKey(existingBot.getOpenAiApiKey());
-        }
-
         /* here we set the local LLM Model configs because we don't keee that on the descriptors exchanges.*/
         bot.setLocalLlmModelConfig(existingBot.getLocalLlmModelConfig());
 
