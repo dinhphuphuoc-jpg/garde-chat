@@ -68,7 +68,7 @@ public class DatabaseInitializer implements CommandLineRunner {
         logger.info("Initializing Database.");
         //create new user
         User adminUser = this.createNewAdminUser(dataInitializationParameters.getUsername(), dataInitializationParameters.getPassword());
-        Chatbot chatbot = this.createChatbot(dataInitializationParameters.getTitle(), dataInitializationParameters.getUrlId(), dataInitializationParameters.getOpenAiApiKey(), dataInitializationParameters.getTwilioPhoneNumber(), dataInitializationParameters.getTwilioToken(), dataInitializationParameters.getTwilioSID());
+        Chatbot chatbot = this.createChatbot(dataInitializationParameters.getTitle(), dataInitializationParameters.getUrlId(), dataInitializationParameters.getTwilioPhoneNumber(), dataInitializationParameters.getTwilioToken(), dataInitializationParameters.getTwilioSID());
         this.addChatbotCustodian(chatbot, adminUser);
         userRepository.save(adminUser);
         chatbotService.importChatbot(chatbot.getId(), dataInitializationParameters.getImportDescriptor(), false);
@@ -87,8 +87,8 @@ public class DatabaseInitializer implements CommandLineRunner {
             return null;
         }
 
-        boolean allMininumRequiredParamsPresent, urlIdPresent, titlePresent, usernamePresent, passwordPresent, openaiApiKeyPresent, importFilePresent, twilioTokenPresent, twilioSIDPresent, twilioPhoneNumberPresent;
-        urlIdPresent=titlePresent=usernamePresent=passwordPresent=openaiApiKeyPresent=importFilePresent=twilioTokenPresent=twilioSIDPresent=twilioPhoneNumberPresent = false;
+        boolean allMininumRequiredParamsPresent, urlIdPresent, titlePresent, usernamePresent, passwordPresent, importFilePresent, twilioTokenPresent, twilioSIDPresent, twilioPhoneNumberPresent;
+        urlIdPresent=titlePresent=usernamePresent=passwordPresent=importFilePresent=twilioTokenPresent=twilioSIDPresent=twilioPhoneNumberPresent = false;
 
         for (String arg : args) {
             String[] keyValue = arg.split("=");
@@ -115,10 +115,6 @@ public class DatabaseInitializer implements CommandLineRunner {
                 case "password":
                     initializationParameters.setPassword(value);
                     passwordPresent = true;
-                    break;
-                case "openaiapikey":
-                    initializationParameters.setOpenAiApiKey(value);
-                    openaiApiKeyPresent = true;
                     break;
                 case "importfile":
                     ChatbotExportImportDescriptor importDescriptor = buildChatbotExportImportDescriptor(value);
@@ -148,7 +144,7 @@ public class DatabaseInitializer implements CommandLineRunner {
         //if one twilio is present, all twilio params must be present.
         boolean twilioParamsOk = twilioTokenPresent || twilioSIDPresent || twilioPhoneNumberPresent ? twilioTokenPresent && twilioSIDPresent && twilioPhoneNumberPresent : true;
 
-        allMininumRequiredParamsPresent = urlIdPresent && titlePresent && usernamePresent && passwordPresent && openaiApiKeyPresent && importFilePresent && twilioParamsOk;
+        allMininumRequiredParamsPresent = urlIdPresent && titlePresent && usernamePresent && passwordPresent && importFilePresent && twilioParamsOk;
         if (!allMininumRequiredParamsPresent) return null;
         return initializationParameters;
     }
@@ -192,11 +188,10 @@ public class DatabaseInitializer implements CommandLineRunner {
         return user;
     }
 
-    private Chatbot createChatbot(String title, String urlId, String openaiApiKey, String twilioPhoneNumber, String twilioToken, String twilioSID) {
+    private Chatbot createChatbot(String title, String urlId, String twilioPhoneNumber, String twilioToken, String twilioSID) {
         Chatbot chatbot = new Chatbot();
         chatbot.setTitle(title);
         chatbot.setUrlId(urlId);;
-        chatbot.setOpenAiApiKey(openaiApiKey);
         chatbot.setNodeTransitions(new ArrayList<>());
         chatbot.setChatNodes(new ArrayList<>());
         Properties properties = new Properties();

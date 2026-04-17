@@ -7,7 +7,6 @@ public class DataInitializationParameters {
     private String title;
     private String username;
     private String password;
-    private String openAiApiKey;
     private String twilioPhoneNumber;
     private String twilioSID;
     private String twilioToken;
@@ -46,14 +45,6 @@ public class DataInitializationParameters {
 
     public void setPassword(String password) {
         this.password = password;
-    }
-
-    public String getOpenAiApiKey() {
-        return openAiApiKey;
-    }
-
-    public void setOpenAiApiKey(String openAiApiKey) {
-        this.openAiApiKey = openAiApiKey;
     }
 
     public String getTwilioPhoneNumber() {

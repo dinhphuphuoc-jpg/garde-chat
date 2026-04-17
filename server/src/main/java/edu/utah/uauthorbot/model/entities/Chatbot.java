@@ -31,8 +31,6 @@ public class Chatbot {
     private String content;
     @Column(unique = true, nullable = false)
     private String urlId;
-    @Column
-    private String openAiApiKey;
 
     @Column(name="properties_json", columnDefinition="TEXT")
     private String properties;
@@ -96,14 +94,6 @@ public class Chatbot {
 
     public void setUrlId(String urlId) {
         this.urlId = urlId;
-    }
-
-    public String getOpenAiApiKey() {
-        return openAiApiKey;
-    }
-
-    public void setOpenAiApiKey(String openAiApiKey) {
-        this.openAiApiKey = openAiApiKey;
     }
 
     public Properties getProperties() {

@@ -87,62 +87,64 @@ public class LLMModelConfigService {
         return true;
     }
 
-    public void importLegacyLocalModelsIfNeeded() {
-        if (!this.llmModelConfigRepository.findAll().isEmpty()) {
-            logger.info("LLM Model Configs found, importing legacy LLM Models is not needed.");
-            return;
-        }
 
-
-        logger.info("Importing legacy local models if needed...");
-        Set<String> supportedModelsSet = new HashSet<>();
-        supportedModelsSet.addAll(Arrays.asList(supportedModels.split(",")));
-        supportedModelsSet.add(embedTextModel);
-        supportedModelsSet.add(entityDetectionDefaultModel);
-
-        List<LLMModelConfig> llmModelConfigs = new ArrayList<>();
-        supportedModelsSet.forEach(supportedModelItem -> {
-            LLMModelConfig llmModelConfig = LLMModelConfig.builder()
-                    .id(UUID.randomUUID().toString())
-                    .configName(supportedModelItem)
-                    .modelName(supportedModelItem)
-                    .apiKey(null)
-                    .hipaaCompliant(false)
-                    .provider(LLMProvider.OLLAMA)
-                    .baseUrl(ollamaServerBaseURL)
-                    .build();
-            llmModelConfigs.add(llmModelConfig);
-        });
-
-        if (!llmModelConfigs.isEmpty()) {
-            logger.info("Imported {} legacy local models.", llmModelConfigs.size());
-            llmModelConfigRepository.saveAll(llmModelConfigs);
-        } else {
-            logger.info("No legacy local models found to import.");
-        }
-
-        //now, import the open ai models for every chatbbot that has an OpenAi api key
-
-        chatbotRepository.findAll().forEach( chatbot -> {
-            List<LLMModelConfigDescriptor> openAiLlmModelConfigs = new ArrayList<>();
-           if (chatbot.getOpenAiApiKey() != null && !chatbot.getOpenAiApiKey().isEmpty() && !chatbot.getOpenAiApiKey().isBlank()) {
-               this.openAiSupportedModelsMap.forEach( (modelKey, modelName) -> {
-                   LLMModelConfigDescriptor llmModelConfigDescriptor = new LLMModelConfigDescriptor(
-                           UUID.randomUUID().toString(),
-                           "openai-"+modelKey,
-                           LLMProvider.OPENAI,
-                           modelKey,
-                           chatbot.getOpenAiApiKey(),
-                           "https://api.openai.com/v1",
-                           false,
-                           false);
-                   openAiLlmModelConfigs.add(llmModelConfigDescriptor);
-               });
-           }
-           chatbot.setLocalLlmModelConfig(openAiLlmModelConfigs);
-           chatbotRepository.save(chatbot);
-        });
-    }
+//    THE CODE BELOW WAS MEANT TO BE TEMPORARY AND TO BE DELETED.
+//    public void importLegacyLocalModelsIfNeeded() {
+//        if (!this.llmModelConfigRepository.findAll().isEmpty()) {
+//            logger.info("LLM Model Configs found, importing legacy LLM Models is not needed.");
+//            return;
+//        }
+//
+//
+//        logger.info("Importing legacy local models if needed...");
+//        Set<String> supportedModelsSet = new HashSet<>();
+//        supportedModelsSet.addAll(Arrays.asList(supportedModels.split(",")));
+//        supportedModelsSet.add(embedTextModel);
+//        supportedModelsSet.add(entityDetectionDefaultModel);
+//
+//        List<LLMModelConfig> llmModelConfigs = new ArrayList<>();
+//        supportedModelsSet.forEach(supportedModelItem -> {
+//            LLMModelConfig llmModelConfig = LLMModelConfig.builder()
+//                    .id(UUID.randomUUID().toString())
+//                    .configName(supportedModelItem)
+//                    .modelName(supportedModelItem)
+//                    .apiKey(null)
+//                    .hipaaCompliant(false)
+//                    .provider(LLMProvider.OLLAMA)
+//                    .baseUrl(ollamaServerBaseURL)
+//                    .build();
+//            llmModelConfigs.add(llmModelConfig);
+//        });
+//
+//        if (!llmModelConfigs.isEmpty()) {
+//            logger.info("Imported {} legacy local models.", llmModelConfigs.size());
+//            llmModelConfigRepository.saveAll(llmModelConfigs);
+//        } else {
+//            logger.info("No legacy local models found to import.");
+//        }
+//
+//        //now, import the open ai models for every chatbbot that has an OpenAi api key
+//
+//        chatbotRepository.findAll().forEach( chatbot -> {
+//            List<LLMModelConfigDescriptor> openAiLlmModelConfigs = new ArrayList<>();
+//           if (chatbot.getOpenAiApiKey() != null && !chatbot.getOpenAiApiKey().isEmpty() && !chatbot.getOpenAiApiKey().isBlank()) {
+//               this.openAiSupportedModelsMap.forEach( (modelKey, modelName) -> {
+//                   LLMModelConfigDescriptor llmModelConfigDescriptor = new LLMModelConfigDescriptor(
+//                           UUID.randomUUID().toString(),
+//                           "openai-"+modelKey,
+//                           LLMProvider.OPENAI,
+//                           modelKey,
+//                           chatbot.getOpenAiApiKey(),
+//                           "https://api.openai.com/v1",
+//                           false,
+//                           false);
+//                   openAiLlmModelConfigs.add(llmModelConfigDescriptor);
+//               });
+//           }
+//           chatbot.setLocalLlmModelConfig(openAiLlmModelConfigs);
+//           chatbotRepository.save(chatbot);
+//        });
+//    }
 
 
 
@@ -187,7 +189,9 @@ public class LLMModelConfigService {
      *         or retrieving the configurations.
      */
     public List<LLMModelConfigDescriptor> getAll() throws ChatbotException {
-        importLegacyLocalModelsIfNeeded();
+
+//        TODO: THE COMMENTED LINE BELOW WAS MEANT TO BE TEMPORARY AND TO BE DELETED.
+//        importLegacyLocalModelsIfNeeded();
 
         List<LLMModelConfig> llmModelConfigs = llmModelConfigRepository.findAll();
         List<LLMModelConfigDescriptor> llmModelConfigDescriptors = new ArrayList<>();
